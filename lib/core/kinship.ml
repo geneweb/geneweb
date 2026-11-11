@@ -14,6 +14,7 @@ type t = {
   anc1 : Bytes.t;
   anc2 : Bytes.t;
   mutable mark : int;
+  mutable visited : int;
   (* ancestors to visit, by rank; the last pushed is visited first *)
   mutable levels : int array array;
   mutable counts : int array;
@@ -22,6 +23,26 @@ type t = {
 
 let index = Driver.Iper.hash
 let consang_value c = if c = Adef.no_consang then 0.0 else Adef.float_of_fix c
+
+let create ~father ~mother ~rank ~consang =
+  let n = Array.length father in
+  {
+    father;
+    mother;
+    rank;
+    consang;
+    stamp = Array.make n 0;
+    weight1 = Float.Array.make n 0.0;
+    weight2 = Float.Array.make n 0.0;
+    rel = Float.Array.make n 0.0;
+    anc1 = Bytes.make n '\000';
+    anc2 = Bytes.make n '\000';
+    mark = 0;
+    visited = 0;
+    levels = [||];
+    counts = [||];
+    sum = Float.Array.make 1 0.0;
+  }
 
 let make base tstab =
   let n = Driver.nb_of_persons base in
@@ -42,24 +63,11 @@ let make base tstab =
           mother.(i) <- index (Driver.get_mother cpl)
       | None -> ())
     (Driver.ipers base);
-  {
-    father;
-    mother;
-    rank;
-    consang;
-    stamp = Array.make n 0;
-    weight1 = Float.Array.make n 0.0;
-    weight2 = Float.Array.make n 0.0;
-    rel = Float.Array.make n 0.0;
-    anc1 = Bytes.make n '\000';
-    anc2 = Bytes.make n '\000';
-    mark = 0;
-    levels = [||];
-    counts = [||];
-    sum = Float.Array.make 1 0.0;
-  }
+  create ~father ~mother ~rank ~consang
 
-let set_consang k ip c = Float.Array.set k.consang (index ip) (consang_value c)
+let set_consang_index k i x = Float.Array.set k.consang i x
+let set_consang k ip c = set_consang_index k (index ip) (consang_value c)
+let visited k = k.visited
 
 let ensure_level k v =
   let len = Array.length k.levels in
@@ -87,8 +95,7 @@ let is_anc b i = Bytes.unsafe_get b i <> '\000'
 let set_anc b i = Bytes.unsafe_set b i '\001'
 
 (* The steps of Consang.relationship_and_links, with b = false. *)
-let relationship k ip1 ip2 =
-  let i1 = index ip1 and i2 = index ip2 in
+let relationship_index k i1 i2 =
   if i1 = i2 then 1.0
   else (
     k.mark <- k.mark + 1;
@@ -138,6 +145,7 @@ let relationship k ip1 ip2 =
         (Float.Array.get k.weight1 u *. Float.Array.get k.weight2 u)
         -. (Float.Array.get k.rel u *. (1.0 +. Float.Array.get k.consang u))
       in
+      k.visited <- k.visited + 1;
       if is_anc k.anc1 u then decr nb_anc1;
       if is_anc k.anc2 u then decr nb_anc2;
       Float.Array.set k.sum 0 (Float.Array.get k.sum 0 +. contribution);
@@ -163,3 +171,5 @@ let relationship k ip1 ip2 =
       incr qi
     done;
     Float.Array.get k.sum 0 *. 0.5)
+
+let relationship k ip1 ip2 = relationship_index k (index ip1) (index ip2)
