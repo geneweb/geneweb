@@ -125,6 +125,11 @@ let find_string base s = base.func.Dbdisk.find_string @@ Mutil.normalize_utf_8 s
 let commit_patches ?write_to_disk base =
   base.func.Dbdisk.commit_patches ?write_to_disk ()
 
+let consang_index base ip = ConsangIndex.get base.data.consang ip
+let update_consang_index base k = ConsangIndex.update base.data.consang k
+let cache_consang_index base k = ConsangIndex.cache base.data.consang k
+let consang_stamp base = ConsangIndex.stamp base.data.consang
+let consang_pending base = ConsangIndex.pending base.data.consang
 let commit_notes base s = base.func.Dbdisk.commit_notes s
 let commit_wiznotes base s = base.func.Dbdisk.commit_wiznotes s
 let person_of_key base = base.func.Dbdisk.person_of_key
