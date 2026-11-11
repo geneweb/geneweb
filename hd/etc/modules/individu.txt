@@ -303,7 +303,8 @@
         %end;</li>%nl;
     %end;
     %if;(has_consanguinity and b.show_consang!="no")
-      <li class="mt-1" title="[*consanguinity]">%nn;
+      %define;consang_computed(dd)[*consanguinity computed on %s:::dd]%end;
+      <li class="mt-1" title="%if;(consanguinity_date!="")%apply;consang_computed(consanguinity_date)%else;[*consanguinity]%end;">%nn;
         %if;not roglo;<span class="fa-li"><i class="fas fa-percent"></i></span>%end;
         %if;(cancel_links)
           [*consanguinity][:] %consanguinity;
