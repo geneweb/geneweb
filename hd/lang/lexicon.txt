@@ -2652,6 +2652,11 @@ en: all
 es: todos
 fr: tous
 
+    all (%s rows)
+de: alle (%s Zeilen)
+en: all (%s rows)
+fr: tout (%s lignes)
+
     all the estates
 af: alle plase
 bg: всички местоуказания
@@ -2926,6 +2931,11 @@ sk: predkovia
 sl: predniki
 sv: anor
 tr: atalar
+
+    ancestors above (column)
+de: Vorfahren/bekannte Vorfahren des Implexes
+en: ancestors/known ancestors of the implex
+fr: ancêtres/ancêtres connus de l’implexe
 
     ancestors tree of
 co: %s-arburu di l’antenati d[i |’]%s
@@ -4844,6 +4854,11 @@ sl: veja/veje
 sv: anlinje/anlinjer
 tr: satır/çizgiler
 
+    branches (column)
+de: Zweige/verschiedene Kinder, über die der Vorfahre erreicht wird
+en: branches/distinct children through which the ancestor is reached
+fr: branches/enfants distincts par lesquels l’ancêtre est atteint
+
     brothers/sisters/siblings
 co: fratelli/surelle/fratelli o surelle
 de: Brüder/Schwestern/Geschwister
@@ -5980,6 +5995,36 @@ pt: familiar próximo
 sv: en släkting
 tr: bir ebeveyn
 
+    closing junctions (column)
+de: Knoten/Verbindungsstellen, an denen seine Vorkommen Schleifen schließen
+en: junctions/junctions where its occurrences close loops
+fr: jonctions/jonctions où ses occurrences ferment des boucles
+
+    cluster (column)
+de: Cluster/Cluster seiner Verbindungsstellen
+en: cluster/cluster of its junctions
+fr: grappe/grappe de ses jonctions
+
+    cluster junctions (column)
+de: Knoten/Verbindungsstellen des Clusters
+en: junctions/junctions of the cluster
+fr: jonctions/jonctions de la grappe
+
+    cluster loops (column)
+de: Schleifen/Schleifen des Clusters
+en: loops/loops of the cluster
+fr: boucles/boucles de la grappe
+
+    cluster/clusters
+de: Cluster/Cluster
+en: cluster/clusters
+fr: grappe/grappes
+
+    clusters helper
+de: Gruppen von Verbindungsstellen, die über gemeinsame wiederholte Vorfahren zusammenhängen.
+en: groups of junctions linked through shared repeated ancestors.
+fr: groupes de jonctions reliées par des ancêtres répétés communs.
+
     coefficient of relationship
 co: U <a href="https://en.wikipedia.org/wiki/Coefficient_of_relationship">cuefficiente di e rilazioni</a> indicheghja u percentuale medianu minimu di geni spartiti trà dui individui.
 de: Der <a href="https://de.wikipedia.org/wiki/Verwandtschaftskoeffizient">Verwandtschaftskoeffizient</a> berechnet den minimalen Prozentsatz der Übereinstimmung der DNA zwischen zwei Personen.
@@ -6133,6 +6178,11 @@ sv: gemensam förfader/gemensamma förfäder
 tr: ortak ata/ortak atalar
 zh: 共同祖先/共同祖先
 
+    common ancestors (column)
+de: gemeinsame Vorfahren/von den Verbindungsstellen geteilte wiederholte Vorfahren
+en: common ancestors/repeated ancestors shared by the junctions
+fr: ancêtres communs/ancêtres répétés partagés par les jonctions
+
     compact descendants tree
 co: arburu cumpattu di discendenza
 de: kompakter Nachkommenbaum
@@ -6217,10 +6267,25 @@ sv: kompilerad på
 tr: üzerinde derlenmiş
 zh: 编译于
 
+    complete generations
+de: vollständige Generationen
+en: complete generations
+fr: générations complètes
+
+    complete generations helper
+de: Generationen ab den Eltern, deren 2ⁿ Positionen alle bekannt sind.
+en: generations, from the parents on, whose 2ⁿ positions are all known.
+fr: générations, à partir des parents, dont les 2ⁿ positions sont toutes connues.
+
     complete the places
 de: Orte vervollständigen
 en: complete the places
 fr: compléter les lieux
+
+    completeness (column)
+de: Vollst./bekannte Positionen im Verhältnis zu den theoretischen Positionen
+en: completeness/known positions divided by theoretical positions
+fr: complétude/positions connues rapportées aux positions théoriques
 
     compute all marriages
 co: calculà per tutte l’unioni
@@ -6597,6 +6662,11 @@ sk: pokračovať v spájaní
 sl: nadaljuj z združevanjem
 sv: fortsätt slå samman
 tr: birleştirmeye devam et
+
+    contribution (column)
+de: Beitrag/erwarteter genetischer Beitrag: Summe von 2⁻ⁿ über die Wege
+en: contribution/expected genetic contribution: sum of 2⁻ⁿ over the paths
+fr: contribution/contribution génétique attendue : somme des 2⁻ⁿ sur les chemins
 
     copied/copied
 co: cupiatu/cupiata
@@ -9028,6 +9098,16 @@ no: til medaljen
 pl: odznaczenia
 ru: награды
 
+    deepest generation
+de: entfernteste Generation
+en: deepest generation
+fr: génération la plus éloignée
+
+    deepest generation helper
+de: Letzte Generation mit einem bekannten Vorfahren.
+en: last generation with a known ancestor.
+fr: dernière génération comportant un ancêtre connu.
+
     define Cujus
 co: definisce %s cum’è Sosa 1 per fighjà o riduce l’implessi/rimette u Sosa 1 precedente %s
 de: Definieren Sie %s als Sosa 1, um die Implexe anzuzeigen oder zu reduzieren/vorherige Sosa 1 %s wiederherstellen
@@ -9068,6 +9148,11 @@ sl: stopnja sorodstva/stopnje sorodstva
 sv: släktskapsgrad/släktskapsgrader
 tr: akrabalık derecesi/akrabalık dereceleri
 zh: 亲属关系度/亲属关系度数
+
+    degrees (column)
+de: Grade/Generationen vom Vater und von der Mutter bis zum gemeinsamen Vorfahren, und ihre Summe n
+en: degrees/generations from the father and from the mother to the common ancestor, and their sum n
+fr: degrés/générations du père et de la mère jusqu’à l’ancêtre commun, et leur somme n
 
     delete
 af: verwyder
@@ -9436,6 +9521,16 @@ ru: прямой предок %s
 sv: direkt förfader till %s
 tr: %s’in doğrudan atası
 
+    direct part
+de: direkter Anteil
+en: direct part
+fr: part directe
+
+    direct part helper
+de: Anteil des Koeffizienten aus den Schleifen, die sich bei den Eltern dieser Person schließen; der Rest stammt aus Schleifen, die in wiederholte Ahnenschaften eingebettet sind.
+en: part of the coefficient given by the loops closing at the parents of this person; the remainder comes from loops nested in repeated ancestries.
+fr: part du coefficient due aux boucles qui se ferment sur les parents de cette personne ; le reste provient de boucles imbriquées dans des ascendances répétées.
+
     disappeared
 af: verdwyn
 bg: изчезнал/изчезнала/изчезнал(а)
@@ -9660,6 +9755,21 @@ pt: exibir os implexos
 ru: редуцировать предков
 sv: visa anförlusten
 tr: soyağacı daralmasını göster
+
+    distinct (column)
+de: verschieden/verschiedene Vorfahren der Generation
+en: distinct/distinct ancestors of the generation
+fr: distincts/ancêtres distincts de la génération
+
+    distinct ancestors
+de: verschiedene Vorfahren
+en: distinct ancestors
+fr: ancêtres distincts
+
+    distinct ancestors helper
+de: Personen der Ahnenschaft, jede einmal gezählt; Datensätze mit dem Namen „? ?“ werden nicht berücksichtigt.
+en: persons of the ancestry, each counted once; records named “? ?” are ignored.
+fr: personnes de l’ascendance, chacune comptée une fois ; les fiches nommées « ? ? » sont ignorées.
 
     distinction
 co: distenzione
@@ -10025,6 +10135,11 @@ ru: продолжительность
 de: Dauer nach Größe der Patches
 en: duration by size of the patches
 fr: durée selon la taille des patches
+
+    earlier (column)
+de: früher/Vorfahren der Generation, die bereits in einer näheren Generation auftraten
+en: earlier/ancestors of the generation already met at a closer generation
+fr: antérieurs/ancêtres de la génération déjà rencontrés à une génération plus proche
 
     edit a term
 de: einen Begriff bearbeiten
@@ -10607,6 +10722,11 @@ en: extend to a near ancestor
 es: extender a un antepasado cercano
 fr: étendre à un ancêtre proche
 
+    F (column)
+de: F/Inzuchtkoeffizient
+en: F/inbreeding coefficient
+fr: F/coefficient de consanguinité
+
     falsely alive
 de: fälschlicherweise als lebend gemeldet
 en: falsely shown as alive
@@ -11138,6 +11258,11 @@ sk: prvé voľné číslo
 sl: prva prosta številka
 sv: första lediga nummer
 tr: ilk serbest numara
+
+    first generation (column)
+de: Gen./Generation des ersten Vorkommens
+en: gen./generation of the first occurrence
+fr: gén./génération de la première occurrence
 
     first name alias
 af: bynaam
@@ -11783,6 +11908,11 @@ de: Titel der Galerie, angezeigt in der Liste der verknüpften Seiten
 en: title of the gallery, shown in the list of linked pages
 fr: titre de la galerie, affiché dans la liste des pages liées
 
+    generation (column)
+de: Gen./Generation
+en: gen./generation
+fr: gén./génération
+
     generation/generations
 af: geslag/geslagte
 bg: поколение/поколения
@@ -12009,6 +12139,11 @@ sk: prarodičia
 sl: stari starši
 sv: farföräldrar/morföräldrar
 tr: büyük ebeveynler
+
+    graph (column)
+de: Graph/Verwandtschaftsgraphen
+en: graph/relationship graphs
+fr: graphe/graphes de parenté
 
     great-grand-parents
 af: oorgrootouers
@@ -12955,6 +13090,21 @@ no: til innvandringen
 pl: imigracji
 ru: иммиграции
 
+    implex (column)
+de: Implex/wiederholter Vorfahre oder durch dieselben Kinder wiederholtes Paar
+en: implex/repeated ancestor, or couple repeated through the same children
+fr: implexe/ancêtre répété, ou couple répété par les mêmes enfants
+
+    implex ancestors
+de: Implexahnen
+en: implex ancestors
+fr: ancêtres implexes
+
+    implex ancestors helper
+de: Personen, die über mindestens zwei verschiedene Kinder erreicht werden; ihre eigenen Vorfahren, die mit ihnen wiederholt auftreten, werden nicht erneut gezählt.
+en: persons reached through at least two distinct children; their own ancestors, repeated with them, are not counted again.
+fr: personnes atteintes par au moins deux enfants distincts ; leurs propres ancêtres, répétés avec elles, ne sont pas comptés à nouveau.
+
     implex links
 co: ligà l’implessi
 de: Implex Links
@@ -12974,6 +13124,16 @@ fr: implexe/implexes
 pt: implex/implexes
 sv: implex/implexer
 tr: implex/implexler
+
+    implexes (column)
+de: Implexe/erstmals in der Generation auftretende Implexahnen
+en: implexes/implex ancestors first met at the generation
+fr: implexes/ancêtres implexes rencontrés pour la première fois à la génération
+
+    implexes and inbreeding
+de: Implexe und Inzucht
+en: implexes and inbreeding
+fr: implexes et consanguinité
 
     in %d groups
 de: in %d Gruppen
@@ -13057,6 +13217,16 @@ sl: v letu
 sv:
 tr: içinde
 zh: 于
+
+    inbreeding coefficient
+de: Inzuchtkoeffizient
+en: inbreeding coefficient
+fr: coefficient de consanguinité
+
+    inbreeding coefficient helper
+de: Wahrscheinlichkeit, dass die beiden Allele an einem Genort abstammungsidentisch sind, also vom selben Vorfahren ererbt (Wright, Malécot); gleich dem Verwandtschaftskoeffizienten der Eltern.
+en: probability that the two alleles at a locus are identical by descent, inherited from the same ancestor (Wright, Malécot); equal to the kinship coefficient of the parents.
+fr: probabilité que les deux allèles d’un locus soient identiques par descendance, hérités d’un même ancêtre (Wright, Malécot) ; égale au coefficient de parenté des parents.
 
     include spouses
 af: eggenote ingesluit
@@ -13640,6 +13810,26 @@ sl: julijanski dan
 sv: juliansk dag
 tr: jülyen günü
 
+    junction person (column)
+de: Person, gemeinsame Vorfahren/Person der Verbindungsstelle, dann die gemeinsamen Vorfahren ihrer Eltern
+en: person, common ancestors/junction person, then the common ancestors of its parents
+fr: personne, ancêtres communs/personne de jonction, puis les ancêtres communs de ses parents
+
+    junction/junctions
+de: Verbindungsstelle/Verbindungsstellen
+en: junction/junctions
+fr: jonction/jonctions
+
+    junctions (column)
+de: Knoten/Verbindungsstellen der Generation
+en: junctions/junctions of the generation
+fr: jonctions/jonctions de la génération
+
+    junctions helper
+de: Personen, deren Vater und Mutter miteinander verwandt sind: die Stellen, an denen sich Schleifen schließen.
+en: persons whose father and mother are related: the places where loops close.
+fr: personnes dont le père et la mère sont apparentés : les points où se ferment les boucles.
+
     keep as default source
 de: diese Quelle als Standardquelle der nächsten Familien behalten
 en: keep this source as the default source of the next families
@@ -13726,6 +13916,21 @@ sl: kB/s
 sv: kB/s
 tr: kB/s
 zh: KB/s
+
+    known (column)
+de: bekannt/von einer bekannten Person besetzte Positionen
+en: known/positions held by a known person
+fr: connues/positions occupées par une personne connue
+
+    known positions (paths)
+de: bekannte Positionen (Wege)
+en: known positions (paths)
+fr: positions connues (chemins)
+
+    known positions helper
+de: Von bekannten Personen besetzte Ahnennummern (Kekule): ein über mehrere Linien erreichter Vorfahre besetzt mehrere Nummern.
+en: Sosa numbers held by a known person: an ancestor reached through several lines holds several numbers.
+fr: numéros Sosa occupés par une personne connue : un ancêtre atteint par plusieurs lignées occupe plusieurs numéros.
 
     label
 co: etichetta
@@ -14278,6 +14483,36 @@ sk: slučka v databáze: %s je svoj predok
 sl: krog v bazi podatkov: %s je svoj(a) prednik
 sv: loop i databasen: %s är sin egen ana
 tr: veritabanında döngü: %s kendi atası
+
+    loop rate (loops per parent link)
+de: Schleifenrate (Schleifen je Elternverbindung)
+en: loop rate (loops per parent link)
+fr: taux de bouclage (boucles par lien parental)
+
+    loop rate helper
+de: Anteil der vom Durchlauf verfolgten Elternverbindungen, die eine Schleife schließen.
+en: share of the parent links followed by the walk that close a loop.
+fr: part des liens parentaux suivis par le parcours qui ferment une boucle.
+
+    loop/loops
+de: Schleife/Schleifen
+en: loop/loops
+fr: boucle/boucles
+
+    loops (column)
+de: Schleifen/in der Generation geschlossene Schleifen
+en: loops/loops closed at the generation
+fr: boucles/boucles fermées à la génération
+
+    loops above (column)
+de: Schleifen/Schleifen der Ahnenschaft des Implexes
+en: loops/loops of the ancestry of the implex
+fr: boucles/boucles de l’ascendance de l’implexe
+
+    loops helper
+de: Anzahl der Fälle, in denen ein Durchlauf, der jeden Vorfahren nur einmal erweitert, auf einen bereits erreichten Vorfahren trifft: die unabhängigen Schleifen (zyklomatische Zahl) des Ahnengraphen; ein über k Kinder erreichter Vorfahre schließt k − 1 Schleifen.
+en: times a walk expanding each ancestor once meets an ancestor already met: the independent loops (cyclomatic number) of the ancestry graph; an ancestor reached through k children closes k − 1 loops.
+fr: nombre de fois où un parcours développant chaque ancêtre une seule fois rencontre un ancêtre déjà rencontré : les boucles indépendantes (nombre cyclomatique) du graphe d’ascendance ; un ancêtre atteint par k enfants ferme k − 1 boucles.
 
     M/F
 af: M/V
@@ -15868,6 +16103,11 @@ sl: lunine mene/ mlada luna/prvi krajec/polna luna/zadnji krajec
 sv: månålder/nymåne/första kvarter/fullmåne/sista kvarter
 tr: yeni aydan sonraki gün sayısı/yeni ay/ilk çeyrek/dolunay/son çeyrek
 
+    most repeated ancestors
+de: am häufigsten wiederholte Vorfahren
+en: most repeated ancestors
+fr: ancêtres les plus répétés
+
     move
 co: dispiazzà
 de: verschieben
@@ -16295,6 +16535,21 @@ ru: количество людей
 sv: antal individer
 tr: bireylerin sayısı
 
+    nested (column)
+de: verschachtelt/Anteil von F aus Schleifen, die in wiederholte Ahnenschaften eingebettet sind
+en: nested/part of F from loops nested in repeated ancestries
+fr: imbriquée/part de F due aux boucles imbriquées dans des ascendances répétées
+
+    nested through
+de: verschachtelt über
+en: nested through
+fr: imbriquée via
+
+    new (column)
+de: neu/erstmals in der Generation auftretende Vorfahren
+en: new/ancestors met for the first time at the generation
+fr: nouveaux/ancêtres rencontrés pour la première fois à la génération
+
     new folder
 ca: carpeta nova
 da: ny mappe
@@ -16377,6 +16632,11 @@ de: nächster
 en: next
 es: siguiente
 fr: suivant
+
+    next generations
+de: nächste Generationen
+en: next generations
+fr: générations suivantes
 
     next relationship path
 co: chjassu seguente
@@ -16755,6 +17015,11 @@ de: dieser Link kann zu einem Homonym führen oder sogar fehlschlagen, weil der 
 en: this link may lead to a homonym or even fail because the user key is not defined in the “.auth” file
 es: este enlace puede llevar a un homónimo o incluso fallar porque la clave de usuario no está definida en el archivo «.auth»
 fr: ce lien peut conduire à un homonyme voire échouer car la clé utilisateur n’est pas définie dans le fichier « .auth »
+
+    not computed (consang)
+de: nicht berechnet (consang)
+en: not computed (consang)
+fr: non calculé (consang)
 
     not containing the word
 de: ohne das Wort
@@ -17932,6 +18197,11 @@ en: occurence/occurences
 es: ocurrencia/ocurrencias
 fr: occurrence/occurences
 
+    occurrences (column)
+de: Vorkommen/Ahnennummern der beiden Vorkommen des gemeinsamen Vorfahren
+en: occurrences/Sosa numbers of the two occurrences of the common ancestor
+fr: occurrences/numéros Sosa des deux occurrences de l’ancêtre commun
+
     of
 co: di
 de: von
@@ -18462,6 +18732,11 @@ en: other base
 es: otra base
 fr: autre base
 
+    other occurrences (column)
+de: weitere/Ahnennummern der weiteren Vorkommen
+en: others/Sosa numbers of the other occurrences
+fr: autres/numéros Sosa des autres occurrences
+
     other possibilities
 co: altre pussibilità
 de: andere Möglichkeiten
@@ -18493,6 +18768,11 @@ de: oder
 en: or
 es: o
 fr: ou
+
+    outdated
+de: veraltet
+en: outdated
+fr: périmé
 
     PACS
 co: PACS
@@ -18708,6 +18988,16 @@ de: Weg/Wege
 en: path/paths
 es: camino/caminos
 fr: chemin/chemins
+
+    paths (column)
+de: Wege/Wege von der Person zum Vorfahren
+en: paths/paths from the person to the ancestor
+fr: chemins/chemins de la personne à l’ancêtre
+
+    period (column)
+de: Zeitraum/früheste und späteste Geburts- und Sterbejahre der Vorfahren der Generation
+en: period/earliest and latest years of birth and death of the ancestors of the generation
+fr: période/années extrêmes de naissance et de décès des ancêtres de la génération
 
     person added
 af: persoon bygevoeg
@@ -20396,6 +20686,26 @@ sl: spremeni vrstni red nazivov
 sv: ändra ordningen på titlarna
 tr: unvanların sırasını değiştir
 zh: 调整头衔顺序
+
+    repeated (column)
+de: wiederholt/zusätzliche Positionen der Generation, die von dort bereits vorhandenen Vorfahren besetzt werden
+en: repeated/additional positions held at the generation by ancestors already present in it
+fr: répétés/positions supplémentaires occupées à la génération par des ancêtres qui y figurent déjà
+
+    repeated positions
+de: wiederholte Positionen
+en: repeated positions
+fr: positions répétées
+
+    repeated positions helper
+de: Bekannte Positionen abzüglich der verschiedenen Vorfahren: die Positionen jedes Vorfahren über die erste hinaus.
+en: known positions minus distinct ancestors: the positions of each ancestor beyond the first one.
+fr: positions connues moins ancêtres distincts : les positions de chaque ancêtre au-delà de la première.
+
+    repetition (column)
+de: Wiederh./Anteil der bekannten Positionen, die von bereits erreichten Vorfahren besetzt werden
+en: repetition/share of the known positions held by ancestors already met
+fr: répétition/part des positions connues occupées par des ancêtres déjà rencontrés
 
     replace by
 de: ersetzen durch
@@ -22223,6 +22533,11 @@ sl: številka Sosa
 sv: annummer
 tr: Sosa
 
+    Sosa (column)
+de: Kekule/Ahnennummer nach Kekule (Sosa-Nummer)
+en: Sosa/Sosa number
+fr: Sosa/numéro Sosa
+
     Sosa 1
 af: Sosa 1
 bg: число на Соса 1
@@ -23872,6 +24187,11 @@ sl: celoten seznam
 sv: hela listan
 tr: tam liste
 
+    theoretical (column)
+de: theor./theoretische Positionen: 2ⁿ Ahnennummern
+en: theor./theoretical positions: 2ⁿ Sosa numbers
+fr: théor./positions théoriques : 2ⁿ numéros Sosa
+
     this form has already been saved: not applied again
 de: dieses Formular wurde bereits gespeichert: es wurde kein zweites Mal ausgeführt
 en: this form has already been saved: it has not been applied a second time
@@ -23984,6 +24304,11 @@ de: zu
 en: to
 es: hacia
 fr: vers
+
+    to (generation range)
+de: bis
+en: to
+fr: à
 
     to carrousel
 co: à u carusellu
@@ -25586,6 +25911,11 @@ en: with spouse’s name
 es: con el apellido del cónyuge
 fr: avec le nom de son conjoint
 
+    within
+de: innerhalb von
+en: within
+fr: incluse dans
+
     without accents
 de: ohne Akzente
 en: without accents
@@ -25806,6 +26136,11 @@ sk: bol/bola by svoj vlastný predok
 sl: bi bil svoj lasten prednik
 sv: skulle vara sin egen ana
 tr: kendi atası olurdu
+
+    Wright term (column)
+de: Beitrag/Term der Formel von Wright: 2⁻⁽ⁿ⁺¹⁾ (1 + F_A), F_A Inzuchtkoeffizient des gemeinsamen Vorfahren
+en: contribution/term of Wright’s formula: 2⁻⁽ⁿ⁺¹⁾ (1 + F_A), F_A being the inbreeding coefficient of the common ancestor
+fr: contribution/terme de la formule de Wright : 2⁻⁽ⁿ⁺¹⁾ (1 + F_A), F_A étant le coefficient de consanguinité de l’ancêtre commun
 
     write/writes
 de: Schreibvorgang/Schreibvorgänge
