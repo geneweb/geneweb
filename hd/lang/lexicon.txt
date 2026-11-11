@@ -13105,6 +13105,21 @@ de: Personen, die über mindestens zwei verschiedene Kinder erreicht werden; ihr
 en: persons reached through at least two distinct children; their own ancestors, repeated with them, are not counted again.
 fr: personnes atteintes par au moins deux enfants distincts ; leurs propres ancêtres, répétés avec elles, ne sont pas comptés à nouveau.
 
+    implex chart button
+de: Diagramme
+en: charts
+fr: graphiques
+
+    implex chart collapse
+de: Theoretische Positionen, bekannte Positionen und verschiedene Vorfahren je Generation (logarithmische Skala)
+en: theoretical positions, known positions and distinct ancestors per generation (logarithmic scale)
+fr: positions théoriques, positions connues et ancêtres distincts par génération (échelle logarithmique)
+
+    implex chart progression
+de: Vorfahren je Generation: neue Vorfahren, wiederholte Positionen und bekannte Positionen, ihre Summe
+en: ancestors per generation: new ancestors, repeated positions and known positions, their sum
+fr: ancêtres par génération : nouveaux ancêtres, positions répétées et positions connues, leur somme
+
     implex help button
 de: Erläuterungen ein- oder ausblenden
 en: show or hide the explanations
@@ -16554,6 +16569,11 @@ fr: imbriquée via
 de: neu/erstmals in der Generation auftretende Vorfahren
 en: new/ancestors met for the first time at the generation
 fr: nouveaux/ancêtres rencontrés pour la première fois à la génération
+
+    new ancestors
+de: neue Vorfahren
+en: new ancestors
+fr: nouveaux ancêtres
 
     new folder
 ca: carpeta nova
@@ -24201,6 +24221,11 @@ tr: tam liste
 de: theor./theoretische Positionen: 2ⁿ Ahnennummern
 en: theor./theoretical positions: 2ⁿ Sosa numbers
 fr: théor./positions théoriques : 2ⁿ numéros Sosa
+
+    theoretical positions
+de: theoretische Positionen
+en: theoretical positions
+fr: positions théoriques
 
     this form has already been saved: not applied again
 de: dieses Formular wurde bereits gespeichert: es wurde kein zweites Mal ausgeführt
