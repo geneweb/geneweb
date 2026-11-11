@@ -460,7 +460,35 @@ val commit_patches : ?write_to_disk:bool -> base -> unit
 (** Commit blocked modifications (patches) and, unless [write_to_disk] is
     [false] (default [true]), update the "patches" and "nb_persons" files on
     disk. Use [~write_to_disk:false] only when [sync] follows, since [sync]
-    rewrites the whole base and removes the "patches" file. *)
+    rewrites the whole base and removes the "patches" file. The index of the
+    consanguinities ({!ConsangIndex}) is outdated for the persons whose parents
+    change and for those becoming or no longer named "? ?", recorded in its
+    journal for [consang] to compute them again with their descendants. *)
+
+val consang_index : base -> iper -> ConsangIndex.entry
+(** [consang_index base ip] is the record of [ip] in the index of the
+    consanguinities of [base]. *)
+
+val update_consang_index :
+  base ->
+  ((iper -> ConsangIndex.entry) ->
+  (iper -> ConsangIndex.entry -> unit) ->
+  iper list ->
+  'a) ->
+  'a
+(** See {!ConsangIndex.update}. *)
+
+val cache_consang_index :
+  base ->
+  ((iper -> ConsangIndex.entry) -> (iper -> ConsangIndex.entry -> unit) -> unit) ->
+  unit
+(** See {!ConsangIndex.cache}. *)
+
+val consang_stamp : base -> float option
+(** See {!ConsangIndex.stamp}. *)
+
+val consang_pending : base -> int
+(** See {!ConsangIndex.pending}. *)
 
 val commit_notes : base -> string -> string -> unit
 (** [commit_notes fname s] Update content of the notes/extended page file
