@@ -20,8 +20,9 @@ let consang base i =
   Adef.float_of_fix (Driver.get_consang (Driver.poi base (iper i)))
 
 (* g and h are the parents of c, p and q of s, c and s of k. g then gets p
-   and q as parents, as gwd does: its consanguinity is set to unknown, not
-   that of its descendants. s becomes the aunt of c: k is consanguineous. *)
+   and q as parents, committed as gwd does: its consanguinity is set to
+   unknown, not that of its descendants. s becomes the aunt of c: k is
+   consanguineous. *)
 let test_descendants () =
   let g, h, c, p, q, s, k = (0, 1, 2, 3, 4, 5, 6) in
   let persons = Array.init 7 person in
@@ -66,6 +67,7 @@ let test_descendants () =
   Driver.patch_ascend base (iper g)
     { parents = Some (ifam 1); consang = Adef.no_consang };
   Driver.patch_descend base (ifam 1) (descend [| iper s; iper g |]);
+  Driver.commit_patches base;
   ignore (ConsangAll.compute ~verbosity:0 base false : bool);
   (check (float 1e-6)) "k, descendant of the changed g" 0.125 (consang base k);
   (check (float 0.)) "g" 0. (consang base g);
