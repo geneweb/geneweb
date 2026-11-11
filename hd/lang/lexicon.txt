@@ -6504,6 +6504,16 @@ sl: krvno sorodstvo
 sv: blodsband
 tr: akrabalık
 
+    consanguinity computed on %s
+ca: consanguinitat calculada el %s
+de: Blutsverwandtschaft berechnet am %s
+en: consanguinity computed on %s
+es: consanguinidad calculada el %s
+fr: consanguinité calculée le %s
+it: consanguineità calcolata il %s
+nl: bloedverwantschap berekend op %s
+pt: consanguinidade calculada em %s
+
     containing the word
 de: mit dem Wort
 en: containing the word
