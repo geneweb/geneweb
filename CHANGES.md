@@ -673,6 +673,13 @@
 - `consang` and `gwc -cg` compute the relationship of the parents on flat
   arrays, without allocation per ancestor visited: the same results, 5 to
   20 times faster (more on deep pedigrees), with less memory.
+- `consang` keeps the inbreeding coefficients unrounded in `consang.dat`,
+  an index of the base dated by its last run, with the number of implexes
+  of each ancestry. An edit changing the parents of persons marks them in
+  the journal `consang.todo`: gwd computes their coefficient again on
+  demand, their descendants keep the value of the last run, whose date the
+  person page shows. `consang -changed N` computes only when the ancestry
+  of N persons at least changed since its last run, for a scheduled task.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

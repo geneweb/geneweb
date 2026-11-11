@@ -3,6 +3,7 @@
 module Driver = Geneweb_db.Driver
 module Collection = Geneweb_db.Collection
 module Gutil = Geneweb_db.Gutil
+module Index = Geneweb_db.ConsangIndex
 
 let trace verbosity cnt max_cnt =
   if verbosity >= 2 then (
@@ -49,6 +50,8 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
   Driver.load_ascends_array base;
   Driver.load_couples_array base;
   let fget, cget, cset, patched = consang_array base in
+  Driver.update_consang_index base @@ fun get set roots ->
+  let known i x = set i { Index.consang = Index.Known x; implexes = None } in
   let interrupted = ref false in
   (try
      let ts = Consang.topological_sort base Driver.poi in
@@ -61,14 +64,25 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
      let families = Driver.ifams base in
      let order = by_rank persons ts in
      (* To do: the persons whose consanguinity is unknown (all of them with
-        [from_scratch]), and their descendants, whose ancestors changed: gwd
-        sets to unknown the consanguinity of a child whose parents change, not
-        that of its descendants. The ancestors of a person are before it. *)
+        [from_scratch]) or outdated, those of the journal of the index, whose
+        ancestry changed, and their descendants: gwd sets to unknown the
+        consanguinity of a child whose parents change, not that of its
+        descendants. The ancestors of a person are before it. *)
      let todo = Driver.iper_marker persons false in
+     let root = Driver.iper_marker persons false in
+     List.iter
+       (fun i ->
+         try Collection.Marker.set root i true with Invalid_argument _ -> ())
+       roots;
      let parents_todo ifam =
        let cpl = Driver.foi base ifam in
        Collection.Marker.get todo (Driver.get_father cpl)
        || Collection.Marker.get todo (Driver.get_mother cpl)
+     in
+     let outdated i =
+       match (get i).Index.consang with
+       | Index.Outdated | Index.Deferred -> true
+       | Index.Unset | Index.Known _ -> false
      in
      let cnt = ref 0 in
      Array.iter
@@ -76,6 +90,8 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
          if
            from_scratch
            || cget i = Adef.no_consang
+           || outdated i
+           || Collection.Marker.get root i
            || Option.fold ~none:false ~some:parents_todo (fget i)
          then (
            Collection.Marker.set todo i true;
@@ -84,6 +100,7 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
      (* the consanguinity of a family is that of its children: kept from a
         child not to do, whose parents are not to do either *)
      let consang_tab = Driver.ifam_marker families Adef.no_consang in
+     let exact = Driver.ifam_marker families (-1.) in
      Collection.iter
        (fun i ->
          if not (Collection.Marker.get todo i) then
@@ -122,7 +139,9 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
                  in
                  let cg = Adef.fix_of_float consang in
                  cset i cg;
+                 known i consang;
                  Collection.Marker.set consang_tab ifam cg;
+                 Collection.Marker.set exact ifam consang;
                  if verbosity >= 2 then
                    if match !most with Some m -> cg > cget m | None -> true
                    then (
@@ -130,8 +149,13 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
                        (Gutil.designation base (Driver.poi base i));
                      flush stderr;
                      most := Some i))
-               else cset i pconsang
-           | None -> cset i (Adef.fix_of_float 0.0)))
+               else (
+                 cset i pconsang;
+                 let x = Collection.Marker.get exact ifam in
+                 known i (if x >= 0. then x else Adef.float_of_fix pconsang))
+           | None ->
+               cset i (Adef.fix_of_float 0.0);
+               known i 0.))
        order;
      if max_cnt <> 0 then
        if verbosity >= 2 then (

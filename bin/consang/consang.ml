@@ -7,6 +7,7 @@ module Gutil = Geneweb_db.Gutil
 let bname = ref None
 let scratch = ref false
 let fast = ref false
+let changed = ref 0
 let errmsg = "usage: " ^ Sys.argv.(0) ^ " [options] <file_name>"
 let bases_dir = ref (Dirs.path Secure.default_bases_dir)
 
@@ -20,6 +21,10 @@ let speclist =
       Arg.Unit (fun () -> Console.verbosity := 0),
       " very quiet mode: only the errors" );
     ("-fast", Arg.Set fast, " faster, but use more memory");
+    ( "-changed",
+      Arg.Set_int changed,
+      "<N> compute only when the ancestry of N persons at least changed since \
+       the last run" );
     ("-scratch", Arg.Set scratch, " from scratch");
     ( "-mem",
       Arg.Set Geneweb_db.Outbase.save_mem,
@@ -55,38 +60,44 @@ let () =
       in
       Lock.control ~on_exn ~wait:true ~lock_file @@ fun () ->
       Driver.with_database bpath (fun base ->
-          if !fast then (
-            Driver.load_persons_array base;
-            Driver.load_families_array base;
-            Driver.load_ascends_array base;
-            Driver.load_unions_array base;
-            Driver.load_couples_array base;
-            Driver.load_descends_array base;
-            Driver.load_strings_array base);
-          Sys.catch_break true;
-          Console.step "Consanguinity";
-          match
-            ConsangAll.compute ~verbosity:0 ~progress:Console.progress base
-              !scratch
-          with
-          | patched ->
-              (* the consanguinity is in no index *)
-              if patched then Driver.sync ~indexes:false base;
-              Console.finish
-                (match ConsangAll.max_consang base with
-                | Some (c, p) ->
-                    Printf.sprintf "max %g (%s)" c (Gutil.designation base p)
-                | None -> if patched then "none" else "unchanged");
-              Console.summary Console.Ok "Done" bname
-          | exception Sys.Break ->
-              Driver.sync ~indexes:false base;
-              Console.finish ~status:Console.Error "interrupted";
-              Console.summary Console.Error "Stopped"
-                (bname ^ ": run consang again to go on");
-              exit 1
-          | exception Consang.TopologicalSortError p ->
-              Console.error "Loop in database, %s is his/her own ancestor."
-                (Gutil.designation base p);
-              Console.finish "";
-              Console.summary Console.Error "Failed" bname;
-              exit 2)
+          let pending = Driver.consang_pending base in
+          if (not !scratch) && pending < !changed then
+            Console.summary Console.Ok "Unchanged"
+              (Printf.sprintf "%s: %d changes, fewer than %d" bname pending
+                 !changed)
+          else (
+            if !fast then (
+              Driver.load_persons_array base;
+              Driver.load_families_array base;
+              Driver.load_ascends_array base;
+              Driver.load_unions_array base;
+              Driver.load_couples_array base;
+              Driver.load_descends_array base;
+              Driver.load_strings_array base);
+            Sys.catch_break true;
+            Console.step "Consanguinity";
+            match
+              ConsangAll.compute ~verbosity:0 ~progress:Console.progress base
+                !scratch
+            with
+            | patched ->
+                (* the consanguinity is in no index *)
+                if patched then Driver.sync ~indexes:false base;
+                Console.finish
+                  (match ConsangAll.max_consang base with
+                  | Some (c, p) ->
+                      Printf.sprintf "max %g (%s)" c (Gutil.designation base p)
+                  | None -> if patched then "none" else "unchanged");
+                Console.summary Console.Ok "Done" bname
+            | exception Sys.Break ->
+                Driver.sync ~indexes:false base;
+                Console.finish ~status:Console.Error "interrupted";
+                Console.summary Console.Error "Stopped"
+                  (bname ^ ": run consang again to go on");
+                exit 1
+            | exception Consang.TopologicalSortError p ->
+                Console.error "Loop in database, %s is his/her own ancestor."
+                  (Gutil.designation base p);
+                Console.finish "";
+                Console.summary Console.Error "Failed" bname;
+                exit 2))
