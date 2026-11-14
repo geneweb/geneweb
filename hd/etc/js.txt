@@ -731,9 +731,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
-%if;("_TERMS" in e.m)
+%if;("_TERMS" in e.m or e.m="PS")
 <script>
-%( spellings to group (m=PLACE_TERMS, SOURCE_TERMS, OCCU_TERMS):
+%( spellings to group (m=PLACE_TERMS, SOURCE_TERMS, OCCU_TERMS) and m=PS:
    a checkbox .ctx-all with data-ctx="x" checks or unchecks every checkbox
    of class ctxx; a select .auto-submit submits its form when changed; a
    field with data-check="id" checks the radio button #id when focused %)

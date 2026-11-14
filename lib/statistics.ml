@@ -438,7 +438,7 @@ let top_entries base n tbl =
     | (k, v) :: rest ->
         let s = Driver.sou base k in
         if is_placeholder s then take acc i rest
-        else take ((s, v) :: acc) (i + 1) rest
+        else take ((k, s, v) :: acc) (i + 1) rest
   in
   take [] 0 sorted
 
@@ -769,15 +769,19 @@ let emit_json ?start buf base a =
   Buffer.add_string buf {|,"values":|};
   add_int_array buf a.relation_counts;
   Buffer.add_char buf '}';
-  let emit_top_entries key entries =
+  (* [with_key]: the places also give their key, for m=L *)
+  let emit_top_entries ?(with_key = false) key entries =
     Buffer.add_string buf {|,"|};
     Buffer.add_string buf key;
     Buffer.add_string buf {|":[|};
     List.iteri
-      (fun i (name, count) ->
+      (fun i (istr, name, count) ->
         if i > 0 then Buffer.add_char buf ',';
         Buffer.add_string buf {|{"n":|};
         add_str buf name;
+        if with_key then (
+          Buffer.add_string buf {|,"k":|};
+          add_str buf (Driver.Istr.to_string istr));
         Printf.bprintf buf {|,"c":%d}|} count)
       entries;
     Buffer.add_char buf ']'
@@ -786,9 +790,11 @@ let emit_json ?start buf base a =
   emit_top_entries "top_firstnames_m" (top_entries base top_n a.firstnames_m);
   emit_top_entries "top_firstnames_f" (top_entries base top_n a.firstnames_f);
   emit_top_entries "top_occupations" (top_entries base top_n a.occupations);
-  emit_top_entries "top_birth_places" (top_entries base top_n a.birth_places);
-  emit_top_entries "top_death_places" (top_entries base top_n a.death_places);
-  emit_top_entries "top_marriage_places"
+  emit_top_entries ~with_key:true "top_birth_places"
+    (top_entries base top_n a.birth_places);
+  emit_top_entries ~with_key:true "top_death_places"
+    (top_entries base top_n a.death_places);
+  emit_top_entries ~with_key:true "top_marriage_places"
     (top_entries base top_n a.marriage_places);
   Buffer.add_char buf '}'
 

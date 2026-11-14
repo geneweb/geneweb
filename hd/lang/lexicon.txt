@@ -14688,17 +14688,25 @@ tr: annenin ebeveynleri
 
     max nbr
 co: num mas rel
-de: max rel Nr.
-en: max rel nbr
-es: nº máx. rel.
-fr: max rel nbr
+de: max. Personen im Graphen
+en: max persons in the graph
+es: máx. personas en el grafo
+fr: max. de personnes du graphe
+it: max. persone nel grafo
+nl: max. personen in de graaf
+pt: máx. de pessoas no grafo
+sv: max. personer i grafen
 
     max nbr title
 co: numeru massimu per e liste di rilazione
-de: maximale Anahl für die der Verwandtschaftslisten
-en: max number for relation list
-es: número máximo para las listas de relaciones
-fr: nombre maximum pour les listes de relations
+de: Höchstzahl der Personen eines Ortes für den Graphen ihrer Verwandtschaften (höchstens 100)
+en: maximum number of persons of a place for the graph of their relationships (at most 100)
+es: número máximo de personas de un lugar para el grafo de sus relaciones (como máximo 100)
+fr: nombre maximum de personnes d’un lieu pour le graphe de leurs relations (au plus 100)
+it: numero massimo di persone di un luogo per il grafo delle loro relazioni (al massimo 100)
+nl: maximaal aantal personen van een plaats voor de graaf van hun verwantschappen (hoogstens 100)
+pt: número máximo de pessoas de um lugar para o grafo das suas relações (no máximo 100)
+sv: högsta antal personer på en ort för grafen över deras släktskap (högst 100)
 
     maximum
 af: maksimum
@@ -14878,6 +14886,16 @@ nl: genoemd/genoemd/genoemd
 no: sitert/sitert/sitert
 pt: citado/citada/citado
 sv: citerad/citerad/citerad
+
+    mentions title
+de: Anzahl der Personen und Familien, die diesen Ort verwenden, aus dem Index (ohne Unterscheidung der Ereignisse)
+en: number of persons and families using these places, from the index (whatever their events)
+es: número de personas y familias que usan estos lugares, según el índice (sean cuales sean sus eventos)
+fr: nombre de personnes et de familles qui utilisent ces lieux, d’après l’index (quels que soient leurs événements)
+it: numero di persone e famiglie che usano questi luoghi, secondo l’indice (qualunque siano i loro eventi)
+nl: aantal personen en gezinnen die deze plaatsen gebruiken, volgens de index (welke gebeurtenissen ook)
+pt: número de pessoas e famílias que usam estes lugares, segundo o índice (quaisquer que sejam os seus eventos)
+sv: antal personer och familjer som använder dessa orter, enligt indexet (oavsett händelser)
 
     merge
 af: saamvoeg
@@ -18826,6 +18844,26 @@ de: zu vervollständigende Orte
 en: places to complete
 fr: lieux à compléter
 
+    places: no index
+de: Diese Datenbank hat keinen Index ihrer Wörterbücher, den die Liste der Orte benötigt.
+en: This base has no index of its dictionaries, which the list of the places needs.
+es: Esta base no tiene índice de sus diccionarios, que la lista de los lugares necesita.
+fr: Cette base n’a pas d’index de ses dictionnaires, dont la liste des lieux a besoin.
+it: Questa base non ha un indice dei suoi dizionari, necessario all’elenco dei luoghi.
+nl: Deze database heeft geen index van haar woordenboeken, die de lijst van de plaatsen nodig heeft.
+pt: Esta base não tem índice dos seus dicionários, de que a lista dos lugares precisa.
+sv: Denna databas saknar index över sina ordlistor, som listan över orterna behöver.
+
+    places: no index, reindex %s
+de: Um ihn hinzuzufügen: %s (eine Datenbank in einem alten Format muss neu erstellt werden: gwu, dann gwc).
+en: To add it: %s (a base of an old format must be rebuilt: gwu then gwc).
+es: Para añadirlo: %s (una base de un formato antiguo debe reconstruirse: gwu y luego gwc).
+fr: Pour l’ajouter : %s (une base d’un ancien format doit être reconstruite : gwu puis gwc).
+it: Per aggiungerlo: %s (una base in un formato vecchio deve essere ricostruita: gwu poi gwc).
+nl: Om hem toe te voegen: %s (een database in een oud formaat moet opnieuw worden opgebouwd: gwu en daarna gwc).
+pt: Para o adicionar: %s (uma base num formato antigo deve ser reconstruída: gwu e depois gwc).
+sv: För att lägga till det: %s (en databas i ett gammalt format måste byggas om: gwu och sedan gwc).
+
     plugins
 co: moduli d’estensione
 de: Plugins
@@ -22383,6 +22421,16 @@ pt: ramos patronímicos
 ru: ветвь фамилии
 sv: efternamnsgrenar
 tr: isme göre satırlar
+
+    surnames in the places
+de: Familiennamen in den Orten
+en: surnames in the places
+es: apellidos en los lugares
+fr: patronymes dans les lieux
+it: cognomi nei luoghi
+nl: achternamen in de plaatsen
+pt: apelidos nos lugares
+sv: efternamn på orterna
 
     table
 co: tavula

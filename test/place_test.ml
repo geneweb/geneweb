@@ -57,15 +57,17 @@ let compare_places () =
   ()
 
 let normalize_place () =
-  (* Canonical leaf-first form; must byte-match m=L p0/p%d and *_place_norm. *)
+  (* last term first, as m=PS labels a place: the m=L markers compare them *)
   (check string) "berlin false" "Berlin, Allemagne"
     (Place.normalize_place false "Berlin, Allemagne");
   (check string) "berlin true" "Allemagne, Berlin"
     (Place.normalize_place true "Berlin, Allemagne");
   (check string) "paren false" "Paris, 75"
     (Place.normalize_place false "Paris (75)");
-  (check string) "paren true" "75, Paris"
+  (check string) "paren true" "Paris (75)"
     (Place.normalize_place true "Paris (75)");
+  (check string) "inner paren false" "Granville, Manche, France"
+    (Place.normalize_place false "Granville (Manche), France");
   (check string) "suburb false" "Paris 16e"
     (Place.normalize_place false "[Hameau Boileau] - Paris 16e");
   (check string) "suburb true" "Paris 16e"

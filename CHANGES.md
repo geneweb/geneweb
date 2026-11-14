@@ -127,6 +127,51 @@
   display falls back to the short one. The lists of first names and
   surnames (`m=P`, `m=N`) count the bearers of a name without listing
   them, when no access restriction applies.
+- The places and surnames (`m=PS`) are rewritten on the index of the
+  book of places: they are shown by levels (country, region, town...),
+  a level being given by `lv` (its terms, country first), with a
+  breadcrumb. Each level shows its places under it and their mentions
+  in the index (persons and families using them, whatever their
+  events), counted without reading anyone; a page of `places_page_size`
+  rows (100 by default, changed on the page; for wizards, all of them:
+  `n=all`). The search (`k`) looks in the terms of every place and shows
+  each place found down to the term found. The detailed display
+  (`display=long`) lists the places of a level with their surnames,
+  reading the persons of the places of its page only.
+- In `m=PS`, a place of up to 2000 mentions shows its surnames and its
+  persons, "(surnames/persons)" (at most 10000 mentions read on a
+  page): the surnames lead to their list for the place, each with the
+  list of its persons, the persons to `m=L`. A place unfolds the places
+  under it and its suburbs in place, indented; its arrow opens its
+  level. A place of 2 persons or more (less than `max_rlm_nbr`) links to
+  the graph of their relationships (`m=RLM`), as their list does.
+- The search of a place in `m=PS` can match the beginning of a term
+  ("starting with", `start=on`), and the form shows the maximum number
+  of persons of the graph (`rlm`, at most 100; `max_rlm_nbr` of the base
+  by default, left out of the URL), which the user can change. The page
+  is titled "surnames in the places", and the place searched (`k`) ends
+  its links.
+- The header of `m=PS` is a toolbar: the search field with its button,
+  "all the places", the sorts and the display as buttons (the active
+  one filled); below, the matching options as toggle buttons and the
+  maximum of the graph.
+- `m=PS` opens empty, without reading the base: the places are listed
+  once a place (`k`), a level (`lv`) or all of them (`go=on`) is asked.
+- The events (birth, baptism, marriage, death, burial) are no longer
+  chosen in `m=PS` but in the list of the persons of a level
+  (`m=L&data=place&lv=...`), where each one toggles its filter.
+  `short_place_threshold`, the depth of the short display (`keep`) and
+  `max_rlm_nbr` in `m=PS` are removed.
+- The places are split into terms as in the book of places, a term
+  "aaaa (bbbb)" counting as two wherever it stands; the markers of the
+  events in `m=L` compare the places the same way.
+- The places of the statistics page open the list of their persons
+  (`m=L`), suburb included.
+- On a base without index (of an earlier format, or whose `base.inx` is
+  missing), `m=PS` tells wizards to add it.
+- For wizards, each level of `m=PS` links to the book of places, at the
+  entries starting with it, and each suburb (in italics, without its
+  brackets) to its entry.
 - The configuration page (`m=H&v=conf`) no longer displays the OIDC client
   secret: `oidc_client_secret` is masked for every visitor (wizard
   included) and `oidc_client_secret_file` for non-wizards.

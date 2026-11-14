@@ -54,25 +54,25 @@ let compare_places s1 s2 =
   | 0 -> Gutil.alphabetic_order ss1 ss2
   | x -> x
 
+(* the links to m=L carry one person per parameter: beyond, the URL is too
+   long for browsers and servers *)
+let max_rlm_nbr_max = 100
+let bound n = max 1 (min max_rlm_nbr_max n)
+let get_int v = Option.bind v int_of_string_opt
+
+let max_rlm_nbr_of_base conf =
+  bound
+    (Option.value ~default:max_rlm_nbr_default
+       (get_int (List.assoc_opt "max_rlm_nbr" conf.base_env)))
+
+(* [rlm], the short name m=PS gives it, or [max_rlm_nbr] *)
 let max_rlm_nbr conf =
-  match p_getenv conf.env "max_rlm_nbr" with
-  | Some n -> (
-      match int_of_string_opt n with
-      | Some n -> n
-      | None -> (
-          match List.assoc_opt "max_rlm_nbr" conf.base_env with
-          | Some n -> (
-              match int_of_string_opt n with
-              | Some n -> n
-              | None -> max_rlm_nbr_default)
-          | None -> max_rlm_nbr_default))
+  match get_int (p_getenv conf.env "rlm") with
+  | Some n -> bound n
   | None -> (
-      match List.assoc_opt "max_rlm_nbr" conf.base_env with
-      | Some n -> (
-          match int_of_string_opt n with
-          | Some n -> n
-          | None -> max_rlm_nbr_default)
-      | None -> max_rlm_nbr_default)
+      match get_int (p_getenv conf.env "max_rlm_nbr") with
+      | Some n -> bound n
+      | None -> max_rlm_nbr_of_base conf)
 
 (* [String.length s > 0] is always true because we already tested [is_empty_string].
    If it is not true, then the base should be cleaned. *)
@@ -189,89 +189,32 @@ let places_to_string inverse pl =
   in
   loop "" true pl
 
-(* Canonical place string for the m=L marker comparison. Runs the raw place
-   through the exact same pipeline as the place key — [fold_place_long] (drops
-   the suburb, splits on commas / a trailing "(xxx)", honours [places_inverted])
-   then renders it child-first — so the value the markers test is byte-identical
-   to the key in every case. Examples:
-     "[Hameau Boileau] - Paris 16e" -> "Paris 16e"
-     "Paris (75)"                   -> "Paris, 75" *)
+let split_terms s =
+  List.filter_map
+    (fun t ->
+      let t = String.trim t in
+      if t = "" then None else Some t)
+    (String.split_on_char ',' s)
+
+(* the order of the keys of the book of places: from the last term, or as
+   written when the places are recorded country first *)
+let terms inverted s =
+  if inverted then split_terms (Geneweb_db.Dict.without_suburb s)
+  else Geneweb_db.Dict.last_terms s
+
 let normalize_place inverted s =
-  if s = "" then ""
-  else places_to_string false (fst (fold_place_long inverted s))
+  String.concat ", " (List.rev (terms inverted s))
 
 let places_inverted conf =
   List.assoc_opt "places_inverted" conf.base_env = Some "yes"
 
-let get_all conf base ~add_birth ~add_baptism ~add_death ~add_burial
-    ~add_marriage (dummy_key : 'a) (dummy_value : 'c)
-    (fold_place : string -> 'a) (filter : 'a -> bool)
-    (mk_value : 'b option -> Driver.person -> 'b) (fn : 'b -> 'c) :
-    ('a * 'c) array =
-  let ht : ('a, 'b) Hashtbl.t = Hashtbl.create 2048 in
-  let keys : (Driver.istr, 'a option) Hashtbl.t = Hashtbl.create 2048 in
-  let key_of istr =
-    match Hashtbl.find_opt keys istr with
-    | Some key -> key
-    | None ->
-        let key = fold_place (Driver.sou base istr) in
-        let key = if filter key then Some key else None in
-        Hashtbl.add keys istr key;
-        key
-  in
-  let iter_persons, iter_families =
-    Driver.dict_select base Geneweb_db.Dict.Place (fun istr ->
-        Option.is_some (key_of istr))
-  in
-  let ht_add istr p =
-    match key_of istr with
-    | None -> ()
-    | Some key -> (
-        match Hashtbl.find_opt ht key with
-        | Some _ as prev -> Hashtbl.replace ht key (mk_value prev p)
-        | None -> Hashtbl.add ht key (mk_value None p))
-  in
-  (if add_birth || add_death || add_baptism || add_burial then
-     let aux b fn p =
-       if b then
-         let x = fn p in
-         if not (Driver.Istr.is_empty x) then ht_add x p
-     in
-     iter_persons (fun i ->
-         let p = pget conf base i in
-         if authorized_age conf base p then (
-           aux add_birth Driver.get_birth_place p;
-           aux add_baptism Driver.get_baptism_place p;
-           aux add_death Driver.get_death_place p;
-           aux add_burial Driver.get_burial_place p)));
-  if add_marriage then
-    iter_families (fun i ->
-        let fam = Driver.foi base i in
-        let pl_ma = Driver.get_marriage_place fam in
-        if not (Driver.Istr.is_empty pl_ma) then
-          let fath = pget conf base (Driver.get_father fam) in
-          let moth = pget conf base (Driver.get_mother fam) in
-          if authorized_age conf base fath && authorized_age conf base moth then (
-            ht_add pl_ma fath;
-            ht_add pl_ma moth));
-  let len = Hashtbl.length ht in
-  let array = Array.make len (dummy_key, dummy_value) in
-  let i = ref 0 in
-  Hashtbl.iter
-    (fun k v ->
-      Array.unsafe_set array !i (k, fn v);
-      incr i)
-    ht;
-  array
-
-let find_in conf x ini =
-  (* look at possibility to have ini=aaa, bbb or aaa (bbb) *)
+(* The parts of a query [ini] (split on commas, or "aaaa (bbbb)") and the
+   test of a part against a term, honouring [word] and [case]. *)
+let query conf ini =
   let word = p_getenv conf.env "word" = Some "on" in
   (* full words *)
   let case = p_getenv conf.env "case" = Some "on" in
   (* case sensitive *)
-  let any = p_getenv conf.env "any" = Some "on" in
-  (* anywhere in place list *)
   let low s = if not case then Name.lower s else s in
   let inil = String.split_on_char ',' ini in
   let inil =
@@ -286,19 +229,33 @@ let find_in conf x ini =
       | None -> [ ini ]
     else inil
   in
-  List.fold_left
-    (fun acc ini ->
-      let ini = low ini in
-      acc
-      &&
-      if any || List.length inil > 1 then
-        List.fold_left
-          (fun r p ->
-            r || if word then low p = ini else Mutil.contains (low p) ini)
-          false x
-      else
-        match x with
-        | [] -> false
-        | x :: _ when word -> low x = ini
-        | x :: _ -> Mutil.contains (low x) ini)
-    true inil
+  (* [start]: the term starts with the part *)
+  let start = p_getenv conf.env "start" = Some "on" in
+  let matches p ini =
+    let ini = low (String.trim ini) in
+    if word then low p = ini
+    else if start then String.starts_with ~prefix:ini (low p)
+    else Mutil.contains (low p) ini
+  in
+  (inil, matches)
+
+let find_in conf x ini =
+  let any = p_getenv conf.env "any" = Some "on" in
+  (* anywhere in place list *)
+  let inil, matches = query conf ini in
+  List.for_all
+    (fun ini ->
+      if any || List.length inil > 1 then List.exists (fun p -> matches p ini) x
+      else match x with [] -> false | x :: _ -> matches x ini)
+    inil
+
+let match_depth conf x ini =
+  let any = p_getenv conf.env "any" = Some "on" in
+  let inil, matches = query conf ini in
+  if any || List.length inil > 1 then
+    List.fold_left
+      (fun (i, d) p ->
+        (i + 1, if List.exists (matches p) inil then i + 1 else d))
+      (0, 0) x
+    |> snd
+  else match x with x :: _ when List.exists (matches x) inil -> 1 | _ -> 0

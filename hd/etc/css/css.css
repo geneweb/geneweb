@@ -2902,6 +2902,12 @@ body.upd-edit [data-updfield] a {
 
 /* m=L place-event markers: fixed-width cell so any glyph stays column-aligned */
 .evm { display: inline-block; width: 1.2em; text-align: center; }
+/* m=PS: a place without places under it, aligned with those after an arrow */
+.ps-leaf { margin-left: 1.25em; }
+.ps-toggle { text-decoration: none; }
+.ps-toggle > :first-child { transition: transform .15s; }
+.ps-toggle[aria-expanded="true"] > :first-child { transform: rotate(90deg); }
+.ps-sn .ps-surnames { margin-bottom: .25rem; }
 
 /* book of places in the order from the last term: a heading before each
    last term (country, region...) */
@@ -2981,3 +2987,8 @@ body.upd-edit [data-updfield] a {
   overflow-wrap: anywhere;
 }
 .carrousel-doc i { font-size: 3rem; }
+/* m=PS: the actions of a place, pale until its row is pointed or focused */
+.ps-act { opacity: .45; }
+li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
+.ps-head { background: var(--bs-tertiary-bg); }
+.ps-head .ps-search { max-width: 32rem; flex: 1 1 18rem; }

@@ -9,13 +9,10 @@
     ]}
 
     where the bracketed suburb and the parenthesised subdivision are optional.
-    This module splits such strings into their components, normalises them, and
-    reads the base to build the raw-place -> persons/surnames array consumed by
-    {!PlaceDisplay}. All rendering lives in {!PlaceDisplay}; this module is pure
-    apart from {!get_all}, which reads the base. *)
+    This module splits such strings into their components and normalises them;
+    it does not read the base. *)
 
 open Config
-open Geneweb_db.Driver
 
 val split_suburb : string -> string * string
 (** [split_suburb "[foo-bar] - boobar (baz)"] is [("foo-bar", "boobar (baz)")].
@@ -66,56 +63,47 @@ val places_to_string : bool -> string list -> string
     comma-separated string. When [inverse] is [true] the list is reversed before
     rendering. *)
 
+val split_terms : string -> string list
+(** [split_terms s] The comma-separated terms of [s], trimmed, the empty ones
+    dropped. *)
+
+val terms : bool -> string -> string list
+(** [terms inverted s] The terms of the place [s], country first, as the keys of
+    the book of places ({!Geneweb_db.Dict.last_terms}); with [inverted] (a base
+    recording its places country first), its terms as written. The suburb is
+    dropped. *)
+
 val normalize_place : bool -> string -> string
-(** [normalize_place inverted s] runs the raw place [s] through the exact same
-    pipeline as the m=PPS place key ({!fold_place_long} then rendered
-    child-first), so the result is byte-comparable with the key emitted in the
-    m=L marker URLs. Example: ["Paris (75)"] -> ["Paris, 75"]. *)
+(** [normalize_place inverted s] The place [s] as m=PS labels it, its last term
+    first: {!terms} in the reverse order. The m=L markers compare it with the
+    place chosen. Examples: ["Paris (75)"] -> ["Paris, 75"],
+    ["Granville (Manche), France"] -> ["Granville, Manche, France"]. *)
 
 val places_inverted : config -> bool
 (** [places_inverted conf] is [true] when the base records place components
     parent-first ([places_inverted=yes] in the [.gwf]) — the [inverted] flag
-    threaded through {!fold_place_long} and {!normalize_place}. *)
+    threaded through {!fold_place_long}, {!terms} and {!normalize_place}. *)
 
 val max_rlm_nbr : config -> int
 (** Maximum number of persons for which an m=RLM relationship graph is computed.
-    Read from the ["max_rlm_nbr"] request parameter, then the base [.gwf], then
-    a built-in default. *)
+    Read from the ["rlm"] or ["max_rlm_nbr"] request parameter, else
+    {!max_rlm_nbr_of_base}; bounded by {!max_rlm_nbr_max}. *)
 
-val get_all :
-  config ->
-  base ->
-  add_birth:bool ->
-  add_baptism:bool ->
-  add_death:bool ->
-  add_burial:bool ->
-  add_marriage:bool ->
-  'key ->
-  'value ->
-  (string -> 'key) ->
-  ('key -> bool) ->
-  ('acc option -> person -> 'acc) ->
-  ('acc -> 'value) ->
-  ('key * 'value) array
-(** [get_all conf base ~add_birth .. dummy_key dummy_value fold_place filter
-     mk_value fn] returns an array mapping each selected place key to its
-    accumulated value.
+val max_rlm_nbr_of_base : config -> int
+(** The default of {!max_rlm_nbr}: [max_rlm_nbr] of the [.gwf], else 80. *)
 
-    - [fold_place] turns a raw place string into the key (typically
-      {!fold_place_long}); [filter] keeps only the keys of interest. Each place
-      of the index of the dictionaries is folded once, and only the persons and
-      families using a kept place are read; on a base of an earlier format,
-      without index, all of them are read.
-    - [mk_value] folds each matching person into an accumulator ([None] the
-      first time a key is seen), and [fn] finalises the accumulator into the
-      stored value.
-    - [dummy_key] / [dummy_value] seed the result array before it is filled.
-    - Only persons and families passing {!Util.authorized_age} are counted, and
-      the [add_*] flags select which events contribute. *)
+val max_rlm_nbr_max : int
+(** 100: the links to m=L carry one parameter per person. *)
 
 val find_in : config -> string list -> string -> bool
 (** [find_in conf components ini] tests whether the query [ini] matches the
-    place [components]. Honours the ["word"] (whole word), ["case"] (case
-    sensitive) and ["any"] (match any component) request parameters, and splits
-    [ini] on commas or a parenthesised tail so a multi-part query can match
-    across components. *)
+    place [components]. Honours the ["word"] (whole word), ["start"] (a term
+    starting with the query), ["case"] (case sensitive) and ["any"] (match any
+    component) request parameters, and splits [ini] on commas or a parenthesised
+    tail so a multi-part query can match across components. *)
+
+val match_depth : config -> string list -> string -> int
+(** [match_depth conf components ini] The number of leading [components] down to
+    the deepest one matched by a part of the query [ini], as in {!find_in}; [0]
+    if none matches. m=PS shows a place found by a deeper term
+    ("Châteaumeillant" in "Cher, Châteaumeillant") at that depth. *)
