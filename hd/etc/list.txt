@@ -93,9 +93,14 @@
 %let;death_symbol;%evt_symbol.death;%in;
 %let;burial_symbol;%evt_symbol.burial;%in;
 %define;book_of(xx)[*book of %s:::xx]%end;
+%( a level of m=PS (lv): each event toggles its filter; none chosen, all %)
+%let;any_evt;%if;(e.bi="on" or e.ba="on" or e.ma="on" or e.de="on" or e.bu="on")1%else;0%end;%in;
 %define;evt(p_key,p_lbl,p_sym)
   %if;("p_key"!="bi"), %end;%nn;
-  %if;(e.p_key!="on" and e.key="")<s>p_lbl p_sym</s>%else;<span>p_lbl p_sym</span>%end;%nn;
+  %if;(e.lv!="")
+    <a href="%if;(e.p_key="on")%url_set.p_key;%else;%url_set.p_key.on;%end;">%nn;
+    %if;(any_evt=1 and e.p_key!="on")<s>p_lbl p_sym</s>%else;p_lbl p_sym%end;</a>%nn;
+  %elseif;(e.p_key!="on" and e.key="")<s>p_lbl p_sym</s>%else;<span>p_lbl p_sym</span>%end;%nn;
 %end;
 <div class="mt-3">%if;(e.surn!="")[*surname/surnames]0[:] <span class="text-primary">%e.surn;</span>.%end;
   %if;(e.data="place")
@@ -165,13 +170,19 @@
 <div class="mt-2">
   <div class="mb-2">
     %if;(k!="" and e.data!="fna" and e.data!="sna")
-      %if;wizard;
+      %if;(wizard and e.lv!="")
+        <a href="%prefix;m=MOD_DATA&data=place&o=r&s=%apply;url_encode(e.lv)"
+          title="%apply;book_of(e.data)[:] “%k;”">
+          <i class="fa fa-wand-magic-sparkles fa-fw ms-2" arial-hidden="true"></i>
+        </a>
+      %elseif;wizard;
         <a href="%prefix;m=MOD_DATA&data=%e.data;&key=%e.key&s=%apply;url_encode(k)"
           title="%apply;book_of(e.data)[:] [modify::] “%k;”">
           <i class="fa fa-wand-magic-sparkles fa-fw ms-2" arial-hidden="true"></i>
         </a>
       %end;
-      %if;(e.data="place")<a href="%prefix;m=PS&k=%k;%opt;" title="[place/places]0/[surname/surnames]0">%k;</a>%end;
+      %if;(e.data="place" and e.lv!="")<a href="%prefix;m=PS&lv=%apply;url_encode(e.lv)" title="[place/places]0/[surname/surnames]0">%k;</a>%nn;
+      %elseif;(e.data="place")<a href="%prefix;m=PS&k=%k;%opt;" title="[place/places]0/[surname/surnames]0">%k;</a>%end;
     %sp;(%end;
     %if;(e.nb!="")%e.nb; %if;(e.nb>1)[person/persons]1%else;[person/persons]0%end;, %end;
       %if;(e.datesort=1)[date/dates]1%else;[sort by/branch/alphabetic order]2%end;

@@ -235,15 +235,13 @@
 # by Places/surname.
 #places_inverted=yes
 
-# In the Places/surname page,
-# the surname string may be a link to list all individuals of that surname,
-# not only those in related place.
+# In the detailed display of the Places/surname page, a surname borne by
+# one person only at a place links to that person.
 #place_surname_link_to_ind=yes
 
-# The max number for relation list is the
-# list size limit for "list of individuals by Place"
-# each list accessible from "Places/surname" page.
-# A list is not generated if number of individuals is greater.
+# In the detailed display of the Places/surname page, the number of persons
+# of a surname at a place links to their list when it is smaller (at most
+# 100); also the limit of the relationship graph of that list.
 #max_rlm_nbr=80
 
 # Maximum number of generations when displaying ancestors.
@@ -614,9 +612,10 @@
 # will be:
 #   My name is Bond, James Bond.
 
-# On Places/suname page do not display "Full display" list of places
-# ff more than short_place_threshold places.
-#short_place_threshold=500
+# Number of rows of a page of the places/surnames list (m=PS): the places
+# under a level, or the places of the detailed display. The user can change
+# it on the page. From 1 to 5000.
+#places_page_size=100
 
 # Maximum number to see an identical ancestor in the surname list.
 #max_ancestor_implex=5

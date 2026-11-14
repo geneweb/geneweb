@@ -1,162 +1,166 @@
-<!-- $Id: buttons_places.txt v7.1 12/01/2023 18:54:37 $ -->
+<!-- $Id: buttons_places.txt v7.1 01/12/2026 $ -->
 <!-- Copyright (c) 1998-2007 INRIA -->
-%( Boutons de configurations et d'options %)
+%( m=PS: the search in the places, the sort and the display %)
 
-<form class="mx-1" name="evt_url" method="get" action="%action;">
+<form class="mx-1" name="ps" method="get" action="%action;">
   <input type="hidden" name="m" value="PS">
+  %( the form lists the places even with an empty field %)
+  <input type="hidden" name="go" value="on">
   %if;(e.lang!="" and e.lang!=default_lang)
     <input type="hidden" name="lang" value="%e.lang;">
   %end;
   %if;cgi;
     <input type="hidden" name="b" value="%bname_token;">
   %end;
-  %if;(evar.display="long")
-    <input type="hidden" name="display" id="display" value="long">
+  %if;(evar.lv!="")
+    <input type="hidden" name="lv" value="%evar.lv;">
   %end;
-
-  %( Rangée 1 : champ de recherche %)
-  <div class="mb-2">
-    <label class="visually-hidden" for="k">[*place/places]0 (k)</label>
-    <input type="search" class="form-control form-control-sm w-auto" name="k"
-      id="k" value="%evar.k;"
-      placeholder="%if;(evar.k!="")%evar.k;%else;[*place/places]0%end;">
-  </div>
-
-  %( Rangée 2 : événements + Tous %)
-  <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
-    <span class="fw-semibold">[*event/events]1[:]</span>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="bi" id="bi" value="on"
-        %if;(evar.bi!="" and evar.bi="on") checked%end;>
-      <label class="form-check-label" title="[*birth place]" for="bi">[*birth]</label>
+  %if;(evar.display="long")
+    <input type="hidden" name="display" value="long">
+  %end;
+  %( rlm: sent only when it is not the default %)
+  %let;rlm_default;%if;(bvar.max_rlm_nbr!="")%bvar.max_rlm_nbr;%else;80%end;%in;
+  %( k last in the links %)
+  %let;k_tail;%if;(e.k!="")&k=%apply;url_encode(e.k)%end;%in;
+  <div class="ps-head border rounded-3 p-2 mb-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <label class="visually-hidden" for="k">[*place/places]0 (k)</label>
+      <div class="input-group input-group-sm flex-nowrap ps-search">
+        <span class="input-group-text"><i class="fa fa-location-dot" aria-hidden="true"></i></span>
+        <input type="search" class="form-control" name="k" id="k" value="%evar.k;"
+          placeholder="[*place/places]0">
+        <button type="submit" class="btn btn-primary text-nowrap">
+          <i class="fa fa-magnifying-glass me-1" aria-hidden="true"></i>[*search/case sensitive]0
+        </button>
+      </div>
+      <a class="btn btn-sm btn-outline-secondary text-nowrap"
+        href="%apply;url_set%with;k/lv/from/go%and;///on%end;">
+        <i class="fa fa-earth-europe me-1" aria-hidden="true"></i>[*all the places]</a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        %( sort: frequency, alphabetic; the active one is filled %)
+        <div class="btn-group btn-group-sm" role="group">
+          <a class="btn btn-%if;(e.f_sort!="on")outline-%end;secondary" data-ps-keep
+            href="%apply;url_set%with;f_sort/up/a_sort/from/k%and;on/%if;(e.up!="on")on%end;%end;%k_tail;"
+            title="[*sort by/branch/alphabetic order]0 [frequency]">
+            <i class="fas fa-arrow-down-%if;(e.up!="on")9-1%else;1-9%end;" aria-hidden="true"></i></a>
+          <a class="btn btn-%if;(e.a_sort!="on")outline-%end;secondary" data-ps-keep
+            href="%apply;url_set%with;a_sort/f_sort/up/from/k%and;%if;(e.a_sort!="on")on%end;%end;%k_tail;"
+            title="[*sort by/branch/alphabetic order]0 [sort by/branch/alphabetic order]2">
+            <i class="fas fa-arrow-down-%if;(e.a_sort!="on")a-z%else;z-a%end;" aria-hidden="true"></i></a>
+        </div>
+        %if;(evar.k="")
+          <a class="btn btn-sm btn-%if;(e.display!="long")outline-%end;secondary" data-ps-keep
+            href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%k_tail;">
+            <i class="fa fa-list me-1" aria-hidden="true"></i>[*long display]</a>
+        %end;
+      </div>
     </div>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="ba" id="ba" value="on"
-        %if;(evar.ba!="" and evar.ba="on") checked%end;>
-      <label class="form-check-label" title="[*baptism place]" for="ba">[*baptism]</label>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+      %( the matching options, as toggle buttons %)
+      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="[*matching]">
+        <input type="checkbox" class="btn-check" name="start" id="start" value="on"
+          %if;(evar.start="on") checked%end;>
+        <label class="btn btn-outline-secondary" for="start">[*starting with]</label>
+        <input type="checkbox" class="btn-check" name="word" id="word" value="on"
+          %if;(evar.word="on") checked%end;>
+        <label class="btn btn-outline-secondary" title="[*word match title]" for="word">[*word match]</label>
+        <input type="checkbox" class="btn-check" name="case" id="case" value="on"
+          %if;(evar.case="on") checked%end;>
+        <label class="btn btn-outline-secondary" title="[*case sensitive title]" for="case">[*case]</label>
+        <input type="checkbox" class="btn-check" name="any" id="any" value="on"
+          %if;(evar.any="on") checked%end;>
+        <label class="btn btn-outline-secondary" title="[*any place title]" for="any">[*any place]</label>
+      </div>
+      <div class="input-group input-group-sm w-auto" title="[*max nbr title]">
+        <label class="input-group-text" for="rlm">
+          <i class="fa fa-bezier-curve me-1" aria-hidden="true"></i>[*max nbr]</label>
+        <input type="number" class="form-control ps-rlm" style="flex:0 0 4.5rem;width:4.5rem" name="rlm" id="rlm"
+          min="1" max="100" data-default="%rlm_default;"
+          value="%if;(evar.rlm!="")%evar.rlm;%elseif;(evar.max_rlm_nbr!="")%evar.max_rlm_nbr;%else;%rlm_default;%end;">
+      </div>
     </div>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="ma" id="ma" value="on"
-        %if;(evar.ma!="" and evar.ma="on") checked%end;>
-      <label class="form-check-label" title="[*marriage place]" for="ma">[*marriage/marriages]0</label>
-    </div>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="de" id="de" value="on"
-        %if;(evar.de!="" and evar.de="on") checked%end;>
-      <label class="form-check-label" title="[*death place]" for="de">[*death]</label>
-    </div>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="bu" id="bu" value="on"
-        %if;(evar.bu!="" and evar.bu="on") checked%end;>
-      <label class="form-check-label" title="[*burial place]" for="bu">[*burial]</label>
-    </div>
-    <div class="form-check m-0 ms-2">
-      <input type="checkbox" class="form-check-input" name="all" id="all" value="on"
-        %if;((evar.bi!="" and evar.bi="on") and
-             (evar.ba!="" and evar.ba="on") and
-             (evar.ma!="" and evar.ma="on") and
-             (evar.de!="" and evar.de="on") and
-             (evar.bu!="" and evar.bu="on")) checked%end;>
-      <label class="form-check-label" title="[*all]" for="all">[*all]</label>
-    </div>
-  </div>
-
-  %( Rangée 3 : correspondance + max + submit %)
-  <div class="d-flex flex-wrap align-items-center gap-3">
-    <span class="fw-semibold">[*matching][:]</span>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="word" id="word" value="on"
-        %if;(evar.word!="" and evar.word="on") checked%end;>
-      <label class="form-check-label" title="[*word match title]" for="word">[*word match]</label>
-    </div>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="case" id="case" value="on"
-        %if;(evar.case!="" and evar.case="on") checked%end;>
-      <label class="form-check-label" title="[*case sensitive title]" for="case">[*case]</label>
-    </div>
-    <div class="form-check m-0">
-      <input type="checkbox" class="form-check-input" name="any" id="any" value="on"
-        %if;(evar.any!="" and evar.any="on") checked%end;>
-      <label class="form-check-label" title="[*any place title]" for="any">[*any place]</label>
-    </div>
-    <div class="d-flex align-items-center gap-1">
-      <input type="number" class="form-control form-control-sm" style="width:5rem"
-        name="max_rlm_nbr" id="max_rlm_nbr" min="1"
-        value="%if;(evar.max_rlm_nbr!="")%evar.max_rlm_nbr;%elseif;(bvar.max_rlm_nbr!="")%bvar.max_rlm_nbr;%else;80%end;">
-      <label for="max_rlm_nbr" title="[*max nbr title]">[*max nbr]</label>
-    </div>
-    <button type="submit" class="btn btn-primary btn-sm">
-      <i class="fa fa-magnifying-glass me-2" aria-hidden="true"></i>[*search/case sensitive]0
-    </button>
   </div>
 </form>
-<div class="d-flex mt-2">
-  <a href="%url_set.k;" title="[*all the places]">[*all the places]</a>
-  <div class="ms-4">
-    <a role="button" class="ms-auto"
-      href="%apply;url_set%with;f_sort/up/a_sort%and;on/%if;(e.up!="on")on%end;%end;"
-      %sp;title="[*sort by/branch/alphabetic order]0 [frequency]">
-      <i class="fas fa-arrow-down-%if;(e.up!="on")9-1%else;1-9%end; fa-lg"></i>%nn;
-    </a>%nn;
-    <a role="button" class="ms-auto"
-      href="%apply;url_set%with;a_sort/f_sort/up%and;%if;(e.a_sort!="on")on%end;%end;"
-      %sp;title="[*sort by/branch/alphabetic order]0 [sort by/branch/alphabetic order]2">
-      <i class="fas fa-arrow-down-%if;(e.a_sort!="on")a-z%else;z-a%end; fa-lg"></i>%nn;
-    </a>%nn;
-  %let;ekeep;%if;(e.keep="")1%else;%e.keep;%end;%in;
-  %if;(e.display!="long")
-    <span class="mx-2" title="[*place filter]">[*filter][:]</span>
-    <a role="button" class="btn-link ms-auto
-      %if;(ekeep="" or ekeep<2) disabled text-body-secondary" aria-disabled="true" tabindex="-1%end;"
-      href="%apply;url_set%with;keep%and;%if;(ekeep!="")%expr(ekeep-1)%else;1%end;%end;"
-      title="[*place filter]">
-      <i class="fas fa-minus fa-lg"></i>
-    </a>
-    <span title="[*place filter]">%if;(e.keep="")1%else;%e.keep;%end;</span>
-    <a role="button" class="ms-auto"
-      href="%apply;url_set%with;keep%and;%if;(ekeep!="")%expr(ekeep+1)%else;1%end;%end;"
-      title="[*place filter]">
-      <i class="fas fa-plus fa-lg"></i>
-    </a>
-  %end;
-  </div>
-</div>
 <script>
-// Synchronise l'attribut `value` et la propriété `checked` d'une case
-function toggle(btnId, state) {
-  const el = document.getElementById(btnId);
-  if (!el) return;
-  el.checked = state;
-  el.value = state ? "on" : "";
-}
-
-// Ids des 5 cases d'événements (ordre préservé)
-const eventIds = ["bi", "ba", "ma", "de", "bu"];
-
-// Met à jour la case "all" selon l'état des 5 cases d'événements.
-// CORRECTIF : l'original testait `bp` deux fois et ignorait `bu`
-// (bug silencieux hérité — la case "all" ne se décochait jamais
-// quand seule "bu" était décochée). Validé pour correction.
-function test_all() {
-  const allChecked = eventIds.every(id => document.getElementById(id).checked);
-  document.getElementById("all").checked = allChecked;
-}
-
-// Câblage des événements (séparation contenu/comportement)
-document.addEventListener("DOMContentLoaded", () => {
-  // Chaque case d'événement met à jour la case "all"
-  eventIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("change", test_all);
-  });
-
-  // La case "all" bascule toutes les cases d'événements
-  const allEl = document.getElementById("all");
-  if (allEl) {
-    allEl.addEventListener("change", () => {
-      const state = allEl.checked;
-      eventIds.forEach(id => toggle(id, state));
-    });
-  }
+%( the form: rlm left out at its default, k last in the URL %)
+document.forms.ps.addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var q = new URLSearchParams(new FormData(this)), k = q.get("k");
+  var r = this.elements.rlm;
+  if (r.value === r.dataset.default) q.delete("rlm");
+  q.delete("k");
+  if (k !== null) q.append("k", k);
+  location.href = this.action + "?" + q.toString();
 });
+%( m=PS: a place unfolds the places under it in place, without leaving
+   the page; unfolded again, they hide %)
+(function () {
+  %( a toggle: its surnames or its places, both fetched once %)
+  function toggle(a) {
+    var sn = a.classList.contains("ps-sn-toggle");
+    var row = a.closest("li");
+    var block = row.querySelector(sn ? ":scope > .ps-sn" : ":scope > ul");
+    if (block) {
+      block.hidden = !block.hidden;
+      a.setAttribute("aria-expanded", block.hidden ? "false" : "true");
+      return Promise.resolve();
+    }
+    return fetch(a.href + "&frag=on")
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        %( the surnames of a place, under its row, before the places under it %)
+        var sub = sn && row.querySelector(":scope > ul");
+        if (sub) sub.insertAdjacentHTML("beforebegin", html);
+        else row.insertAdjacentHTML("beforeend", html);
+        a.setAttribute("aria-expanded", "true");
+      });
+  }
+  %( a toggle is known by its link, whatever the sort %)
+  function key(a) {
+    var q = new URL(a.href, location.href).searchParams;
+    ["f_sort", "up", "a_sort", "display", "from", "n"].forEach(function (p) {
+      q.delete(p);
+    });
+    q.sort();
+    return a.className + "?" + q.toString();
+  }
+  function toggles() {
+    return Array.prototype.filter.call(
+      document.querySelectorAll("a.ps-toggle, a.ps-sn-toggle"),
+      function (a) { return !a.closest(".breadcrumb"); });
+  }
+  document.addEventListener("click", function (ev) {
+    %( a sort or the display keeps the places unfolded %)
+    var keep = ev.target.closest("a[data-ps-keep]");
+    if (keep) {
+      var open = toggles().filter(function (a) {
+        return a.getAttribute("aria-expanded") === "true"
+          && !a.closest("[hidden]");
+      }).map(key);
+      try { sessionStorage.setItem("ps-open", JSON.stringify(open)); }
+      catch (e) {}
+      return;
+    }
+    var a = ev.target.closest("a.ps-toggle, a.ps-sn-toggle");
+    if (!a || a.closest(".breadcrumb")) return;
+    ev.preventDefault();
+    toggle(a);
+  });
+  var open = null;
+  try {
+    open = JSON.parse(sessionStorage.getItem("ps-open"));
+    sessionStorage.removeItem("ps-open");
+  } catch (e) {}
+  if (!Array.isArray(open)) return;
+  %( once the list is there (this script comes before it), one after the
+     other: a place is shown once its parent is unfolded %)
+  document.addEventListener("DOMContentLoaded", function () {
+    open.reduce(function (p, k) {
+      return p.then(function () {
+        var a = toggles().find(function (a) { return key(a) === k; });
+        if (a && a.getAttribute("aria-expanded") !== "true") return toggle(a);
+      });
+    }, Promise.resolve());
+  });
+})();
 </script>

@@ -40,6 +40,35 @@ let print_list conn conf base =
   match
     (p_getenv conf.env "data", p_getenv conf.env "key", p_getenv conf.env "i0")
   with
+  | Some "place", None, None when p_getenv conf.env "lv" <> None -> (
+      (* a level of m=PS; too large, its page in m=PS instead *)
+      match PlaceDisplay.level_persons conf base with
+      | Some (_, [ p ]) ->
+          (* one person: her page *)
+          Connection.http_redirect_temporarily conn
+            ((commd conf :> string) ^ (acces conf base p :> string))
+      | Some (label, pl) ->
+          let ipers =
+            List.mapi
+              (fun i p ->
+                ( Printf.sprintf "i%d" i,
+                  Adef.encoded (Driver.Iper.to_string (Driver.get_iper p)) ))
+              pl
+          in
+          print
+            {
+              conf with
+              env =
+                ("nb", Adef.encoded (string_of_int (List.length pl)))
+                :: ("k", Mutil.encode label)
+                :: List.rev_append ipers conf.env;
+            }
+      | None ->
+          Connection.http_redirect_temporarily conn
+            (Printf.sprintf "%sm=PS&lv=%s"
+               (commd conf :> string)
+               (Mutil.encode (Option.value ~default:"" (p_getenv conf.env "lv"))
+                 :> string)))
   | Some data, Some _, None -> (
       match get_person_from_data conf base with
       | [ (_, [ p ]) ] ->

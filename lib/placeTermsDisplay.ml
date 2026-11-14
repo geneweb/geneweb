@@ -232,136 +232,7 @@ let print_term conf entries t =
 
 (* ---- clusters of spellings ---- *)
 
-(* ---- long lists: a slice of [n] rows from [from], filtered by [bw] ---- *)
-
-let page_sizes = [ 25; 50; 100; 200; 500; 1000 ]
-
-(* the number of rows of a slice: [n] chosen on the page, else
-   [terms_page_size] of the .gwf, else 100 *)
-let page_size conf =
-  let ok n = n >= 1 && n <= 5000 in
-  match p_getint conf.env "n" with
-  | Some n when ok n -> n
-  | Some _ | None -> (
-      match
-        Option.bind
-          (List.assoc_opt "terms_page_size" conf.base_env)
-          int_of_string_opt
-      with
-      | Some n when ok n -> n
-      | Some _ | None -> 100)
-
-let slice conf total =
-  let from =
-    match p_getint conf.env "from" with
-    | Some f when f >= 1 && f <= total -> f
-    | Some _ | None -> 1
-  in
-  (from, min total (from + page_size conf - 1))
-
-let take (from, upto) l = List.filteri (fun i _ -> i >= from - 1 && i < upto) l
-
-(* [bw]: the rows whose first spelling begins with it, case and accents
-   ignored, its spaces kept ("33 " is not "33,"); not [b], the name of the
-   base in some URLs *)
-let begins_with conf =
-  match p_getenv_notrim conf.env "bw" with
-  | Some b when b <> "" -> Some b
-  | Some _ | None -> None
-
-(* [s] lowercased and unaccented, its spaces and punctuation kept (unlike
-   [Name.lower]): "33 " and "33," are different beginnings *)
-let fold_case s =
-  let n = String.length s in
-  let b = Buffer.create n in
-  let rec loop i =
-    if i < n then (
-      if Char.code s.[i] < 0x80 then (
-        Buffer.add_char b (Char.lowercase_ascii s.[i]);
-        loop (i + 1))
-      else
-        let t, j = Name.unaccent_utf_8 true s i in
-        Buffer.add_string b t;
-        loop j)
-  in
-  loop 0;
-  Buffer.contents b
-
-let begins_ok conf =
-  match begins_with conf with
-  | None -> fun _ -> true
-  | Some b ->
-      let b = fold_case b in
-      fun s -> String.starts_with ~prefix:b (fold_case s)
-
-(* The bar of a long list: the field [bw], the size of the slices, the
-   previous and next slices. [href] is the page without [bw], [n] and
-   [from]; [hidden] emits its fields. Changing [bw] or [n] goes back to the
-   first row. [counts] is the number of rows and the slice shown; without it
-   (nothing computed yet), a button shows all the rows ([all=on]). *)
-let print_list_bar conf ~href ~hidden counts =
-  let n = page_size conf in
-  let bw = begins_with conf in
-  let url ?(bw = bw) from =
-    Printf.sprintf "%s%s&n=%d&from=%d" href
-      (match bw with Some b -> "&bw=" ^ enc b | None -> "")
-      n from
-  in
-  let button label href =
-    Printf.sprintf
-      "<a class=\"btn btn-sm btn-outline-primary\" href=\"%s\">%s</a>" href
-      label
-  in
-  Output.printf conf
-    "<form method=\"get\" action=\"%s\" class=\"d-flex flex-wrap \
-     align-items-center gap-2 my-2\">\n"
-    conf.command;
-  Util.hidden_env conf;
-  hidden ();
-  Output.printf conf
-    "<label for=\"bw\" class=\"text-nowrap\">%s</label>\n\
-     <input type=\"text\" class=\"form-control form-control-sm w-auto\" \
-     id=\"bw\" name=\"bw\" value=\"%s\" size=\"20\">\n\
-     <button type=\"submit\" class=\"btn btn-sm btn-outline-secondary\"><i \
-     class=\"fa fa-magnifying-glass\"></i></button>\n"
-    (esc (Utf8.capitalize_fst (transl conf "starting with")))
-    (esc (Option.value ~default:"" bw));
-  if bw <> None then
-    Output.print_sstring conf
-      (button "<i class=\"fa fa-xmark\"></i>" (url ~bw:None 1));
-  match counts with
-  | None ->
-      Output.print_sstring conf
-        (button
-           (esc (Utf8.capitalize_fst (transl conf "all")))
-           (Printf.sprintf "%s&all=on&n=%d" href n));
-      Output.print_sstring conf "</form>\n"
-  | Some (total, (from, upto)) ->
-      Output.printf conf
-        "<select class=\"form-select form-select-sm w-auto ms-3 auto-submit\" \
-         name=\"n\" aria-label=\"%s\" title=\"%s\">\n"
-        (esc (Utf8.capitalize_fst (transl conf "rows per page")))
-        (esc (Utf8.capitalize_fst (transl conf "rows per page")));
-      List.iter
-        (fun k ->
-          Output.printf conf "<option value=\"%d\"%s>%d</option>\n" k
-            (if k = n then " selected" else "")
-            k)
-        (List.sort_uniq compare (n :: page_sizes));
-      Output.print_sstring conf "</select>\n";
-      if from > 1 then
-        Output.print_sstring conf
-          (button
-             (esc (Utf8.capitalize_fst (transl conf "previous")))
-             (url (max 1 (from - n))));
-      Output.printf conf "<span class=\"text-nowrap\">%s</span>\n"
-        (if total = 0 then "0" else Printf.sprintf "%d–%d / %d" from upto total);
-      if upto < total then
-        Output.print_sstring conf
-          (button
-             (esc (Utf8.capitalize_fst (transl conf "next")))
-             (url (upto + 1)));
-      Output.print_sstring conf "</form>\n"
+let gwf_key = "terms_page_size"
 
 (* The clusters are many on a large base (Roglo), and long to compute: the
    page opens empty, the clusters are computed once a beginning ([bw]) is
@@ -375,19 +246,19 @@ let print_clusters conf base =
     Util.hidden_input conf "m" (Adef.encoded "PLACE_TERMS");
     if show_all then Util.hidden_input conf "all" (Adef.encoded "on")
   in
-  if begins_with conf = None && not show_all then
-    print_list_bar conf ~href ~hidden None
+  if ListBar.begins_with conf = None && not show_all then
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden None
   else
-    let ok = begins_ok conf in
+    let ok = ListBar.begins_ok conf in
     let all =
       PlaceTerms.summary_clusters conf base
       |> List.filter (fun (_, (l : PlaceTerms.entry list)) ->
           match l with e :: _ -> ok e.term | [] -> false)
     in
     let total = List.length all in
-    let sl = slice conf total in
-    print_list_bar conf ~href ~hidden (Some (total, sl));
-    let clusters = take sl all in
+    let sl = ListBar.slice ~gwf_key conf total in
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden (Some (total, sl));
+    let clusters = ListBar.take sl all in
     if clusters <> [] then (
       Output.printf conf
         "<table class=\"table table-sm table-hover w-auto\">\n\
@@ -778,7 +649,7 @@ let place_html conf (p : PlaceTerms.place) =
     p.uses
 
 let print_groups conf groups =
-  let ok = begins_ok conf in
+  let ok = ListBar.begins_ok conf in
   let all =
     List.filter
       (fun (g : PlaceGroups.group) ->
@@ -786,13 +657,13 @@ let print_groups conf groups =
       groups
   in
   let total = List.length all in
-  let sl = slice conf total in
-  print_list_bar conf ~href:(groups_href conf)
+  let sl = ListBar.slice ~gwf_key conf total in
+  ListBar.print_list_bar ~gwf_key conf ~href:(groups_href conf)
     ~hidden:(fun () ->
       Util.hidden_input conf "m" (Adef.encoded "PLACE_TERMS");
       Util.hidden_input conf "groups" (Adef.encoded "on"))
     (Some (total, sl));
-  let groups = take sl all in
+  let groups = ListBar.take sl all in
   if groups <> [] then (
     Output.printf conf
       "<table class=\"table table-sm table-hover w-auto\">\n\
@@ -1121,10 +992,10 @@ let print_spans_clusters conf pg ~shown ~clusters =
     pg.hidden ();
     if show_all then Util.hidden_input conf "all" (Adef.encoded "on")
   in
-  if begins_with conf = None && not show_all then
-    print_list_bar conf ~href ~hidden None
+  if ListBar.begins_with conf = None && not show_all then
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden None
   else
-    let ok = begins_ok conf in
+    let ok = ListBar.begins_ok conf in
     let all =
       List.filter
         (fun (_, (spellings : SourceTerms.spelling list), _) ->
@@ -1132,9 +1003,9 @@ let print_spans_clusters conf pg ~shown ~clusters =
         (clusters ())
     in
     let total = List.length all in
-    let sl = slice conf total in
-    print_list_bar conf ~href ~hidden (Some (total, sl));
-    let selected = take sl all in
+    let sl = ListBar.slice ~gwf_key conf total in
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden (Some (total, sl));
+    let selected = ListBar.take sl all in
     if selected <> [] then (
       Output.printf conf
         "<table class=\"table table-sm table-hover w-auto\">\n\
