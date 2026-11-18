@@ -12,6 +12,7 @@
     geneweb.test_utils
     geneweb.gwdb_dump_lib
     geneweb.gwdb_fixtures_lib
+    geneweb.gwresync_lib
     )
   (modules
     test
@@ -26,6 +27,7 @@
     notes_test
     gwdb_dump_test
     gwdb_fixtures_test
+    gwresync_test
   )
   (deps assets/royal92.ged assets/abc.ged)
 )
