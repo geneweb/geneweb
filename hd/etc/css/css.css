@@ -2729,6 +2729,12 @@ span.notesourcecolor {
   --bs-table-bg: #e9ecef;
   line-height: 1rem;
 }
+.rm-sum {
+  --bs-table-bg: #f8f9fa;
+  vertical-align: middle !important;
+  text-align: center;
+  font-weight: bold;
+}
 .rm-diag {
   --bs-table-bg: #bcd3eb;
   color: white;
@@ -2737,20 +2743,8 @@ span.notesourcecolor {
   font-weight: bold;
   min-width: 60px;
 }
-.rm-empty {
-  --bs-table-bg: transparent;
-  border: none !important;
-  text-align: center;
-}
-.rm-legend,
 .rm-sample {
-  --bs-table-color: var(--bs-secondary-color);
-  line-height: 1rem;
-  vertical-align: middle;
-}
-.rm-sample {
-  --bs-table-bg: transparent;
-  border: 1px dashed var(--bs-border-color) !important;
+  border: 1px dashed var(--bs-border-color);
   text-align: center;
 }
 .rm-hl0 {

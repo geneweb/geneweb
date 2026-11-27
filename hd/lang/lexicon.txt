@@ -13575,6 +13575,15 @@ sv: startargument för Gwd-servern
 tr: Gwd sunucusunun başlatma argümanları
 zh: Gwd 服务器的启动参数
 
+    legend
+de: Legende
+en: legend
+es: leyenda
+fr: légende
+it: legenda
+nl: legenda
+pt: legenda
+
     less than one month old
 af: minder as ’n maand oud
 bg: на по-малко от месец
