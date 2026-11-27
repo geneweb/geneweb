@@ -11,10 +11,11 @@ let print_matrix_cell conf base tstab persons i j cell_storage n =
   let person_j = persons.(j) in
   let iper_i = Driver.get_iper person_i in
   let iper_j = Driver.get_iper person_j in
-  if i = j then
+  if i = j then (
     Output.printf conf {|<td class="rm-diag" data-id="§%s_§%s">—</td>|}
       (Driver.Iper.to_string iper_i)
-      (Driver.Iper.to_string iper_j)
+      (Driver.Iper.to_string iper_j);
+    Sosa.zero)
   else
     let cell_data_opt =
       if j > i then (
@@ -36,10 +37,13 @@ let print_matrix_cell conf base tstab persons i j cell_storage n =
             <span class="text-body-secondary">—</span>
           </td>|}
           (Driver.Iper.to_string iper_i)
-          (Driver.Iper.to_string iper_j)
+          (Driver.Iper.to_string iper_j);
+        Sosa.zero
     | Some cell_data -> (
         match find_shortest_path cell_data.paths with
-        | None -> Output.print_sstring conf {|<td class="rm-cell">—</td>|}
+        | None ->
+            Output.print_sstring conf {|<td class="rm-cell">—</td>|};
+            Sosa.zero
         | Some shortest ->
             let cell_content =
               let pct = format_percentage_for_cell conf cell_data.coeff in
@@ -62,22 +66,24 @@ let print_matrix_cell conf base tstab persons i j cell_storage n =
               (Driver.Iper.to_string iper_i)
               (Driver.Iper.to_string iper_j)
               (String.map (function '"' -> '\'' | c -> c) tooltip_text)
-              relationship_url cell_content)
+              relationship_url cell_content;
+            cell_data.total)
 
 (* Afficher les en-têtes de colonnes *)
 let print_matrix_headers conf persons =
   let n = Array.length persons in
-  Output.print_sstring conf {|<tr><th class="border-top-0"></th>|};
+  Output.print_sstring conf {|<tr><th class="border-top-0" colspan="2"></th>|};
   for j = 0 to n - 1 do
     let iper_j = Driver.get_iper persons.(j) in
     Output.printf conf
       {|<th class="text-center rm-thead" data-id="§%s_">
-         <span class="badge rounded-pill text-bg-primary">%d</span>
+         <span class="badge rounded-pill text-bg-light border">%d</span>
        </th>|}
       (Driver.Iper.to_string iper_j)
       (j + 1)
   done;
-  Output.print_sstring conf {|</tr>|}
+  Output.printf conf {|<th class="text-center rm-thead" title="%s">Σ</th></tr>|}
+    (Util.transl_nth conf "relationship link/relationship links" 1)
 
 (* Afficher une ligne de la matrice *)
 let print_matrix_row conf base tstab persons i cell_storage n =
@@ -85,22 +91,26 @@ let print_matrix_row conf base tstab persons i cell_storage n =
   let iper_i = Driver.get_iper person in
   Output.print_sstring conf "<tr>";
   Output.printf conf
-    {|<th class="rm-head" data-id="§%s_">
-    <div class="d-flex align-items-center">
-      <span class="badge rounded-pill text-bg-primary mx-2">%d</span>
-      %s%s
-    </div>
-  </th>|}
+    {|<th class="rm-head text-center" data-id="§%s_">
+    <span class="badge rounded-pill text-bg-light border">%d</span>
+  </th>
+  <th class="rm-head" data-id="§%s_">%s%s</th>|}
     (Driver.Iper.to_string iper_i)
     (i + 1)
+    (Driver.Iper.to_string iper_i)
     (Util.referenced_person_text conf base person :> string)
     (Util.mod_ind_link conf base person
        (DateDisplay.short_dates_text conf base person)
       :> string);
+  let sum = ref Sosa.zero in
   for j = 0 to n - 1 do
-    print_matrix_cell conf base tstab persons i j cell_storage n
+    sum :=
+      Sosa.add !sum
+        (print_matrix_cell conf base tstab persons i j cell_storage n)
   done;
-  Output.print_sstring conf "</tr>"
+  Output.printf conf {|<td class="rm-sum" data-id="§%s_">%s</td></tr>|}
+    (Driver.Iper.to_string iper_i)
+    (links_count conf !sum)
 
 (* Point d'entrée principal pour l'affichage de la matrice *)
 let print_matrix_table conf base persons =
@@ -109,30 +119,13 @@ let print_matrix_table conf base persons =
   let cell_storage = RelationMatrix.create_triangular_matrix n in
   Output.print_sstring conf
     {|<div class="d-flex justify-content-center">
-      <table class="table table-sm w-auto" id="rm-table">
+      <table class="table table-sm w-auto mt-2" id="rm-table">
         <tbody>|};
   print_matrix_headers conf persons;
   for i = 0 to n - 1 do
     print_matrix_row conf base tstab persons i cell_storage n
   done;
-  Output.printf conf
-    {|<tr><td class="rm-empty" colspan="%d"></td></tr>
-<tr>
-  <td class="rm-empty rm-legend text-end text-nowrap">
-    <small>%s</small><br><b>%s</b><br><small>%s</small>
-  </td>
-  <td class="rm-sample">
-    <small>3/3</small><br><b>6</b><br><small>%s</small>
-  </td>
-  <td class="rm-empty" colspan="%d"></td>
-</tr>
-</tbody></table></div>|}
-    (n + 1)
-    (Util.transl_nth conf "relationship table" 3)
-    (Util.transl_nth conf "relationship link/relationship links" 1)
-    (Util.transl_nth conf "relationship coefficient/percentage" 1)
-    (format_percentage_for_cell conf 0.09375)
-    (n - 1);
+  Output.print_sstring conf "</tbody></table></div>";
   let json_data =
     RelationMatrix.matrix_to_json conf base persons cell_storage n
   in
@@ -159,13 +152,33 @@ console.log('Matrix data loaded:', Object.keys(window.rmData.cells).length, 'cel
 </script>|}
     json_string
 
+let print_legend conf =
+  Output.printf conf
+    {|<a class="btn btn-sm btn-outline-secondary" id="rm-help" role="button" tabindex="0"
+  aria-label="%s"><i class="fa fa-info fa-fw" aria-hidden="true"></i></a>
+<template>
+  <div class="d-flex align-items-center gap-2">
+    <div class="text-end text-nowrap lh-sm">
+      <small>%s</small><br><b>%s</b><br><small>%s</small>
+    </div>
+    <div class="rm-sample px-2 py-1 lh-sm">
+      <small>3/2</small><br><b>2</b><br><small>%s</small>
+    </div>
+  </div>
+</template>|}
+    (Util.transl conf "legend" |> Utf8.capitalize_fst)
+    (Util.transl_nth conf "relationship table" 3)
+    (Util.transl_nth conf "relationship link/relationship links" 1)
+    (Util.transl_nth conf "relationship coefficient/percentage" 1)
+    (format_percentage_for_cell conf 0.0625)
+
 let print _conn conf base =
   let pl = List.map snd (Util.find_persons_in_env conf base) in
-  let title _ =
-    Util.transl_nth conf "relationship table" 2
-    |> Utf8.capitalize_fst |> Output.print_sstring conf
+  let title_text =
+    Util.transl_nth conf "relationship table" 2 |> Utf8.capitalize_fst
   in
-  Hutil.header ~query:(Permalink.query conf base) conf title;
+  let title _ = Output.print_sstring conf title_text in
+  Hutil.header_without_title ~title ~query:(Permalink.query conf base) conf;
   let tp_link conf =
     let base_url = (Util.commd conf :> string) in
     let other_params =
@@ -177,10 +190,15 @@ let print _conn conf base =
     base_url ^ "m=TP&v=updRLM&" ^ String.concat "&" other_params
   in
   Output.printf conf
-    {|<div class="d-flex justify-content-end mb-3">
-          <a href="%s" class="btn btn-outline-primary">
-            <i class="fas fa-edit me-1"></i>%s</a>
-        </div>|}
+    {|<div class="d-flex flex-wrap align-items-center">
+<h1 class="mb-0">%s</h1>
+<div class="d-flex align-items-center ms-auto">|}
+    title_text;
+  print_legend conf;
+  Output.printf conf
+    {|<a href="%s" class="btn btn-sm btn-outline-primary ms-2">
+  <i class="fas fa-edit me-1" aria-hidden="true"></i>%s</a>
+</div></div>|}
     (tp_link conf)
     (Util.transl_nth conf "add/clear/show/edit the graph" 3
     |> Utf8.capitalize_fst);

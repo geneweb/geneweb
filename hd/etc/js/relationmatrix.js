@@ -297,6 +297,14 @@ const RelationMatrix = (() => {
 
   return {
     init: function() {
+      // legend in a popover, from the template following its button
+      const help = document.getElementById('rm-help');
+      if (help) new bootstrap.Popover(help, {
+        html: true,
+        trigger: 'hover focus',
+        placement: 'bottom',
+        content: help.nextElementSibling.innerHTML
+      });
       const rmTable = document.getElementById('rm-table');
       if (!rmTable) return;
       initTooltips(rmTable);

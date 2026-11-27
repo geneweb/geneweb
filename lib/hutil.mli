@@ -27,9 +27,11 @@ val header_with_title :
     @param h1_class extra classes on the <h1> (e.g. ["h2"] for long titles)
     @param query permalink query, see {!header_without_http_nor_home} *)
 
-val header_without_title : ?title:(bool -> unit) -> config -> unit
+val header_without_title :
+  ?title:(bool -> unit) -> ?query:Adef.encoded_string -> config -> unit
 (** Similar to [header] but without any <h1> title element. [title true] prints
-    the content of the <title> element, empty by default. *)
+    the content of the <title> element, empty by default.
+    @param query permalink query, see {!header_without_http_nor_home} *)
 
 val header :
   ?error:bool ->
