@@ -41,7 +41,7 @@
         <i class="fas fa-arrow-down" aria-hidden="true"></i>
       </button>
     </td>
-    <td class="align-middle fw-bold border-start px-3 line-number"></td>
+    <td class="align-middle fw-bold border-start px-3 text-end line-number" title="[*move up/down]4" style="cursor: grab"></td>
     <td%mid;><input name="p" class="form-control reset_bd_text" size="30" value="zfnz" aria-label="[*first name/first names]1"></td>
     <td%mid;><input name="n" class="form-control reset_bd_text" size="30" value="zsnz" aria-label="[*surname/surnames]0"></td>
     <td%mid;><input name="oc" type="number" min="0" class="form-control reset_bd_text" value="zocz" aria-label="[*occ]0"></td>
@@ -55,16 +55,16 @@
       %if;pvar.zz.exist;
         <div class="d-flex flex-column justify-content-center" style="line-height: 1;">
           %if;pvar.zz.has_birth_date;
-            <div aria-label="[*birth date]">° %pvar.zz.slash_birth_date;</div>
+            <div class="d-flex justify-content-between text-nowrap" aria-label="[*birth date]">°&nbsp;<span>%pvar.zz.slash_birth_date;</span></div>
           %elseif;pvar.zz.has_baptism_date;
-            <div aria-label="[*baptism date]"><span class="text-danger">°</span> %pvar.zz.slash_baptism_date;</div>
+            <div class="d-flex justify-content-between text-nowrap" aria-label="[*baptism date]"><span class="text-danger">°&nbsp;</span><span>%pvar.zz.slash_baptism_date;</span></div>
           %end;
           %if;pvar.zz.has_death_date;
-            <div aria-label="[*death date]">† %pvar.zz.slash_death_date;</div>
+            <div class="d-flex justify-content-between text-nowrap" aria-label="[*death date]">†&nbsp;<span>%pvar.zz.slash_death_date;</span></div>
           %elseif;pvar.zz.has_burial_date;
-            <div aria-label="[*burial date]"><span class="text-danger">†</span> %pvar.zz.slash_burial_date;</div>
+            <div class="d-flex justify-content-between text-nowrap" aria-label="[*burial date]"><span class="text-danger">†&nbsp;</span><span>%pvar.zz.slash_burial_date;</span></div>
           %elseif;pvar.zz.has_cremation_date;
-            <div aria-label="[*cremation date]"><span class="text-danger">†</span>%pvar.zz.slash_cremation_date;</div>
+            <div class="d-flex justify-content-between text-nowrap" aria-label="[*cremation date]"><span class="text-danger">†&nbsp;</span><span>%pvar.zz.slash_cremation_date;</span></div>
           %end;
         </div>
       %else;
@@ -99,7 +99,7 @@
       <tr>
         <th scope="col" class="border-top-0"></th>
         <th scope="col" class="border-top-0"></th>
-        <th scope="col" class="align-middle fw-bold border-start px-3">#</th>
+        <th scope="col" class="fw-bold border-start px-3 text-end">#</th>
         <th scope="col" class="align-middle ps-2">[*first name/first names]0</th>
         <th scope="col" class="align-middle ps-2">[*surname/surnames]0</th>
         <th scope="col" class="align-middle" style="width:90px">[*occ]1</th>
@@ -127,7 +127,7 @@
           <i class="fas fa-plus me-2" aria-hidden="true"></i>%nn;
           [*add/insert/delete/up/down row aria-label]0
         </button>
-        <button type="button" class="btn btn-success me-3" id="pp_open">
+        <button type="button" class="btn btn-primary me-3" id="pp_open">
           <i class="fas fa-user-plus me-2" aria-hidden="true"></i>%nn;
           [*person picker title]
         </button>
@@ -158,8 +158,8 @@
   </div>
   <template id="bd_tpl">
     <div class="d-flex flex-column justify-content-center lh-1">
-      <div class="bd_birth" aria-label="[*birth date]">° <span></span></div>
-      <div class="bd_death" aria-label="[*death date]">† <span></span></div>
+      <div class="bd_birth d-flex justify-content-between text-nowrap" aria-label="[*birth date]">°&nbsp;<span></span></div>
+      <div class="bd_death d-flex justify-content-between text-nowrap" aria-label="[*death date]">†&nbsp;<span></span></div>
     </div>
   </template>
   </form>
@@ -170,6 +170,7 @@
 </div>
 %include;overlay
 %include;js
+<script src="%etc_prefix;js/html5sortable.min.js?version=0.14.0"></script>
 %query_time;
 <script>
 (function () {
@@ -213,7 +214,20 @@
       if (downBtn) downBtn.style.visibility = 'hidden';
     }
     updateLineNumbers();
+    makeSortable();
   }
+
+  // drag and drop of the rows by their number, the rows added included
+  function makeSortable() {
+    if (typeof sortable !== 'function') return;
+    sortable(tbody, {
+      items: 'tr:not(.template_line)',
+      handle: '.line-number',
+      placeholderClass: 'bg-warning-subtle',
+      forcePlaceholderSize: true
+    });
+  }
+  tbody.addEventListener('sortupdate', updateArrowVisibility);
 
   function toggleIcons(buttonSelector) {
     const btn = typeof buttonSelector === 'string' ? $(buttonSelector) : buttonSelector;
@@ -456,7 +470,7 @@ function validateRow(row, opts) {
     const row = empty || cloneTemplate();
     row.querySelector("input[name='p']").value = p.fn;
     row.querySelector("input[name='n']").value = p.sn;
-    row.querySelector("input[name='oc']").value = p.oc ? p.oc : '';
+    row.querySelector("input[name='oc']").value = oc;
     const bd = $('#bd_tpl').content.firstElementChild.cloneNode(true);
     fillDate(bd, '.bd_birth', p.birth);
     fillDate(bd, '.bd_death', p.death);
