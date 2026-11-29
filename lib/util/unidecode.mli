@@ -41,9 +41,12 @@ val decode :
 
     A character missing from the table is decoded as its base letter (Ș, ǰ, ї,
     ἀ) or its other case (ſ, ʉ, Ь) when the table has them; a combining mark
-    shared by the scripts is decoded as the empty string. The hard sign Ъ ъ is
-    decoded as "A" "a" before a Cyrillic consonant (Bulgarian), as the empty
-    string otherwise.
+    shared by the scripts is decoded as the empty string. The ligatures,
+    digraphs, ordinals, modifier letters, superscripts, subscripts and Roman
+    numerals of the Latin, Greek and Armenian scripts are decoded as their
+    compatibility decomposition (ﬁ "fi", Ǆ "DZ", ᵉ "e", Ⅻ "XII"). The hard sign
+    Ъ ъ is decoded as "A" "a" before a Cyrillic consonant (Bulgarian), as the
+    empty string otherwise.
 
     In case of un supported char, [unsupported] will be called.
 

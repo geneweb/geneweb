@@ -46,6 +46,14 @@ let v =
         test_case "Georgian as Russian" `Quick
           (lower (Name.lower "Джугашвили") "ჯუღაშვილი");
         test_case "mtavruli" `Quick (lower "chevardnadze" "ᲨᲔᲕᲐᲠᲓᲜᲐᲫᲔ");
+        test_case "ﬃ" `Quick (lower "griffin" "Griﬃn");
+        test_case "Ǆ" `Quick (lower "dzemal" "Ǆemal");
+        test_case "ª" `Quick (lower "ma jose" "Mª José");
+        test_case "ᵗ" `Quick (lower "st jean" "Sᵗ Jean");
+        test_case "Ⅻ" `Quick (lower "louis xii" "Louis Ⅻ");
+        test_case "ϲ" `Quick (lower "s" "ϲ");
+        test_case "mathematical" `Quick (lower "𝐀" "𝐀");
+        test_case "fullwidth" `Quick (lower "Ａ" "Ａ");
         test_case "東京" `Quick (lower "東京" "東京");
         test_case "が" `Quick (lower "が" "が");
         test_case "no-break space" `Quick
@@ -64,6 +72,7 @@ let v =
         test_case "Ъ" `Quick (former "petrъ" "Петръ");
         test_case "Ŋ" `Quick (former "nana" "Ŋana");
         test_case "added left" `Quick (former "Əliyev" "Əliyev");
+        test_case "compatibility left" `Quick (former "griﬃn" "Griﬃn");
         test_case "unchanged" `Quick (former "muller" "Müller");
         test_case "restored" `Quick restored;
       ] );
