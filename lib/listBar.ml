@@ -5,14 +5,14 @@ let esc s = (Util.escape_html s :> string)
 let enc s = (Mutil.encode s :> string)
 let page_sizes = [ 25; 50; 100; 200; 500; 1000 ]
 
-(* [n=all]: every row on one page *)
-let all_rows conf = p_getenv conf.env "n" = Some "all"
+let all_rows ?(offer_all = false) conf =
+  offer_all && p_getenv conf.env "n" = Some "all"
 
-let page_size ?(gwf_key = "terms_page_size") conf =
+let page_size ~gwf_key ?offer_all conf =
   let ok n = n >= 1 && n <= 5000 in
   match p_getint conf.env "n" with
   | Some n when ok n -> n
-  | _ when all_rows conf -> max_int
+  | _ when all_rows ?offer_all conf -> max_int
   | Some _ | None -> (
       match
         Option.bind (List.assoc_opt gwf_key conf.base_env) int_of_string_opt
@@ -20,17 +20,18 @@ let page_size ?(gwf_key = "terms_page_size") conf =
       | Some n when ok n -> n
       | Some _ | None -> 100)
 
-let slice ?gwf_key conf total =
+let slice ~gwf_key ?offer_all conf total =
   let from =
     match p_getint conf.env "from" with
     | Some f when f >= 1 && f <= total -> f
     | Some _ | None -> 1
   in
-  if all_rows conf then (1, total)
-  else (from, min total (from + page_size ?gwf_key conf - 1))
+  if all_rows ?offer_all conf then (1, total)
+  else (from, min total (from + page_size ~gwf_key conf - 1))
 
-let n_param ?gwf_key conf =
-  if all_rows conf then "all" else string_of_int (page_size ?gwf_key conf)
+let n_param ~gwf_key ?offer_all conf =
+  if all_rows ?offer_all conf then "all"
+  else string_of_int (page_size ~gwf_key conf)
 
 let take (from, upto) l = List.filteri (fun i _ -> i >= from - 1 && i < upto) l
 
@@ -65,11 +66,11 @@ let begins_ok conf =
       let b = fold_case b in
       fun s -> String.starts_with ~prefix:b (fold_case s)
 
-let print_list_bar ?gwf_key ?(begins = true) ?(offer_all = false) conf ~href
+let print_list_bar ~gwf_key ?(begins = true) ?(offer_all = false) conf ~href
     ~hidden counts =
-  let n = page_size ?gwf_key conf in
-  let all = all_rows conf in
-  let n_s = n_param ?gwf_key conf in
+  let n = page_size ~gwf_key ~offer_all conf in
+  let all = all_rows ~offer_all conf in
+  let n_s = n_param ~gwf_key ~offer_all conf in
   let bw = begins_with conf in
   let url ?(bw = bw) from =
     Printf.sprintf "%s%s&n=%s&from=%d" href
@@ -118,7 +119,7 @@ let print_list_bar ?gwf_key ?(begins = true) ?(offer_all = false) conf ~href
             (if k = n then " selected" else "")
             k)
         (List.sort_uniq compare (if all then page_sizes else n :: page_sizes));
-      if offer_all || all then
+      if offer_all then
         Output.printf conf "<option value=\"all\"%s>%s</option>\n"
           (if all then " selected" else "")
           (esc (Utf8.capitalize_fst (transl conf "all")));

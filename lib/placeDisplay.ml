@@ -484,7 +484,7 @@ let print_all_places_surnames_aux conf base ~add_birth ~add_baptism ~add_death
   let page rows =
     let rows = sort_rows conf rows in
     let total = List.length rows in
-    let sl = ListBar.slice ~gwf_key:page_size_key conf total in
+    let sl = ListBar.slice ~gwf_key:page_size_key ~offer_all:true conf total in
     let page = Hashtbl.create 256 in
     List.iter (fun (r, _) -> Hashtbl.replace page r ()) (ListBar.take sl rows);
     (total, sl, page)
@@ -615,7 +615,7 @@ let print_all_places_surnames_aux conf base ~add_birth ~add_baptism ~add_death
     (* the other display keeps [n], from the first row *)
     Output.printf conf "<p>\n<a href=\"%s&n=%s\">%s</a>\n"
       (href (if long then "short" else "long"))
-      (ListBar.n_param ~gwf_key:page_size_key conf)
+      (ListBar.n_param ~gwf_key:page_size_key ~offer_all:true conf)
       (Utf8.capitalize
          (transl conf (if long then "short display" else "long display")));
     ListBar.print_list_bar ~gwf_key:page_size_key ~begins:false ~offer_all:true

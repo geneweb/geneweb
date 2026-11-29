@@ -232,13 +232,7 @@ let print_term conf entries t =
 
 (* ---- clusters of spellings ---- *)
 
-(* ---- long lists: see {!ListBar} ---- *)
-
-let slice conf total = ListBar.slice conf total
-let take = ListBar.take
-let begins_with = ListBar.begins_with
-let begins_ok = ListBar.begins_ok
-let print_list_bar = ListBar.print_list_bar
+let gwf_key = "terms_page_size"
 
 (* The clusters are many on a large base (Roglo), and long to compute: the
    page opens empty, the clusters are computed once a beginning ([bw]) is
@@ -252,19 +246,19 @@ let print_clusters conf base =
     Util.hidden_input conf "m" (Adef.encoded "PLACE_TERMS");
     if show_all then Util.hidden_input conf "all" (Adef.encoded "on")
   in
-  if begins_with conf = None && not show_all then
-    print_list_bar conf ~href ~hidden None
+  if ListBar.begins_with conf = None && not show_all then
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden None
   else
-    let ok = begins_ok conf in
+    let ok = ListBar.begins_ok conf in
     let all =
       PlaceTerms.summary_clusters conf base
       |> List.filter (fun (_, (l : PlaceTerms.entry list)) ->
           match l with e :: _ -> ok e.term | [] -> false)
     in
     let total = List.length all in
-    let sl = slice conf total in
-    print_list_bar conf ~href ~hidden (Some (total, sl));
-    let clusters = take sl all in
+    let sl = ListBar.slice ~gwf_key conf total in
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden (Some (total, sl));
+    let clusters = ListBar.take sl all in
     if clusters <> [] then (
       Output.printf conf
         "<table class=\"table table-sm table-hover w-auto\">\n\
@@ -624,7 +618,7 @@ let place_html conf (p : PlaceTerms.place) =
     p.uses
 
 let print_groups conf groups =
-  let ok = begins_ok conf in
+  let ok = ListBar.begins_ok conf in
   let all =
     List.filter
       (fun (g : PlaceGroups.group) ->
@@ -632,13 +626,13 @@ let print_groups conf groups =
       groups
   in
   let total = List.length all in
-  let sl = slice conf total in
-  print_list_bar conf ~href:(groups_href conf)
+  let sl = ListBar.slice ~gwf_key conf total in
+  ListBar.print_list_bar ~gwf_key conf ~href:(groups_href conf)
     ~hidden:(fun () ->
       Util.hidden_input conf "m" (Adef.encoded "PLACE_TERMS");
       Util.hidden_input conf "groups" (Adef.encoded "on"))
     (Some (total, sl));
-  let groups = take sl all in
+  let groups = ListBar.take sl all in
   if groups <> [] then (
     Output.printf conf
       "<table class=\"table table-sm table-hover w-auto\">\n\
@@ -841,10 +835,10 @@ let print_spans_clusters conf pg ~shown ~clusters =
     pg.hidden ();
     if show_all then Util.hidden_input conf "all" (Adef.encoded "on")
   in
-  if begins_with conf = None && not show_all then
-    print_list_bar conf ~href ~hidden None
+  if ListBar.begins_with conf = None && not show_all then
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden None
   else
-    let ok = begins_ok conf in
+    let ok = ListBar.begins_ok conf in
     let all =
       List.filter
         (fun (_, (spellings : SourceTerms.spelling list), _) ->
@@ -852,9 +846,9 @@ let print_spans_clusters conf pg ~shown ~clusters =
         (clusters ())
     in
     let total = List.length all in
-    let sl = slice conf total in
-    print_list_bar conf ~href ~hidden (Some (total, sl));
-    let selected = take sl all in
+    let sl = ListBar.slice ~gwf_key conf total in
+    ListBar.print_list_bar ~gwf_key conf ~href ~hidden (Some (total, sl));
+    let selected = ListBar.take sl all in
     if selected <> [] then (
       Output.printf conf
         "<table class=\"table table-sm table-hover w-auto\">\n\

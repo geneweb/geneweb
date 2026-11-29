@@ -6,20 +6,22 @@
 val page_sizes : int list
 (** The sizes offered in the bar: 25, 50, 100, 200, 500, 1000. *)
 
-val page_size : ?gwf_key:string -> Config.config -> int
+val page_size : gwf_key:string -> ?offer_all:bool -> Config.config -> int
 (** Number of rows of a slice: [n] chosen on the page, else the value of
-    [gwf_key] in the [.gwf] ([terms_page_size] by default), else 100; [max_int]
-    with [n=all]. *)
+    [gwf_key] in the [.gwf], else 100; [max_int] with [n=all] when [offer_all]
+    ([false] by default). *)
 
-val all_rows : Config.config -> bool
-(** Whether the page asks for every row on one page: [n=all]. *)
+val all_rows : ?offer_all:bool -> Config.config -> bool
+(** Whether the page asks for every row on one page ([n=all]), when [offer_all]
+    ([false] by default) allows it. *)
 
-val slice : ?gwf_key:string -> Config.config -> int -> int * int
-(** [slice conf total] is [(from, upto)], the rows shown, counted from 1: [from]
-    asked by the page (1 if absent or out of range) and {!page_size} rows;
-    [(1, total)] with [n=all]. *)
+val slice :
+  gwf_key:string -> ?offer_all:bool -> Config.config -> int -> int * int
+(** [slice ~gwf_key conf total] is [(from, upto)], the rows shown, counted from
+    1: [from] asked by the page (1 if absent or out of range) and {!page_size}
+    rows; [(1, total)] with [n=all] when [offer_all] allows it. *)
 
-val n_param : ?gwf_key:string -> Config.config -> string
+val n_param : gwf_key:string -> ?offer_all:bool -> Config.config -> string
 (** The value of [n] to keep in the links of the page: ["all"] or {!page_size}.
 *)
 
@@ -38,7 +40,7 @@ val begins_ok : Config.config -> string -> bool
     ignored; always [true] without [bw]. *)
 
 val print_list_bar :
-  ?gwf_key:string ->
+  gwf_key:string ->
   ?begins:bool ->
   ?offer_all:bool ->
   Config.config ->
