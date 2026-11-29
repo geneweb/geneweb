@@ -89,8 +89,12 @@ let decode_table (fns : int -> string -> 'a) (fnc : int -> char -> 'a)
         begin match Char.code @@ String.unsafe_get s (i + 1) with
         | 0x80 | 0x82 -> fnc n 'l'
         | 0x81 -> fnc n 'L'
-        | 0x83 | 0x85 | 0x87 | 0x8A -> fnc n 'N'
-        | 0x84 | 0x86 | 0x88 | 0x89 | 0x8B -> fnc n 'n'
+        | 0x83 | 0x85 | 0x87 -> fnc n 'N'
+        | 0x84 | 0x86 | 0x88 | 0x89 -> fnc n 'n'
+        (* Ŋ ŋ (eng) sound "ng" in Sami and African languages, as in
+           avian2/unidecode since its version 1.4.0 (formerly 'N' 'n'). *)
+        | 0x8A -> fns n "NG"
+        | 0x8B -> fns n "ng"
         | 0x8C | 0x8E | 0x90 -> fnc n 'O'
         | 0x8D | 0x8F | 0x91 -> fnc n 'o'
         | 0x92 -> fns n "OE"
@@ -194,7 +198,10 @@ let decode_table (fns : int -> string -> 'a) (fnc : int -> char -> 'a)
         | 0x93 -> fnc n 'G'
         | 0x94 -> fnc n 'D'
         | 0x95 -> fnc n 'E'
-        | 0x96 -> fns n "DZ"
+        (* Ζ ζ (zeta) is "z" in ISO 843, ELOT 743 and the modern usage, as
+           the other Greek letters of the table (formerly "DZ" "dz", the
+           ancient pronunciation). *)
+        | 0x96 -> fnc n 'Z'
         | 0x97 -> fnc n 'E'
         | 0x98 -> fns n "TH"
         | 0x99 -> fnc n 'I'
@@ -225,7 +232,7 @@ let decode_table (fns : int -> string -> 'a) (fnc : int -> char -> 'a)
         | 0xB3 -> fnc n 'g'
         | 0xB4 -> fnc n 'd'
         | 0xB5 -> fnc n 'e'
-        | 0xB6 -> fns n "dz"
+        | 0xB6 -> fnc n 'z'
         | 0xB7 -> fnc n 'e'
         | 0xB8 -> fns n "th"
         | 0xB9 -> fnc n 'i'
@@ -323,7 +330,13 @@ let decode_table (fns : int -> string -> 'a) (fnc : int -> char -> 'a)
         | 0x88 -> fns n "ch"
         | 0x89 -> fns n "cht"
         | 0x8B -> fnc n 'y'
-        | 0x8C -> fnc n '\''
+        (* ь (soft sign) is a silent letter marking the palatalization of the
+           consonant before it, omitted by the French usage (Игорь Igor,
+           Ольга Olga, Гоголь Gogol): decoded as nothing, so that the keys
+           match the Latin spellings (formerly '\'', an apostrophe kept in
+           the keys while the ASCII one separates their words). Ь decodes as
+           its lowercase. *)
+        | 0x8C -> fns n ""
         | 0x8D -> fnc n 'e'
         | 0x8E -> fns n "you"
         | 0x8F -> fns n "ya"
@@ -832,6 +845,14 @@ let fallback u =
     in
     match base with Some _ as t -> t | None -> case_output u
 
+(* The outputs of the table before its corrections of 2026-11, for the code
+   points whose output changed: [Some] former output, or [None] for a code
+   point then missing from the table, hence left undecoded. With
+   [decode_table] for the others, they rebuild the former folding of the
+   names ([former]), from which the bases made before are migrated. The
+   letters added after the comparison with avian2/unidecode are not listed:
+   they are decoded outside [decode_table], which [decode_former] ignores, as
+   the fallback. *)
 let former_outputs =
   [
     (0x00DF, Some "sz");
@@ -869,6 +890,11 @@ let former_outputs =
     (0x1E23, Some "g");
     (0x1E9D, Some "r");
     (0x1E9E, Some "s");
+    (0x014A, Some "N");
+    (0x014B, Some "n");
+    (0x0396, Some "DZ");
+    (0x03B6, Some "dz");
+    (0x044C, Some "'");
   ]
   |> List.to_seq |> Hashtbl.of_seq
 
@@ -886,6 +912,36 @@ let decode_former fns fnc unsupported s i len =
       match t with Some t -> fns n t | None -> unsupported n)
   | None -> decode_table fns fnc unsupported s i len
 
+(* Ъ ъ (hard sign) are silent in Russian, at the end of the words before
+   1918 (Петръ, Иванъ) or before a vowel (объект), and a vowel noted "a" in
+   Bulgarian (Търново Tarnovo, Бъчваров Bachvarov, България), where they come
+   before a consonant: decoded as "a" before a consonant of the Russian and
+   Bulgarian alphabets, as nothing otherwise. The only decoding depending on
+   the next character, [n] being its offset in [s]. *)
+let hard_sign s n len u =
+  let consonant () =
+    n < len
+    &&
+    let d = String.get_utf_8_uchar s n in
+    Uchar.utf_decode_is_valid d
+    &&
+    let c = Uchar.to_int (Uchar.utf_decode_uchar d) in
+    let c = if c >= 0x0410 && c <= 0x042F then c + 0x20 else c in
+    List.exists
+      (fun (lo, hi) -> lo <= c && c <= hi)
+      [
+        (0x0431, 0x0434);
+        (0x0436, 0x0437);
+        (0x0439, 0x043D);
+        (0x043F, 0x0442);
+        (0x0444, 0x0449);
+      ]
+  in
+  match Uchar.to_int u with
+  | 0x042A -> Some (if consonant () then "A" else "")
+  | 0x044A -> Some (if consonant () then "a" else "")
+  | _ -> None
+
 let decode fns fnc unsupported s i len =
   if !former then decode_former fns fnc unsupported s i len
   else
@@ -898,9 +954,11 @@ let decode fns fnc unsupported s i len =
           || i + Uchar.utf_decode_length d <> n
         then unsupported n
         else
-          match fallback (Uchar.utf_decode_uchar d) with
+          let u = Uchar.utf_decode_uchar d in
+          match hard_sign s n len u with
           | Some t -> fns n t
-          | None -> unsupported n)
+          | None -> (
+              match fallback u with Some t -> fns n t | None -> unsupported n))
       s i len
 
 (* [string_forall fn s] is [true] iff [fn] holds for every byte of [s]

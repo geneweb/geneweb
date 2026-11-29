@@ -4,9 +4,10 @@
     Its table feeds [Name.lower], hence the keys of the persons, the name
     indexes and the files named after the keys (portraits, carrousels, history):
     changing an output changes the keys of existing bases. Some outputs are
-    conventions kept on purpose: Greek zeta "dz", Cyrillic soft sign "'", French
-    transliteration of Cyrillic (Ч "TCH", У "OU", Ю "YOU"); the apostrophes are
-    not decoded, their code points being distinct in the keys. *)
+    conventions kept on purpose: French transliteration of Cyrillic (Ч "TCH", У
+    "OU", Ю "YOU"); the Cyrillic soft and hard signs are silent (Ь, Ъ), except
+    the Bulgarian vowel Ъ, "A" before a consonant; the apostrophes are not
+    decoded, their code points being distinct in the keys. *)
 
 val nbc : char -> int
 (** For a given byte, returns how many bytes compose the UTF8 character. *)
@@ -40,7 +41,9 @@ val decode :
 
     A character missing from the table is decoded as its base letter (Ș, ǰ, ї,
     ἀ) or its other case (ſ, ʉ, Ь) when the table has them; a combining mark
-    shared by the scripts is decoded as the empty string.
+    shared by the scripts is decoded as the empty string. The hard sign Ъ ъ is
+    decoded as "A" "a" before a Cyrillic consonant (Bulgarian), as the empty
+    string otherwise.
 
     In case of un supported char, [unsupported] will be called.
 

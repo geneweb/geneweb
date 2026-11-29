@@ -25,6 +25,14 @@ let v =
         test_case "ʉ" `Quick (lower "u" "ʉ");
         test_case "ἀ" `Quick (lower "a" "ἀ");
         test_case "kasra" `Quick (lower "al bin ali" "\u{0650}Al Bin Ali");
+        test_case "Ζ" `Quick (lower "zoe" "Ζωή");
+        test_case "Ь" `Quick (lower "igor" "Игорь");
+        test_case "Ь capital" `Quick (lower "igor" "ИГОРЬ");
+        test_case "Ъ final" `Quick (lower "petr" "Петръ");
+        test_case "Ъ vowel" `Quick (lower "obekt" "объект");
+        test_case "Ъ Bulgarian" `Quick (lower "tarnovo" "Търново");
+        test_case "Ъ Bulgarian capital" `Quick (lower "tarnovo" "ТЪРНОВО");
+        test_case "Ŋ" `Quick (lower "ngana" "Ŋana");
         test_case "東京" `Quick (lower "東京" "東京");
         test_case "が" `Quick (lower "が" "が");
         test_case "no-break space" `Quick
@@ -38,6 +46,10 @@ let v =
         test_case "Ή" `Quick (former "hra" "Ήρα");
         test_case "ю" `Quick (former "kryuger" "Крюгер");
         test_case "Ș" `Quick (former "Ștefan" "Ștefan");
+        test_case "Ζ" `Quick (former "dzon" "Ζωή");
+        test_case "Ь" `Quick (former "igor'" "Игорь");
+        test_case "Ъ" `Quick (former "petrъ" "Петръ");
+        test_case "Ŋ" `Quick (former "nana" "Ŋana");
         test_case "unchanged" `Quick (former "muller" "Müller");
         test_case "restored" `Quick restored;
       ] );
