@@ -179,7 +179,7 @@
 var GW = {
   url: "%prefix;m=STATS&json=1",
   sn: "%prefix;m=N&v=",
-  pl: "%prefix;m=PS&bi=on&ba=on&ma=on&de=on&bu=on&k=",
+  pl: "%prefix;m=L&data=place&parents=on&key=",
   mo: %["[*(month)]0","[*(month)]1","[*(month)]2","[*(month)]3","[*(month)]4","[*(month)]5","[*(month)]6","[*(month)]7","[*(month)]8","[*(month)]9","[*(month)]10","[*(month)]11",%],
   L: {
     pe:"[*person/persons]1", fa:"[*family/families]1", le:"[*average age at death/average age]1",
@@ -261,7 +261,10 @@ function topBar(id, entries, color, href) {
       scales:{x:{beginAtZero:true},y:{ticks:{autoSkip:false,
         callback:function(v) { return fitLabel(this, this.getLabelForValue(v)); }}}},
       onClick: function(e, el) {
-        if (el.length && href) window.location = href + encodeURIComponent(entries%[el%[0%].index%].n);
+        if (el.length && href) {
+          var x = entries%[el%[0%].index%];
+          window.location = href + encodeURIComponent(x.k !== undefined ? x.k : x.n);
+        }
       }
     }
   });
