@@ -72,6 +72,10 @@ val find_first_branch :
     table from [make_dist_tab]. Returns the path as a sequence of [(iper, sex)]
     pairs, or [None] when no path of the requested length exists. *)
 
+val print_buttons_rel : config -> unit
+(** [print_buttons_rel conf] renders the [buttons_rel] toolbar unless [cgl=on].
+*)
+
 val print_relation_path : config -> Geneweb_db.Driver.base -> info -> unit
 (** [print_relation_path conf base info] renders the relation path described by
     [info] as HTML. Switches between a single-branch display (when one of
