@@ -1,6 +1,10 @@
 open Alcotest
 
 let lower expected s () = (check string) s expected (Name.lower s)
+
+let crushed latin s () =
+  (check string) s (Name.crush_lower latin) (Name.crush_lower s)
+
 let former expected s () = (check string) s expected (Name.former_lower s)
 
 let restored () =
@@ -54,6 +58,14 @@ let v =
         test_case "ϲ" `Quick (lower "s" "ϲ");
         test_case "mathematical" `Quick (lower "𝐀" "𝐀");
         test_case "fullwidth" `Quick (lower "Ａ" "Ａ");
+        test_case "Hebrew" `Quick (lower "khn" "כהן");
+        test_case "Hebrew points" `Quick (lower "khn" "כֹּהֵן");
+        test_case "Hebrew crushed" `Quick (crushed "Cohen" "כהן");
+        test_case "Arabic crushed" `Quick (crushed "Mohamed" "محمد");
+        test_case "Arabic" `Quick (lower "mhmd" "محمد");
+        test_case "Arabic harakat" `Quick (lower "mhmd" "مُحَمَّد");
+        test_case "Arabic hamza" `Quick (lower "ahmd" "أحمد");
+        test_case "Arabic forms" `Quick (lower "mhmd" "ﻣﺤﻤﺪ");
         test_case "東京" `Quick (lower "東京" "東京");
         test_case "が" `Quick (lower "が" "が");
         test_case "no-break space" `Quick

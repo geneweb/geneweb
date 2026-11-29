@@ -39,14 +39,17 @@ val decode :
     If its representation is a string, e.g. "Ч" -> "TCH", [fns] will be called
     with that string.
 
-    A character missing from the table is decoded as its base letter (Ș, ǰ, ї,
-    ἀ) or its other case (ſ, ʉ, Ь) when the table has them; a combining mark
-    shared by the scripts is decoded as the empty string. The ligatures,
-    digraphs, ordinals, modifier letters, superscripts, subscripts and Roman
-    numerals of the Latin, Greek and Armenian scripts are decoded as their
-    compatibility decomposition (ﬁ "fi", Ǆ "DZ", ᵉ "e", Ⅻ "XII"). The hard sign
-    Ъ ъ is decoded as "A" "a" before a Cyrillic consonant (Bulgarian), as the
-    empty string otherwise.
+    The letters missing from the table and listed in the module (Latin,
+    Cyrillic, Armenian, Georgian, Hebrew and Arabic letters added in 2026-11)
+    are decoded as listed. A character missing from both is decoded as its base
+    letter (Ș, ǰ, ї, ἀ) or its other case (ſ, ʉ, Ь) when they are decoded; a
+    combining mark shared by the scripts or of the Hebrew and Arabic scripts is
+    decoded as the empty string. The ligatures, digraphs, ordinals, modifier
+    letters, superscripts, subscripts and Roman numerals of the Latin, Greek and
+    Armenian scripts, and the Arabic presentation forms, are decoded as their
+    compatibility decomposition (ﬁ "fi", Ǆ "DZ", ᵉ "e", Ⅻ "XII", ﻻ "la"). The
+    hard sign Ъ ъ is decoded as "A" "a" before a Cyrillic consonant (Bulgarian),
+    as the empty string otherwise.
 
     In case of un supported char, [unsupported] will be called.
 

@@ -144,10 +144,33 @@ let test_lower_blank_chars () =
     || (c >= 0x300 && c <= 0x36F)
     ||
     let u = Uchar.of_int c in
-    (Uunf.ccc u > 0 && Uucp.Script.script u = `Zinh)
+    (Uunf.ccc u > 0
+    &&
+    match Uucp.Script.script u with
+    | `Zinh | `Hebr | `Arab -> true
+    | _ -> false)
     (* The silent letters: the Cyrillic hard, soft and semisoft signs (Ъ
-       alone, without a consonant after it). *)
-    || List.mem c [ 0x042A; 0x042C; 0x044A; 0x044C; 0x048C; 0x048D ]
+       alone, without a consonant after it), the Arabic hamza and tatweel,
+       and the presentation forms of the hamza and of the tatweel with a
+       vowel mark. *)
+    || List.mem c
+         [
+           0x042A;
+           0x042C;
+           0x044A;
+           0x044C;
+           0x048C;
+           0x048D;
+           0x0621;
+           0x0640;
+           0xFE71;
+           0xFE77;
+           0xFE79;
+           0xFE7B;
+           0xFE7D;
+           0xFE7F;
+           0xFE80;
+         ]
   in
   let mismatches = ref [] in
   for c = 0x10FFFF downto 0 do
