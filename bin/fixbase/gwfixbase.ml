@@ -158,8 +158,11 @@ let aux txt
         let ranks a = Array.to_list a |> List.map rank |> String.concat " " in
         Printf.sprintf "Reordered children of %s: %s -> %s" (string_of_f ifam)
           (ranks before) (ranks after)
-    | Fix_UnidecodeKey (ip, o, n, _) ->
-        Printf.sprintf "Key of %s: %s -> %s" (string_of_p ip) o n
+    | Fix_UnidecodeKey (ip, o, n, kip) ->
+        Printf.sprintf "Key of %s: %s -> %s%s" (string_of_p ip) o n
+          (match kip with
+          | Some kip -> ", renumbered (key of " ^ string_of_p kip ^ ")"
+          | None -> "")
     | Fix_RenamedFile (o, n) -> Printf.sprintf "Renamed %s -> %s" o n
     | Unfixed_RenamedFile (o, n, why) ->
         Printf.sprintf "Not fixed, to verify manually: %s not renamed %s (%s)" o
@@ -249,9 +252,27 @@ let fix_key =
 
 let fix_children_order = aux "Fix children order" Fixbase.fix_children_order
 
-let fix_unidecode_keys ~apply conf =
-  aux "Fix the keys changed by the current folding of the names"
-    (Fixbase.fix_unidecode_keys ~apply conf)
+let fix_unidecode_keys ~apply conf ~v1 ~v2 base n cnt =
+  let keys = ref 0 in
+  let moved = ref 0 in
+  let files = ref 0 in
+  let fix ?report progress base =
+    let report patch =
+      (match patch with
+      | Fixbase.Fix_UnidecodeKey (_, _, _, kip) ->
+          incr keys;
+          if Option.is_some kip then incr moved
+      | Fix_RenamedFile _ -> incr files
+      | _ -> ());
+      Option.iter (fun fn -> fn patch) report
+    in
+    Fixbase.fix_unidecode_keys ~apply conf ~report progress base
+  in
+  aux "Fix the keys changed by the current folding of the names" fix ~v1 ~v2
+    base n cnt;
+  if v1 then
+    Printf.printf "Keys changed: %d, renumbered: %d, files renamed: %d\n%!"
+      !keys !moved !files
 
 let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     ~f_parents ~f_children ~p_parents ~p_families ~p_NBDS ~p_not_dead
@@ -287,15 +308,18 @@ let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     if v1 then
       Printf.printf "%d changes found, not committed (use -apply)\n%!" !fix)
   else (
-    Fixbase.write_note conf base "gwfixbase" (List.rev !note_entries);
     if !fix <> 0 then (
       Driver.commit_patches base;
       if v1 then (
-        Printf.printf "%n changes commited\n" !fix;
+        Printf.printf "%d changes committed\n" !fix;
         flush stdout))
     else if v1 then (
       Printf.printf "No change\n";
       flush stdout);
+    Fixbase.write_note conf base "gwfixbase" (List.rev !note_entries);
+    if v1 && !note_entries <> [] then
+      Printf.printf "%d entries in the note gwfixbase (m=NOTES&f=gwfixbase)\n%!"
+        (List.length !note_entries);
     if v1 then (
       Printf.printf "Rebuilding the indexes..\n";
       flush stdout);
