@@ -1297,6 +1297,109 @@ let added_georgian =
     ("ჹ", "g");
   ]
 
+(* Hebrew letters. Hebrew notes few vowels, so that their decoding gives the
+   consonants of a name, which the crushing of the names for the search
+   ([Name.crush]) compares with its Latin spellings, as it drops their vowels
+   and h: כהן gives "khn", crushed as Cohen ("cn"), אברהם "abrhm" as Abraham.
+   The French conventions are kept (ש "ch", צ "ts", ח "h" as in Haïm),
+   without apostrophes. א and ע decode as "a", a vowel at the start of a name
+   being kept by the crushing; ב כ פ decode as "b" "k" "p" whatever their dot
+   (the biblical names of the French, Abraham, Jacob), their final forms ך ף
+   as their only sound "kh" "f"; the Yiddish ligatures װ ױ ײ as "v" "oy"
+   "ey". The vowel points and cantillation marks decode as nothing (see
+   [fallback]). *)
+let added_hebrew =
+  [
+    ("א", "a");
+    ("ב", "b");
+    ("ג", "g");
+    ("ד", "d");
+    ("ה", "h");
+    ("ו", "v");
+    ("ז", "z");
+    ("ח", "h");
+    ("ט", "t");
+    ("י", "y");
+    ("ך", "kh");
+    ("כ", "k");
+    ("ל", "l");
+    ("ם", "m");
+    ("מ", "m");
+    ("ן", "n");
+    ("נ", "n");
+    ("ס", "s");
+    ("ע", "a");
+    ("ף", "f");
+    ("פ", "p");
+    ("ץ", "ts");
+    ("צ", "ts");
+    ("ק", "k");
+    ("ר", "r");
+    ("ש", "ch");
+    ("ת", "t");
+    ("װ", "v");
+    ("ױ", "oy");
+    ("ײ", "ey");
+  ]
+
+(* Arabic letters, with the letters added by Persian and Urdu. As Hebrew,
+   their decoding gives the consonants of a name, crushed as its Latin
+   spellings (محمد gives "mhmd", crushed as Mohamed), with the French
+   conventions (ج "dj", ش "ch", خ "kh", و "ou" as in Djamel, Chérif,
+   Mouloud), without apostrophes: ء (hamza) and the tatweel ـ decode as
+   nothing, ا (alif), ع (ayn), ة (ta marbuta) and ى (alif maqsura) as "a",
+   ق as "k", ي as "y". The letters with hamza or madda (أ إ آ ؤ ئ) decompose
+   into these letters, their vowel marks (harakat) decode as nothing, and
+   their presentation forms as their letter (see [compatibility]). *)
+let added_arabic =
+  [
+    ("ء", "");
+    ("ا", "a");
+    ("ب", "b");
+    ("ت", "t");
+    ("ث", "th");
+    ("ج", "dj");
+    ("ح", "h");
+    ("خ", "kh");
+    ("د", "d");
+    ("ذ", "dh");
+    ("ر", "r");
+    ("ز", "z");
+    ("س", "s");
+    ("ش", "ch");
+    ("ص", "s");
+    ("ض", "d");
+    ("ط", "t");
+    ("ظ", "z");
+    ("ع", "a");
+    ("غ", "gh");
+    ("ف", "f");
+    ("ق", "k");
+    ("ك", "k");
+    ("ل", "l");
+    ("م", "m");
+    ("ن", "n");
+    ("ه", "h");
+    ("و", "ou");
+    ("ي", "y");
+    ("ة", "a");
+    ("ى", "a");
+    ("ـ", "");
+    ("پ", "p");
+    ("چ", "tch");
+    ("ژ", "j");
+    ("گ", "g");
+    ("ک", "k");
+    ("ی", "y");
+    ("ڤ", "v");
+    ("ٹ", "t");
+    ("ڈ", "d");
+    ("ڑ", "r");
+    ("ں", "n");
+    ("ھ", "h");
+    ("ے", "y");
+  ]
+
 let added =
   List.concat
     [
@@ -1305,6 +1408,8 @@ let added =
       added_cyrillic;
       added_armenian;
       added_georgian;
+      added_hebrew;
+      added_arabic;
     ]
   |> List.to_seq
   |> Seq.map (fun (c, t) ->
@@ -1351,7 +1456,10 @@ let decompose form u =
    superscripts and subscripts (ᵉ ʳ ᵗ ₐ in Sᵗ or Mᵉ, typing errors more
    often than not, that the search then finds so that they are corrected),
    the Roman numerals (Ⅻ "XII", as typed) and the Greek symbol forms (ϐ ϑ ϕ
-   ϰ ϱ ϲ ϵ). The other compatibility characters, mathematical, fullwidth,
+   ϰ ϱ ϲ ϵ). The Arabic presentation forms of the letters and of the
+   ligature lam-alef decode as their letters (ﻻ "la"); the longer ligatures
+   are left out, their decoding exceeding twice their size, the bound of
+   [decode_string]. The other compatibility characters, mathematical, fullwidth,
    circled or squared letters and digits, are left undecoded: they are not
    names. *)
 let compatibility_ranges =
@@ -1372,6 +1480,8 @@ let compatibility_ranges =
     (0x2160, 0x2188);
     (0xFB00, 0xFB06);
     (0xFB13, 0xFB17);
+    (0xFB50, 0xFBB1);
+    (0xFE70, 0xFEFC);
   ]
 
 let compatibility u =
@@ -1388,15 +1498,19 @@ let compatibility u =
 
 (* The decoding of a character missing from the table and from [added]:
    nothing for a combining mark shared by the scripts (as U+0300..U+036F in
-   the table); the decoding of its base letter for a letter decomposed into
-   one letter and combining marks (Ș, ǰ, ї, ἀ, Ǯ); the decoding of its
-   compatibility decomposition for the characters of [compatibility]; the
-   decoding of its other case (ſ, ʉ, Ь, the Georgian mtavruli).
+   the table) or of the Hebrew and Arabic scripts (vowel points, cantillation
+   and Quranic marks); the decoding of its base letter for a letter
+   decomposed into one letter and combining marks (Ș, ǰ, ї, ἀ, Ǯ); the
+   decoding of its compatibility decomposition for the characters of
+   [compatibility]; the decoding of its other case (ſ, ʉ, Ь, the Georgian
+   mtavruli).
    Syllables (Hangul) and letters whose marks change the sound (kana) are
    left undecoded. *)
 let fallback u =
   if Uunf.ccc u > 0 then
-    match Uucp.Script.script u with `Zinh -> Some "" | _ -> None
+    match Uucp.Script.script u with
+    | `Zinh | `Hebr | `Arab -> Some ""
+    | _ -> None
   else
     let base =
       match List.filter (fun c -> Uunf.ccc c = 0) (decompose `NFD u) with
