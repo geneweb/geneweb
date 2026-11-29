@@ -1334,8 +1334,8 @@ let case_output u =
     (List.filter_map single
        [ Uucp.Case.Map.to_lower u; Uucp.Case.Map.to_upper u ])
 
-let nfd u =
-  let n = Uunf.create `NFD in
+let decompose form u =
+  let n = Uunf.create form in
   let rec add acc v =
     match Uunf.add n v with
     | `Uchar c -> add (c :: acc) `Await
@@ -1343,11 +1343,55 @@ let nfd u =
   in
   List.rev (add (add [] (`Uchar u)) `End)
 
+(* The compatibility characters of the Latin, Greek and Armenian scripts
+   decode as their compatibility decomposition (NFKD), every character of
+   which must decode: the Latin and Armenian ligatures (ﬁ "fi", ﬃ "ffi", ﬆ
+   "st", ﬓ "mn", found in texts copied from print), the digraphs Ǆ ǅ ǆ Ǉ ǈ ǉ
+   Ǌ ǋ ǌ Ǳ ǲ ǳ (Croatian), the ordinals ª º (Mª José), the modifier letters,
+   superscripts and subscripts (ᵉ ʳ ᵗ ₐ in Sᵗ or Mᵉ, typing errors more
+   often than not, that the search then finds so that they are corrected),
+   the Roman numerals (Ⅻ "XII", as typed) and the Greek symbol forms (ϐ ϑ ϕ
+   ϰ ϱ ϲ ϵ). The other compatibility characters, mathematical, fullwidth,
+   circled or squared letters and digits, are left undecoded: they are not
+   names. *)
+let compatibility_ranges =
+  [
+    (0x00AA, 0x00AA);
+    (0x00BA, 0x00BA);
+    (0x01C4, 0x01CC);
+    (0x01F1, 0x01F3);
+    (0x02B0, 0x02B8);
+    (0x02E0, 0x02E4);
+    (0x03D0, 0x03D6);
+    (0x03F0, 0x03F5);
+    (0x03F9, 0x03F9);
+    (0x1D2C, 0x1D6A);
+    (0x1D78, 0x1D78);
+    (0x1D9B, 0x1DBF);
+    (0x2070, 0x209C);
+    (0x2160, 0x2188);
+    (0xFB00, 0xFB06);
+    (0xFB13, 0xFB17);
+  ]
+
+let compatibility u =
+  let c = Uchar.to_int u in
+  if List.exists (fun (lo, hi) -> lo <= c && c <= hi) compatibility_ranges then
+    let outputs =
+      List.map known (List.filter (fun c -> Uunf.ccc c = 0) (decompose `NFKD u))
+    in
+    match outputs with
+    | _ :: _ when List.for_all Option.is_some outputs ->
+        Some (String.concat "" (List.map Option.get outputs))
+    | _ -> None
+  else None
+
 (* The decoding of a character missing from the table and from [added]:
    nothing for a combining mark shared by the scripts (as U+0300..U+036F in
    the table); the decoding of its base letter for a letter decomposed into
-   one letter and combining marks (Ș, ǰ, ї, ἀ, Ǯ); the decoding of its other
-   case (ſ, ʉ, Ь, the Georgian mtavruli).
+   one letter and combining marks (Ș, ǰ, ї, ἀ, Ǯ); the decoding of its
+   compatibility decomposition for the characters of [compatibility]; the
+   decoding of its other case (ſ, ʉ, Ь, the Georgian mtavruli).
    Syllables (Hangul) and letters whose marks change the sound (kana) are
    left undecoded. *)
 let fallback u =
@@ -1355,12 +1399,15 @@ let fallback u =
     match Uucp.Script.script u with `Zinh -> Some "" | _ -> None
   else
     let base =
-      match List.filter (fun c -> Uunf.ccc c = 0) (nfd u) with
+      match List.filter (fun c -> Uunf.ccc c = 0) (decompose `NFD u) with
       | [ c ] when not (Uchar.equal c u) -> (
           match known c with Some _ as t -> t | None -> case_output c)
       | [] | _ :: _ -> None
     in
-    match base with Some _ as t -> t | None -> case_output u
+    match base with
+    | Some _ as t -> t
+    | None -> (
+        match compatibility u with Some _ as t -> t | None -> case_output u)
 
 (* The outputs of the table before its corrections of 2026-11, for the code
    points whose output changed: [Some] former output, or [None] for a code
