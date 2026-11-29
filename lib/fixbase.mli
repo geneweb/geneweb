@@ -221,8 +221,8 @@ val write_note :
     changed by the folding, joined in one paragraph. The entries are the persons
     whose key changed with the folding, the renumbered persons, the files
     renamed, the notes whose links were rewritten and the cases to verify, with
-    links to the persons followed by their years of birth and death when [conf]
-    may see them, and the paths relative to the bases folder; the other patches
+    links to the persons followed by their years of birth and death (the note is
+    not public), and the paths relative to the bases folder; the other patches
     have none. Nothing is written without entry. Returns the number of entries.
 *)
 
