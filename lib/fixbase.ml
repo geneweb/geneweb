@@ -917,14 +917,34 @@ let note_sections =
     "Burials to verify (-persons-NBDS)";
     "Deaths to verify (-persons-not-dead)";
     "Duplicate keys renumbered (-person-key, gwc)";
+    "Files renamed by -unidecode-keys";
+    "Links of notes rewritten by -unidecode-keys";
   |]
 
-let note_entry base patch =
+let note_entry conf base patch =
   let link ip =
     let p = Driver.poi base ip in
-    Printf.sprintf "[[%s/%s/%d]]"
+    let year = function
+      | Some (Adef.Dgreg (d, _)) -> string_of_int d.Adef.year
+      | _ -> ""
+    in
+    let dates =
+      if not (Util.authorized_age conf base p) then ""
+      else
+        match Geneweb_db.Gutil.get_birth_death_date p with
+        | b, d, _ when year b ^ year d <> "" ->
+            " (" ^ year b ^ "–" ^ year d ^ ")"
+        | _ -> ""
+    in
+    Printf.sprintf "[[%s/%s/%d]]%s"
       (Driver.p_first_name base p)
-      (Driver.p_surname base p) (Driver.get_occ p)
+      (Driver.p_surname base p) (Driver.get_occ p) dates
+  in
+  let file f =
+    let dir = Filename.concat (Secure.bases_dir ()) "" in
+    if String.starts_with ~prefix:dir f then
+      String.sub f (String.length dir) (String.length f - String.length dir)
+    else f
   in
   match patch with
   | Fix_UnidecodeKey (ip, o, _, Some kip) ->
@@ -937,7 +957,7 @@ let note_entry base patch =
       Some
         (3, Printf.sprintf "%d pages linking %s and %s" n (link ip) (link kip))
   | Unfixed_RenamedFile (o, n, why) ->
-      Some (4, Printf.sprintf "%s to %s (%s)" o n why)
+      Some (4, Printf.sprintf "%s to %s (%s)" (file o) (file n) why)
   | Unfixed_UnknownBurial ip ->
       Some (5, link ip ^ ": burial event without date nor place")
   | Unfixed_NotDead ip ->
@@ -951,30 +971,36 @@ let note_entry base patch =
             Printf.sprintf "%s, same key as [[%s/%s/%d]]" (link ip)
               (Driver.p_first_name base p)
               (Driver.p_surname base p) o )
+  | Fix_RenamedFile (o, n) ->
+      Some (8, Printf.sprintf "%s to %s" (file o) (file n))
+  | Fix_NotesLinks (ip, n) ->
+      Some (9, Printf.sprintf "%d pages linking %s" n (link ip))
   | _ -> None
 
-let write_note conf base origin entries =
-  if entries <> [] then
-    let tm = Unix.localtime (Unix.time ()) in
-    let section i title =
-      match
-        List.filter_map (fun (j, l) -> if j = i then Some l else None) entries
-      with
-      | [] -> []
-      | lines ->
-          ""
-          :: ("=== " ^ title ^ " ===")
+let write_note conf base origin patches =
+  let entries = List.filter_map (note_entry conf base) patches in
+  (if entries <> [] then
+     let tm = Unix.localtime (Unix.time ()) in
+     let section i title =
+       match
+         List.filter_map (fun (j, l) -> if j = i then Some l else None) entries
+       with
+       | [] -> []
+       | lines ->
+           ""
+           :: ("=== " ^ title ^ " ===")
+           :: ""
+           ::
+           (if i = 1 then [ String.concat ", " lines ]
+            else List.map (( ^ ) "* ") lines)
+     in
+     let previous = String.trim (Driver.base_notes_read base "gwfixbase") in
+     Notes.commit_notes conf base "gwfixbase"
+       (String.concat "\n"
+          ((if previous = "" then "TITLE=gwfixbase" else previous)
           :: ""
-          ::
-          (if i = 1 then [ String.concat ", " lines ]
-           else List.map (( ^ ) "* ") lines)
-    in
-    let previous = String.trim (Driver.base_notes_read base "gwfixbase") in
-    Notes.commit_notes conf base "gwfixbase"
-      (String.concat "\n"
-         ((if previous = "" then "TITLE=gwfixbase" else previous)
-         :: ""
-         :: Printf.sprintf "== %s, %d-%02d-%02d %02d:%02d ==" origin
-              (tm.Unix.tm_year + 1900) (tm.Unix.tm_mon + 1) tm.Unix.tm_mday
-              tm.Unix.tm_hour tm.Unix.tm_min
-         :: List.concat (List.mapi section (Array.to_list note_sections))))
+          :: Printf.sprintf "== %s, %d-%02d-%02d %02d:%02d ==" origin
+               (tm.Unix.tm_year + 1900) (tm.Unix.tm_mon + 1) tm.Unix.tm_mday
+               tm.Unix.tm_hour tm.Unix.tm_min
+          :: List.concat (List.mapi section (Array.to_list note_sections)))));
+  List.length entries

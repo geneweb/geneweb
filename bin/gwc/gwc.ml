@@ -321,11 +321,7 @@ let finish_base bname bpath =
     }
   in
   let entries = ref [] in
-  let note patch =
-    Option.iter
-      (fun e -> entries := e :: !entries)
-      (Fixbase.note_entry base patch)
-  in
+  let note patch = entries := patch :: !entries in
   let renumbered = Hashtbl.create 8 in
   List.iter
     (fun (fn, sn, o, n) -> Hashtbl.replace renumbered (fn, sn, n) o)
@@ -356,7 +352,7 @@ let finish_base bname bpath =
   in
   Fixbase.fix_unidecode_keys ~apply:true conf ~report (fun _ _ -> ()) base;
   if !moved > 0 then Driver.commit_patches base;
-  Fixbase.write_note conf base "gwc" (List.rev !entries);
+  let n = Fixbase.write_note conf base "gwc" (List.rev !entries) in
   if !moved > 0 then Driver.sync base;
   Console.finish
     (match
@@ -371,7 +367,7 @@ let finish_base bname bpath =
      with
     | "" -> "unchanged"
     | s -> s);
-  List.length !entries
+  n
 
 let on_exn exn bt =
   Console.error "%a\n" Lock.pp_exception (exn, bt);
