@@ -921,7 +921,7 @@ let note_sections =
     "Links of notes rewritten by -unidecode-keys";
   |]
 
-let note_entry conf base patch =
+let note_entry base patch =
   let link ip =
     let p = Driver.poi base ip in
     let year = function
@@ -929,12 +929,9 @@ let note_entry conf base patch =
       | _ -> ""
     in
     let dates =
-      if not (Util.authorized_age conf base p) then ""
-      else
-        match Geneweb_db.Gutil.get_birth_death_date p with
-        | b, d, _ when year b ^ year d <> "" ->
-            " (" ^ year b ^ "–" ^ year d ^ ")"
-        | _ -> ""
+      match Geneweb_db.Gutil.get_birth_death_date p with
+      | b, d, _ when year b ^ year d <> "" -> " (" ^ year b ^ "–" ^ year d ^ ")"
+      | _ -> ""
     in
     Printf.sprintf "[[%s/%s/%d]]%s"
       (Driver.p_first_name base p)
@@ -978,7 +975,7 @@ let note_entry conf base patch =
   | _ -> None
 
 let write_note conf base origin patches =
-  let entries = List.filter_map (note_entry conf base) patches in
+  let entries = List.filter_map (note_entry base) patches in
   (if entries <> [] then
      let tm = Unix.localtime (Unix.time ()) in
      let section i title =
