@@ -128,23 +128,26 @@
   surnames (`m=P`, `m=N`) count the bearers of a name without listing
   them, when no access restriction applies.
 - The places and surnames (`m=PS`) are sent by pages of
-  `places_page_size` rows (100 by default, changed on the page, or all
-  of them on one page: `n=all`): places in the long display, groups of
-  places in the short one. Only the persons and families of the places
-  of the page are read. The long display no longer falls back to the
-  short one on long lists: `short_place_threshold` is removed.
-  The page opens empty, without reading the base: the places are
-  listed once a place (`k`) or all of them (`go=on`) is asked. The
-  places of the statistics page lead to `m=PS` for that place.
-  On a base without index (of an earlier format, or whose `base.inx`
-  is missing), `m=PS` warns that every person is read; wizards are
-  told how to add the index.
-  For wizards, each place and level of the long display of `m=PS`
-  links to the book of places, at the entries starting with it (order
-  from the last term).
-  In the short display, a place found by a deeper term is shown down to
-  that term ("Chateaumeillant, Cher", not "Cher"), and following a group
-  keeps the place searched.
+  `places_page_size` rows (100 by default, changed on the page; for
+  wizards, all of them on one page: `n=all`): places in the long display,
+  groups of places in the short one. The rows and their numbers come
+  from the index, which counts every event and record whatever the
+  events chosen and the access rights: a page may show fewer rows than
+  asked. Only the persons of the places of the page are read, in the
+  short display only for the groups linked to `m=L`. The long display no
+  longer falls back to the short one: `short_place_threshold` is removed.
+- `m=PS` opens empty, without reading the base: the places are listed
+  once a place (`k`) or all of them (`go=on`) is asked.
+- The places of the statistics page open the list of their persons
+  (`m=L`), suburb included.
+- On a base without index (of an earlier format, or whose `base.inx` is
+  missing), `m=PS` tells wizards that every person is read and how to
+  add the index.
+- For wizards, each level of the long display of `m=PS` links to the
+  book of places, at the entries starting with it.
+- In the short display of `m=PS`, a place found by a deeper term is
+  shown down to that term ("Chateaumeillant, Cher", not "Cher"), and
+  following a group keeps the place searched.
 - The configuration page (`m=H&v=conf`) no longer displays the OIDC client
   secret: `oidc_client_secret` is masked for every visitor (wizard
   included) and `oidc_client_secret_file` for non-wizards.

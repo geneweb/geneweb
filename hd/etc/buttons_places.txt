@@ -4,7 +4,7 @@
 
 <form class="mx-1" name="evt_url" method="get" action="%action;">
   <input type="hidden" name="m" value="PS">
-  %( le formulaire liste les lieux même avec un champ vide %)
+  %( the form lists the places even with an empty field %)
   <input type="hidden" name="go" value="on">
   %if;(e.lang!="" and e.lang!=default_lang)
     <input type="hidden" name="lang" value="%e.lang;">
