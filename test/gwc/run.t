@@ -26,8 +26,8 @@
     -nowarn             Do not show warnings during import
     -o <file>           Output database (default: <input file name>.gwb, a.gwb if not available). Alphanumerics and -
     -particles <file>   Particles file (default = predefined particles)
-    -prog               show progress bar
-    -q                  Quiet
+    -prog               Show progress bars
+    -q                  Quiet: only the errors and the warnings
     -reindex <base>     Only rebuild the index of the dictionaries of an existing base
     -reorg              Mode reorg
     -rgpd <dir>         Rgpd directory
@@ -45,174 +45,119 @@
   [2]
 
   $ gwc -bd . -o bar
-  Compilation: 0 min 0 sec
+  gwc bar -> ./bar.gwb
+  ok    Compile        0 files                                                <1 s
   Migration check for bar:
     Classic .gwf exists: false
     Reorg .gwf exists: false
   Creating default configuration: bar.gwf
   
-  pcnt 0 persons 0
-  fcnt 0 families 0
-  scnt 2 strings 3
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           0 persons, 0 families, 2 strings                       <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           bar                                                    <1 s
 
   $ gwc -gwo -bd . ../galichet.gw
-  Compilation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Compile        1 file                                                 <1 s
   Migration check for galichet:
     Classic .gwf exists: false
     Reorg .gwf exists: false
   Creating default configuration: galichet.gwf
   
-  pcnt 35 persons 63
-  fcnt 15 families 15
-  scnt 93 strings 127
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           35 persons, 15 families, 93 strings                    <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          35 persons                                             <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           galichet                                               <1 s
 
   $ gwc -gwo -bd . ../galichet.gw
-  Compilation: 0 min 0 sec
-  Database "galichet" already exists. Use -f to overwrite.
+  gwc galichet -> ./galichet.gwb
+  ok    Compile        1 file                                                 <1 s
+  Error: Database "galichet" already exists. Use -f to overwrite.
   [2]
 
   $ gwc -gwo -bd . ../galichet.gw -f
-  Compilation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Compile        1 file                                                 <1 s
   Migration check for galichet:
     Classic .gwf exists: true (galichet.gwf)
     Reorg .gwf exists: false
   Configuration kept
   
-  pcnt 35 persons 63
-  fcnt 15 families 15
-  scnt 93 strings 127
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           35 persons, 15 families, 93 strings                    <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          35 persons                                             <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           galichet                                               <1 s
 
   $ gwc -gwo -bd . ../galichet.gw -o foo
-  Compilation: 0 min 0 sec
+  gwc foo -> ./foo.gwb
+  ok    Compile        1 file                                                 <1 s
   Migration check for foo:
     Classic .gwf exists: false
     Reorg .gwf exists: false
   Creating default configuration: foo.gwf
   
-  pcnt 35 persons 63
-  fcnt 15 families 15
-  scnt 93 strings 127
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           35 persons, 15 families, 93 strings                    <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          35 persons                                             <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           foo                                                    <1 s
 
   $ gwc -bd . ../galichet.gwo -f
-  Compilation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Compile        1 file                                                 <1 s
   Migration check for galichet:
     Classic .gwf exists: true (galichet.gwf)
     Reorg .gwf exists: false
   Configuration kept
   
-  pcnt 35 persons 63
-  fcnt 15 families 15
-  scnt 93 strings 127
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           35 persons, 15 families, 93 strings                    <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          35 persons                                             <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           galichet                                               <1 s
 
   $ gwc -bd . ../galichet.gw -f && cmp ../galichet.gwo galichet.gwo && rm galichet.gwo
-  Compilation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Compile        1 file                                                 <1 s
   Migration check for galichet:
     Classic .gwf exists: true (galichet.gwf)
     Reorg .gwf exists: false
   Configuration kept
   
-  pcnt 35 persons 63
-  fcnt 15 families 15
-  scnt 93 strings 127
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           35 persons, 15 families, 93 strings                    <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          35 persons                                             <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           galichet                                               <1 s
   ../galichet.gwo galichet.gwo differ: char 16, line 1
   [1]
 
   $ gwc -bd . -reindex galichet
-  Index generation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Index          names and strings                                      <1 s
+  ok    Done           galichet                                               <1 s
   $ ls galichet.gwb/base.inx galichet.gwb/base.dat
   galichet.gwb/base.dat
   galichet.gwb/base.inx
 
   $ gwc -bd . -reindex nobase
-  Database "nobase" not found.
+  gwc nobase -> ./nobase.gwb
+  Error: Database "nobase" not found.
   [2]
 
   $ gwc -bd . -reindex galichet.gwb
-  Index generation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Index          names and strings                                      <1 s
+  ok    Done           galichet                                               <1 s
 
   $ gwc -bd . -o "foo bar"
   gwc: "foo bar" is not a valid database name.

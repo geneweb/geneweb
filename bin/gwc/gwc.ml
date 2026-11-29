@@ -54,7 +54,7 @@ let iterator_gwo_file file_info input =
   in
   (ic, next)
 
-let iterator_gwo_files opened bar inputs file_info =
+let iterator_gwo_files opened inputs file_info =
   let queue = Queue.of_seq @@ List.to_seq inputs in
   if Queue.is_empty queue then fun _ -> None
   else
@@ -76,45 +76,32 @@ let iterator_gwo_files opened bar inputs file_info =
           | exception Queue.Empty -> None
           | gwo ->
               incr cnt;
-              ProgrBar.progress bar !cnt len;
+              Console.progress !cnt len;
               curr := iterator_gwo_file file_info gwo;
               opened := Some (fst !curr);
               next ())
     in
     next
 
-let generate_database ~no_warn ~bpath bar gwo_files =
+let generate_database ~no_warn ~bpath gwo_files =
   let link () =
     let opened = ref None in
     Fun.protect ~finally:(fun () -> Option.iter close_in_noerr !opened)
     @@ fun () ->
-    match
-      Db1link.link ~no_warn (iterator_gwo_files opened bar gwo_files) bpath
-    with
-    | exception Db1link.Critical_import_error msg ->
-        Error ("CRITICAL ERROR: " ^ msg)
-    | true -> Ok ()
-    | false -> Error "Database not created."
+    try Db1link.link ~no_warn (iterator_gwo_files opened gwo_files) bpath
+    with Db1link.Critical_import_error _ -> false
   in
-  let result =
-    match link () with
-    | Error _ when !Db1link.folding_collision ->
-        flush stdout;
-        Fmt.epr
-          "@.The errors above come from persons whose keys became the same \
-           with the current folding of the names (as WEIẞ and WEISS): the base \
-           is built with the former folding, then moved to the current one.@.";
-        Unidecode.former := true;
-        link ()
-    | r -> r
-  in
-  match result with
-  | Ok () -> ()
-  | Error msg ->
-      Fmt.epr "%s@." msg;
-      exit 2
+  match link () with
+  | false when !Db1link.folding_collision ->
+      Console.consequence
+        "keys equal only with the current folding of the names (as WEIẞ and \
+         WEISS):\n\
+         linking again with the former folding";
+      Unidecode.former := true;
+      link ()
+  | linked -> linked
 
-let compile_gw_files ~bname bar inputs =
+let compile_gw_files ~bname inputs =
   let len = List.length inputs in
   List.mapi
     (fun i { fname; kind; separate; bnotes; shift } ->
@@ -126,13 +113,13 @@ let compile_gw_files ~bname bar inputs =
               try Gwcomp.compile ~bname ~output fname
               with e ->
                 let bt = Printexc.get_raw_backtrace () in
-                Printf.eprintf "File %S, line %d:\n" fname !Gwcomp.line_cnt;
+                Console.diag "File %S, line %d:\n" fname !Gwcomp.line_cnt;
                 Printexc.raise_with_backtrace e bt
             in
             (output, true)
         | Gwo -> (fname, false)
       in
-      ProgrBar.progress bar i len;
+      Console.progress (i + 1) len;
       (fname, separate, bnotes, shift, was_gw))
     inputs
 
@@ -142,7 +129,6 @@ let just_comp = ref false
 let kill_gwo = ref false
 let no_warn = ref false
 let reindex = ref false
-let prog = ref false
 let default_separate = false
 let separate = ref default_separate
 let default_bnotes = Db1link.Merge
@@ -227,7 +213,12 @@ let speclist =
     ( "-particles",
       Arg.Set_string Db1link.particules_file,
       "<file> Particles file (default = predefined particles)" );
-    ("-q", Arg.Clear Gwcomp.verbose, " Quiet");
+    ( "-q",
+      Arg.Unit
+        (fun () ->
+          Gwcomp.verbose := false;
+          Console.verbosity := 0),
+      " Quiet: only the errors and the warnings" );
     ( "-reindex",
       Arg.String set_reindex,
       "<base> Only rebuild the index of the dictionaries of an existing base" );
@@ -236,8 +227,13 @@ let speclist =
     ("-sep", Arg.Set separate, " Separate all persons in next file");
     ("-sh", Arg.Set_int shift, "<int> Shift all persons numbers in next files");
     ("-stats", Arg.Set Db1link.pr_stats, " Print statistics");
-    ("-prog", Arg.Set prog, " show progress bar");
-    ("-v", Arg.Set Gwcomp.verbose, " Verbose");
+    ("-prog", Arg.Set Console.progress_bars, " Show progress bars");
+    ( "-v",
+      Arg.Unit
+        (fun () ->
+          Gwcomp.verbose := true;
+          Console.verbosity := 2),
+      " Verbose" );
     ( "-roglo_special",
       Arg.Set Gwcomp.roglo_special,
       " Special treatment for Roglo (ignore multiple relations definitions)" );
@@ -303,15 +299,6 @@ let parse_cmd () =
   let gw_prefix = Option.value ~default:default_gw_prefix !gw_prefix in
   (inputs, bname, bases_dir, gw_prefix)
 
-let with_timer f =
-  let start = Unix.gettimeofday () in
-  let result = f () in
-  let stop = Unix.gettimeofday () in
-  (result, stop -. start)
-
-let pp_duration ppf d =
-  Fmt.pf ppf "%d min %d sec" (int_of_float (d /. 60.0)) (int_of_float d mod 60)
-
 let check_database_exists bases_dir bname =
   let path = bases_dir // Fmt.str "%s.gwb" bname in
   Sys.file_exists path
@@ -322,6 +309,7 @@ let cleanup gwo_files =
     gwo_files
 
 let finish_base bname bpath =
+  Console.step "Keys";
   Driver.with_database bpath @@ fun base ->
   let layout = Layout.of_bname ~mode:Layout.Detect bname in
   let conf =
@@ -353,7 +341,6 @@ let finish_base bname bpath =
         | Some o -> note (Fixbase.Fix_UpdatedOcc (Driver.get_iper p, o, occ))
         | None -> ())
       (Driver.persons base);
-  let former = !Unidecode.former in
   Unidecode.former := false;
   let keys = ref 0 in
   let moved = ref 0 in
@@ -372,48 +359,48 @@ let finish_base bname bpath =
   if !moved > 0 then (
     Driver.commit_patches base;
     Driver.sync base);
-  if former || !files > 0 then
-    Format.eprintf
-      "Keys changed by the current folding of the names: %d, %d renumbered, %d \
-       files renamed@."
-      !keys !moved !files;
-  if Hashtbl.length renumbered > 0 then
-    Format.eprintf
-      "Persons defined with the key of another one, renumbered: %d@."
-      (Hashtbl.length renumbered);
-  if !entries <> [] then
-    Format.eprintf
-      "Keys changed and cases to verify: %d, listed in the note gwfixbase \
-       (m=NOTES&f=gwfixbase)@."
-      (List.length !entries)
+  Console.finish
+    (match
+       Console.join
+         [
+           (if !keys > 0 then Console.count !keys ^ " changed" else "");
+           (if !moved > 0 then Console.count !moved ^ " renumbered" else "");
+           (if !files > 0 then
+              Console.plural !files "file renamed" "files renamed"
+            else "");
+         ]
+     with
+    | "" -> "unchanged"
+    | s -> s);
+  List.length !entries
+
+let on_exn exn bt =
+  Console.error "%a\n" Lock.pp_exception (exn, bt);
+  exit 2
 
 let reindex_database bname =
   let bpath = GWPARAM.bpath bname in
   if not (Sys.file_exists bpath) then (
-    Fmt.epr "Database %S not found.@." bname;
+    Console.error "Database %S not found.\n" bname;
     exit 2);
-  let on_exn exn bt =
-    Fmt.epr "%a@." Lock.pp_exception (exn, bt);
-    exit 2
-  in
   Lock.control ~on_exn ~wait:false ~lock_file:(Mutil.lock_file bpath)
   @@ fun () ->
-  let reindexed, duration =
-    with_timer @@ fun () -> Geneweb_db.Driver.reindex bpath
-  in
-  if not reindexed then (
-    Fmt.epr
-      "Database %S is in an earlier format: rebuild it with gwu then gwc.@."
+  Console.step "Index";
+  if not (Geneweb_db.Driver.reindex bpath) then (
+    Console.error
+      "Database %S is in an earlier format: rebuild it with gwu then gwc.\n"
       bname;
     exit 2);
-  Format.eprintf "Index generation: %a@." pp_duration duration
+  Console.finish "names and strings"
 
 let () =
   let inputs, bname, bases_dir, gw_prefix = parse_cmd () in
   Secure.set_bases_dir bases_dir;
   GWPARAM.init ();
+  Console.title "gwc" bname (GWPARAM.bpath bname);
   if !reindex then (
     reindex_database bname;
+    Console.summary Console.Ok "Done" bname;
     exit 0);
   let dist_etc_d = gw_prefix // "etc" in
   if !Db1link.particules_file = "" then
@@ -422,29 +409,29 @@ let () =
     if !Gwcomp.rgpd then
       Format.eprintf "Rgpd status: True, files in: %s@." !Gwcomp.rgpd_dir
     else Format.eprintf "Rgpd status: False@.";
-  let gwo_files, duration =
-    with_timer @@ fun () ->
-    ProgrBar.with_bar ~disabled:(not !prog) Format.std_formatter @@ fun bar ->
-    compile_gw_files bar ~bname inputs
-  in
-  Format.eprintf "Compilation: %a@." pp_duration duration;
-  if not !just_comp then (
+  Console.step "Compile";
+  let gwo_files = compile_gw_files ~bname inputs in
+  Console.finish (Console.plural (List.length inputs) "file" "files");
+  if !just_comp then Console.summary Console.Ok "Done" bname
+  else (
     if (not !GWPARAM.force) && check_database_exists bases_dir bname then (
       if !kill_gwo then cleanup gwo_files;
-      Fmt.epr "Database %S already exists. Use -f to overwrite.@." bname;
+      Console.error "Database %S already exists. Use -f to overwrite.\n" bname;
       exit 2);
     let bpath = GWPARAM.create_base_and_config bname in
     let lock_file = Mutil.lock_file bpath in
-    let on_exn exn bt =
-      Fmt.epr "%a@." Lock.pp_exception (exn, bt);
-      exit 2
-    in
     Lock.control ~on_exn ~wait:false ~lock_file @@ fun () ->
-    let (), duration =
-      with_timer @@ fun () ->
-      ProgrBar.with_bar ~disabled:(not !prog) Format.std_formatter @@ fun bar ->
-      generate_database ~no_warn:!no_warn ~bpath bar gwo_files
-    in
-    Format.eprintf "Database generation: %a@." pp_duration duration;
-    finish_base bname bpath;
-    if !kill_gwo then cleanup gwo_files)
+    if not (generate_database ~no_warn:!no_warn ~bpath gwo_files) then (
+      Console.summary Console.Error "Failed" (bname ^ " not created");
+      exit 2);
+    let entries = finish_base bname bpath in
+    if !kill_gwo then cleanup gwo_files;
+    Console.summary Console.Ok "Done"
+      (Console.join
+         [
+           bname;
+           (if entries > 0 then
+              Console.plural entries "entry" "entries"
+              ^ " in m=NOTES&f=gwfixbase"
+            else "");
+         ]))

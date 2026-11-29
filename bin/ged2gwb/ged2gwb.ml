@@ -3730,8 +3730,7 @@ let main () =
   warning_month_number_dates ();
   if !do_check then begin
     let base_error x =
-      Check.print_base_error !log_oc base x;
-      Printf.fprintf !log_oc "\n"
+      Printf.fprintf !log_oc "%s\n" (Fmt.str "%a" (Check.pp_base_error base) x)
     in
     let add_anomaly, anomalies = Anomaly.collector base in
     let base_warning x =
@@ -3740,8 +3739,8 @@ let main () =
       | UndefinedSex _ -> ()
       | _ when !no_warn -> ()
       | x ->
-          Check.print_base_warning !log_oc base x;
-          Printf.fprintf !log_oc "\n"
+          Printf.fprintf !log_oc "%s\n"
+            (Fmt.str "%a" (Check.pp_base_warning base) x)
     in
     Check.check_base base base_error base_warning ignore;
     flush !log_oc;

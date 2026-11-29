@@ -42,4 +42,6 @@ val link :
   (file_info -> unit -> Gwcomp.gw_syntax option) ->
   string ->
   bool
-(** Link .gwo files and create a database. *)
+(** Link .gwo files and create a database, in the steps Link, Save, Check,
+    Consanguinity and Notes printed with [Console]; [false] if errors were
+    found. *)
