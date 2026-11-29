@@ -1,27 +1,17 @@
   $ gwc -bd . ../galichet.gw
-  Compilation: 0 min 0 sec
+  gwc galichet -> ./galichet.gwb
+  ok    Compile        1 file                                                 <1 s
   Migration check for galichet:
     Classic .gwf exists: false
     Reorg .gwf exists: false
   Creating default configuration: galichet.gwf
   
-  pcnt 35 persons 63
-  fcnt 15 families 15
-  scnt 93 strings 127
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
-  Database generation: 0 min 0 sec
+  ok    Link           35 persons, 15 families, 93 strings                    <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          35 persons                                             <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           unchanged                                              <1 s
+  ok    Done           galichet                                               <1 s
 
   $ alias gwd-cgi="./gwd-cgi.sh"
   $ gwd-cgi | grep '</html>'

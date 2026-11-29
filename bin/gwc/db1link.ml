@@ -158,15 +158,12 @@ let check_error ?(critical = false) gen msg =
 
 (** Function that will be called if base's checker will find an error *)
 let set_error base gen x =
-  Printf.printf "\nError: ";
-  Check.print_base_error stdout base x;
+  Console.error "%a" (Check.pp_base_error base) x;
   check_error gen ""
 
 (** Function that will be called if base's checker will find a warning *)
 let set_warning base no_warn x =
-  if not no_warn then (
-    Printf.printf "Warning: ";
-    Check.print_base_warning stdout base x)
+  if not no_warn then Console.warning "%a" (Check.pp_base_warning base) x
 
 (** Returns person's entry from [base] at position [i] *)
 let poi base i = base.c_persons.(i)
@@ -494,11 +491,11 @@ let insert_undefined gen key =
       sou gen.g_base x.m_first_name <> key.pk_first_name
       || sou gen.g_base x.m_surname <> key.pk_surname
     then (
-      Printf.printf "\nError: Person defined with two spellings:\n";
-      Printf.printf "  \"%s%s %s\"\n" key.pk_first_name
+      Console.error "Person defined with two spellings:\n";
+      Console.diag "  \"%s%s %s\"\n" key.pk_first_name
         (match x.m_occ with 0 -> "" | n -> "." ^ string_of_int n)
         key.pk_surname;
-      Printf.printf "  \"%s%s %s\"\n"
+      Console.diag "  \"%s%s %s\"\n"
         (p_first_name gen.g_base x)
         (match occ with 0 -> "" | n -> "." ^ string_of_int n)
         (p_surname gen.g_base x);
@@ -582,12 +579,9 @@ let insert_person gen so =
         let new_occ =
           find_first_available_occ gen so.first_name so.surname occ
         in
-        Printf.printf
-          "\n\
-           Warning: Person already defined: \"%s.%d %s\", this one becomes \
-           \"%s.%d %s\"\n"
+        Console.warning
+          "Person already defined: \"%s.%d %s\", this one becomes \"%s.%d %s\"\n"
           so.first_name occ so.surname so.first_name new_occ so.surname;
-        flush stdout;
         duplicates := (so.first_name, so.surname, occ, new_occ) :: !duplicates;
         create new_occ
     | Some ip -> (poi gen.g_base ip, ip)
@@ -604,19 +598,18 @@ let insert_person gen so =
         (match x.m_occ with 0 -> "" | n -> "." ^ string_of_int n)
         so.surname
     in
-    Printf.printf "\nError: Person already defined: \"%s\"\n" person_str;
+    Console.error "Person already defined: \"%s\"\n" person_str;
     if
       p_first_name gen.g_base x <> so.first_name
       || p_surname gen.g_base x <> so.surname
     then (
-      Printf.printf "as name: \"%s%s %s\"\n"
+      Console.diag "as name: \"%s%s %s\"\n"
         (p_first_name gen.g_base x)
         (match occ with 0 -> "" | n -> "." ^ string_of_int n)
         (p_surname gen.g_base x);
       check_folding so.first_name so.surname
         (p_first_name gen.g_base x)
         (p_surname gen.g_base x));
-    flush stdout;
     check_error gen "")
   else (* else set it as defined *)
     gen.g_def.(ip) <- true;
@@ -634,11 +627,11 @@ let insert_person gen so =
           (match occ with 0 -> "" | n -> "." ^ string_of_int n)
           (p_surname gen.g_base x)
       in
-      Printf.printf "\nError: Person defined with two spellings:\n";
-      Printf.printf "  \"%s%s %s\"\n" so.first_name
+      Console.error "Person defined with two spellings:\n";
+      Console.diag "  \"%s%s %s\"\n" so.first_name
         (match x.m_occ with 0 -> "" | n -> "." ^ string_of_int n)
         so.surname;
-      Printf.printf "  \"%s%s %s\"\n"
+      Console.diag "  \"%s%s %s\"\n"
         (p_first_name gen.g_base x)
         (match occ with 0 -> "" | n -> "." ^ string_of_int n)
         (p_surname gen.g_base x);
@@ -715,20 +708,18 @@ let check_parents_not_already_defined gen ix fath moth =
       let cpl = coi gen.g_base int in
       let p = Adef.father cpl in
       let m = Adef.mother cpl in
-      Printf.printf
-        "\n\
-         Error: I cannot add \"%s\", child of\n\
+      Console.error
+        "I cannot add \"%s\", child of\n\
         \    - \"%s\"\n\
         \    - \"%s\",\n\
          because this persons still exists as child of\n\
         \    - \"%s\"\n\
-        \    - \"%s\"."
+        \    - \"%s\".\n"
         (designation gen.g_base x)
         (designation gen.g_base fath)
         (designation gen.g_base moth)
         (designation gen.g_base (poi gen.g_base p))
         (designation gen.g_base (poi gen.g_base m));
-      flush stdout;
       (*
               x.birth := Adef.cdate_None;
               x.death := DontKnowIfDead;
@@ -751,7 +742,7 @@ let check_parents_not_already_defined gen ix fath moth =
 let notice_sex gen p s =
   if p.m_sex = Neuter then p.m_sex <- s
   else if p.m_sex <> s && s <> Neuter then
-    Printf.printf "\nInconsistency about the sex of\n  %s %s\n"
+    Console.warning "Inconsistency about the sex of\n  %s %s\n"
       (p_first_name gen.g_base p)
       (p_surname gen.g_base p)
 
@@ -1066,8 +1057,8 @@ let insert_pevents fname gen sb pevtl =
   (* insert concered person *)
   let p, ip = insert_somebody gen sb in
   if p.m_pevents <> [] then (
-    Printf.printf "\nFile \"%s\"" fname;
-    Printf.printf "\nError: Individual events already defined for \"%s%s %s\"\n"
+    Console.diag "File \"%s\"\n" fname;
+    Console.error "Individual events already defined for \"%s%s %s\"\n"
       (sou gen.g_base p.m_first_name)
       (if p.m_occ = 0 then "" else "." ^ string_of_int p.m_occ)
       (sou gen.g_base p.m_surname);
@@ -1120,20 +1111,18 @@ let insert_notes fname gen key str =
   | Some ip ->
       let p = poi gen.g_base ip in
       if sou gen.g_base p.m_notes <> "" then (
-        Printf.printf "\nFile \"%s\"" fname;
-        Printf.printf "\nError: Notes already defined for \"%s%s %s\"\n"
+        Console.diag "File \"%s\"\n" fname;
+        Console.error "Notes already defined for \"%s%s %s\"\n"
           key.pk_first_name
           (if occ = 0 then "" else "." ^ string_of_int occ)
           key.pk_surname;
         check_error gen "")
       else p.m_notes <- unique_string gen str
   | None ->
-      Printf.printf "File \"%s\"\n" fname;
-      Printf.printf "*** warning: undefined person: \"%s%s %s\"\n"
-        key.pk_first_name
+      Console.diag "File \"%s\"\n" fname;
+      Console.warning "Undefined person: \"%s%s %s\"\n" key.pk_first_name
         (if occ = 0 then "" else "." ^ string_of_int occ)
-        key.pk_surname;
-      flush stdout
+        key.pk_surname
 
 (** Changes [gen.g_base.c_bnotes] to take into account [nfname] page and its
     content [str] that is treated by the way mentioned in
@@ -1203,8 +1192,8 @@ let insert_relations fname gen sb sex rl =
   if p.m_rparents <> [] then
     if !Gwcomp.roglo_special then ()
     else (
-      Printf.printf "\nFile \"%s\"" fname;
-      Printf.printf "\nError: Relations already defined for \"%s%s %s\"\n"
+      Console.diag "File \"%s\"\n" fname;
+      Console.error "Relations already defined for \"%s%s %s\"\n"
         (sou gen.g_base p.m_first_name)
         (if p.m_occ = 0 then "" else "." ^ string_of_int p.m_occ)
         (sou gen.g_base p.m_surname);
@@ -1589,11 +1578,8 @@ let empty_base () : cbase =
 
 (** Extract information from the [gen.g_base] and create database *)
 let make_base bpath gen per_index_ic per_ic k =
-  let _ =
-    Printf.eprintf "pcnt %d persons %d\n" gen.g_pcnt
-      (Array.length gen.g_base.c_persons);
-    flush stderr
-  in
+  Console.detail "pcnt %d persons %d\n" gen.g_pcnt
+    (Array.length gen.g_base.c_persons);
   (* get full persons information *)
   let persons =
     let a = Array.sub gen.g_base.c_persons 0 gen.g_pcnt in
@@ -1610,11 +1596,8 @@ let make_base bpath gen per_index_ic per_ic k =
     gen.g_base.c_unions <- [||];
     a
   in
-  let _ =
-    Printf.eprintf "fcnt %d families %d\n" gen.g_fcnt
-      (Array.length gen.g_base.c_couples);
-    flush stderr
-  in
+  Console.detail "fcnt %d families %d\n" gen.g_fcnt
+    (Array.length gen.g_base.c_couples);
   let families =
     let a = Array.sub gen.g_base.c_families 0 gen.g_fcnt in
     gen.g_base.c_families <- [||];
@@ -1630,11 +1613,8 @@ let make_base bpath gen per_index_ic per_ic k =
     gen.g_base.c_descends <- [||];
     a
   in
-  let _ =
-    Printf.eprintf "scnt %d strings %d\n" gen.g_scnt
-      (Array.length gen.g_base.c_strings);
-    flush stderr
-  in
+  Console.detail "scnt %d strings %d\n" gen.g_scnt
+    (Array.length gen.g_base.c_strings);
   let strings =
     let a = Array.sub gen.g_base.c_strings 0 gen.g_scnt in
     gen.g_base.c_strings <- [||];
@@ -1677,8 +1657,21 @@ let output_command_line bpath =
   Printf.fprintf oc "\n";
   close_out oc
 
+let max_consang base =
+  match
+    Geneweb_db.Collection.fold
+      (fun ((c, _) as m) p ->
+        let c' = Adef.float_of_fix (Driver.get_consang p) in
+        if c' > c then (c', Some p) else m)
+      (0., None) (Driver.persons base)
+  with
+  | c, Some p ->
+      Printf.sprintf "max %g (%s)" c (Geneweb_db.Gutil.designation base p)
+  | _, None -> "none"
+
 (** Link .gwo files and create a database. *)
 let link ?(no_warn = false) next_family_fun bpath =
+  Console.step "Link";
   folding_collision := false;
   duplicates := [];
   let tmp_dir = Filename.concat bpath "gw_tmp" in
@@ -1739,6 +1732,7 @@ let link ?(no_warn = false) next_family_fun bpath =
      close_in_noerr per_index_ic;
      close_in_noerr per_ic;
      Mutil.rm_rf tmp_dir;
+     Console.finish ~status:Console.Error "";
      Printexc.raise_with_backtrace e bt);
   close_out gen.g_per_index;
   close_out gen.g_per;
@@ -1747,19 +1741,30 @@ let link ?(no_warn = false) next_family_fun bpath =
   Hashtbl.clear gen.g_strings;
   Hashtbl.clear gen.g_names;
   Hashtbl.clear fi.f_local_names;
+  Console.finish
+    (Console.join
+       [
+         Console.plural gen.g_pcnt "person" "persons";
+         Console.plural gen.g_fcnt "family" "families";
+         Console.plural gen.g_scnt "string" "strings";
+       ]);
+  Console.step "Save";
   make_base bpath gen per_index_ic per_ic @@ fun base ->
+  Console.finish "base and indexes";
   Hashtbl.clear gen.g_patch_p;
   Gc.full_major ();
   close_in per_index_ic;
   close_in per_ic;
   let anomalies =
     if !do_check && gen.g_pcnt > 0 then (
+      Console.step "Check";
       let add_anomaly, anomalies = Anomaly.collector base in
       Check.check_base base (set_error base gen)
         (fun w ->
           set_warning base no_warn w;
           add_anomaly w)
         ignore;
+      Console.finish (Console.plural gen.g_pcnt "person" "persons");
       (if !pr_stats then Stats.(print_stats base @@ stat_base base));
       Some anomalies)
     else None
@@ -1770,15 +1775,17 @@ let link ?(no_warn = false) next_family_fun bpath =
         Anomaly.write ~base ~bpath ~producer:"gwc" (anomalies ()))
       anomalies;
     if !do_consang then (
-      ignore @@ ConsangAll.compute base true;
-      Driver.sync base);
+      Console.step "Consanguinity";
+      ignore @@ ConsangAll.compute ~verbosity:0 base true;
+      Driver.sync base;
+      Console.finish (max_consang base));
     output_wizard_notes bpath gen.g_wiznotes;
     output_command_line bpath;
     Mutil.rm_rf tmp_dir;
+    Console.step "Notes";
     Notes.rebuild_links_db ~verbose:!Gwcomp.verbose base bpath;
+    Console.finish "links";
     true)
   else (
     Mutil.rm_rf tmp_dir;
-    Printf.eprintf "*** database NOT created due to errors\n";
-    flush stderr;
     false)

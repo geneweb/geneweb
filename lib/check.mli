@@ -2,13 +2,13 @@
 
 (* checking database ; independent from its implementation on disk *)
 
-val print_base_error :
-  out_channel -> Geneweb_db.Driver.base -> CheckItem.base_error -> unit
-(** Print database specification error on the giving channel *)
+val pp_base_error :
+  Geneweb_db.Driver.base -> Format.formatter -> CheckItem.base_error -> unit
+(** Print a database specification error, with a final newline. *)
 
-val print_base_warning :
-  out_channel -> Geneweb_db.Driver.base -> CheckItem.base_warning -> unit
-(** Print database specification warning on the giving channel *)
+val pp_base_warning :
+  Geneweb_db.Driver.base -> Format.formatter -> CheckItem.base_warning -> unit
+(** Print a database specification warning, with a final newline. *)
 
 val check_base :
   ?verbose:bool ->

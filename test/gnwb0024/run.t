@@ -60,5 +60,7 @@ Recompiling the export writes the current format, with the same content.
 A base of an earlier format is not reindexed: it must be rebuilt.
 
   $ gwc -bd . -reindex old
-  Database "old" is in an earlier format: rebuild it with gwu then gwc.
+  gwc old -> ./old.gwb
+  error Index          1 error                                                <1 s
+      Error: Database "old" is in an earlier format: rebuild it with gwu then gwc.
   [2]

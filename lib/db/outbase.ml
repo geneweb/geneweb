@@ -7,14 +7,9 @@ let load_couples_array base = base.data.couples.load_array ()
 let load_descends_array base = base.data.descends.load_array ()
 let load_strings_array base = base.data.strings.load_array ()
 let save_mem = ref false
-let verbose = Mutil.verbose
 let index_budget = ref BaseIndex.default_budget
 let set_index_budget n = index_budget := n
-
-let trace s =
-  if !verbose then (
-    Printf.eprintf "*** %s\n" s;
-    flush stderr)
+let trace = Console.activity
 
 let count_error computed found =
   Format.eprintf "Position error. Computed %a. Found %a@." Position.pp computed
@@ -237,8 +232,7 @@ let output base =
   let oc_acc = Secure.open_out_bin tmp_base_acc in
   let output_array arrname arr =
     let bpos = Position.pos_out oc in
-    if !verbose then Printf.eprintf "*** saving %s array\n" arrname;
-    flush stderr;
+    trace ("saving " ^ arrname ^ " array");
     arr.output_array oc;
     let epos = Iovalue.output_array_access oc_acc arr.get arr.len bpos in
     let cpos = Position.pos_out oc in

@@ -8,19 +8,6 @@
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
 
   $ ged2gwb -bd . ALLGED.GED -o ALLGED
   Migration check for ALLGED:
@@ -39,19 +26,6 @@
   - x.0 Adoptive mother
   => deleted in this family
   
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
   given name.0 surname's benediction before his/her birth
   
   given name.0 surname's burial before his/her recensement
@@ -81,19 +55,6 @@
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
 
   $ ged2gwb -bd . LTERLF.GED -o LTERLF
   Migration check for LTERLF:
@@ -105,19 +66,6 @@
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
 
   $ ged2gwb -bd . LTERCRLF.GED -o LTERCRLF
   Migration check for LTERCRLF:
@@ -129,19 +77,6 @@
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
 
   $ ged2gwb -bd . LTERLFCR.GED -o LTERLFCR
   Migration check for LTERLFCR:
@@ -153,19 +88,6 @@
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
 
 Check the support for ANSEL encoding 
   $ ged2gwb -bd . ANSEL.GED -o ANSEL
@@ -178,19 +100,6 @@ Check the support for ANSEL encoding
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
-  *** saving persons array
-  *** saving ascends array
-  *** saving unions array
-  *** saving families array
-  *** saving couples array
-  *** saving descends array
-  *** saving strings array
-  *** create dictionaries index
-  *** create name index
-  *** create strings of sname
-  *** create strings of fname
-  *** create string index
-  *** ok
 
 Check the support for UTF-16 LE encoding without BOM mark.
   $ ged2gwb -bd . ULHCL.GED -o ULHCL
