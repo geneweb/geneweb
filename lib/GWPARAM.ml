@@ -95,7 +95,6 @@ let rec create_base_and_config bname =
     (not (Sys.file_exists (gwf Layout.Reorg)))
     && not (Sys.file_exists (gwf Layout.Legacy))
   then migrate_gwf_bidirectional bname user_wants_reorg;
-  Printf.eprintf "\n";
   init ();
   bpath
 
@@ -104,61 +103,54 @@ and migrate_gwf_bidirectional bname user_wants_reorg =
   let reorg_path = Layout.gwf (Layout.of_bname ~mode:Layout.Reorg bname) in
   let legacy_exists = Sys.file_exists legacy_path in
   let reorg_exists = Sys.file_exists reorg_path in
-  Printf.eprintf "Migration check for %s:\n" bname;
-  Printf.eprintf "  Classic .gwf exists: %b%s\n" legacy_exists
-    (if legacy_exists then " (" ^ Filename.basename legacy_path ^ ")" else "");
-  Printf.eprintf "  Reorg .gwf exists: %b%s\n" reorg_exists
-    (if reorg_exists then " (" ^ Filename.basename reorg_path ^ ")" else "");
+  let config status fmt = Printf.ksprintf (Console.line status "Config") fmt in
   match (user_wants_reorg, legacy_exists, reorg_exists) with
   | true, true, false ->
       (* Migration classic → reorg *)
-      Printf.eprintf "Migrating .gwf from classic to reorg mode:\n";
       Filesystem.create_dir ~parent:true (Filename.dirname reorg_path);
       let timestamp = get_timestamp () in
       let backup_path = legacy_path ^ ".classic." ^ timestamp in
       Filesystem.copy_file legacy_path backup_path;
-      Printf.eprintf "  Backup created: %s\n" (Filename.basename backup_path);
       Filesystem.copy_file legacy_path reorg_path;
       Sys.remove legacy_path;
-      Printf.eprintf "  Configuration migrated: %s\n"
+      config Console.Info "%s moved from classic to reorg mode (backup %s)"
         (Filename.basename reorg_path)
+        (Filename.basename backup_path)
   | false, false, true ->
       (* Migration reorg → classic *)
-      Printf.eprintf "Migrating .gwf from reorg to classic mode:\n";
       let timestamp = get_timestamp () in
       let backup_path = reorg_path ^ ".reorg." ^ timestamp in
       Filesystem.copy_file reorg_path backup_path;
-      Printf.eprintf "  Backup created: %s\n" (Filename.basename backup_path);
       Filesystem.copy_file reorg_path legacy_path;
       Sys.remove reorg_path;
-      Printf.eprintf "  Configuration migrated: %s\n"
+      config Console.Info "%s moved from reorg to classic mode (backup %s)"
         (Filename.basename legacy_path)
+        (Filename.basename backup_path)
   | true, false, false ->
       (* Créer nouveau .gwf en mode reorg *)
       Filesystem.create_dir ~parent:true (Filename.dirname reorg_path);
-      Printf.eprintf "Creating default configuration: %s\n"
+      config Console.Info "%s created (reorg mode)"
         (Filename.basename reorg_path);
       create_default_gwf reorg_path
   | false, false, false ->
       (* Créer nouveau .gwf en mode classic *)
-      Printf.eprintf "Creating default configuration: %s\n"
-        (Filename.basename legacy_path);
+      config Console.Info "%s created" (Filename.basename legacy_path);
       create_default_gwf legacy_path
   | _, true, true ->
       (* Conflit : .gwf existe dans les deux modes *)
       let remove_path = if user_wants_reorg then legacy_path else reorg_path in
       let remove_mode = if user_wants_reorg then "classic" else "reorg" in
       let keep_mode = if user_wants_reorg then "reorg" else "classic" in
-      Printf.eprintf "Warning: .gwf exists in both modes, keeping %s mode\n"
-        keep_mode;
       let timestamp = get_timestamp () in
       let backup_path = remove_path ^ "." ^ remove_mode ^ "." ^ timestamp in
       Filesystem.copy_file remove_path backup_path;
-      Printf.eprintf "Backup created: %s\n" (Filename.basename backup_path);
-      Sys.remove remove_path
+      Sys.remove remove_path;
+      config Console.Warn "%s in both modes, %s mode kept (backup %s)"
+        (Filename.basename remove_path)
+        keep_mode
+        (Filename.basename backup_path)
   | _ ->
       (* .gwf existe déjà au bon endroit selon l'intention utilisateur *)
-      Printf.eprintf "Configuration kept\n";
       ()
 
 (* Utility functions for error handling *)

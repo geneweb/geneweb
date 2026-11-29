@@ -1,11 +1,7 @@
   $ gwc -bd . ../galichet.gw
   gwc galichet -> ./galichet.gwb
   ok    Compile        1 file                                                 <1 s
-  Migration check for galichet:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: galichet.gwf
-  
+  info  Config         galichet.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s

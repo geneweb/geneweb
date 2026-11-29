@@ -47,11 +47,7 @@
   $ gwc -bd . -o bar
   gwc bar -> ./bar.gwb
   ok    Compile        0 files                                                <1 s
-  Migration check for bar:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: bar.gwf
-  
+  info  Config         bar.gwf created
   ok    Link           0 persons, 0 families, 2 strings                       <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Notes          links                                                  <1 s
@@ -61,11 +57,7 @@
   $ gwc -gwo -bd . ../galichet.gw
   gwc galichet -> ./galichet.gwb
   ok    Compile        1 file                                                 <1 s
-  Migration check for galichet:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: galichet.gwf
-  
+  info  Config         galichet.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
@@ -82,11 +74,6 @@
   $ gwc -gwo -bd . ../galichet.gw -f
   gwc galichet -> ./galichet.gwb
   ok    Compile        1 file                                                 <1 s
-  Migration check for galichet:
-    Classic .gwf exists: true (galichet.gwf)
-    Reorg .gwf exists: false
-  Configuration kept
-  
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
@@ -97,11 +84,7 @@
   $ gwc -gwo -bd . ../galichet.gw -o foo
   gwc foo -> ./foo.gwb
   ok    Compile        1 file                                                 <1 s
-  Migration check for foo:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: foo.gwf
-  
+  info  Config         foo.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
@@ -112,11 +95,6 @@
   $ gwc -bd . ../galichet.gwo -f
   gwc galichet -> ./galichet.gwb
   ok    Compile        1 file                                                 <1 s
-  Migration check for galichet:
-    Classic .gwf exists: true (galichet.gwf)
-    Reorg .gwf exists: false
-  Configuration kept
-  
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
@@ -127,11 +105,6 @@
   $ gwc -bd . ../galichet.gw -f && cmp ../galichet.gwo galichet.gwo && rm galichet.gwo
   gwc galichet -> ./galichet.gwb
   ok    Compile        1 file                                                 <1 s
-  Migration check for galichet:
-    Classic .gwf exists: true (galichet.gwf)
-    Reorg .gwf exists: false
-  Configuration kept
-  
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
