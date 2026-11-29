@@ -355,10 +355,9 @@ let finish_base bname bpath =
     note patch
   in
   Fixbase.fix_unidecode_keys ~apply:true conf ~report (fun _ _ -> ()) base;
+  if !moved > 0 then Driver.commit_patches base;
   Fixbase.write_note conf base "gwc" (List.rev !entries);
-  if !moved > 0 then (
-    Driver.commit_patches base;
-    Driver.sync base);
+  if !moved > 0 then Driver.sync base;
   Console.finish
     (match
        Console.join
