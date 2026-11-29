@@ -25,8 +25,15 @@
 
 > [!WARNING]
 > **New keys for some persons.** The folding of the names into keys
-> (Unidecode table) is corrected: ß and ẞ give ss, wrong entries are
-> fixed and the characters missing from the table are decoded. The keys,
+> (Unidecode table) is corrected and completed after a comparison with
+> the Python Unidecode: ß and ẞ give ss, Ζ z, Ŋ ng, the Cyrillic soft
+> and hard signs are silent (except the Bulgarian vowel ъ), wrong entries
+> are fixed, and the letters missing from the table are decoded: Latin
+> letters with hook or stroke (Ə, Ȝ, Ɓ…), Cyrillic letters of Ukrainian,
+> of Central Asia and of the spellings before 1918 (Ѳедоръ and Федор
+> share a key), Georgian letters (as spelled in Russian), Hebrew and
+> Arabic letters (their consonants, crushed as the Latin spellings),
+> ligatures, superscripts and Roman numerals. The keys,
 > URLs and file names (portraits, blasons, carrousels, history) of the
 > persons whose names hold these characters change. Rebuilding a base
 > with `gwu` then `gwc` moves it to the new keys: `gwc` renames these
