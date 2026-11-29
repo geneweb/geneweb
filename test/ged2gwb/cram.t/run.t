@@ -1,20 +1,12 @@
   $ ged2gwb -bd . SIMPLE.GED -o SIMPLE
-  Migration check for SIMPLE:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: SIMPLE.gwf
-  
+  info  Config         SIMPLE.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
 
   $ ged2gwb -bd . ALLGED.GED -o ALLGED
-  Migration check for ALLGED:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: ALLGED.gwf
-  
+  info  Config         ALLGED.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
@@ -46,44 +38,28 @@
   
 
   $ ged2gwb -bd . LTERCR.GED -o LTERCR
-  Migration check for LTERCR:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: LTERCR.gwf
-  
+  info  Config         LTERCR.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
 
   $ ged2gwb -bd . LTERLF.GED -o LTERLF
-  Migration check for LTERLF:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: LTERLF.gwf
-  
+  info  Config         LTERLF.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
 
   $ ged2gwb -bd . LTERCRLF.GED -o LTERCRLF
-  Migration check for LTERCRLF:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: LTERCRLF.gwf
-  
+  info  Config         LTERCRLF.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
   *** Trailer ok
 
   $ ged2gwb -bd . LTERLFCR.GED -o LTERLFCR
-  Migration check for LTERLFCR:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: LTERLFCR.gwf
-  
+  info  Config         LTERLFCR.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
@@ -91,11 +67,7 @@
 
 Check the support for ANSEL encoding 
   $ ged2gwb -bd . ANSEL.GED -o ANSEL
-  Migration check for ANSEL:
-    Classic .gwf exists: false
-    Reorg .gwf exists: false
-  Creating default configuration: ANSEL.gwf
-  
+  info  Config         ANSEL.gwf created
   *** pass 1 (note)
   *** pass 2 (indi)
   *** pass 3 (fam)
