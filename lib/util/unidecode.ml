@@ -800,6 +800,517 @@ let decode_table (fns : int -> string -> 'a) (fnc : int -> char -> 'a)
         end
     | _ -> unsupported n
 
+(* The letters below were added in 2026-11 after a comparison of the table
+   with avian2/unidecode, the maintained Python Unidecode
+   (https://github.com/avian2/unidecode). That library transliterates any
+   text into ASCII; this module only folds the names of the persons into
+   their keys, so that its outputs were not taken as they are: no output
+   holds an ASCII punctuation, which would split the words of a key (avian2
+   decodes Ə as "@", Ґ as "G'", თ as "t`"), and the names keep the French
+   conventions of the table. Each pair is a letter and its output, a capital
+   giving a capital as in the table. These letters are decoded outside
+   [decode_table], before the fallback, so that the former folding
+   ([decode_former]) leaves them undecoded, as it did. *)
+
+(* Latin letters with a hook, a stroke, a tail, a curl, a belt or a bar,
+   small capitals and medieval letters (Latin Extended-B to -E, IPA and
+   Phonetic Extensions), without decomposition: their Unicode name "LATIN
+   CAPITAL|SMALL LETTER X WITH ..." or "LATIN LETTER SMALL CAPITAL X" gives
+   their output X. Among them Ɓ ɓ Ɗ ɗ Ƙ ƙ of Hausa and Fula, Ƶ ƶ of Polish,
+   Ǥ ǥ of Sami, ꝑ ꝗ of the medieval abbreviations. *)
+let added_latin =
+  [
+    ("ƀ", "b");
+    ("Ɓ", "B");
+    ("Ƃ", "B");
+    ("ƃ", "b");
+    ("Ƈ", "C");
+    ("ƈ", "c");
+    ("Ɗ", "D");
+    ("Ƌ", "D");
+    ("ƌ", "d");
+    ("Ɠ", "G");
+    ("ƕ", "hv");
+    ("Ƙ", "K");
+    ("ƙ", "k");
+    ("ƚ", "l");
+    ("Ɲ", "N");
+    ("ƞ", "n");
+    ("Ƣ", "OI");
+    ("ƣ", "oi");
+    ("Ƥ", "P");
+    ("ƥ", "p");
+    ("ƫ", "t");
+    ("Ƭ", "T");
+    ("ƭ", "t");
+    ("Ʈ", "T");
+    ("Ʋ", "V");
+    ("Ƶ", "Z");
+    ("ƶ", "z");
+    ("Ǥ", "G");
+    ("ǥ", "g");
+    ("Ƞ", "N");
+    ("ȡ", "d");
+    ("Ȥ", "Z");
+    ("ȥ", "z");
+    ("ȴ", "l");
+    ("ȵ", "n");
+    ("ȶ", "t");
+    ("Ȼ", "C");
+    ("ȼ", "c");
+    ("Ƚ", "L");
+    ("Ⱦ", "T");
+    ("ȿ", "s");
+    ("ɀ", "z");
+    ("Ƀ", "B");
+    ("Ɉ", "J");
+    ("ɉ", "j");
+    ("ɋ", "q");
+    ("Ɍ", "R");
+    ("ɍ", "r");
+    ("ɓ", "b");
+    ("ɕ", "c");
+    ("ɖ", "d");
+    ("ɗ", "d");
+    ("ɠ", "g");
+    ("ɢ", "g");
+    ("ɦ", "h");
+    ("ɫ", "l");
+    ("ɬ", "l");
+    ("ɭ", "l");
+    ("ɱ", "m");
+    ("ɲ", "n");
+    ("ɳ", "n");
+    ("ɴ", "n");
+    ("ɶ", "oe");
+    ("ɼ", "r");
+    ("ɽ", "r");
+    ("ɾ", "r");
+    ("ʀ", "r");
+    ("ʂ", "s");
+    ("ʈ", "t");
+    ("ʋ", "v");
+    ("ʏ", "y");
+    ("ʐ", "z");
+    ("ʑ", "z");
+    ("ʙ", "b");
+    ("ʛ", "g");
+    ("ʜ", "h");
+    ("ʝ", "j");
+    ("ʟ", "l");
+    ("ʠ", "q");
+    ("ᴀ", "a");
+    ("ᴁ", "ae");
+    ("ᴄ", "c");
+    ("ᴅ", "d");
+    ("ᴇ", "e");
+    ("ᴊ", "j");
+    ("ᴋ", "k");
+    ("ᴌ", "l");
+    ("ᴍ", "m");
+    ("ᴏ", "o");
+    ("ᴕ", "ou");
+    ("ᴘ", "p");
+    ("ᴛ", "t");
+    ("ᴜ", "u");
+    ("ᴠ", "v");
+    ("ᴡ", "w");
+    ("ᴢ", "z");
+    ("ᵬ", "b");
+    ("ᵭ", "d");
+    ("ᵮ", "f");
+    ("ᵯ", "m");
+    ("ᵰ", "n");
+    ("ᵱ", "p");
+    ("ᵲ", "r");
+    ("ᵳ", "r");
+    ("ᵴ", "s");
+    ("ᵵ", "t");
+    ("ᵶ", "z");
+    ("ᵺ", "th");
+    ("ᵽ", "p");
+    ("ᶀ", "b");
+    ("ᶁ", "d");
+    ("ᶂ", "f");
+    ("ᶃ", "g");
+    ("ᶄ", "k");
+    ("ᶅ", "l");
+    ("ᶆ", "m");
+    ("ᶇ", "n");
+    ("ᶈ", "p");
+    ("ᶉ", "r");
+    ("ᶊ", "s");
+    ("ᶌ", "v");
+    ("ᶍ", "x");
+    ("ᶎ", "z");
+    ("ᶑ", "d");
+    ("Ⱡ", "L");
+    ("ⱡ", "l");
+    ("Ɫ", "L");
+    ("Ᵽ", "P");
+    ("Ɽ", "R");
+    ("ⱦ", "t");
+    ("Ⱨ", "H");
+    ("ⱨ", "h");
+    ("Ⱪ", "K");
+    ("ⱪ", "k");
+    ("Ⱬ", "Z");
+    ("ⱬ", "z");
+    ("Ɱ", "M");
+    ("ⱱ", "v");
+    ("Ⱳ", "W");
+    ("ⱳ", "w");
+    ("ⱴ", "v");
+    ("Ȿ", "S");
+    ("Ɀ", "Z");
+    ("Ꜩ", "TZ");
+    ("ꜩ", "tz");
+    ("ꜰ", "f");
+    ("ꜱ", "s");
+    ("Ꜳ", "AA");
+    ("ꜳ", "aa");
+    ("Ꜵ", "AO");
+    ("ꜵ", "ao");
+    ("Ꜷ", "AU");
+    ("ꜷ", "au");
+    ("Ꜹ", "AV");
+    ("ꜹ", "av");
+    ("Ꜻ", "AV");
+    ("ꜻ", "av");
+    ("Ꜽ", "AY");
+    ("ꜽ", "ay");
+    ("Ꝁ", "K");
+    ("ꝁ", "k");
+    ("Ꝃ", "K");
+    ("ꝃ", "k");
+    ("Ꝅ", "K");
+    ("ꝅ", "k");
+    ("Ꝉ", "L");
+    ("ꝉ", "l");
+    ("Ꝑ", "P");
+    ("ꝑ", "p");
+    ("Ꝓ", "P");
+    ("ꝓ", "p");
+    ("Ꝕ", "P");
+    ("ꝕ", "p");
+    ("Ꝗ", "Q");
+    ("ꝗ", "q");
+    ("Ꝙ", "Q");
+    ("ꝙ", "q");
+    ("Ꝟ", "V");
+    ("ꝟ", "v");
+    ("Ꝡ", "VY");
+    ("ꝡ", "vy");
+    ("Ꝫ", "ET");
+    ("ꝫ", "et");
+    ("Ꝭ", "IS");
+    ("ꝭ", "is");
+    ("ꞎ", "l");
+    ("Ꞑ", "N");
+    ("ꞑ", "n");
+    ("Ꞓ", "C");
+    ("ꞓ", "c");
+    ("ꞔ", "c");
+    ("ꞕ", "h");
+    ("Ꞗ", "B");
+    ("ꞗ", "b");
+    ("Ꞙ", "F");
+    ("ꞙ", "f");
+    ("Ꞡ", "G");
+    ("ꞡ", "g");
+    ("Ꞣ", "K");
+    ("ꞣ", "k");
+    ("Ꞥ", "N");
+    ("ꞥ", "n");
+    ("Ꞧ", "R");
+    ("ꞧ", "r");
+    ("Ꞩ", "S");
+    ("ꞩ", "s");
+    ("Ɦ", "H");
+    ("Ɬ", "L");
+    ("ꞯ", "q");
+    ("Ʝ", "J");
+    ("Ꞹ", "U");
+    ("ꞹ", "u");
+    ("Ꞔ", "C");
+    ("Ʂ", "S");
+    ("Ᶎ", "Z");
+    ("Ꟈ", "D");
+    ("ꟈ", "d");
+    ("Ꟊ", "S");
+    ("ꟊ", "s");
+    ("ꬴ", "e");
+    ("ꬷ", "l");
+    ("ꬸ", "l");
+    ("ꬹ", "l");
+    ("ꬺ", "m");
+    ("ꬻ", "n");
+    ("ꭆ", "r");
+    ("ꭉ", "r");
+    ("ꭖ", "x");
+    ("ꭗ", "x");
+    ("ꭘ", "x");
+    ("ꭙ", "x");
+  ]
+
+(* Latin letters whose output follows the spelling of the names rather than
+   their Unicode name:
+   - Ə ə (schwa) "A" "a": Azerbaijani, Əliyev is written Aliyev;
+   - Ǝ ǝ (reversed and turned e) "E" "e": Pan-Nigerian;
+   - Ȝ ȝ (yogh) "Z" "z": the Scottish names written with it are now
+     written with z (Menȝies Menzies, Dalȝell Dalziel, Mackenȝie);
+   - Ʒ ʒ ƺ (ezh) "Z" "z": Sami, and a form of ȝ and z in print; Ǯ ǯ
+     decompose into them;
+   - Ƿ ƿ (wynn) "W" "w", Ƕ (hwair) "HV": Old English and Gothic;
+   - Ʃ ʃ (esh) "CH" "ch": Ewe, as the French transliteration of Ш;
+   - Ɣ ɣ (Latin gamma) "G" "g", Ɖ (African D) "D": Ewe and Fon;
+   - the insular letters Ꝺ ꝺ Ꝼ ꝼ Ᵹ ᵹ Ꞃ ꞃ Ꞅ ꞅ Ꞇ ꞇ, r rotunda Ꝛ ꝛ,
+     Visigothic z Ꝣ ꝣ and the thorns with stroke Ꝥ ꝥ Ꝧ ꝧ "TH" "th" of the
+     medieval manuscripts;
+   - Ɐ ɐ (turned a) "A" "a", ʁ ɹ ɺ ɻ "r", ɸ "f", ȷ ɟ (dotless j) "j" and ɡ
+     (script g, found in print) "g";
+   - Volapük Ꞛ ꞛ Ꞝ ꞝ Ꞟ ꞟ "AE" "OE" "UE". *)
+let added_latin_spelling =
+  [
+    ("Ɖ", "D");
+    ("Ǝ", "E");
+    ("Ə", "A");
+    ("Ɣ", "G");
+    ("Ʃ", "CH");
+    ("Ʒ", "Z");
+    ("ƺ", "z");
+    ("ƿ", "w");
+    ("ǝ", "e");
+    ("Ƕ", "HV");
+    ("Ƿ", "W");
+    ("Ȝ", "Z");
+    ("ȝ", "z");
+    ("ȷ", "j");
+    ("ɐ", "a");
+    ("ə", "a");
+    ("ɟ", "j");
+    ("ɡ", "g");
+    ("ɣ", "g");
+    ("ɸ", "f");
+    ("ɹ", "r");
+    ("ɺ", "r");
+    ("ɻ", "r");
+    ("ʁ", "r");
+    ("ʃ", "ch");
+    ("ʒ", "z");
+    ("ᵹ", "g");
+    ("Ɐ", "A");
+    ("Ꝛ", "R");
+    ("ꝛ", "r");
+    ("Ꝣ", "Z");
+    ("ꝣ", "z");
+    ("Ꝥ", "TH");
+    ("ꝥ", "th");
+    ("Ꝧ", "TH");
+    ("ꝧ", "th");
+    ("Ꝺ", "D");
+    ("ꝺ", "d");
+    ("Ꝼ", "F");
+    ("ꝼ", "f");
+    ("Ᵹ", "G");
+    ("Ꞃ", "R");
+    ("ꞃ", "r");
+    ("Ꞅ", "S");
+    ("ꞅ", "s");
+    ("Ꞇ", "T");
+    ("ꞇ", "t");
+    ("Ꞛ", "AE");
+    ("ꞛ", "ae");
+    ("Ꞝ", "OE");
+    ("ꞝ", "oe");
+    ("Ꞟ", "UE");
+    ("ꞟ", "ue");
+  ]
+
+(* Cyrillic letters missing from the table:
+   - Є є (Ukrainian ie) "YE" "ye", as Я "YA" and Ю "YOU";
+   - the letters removed by the reforms of 1918 (Russian) and 1945
+     (Bulgarian), and those of Church Slavonic, decode as the letter that
+     replaced them, so that the old and new spellings of a name share a key
+     (Ѳедоръ and Федор give fedor): Ѣ ѣ (yat) "E" "e", Ѳ ѳ (fita) "F" "f",
+     Ѵ ѵ (izhitsa) "I" "i", Ѧ ѧ Ѩ ѩ Ѭ ѭ (little and iotified yus) "YA" "ya",
+     Ѫ ѫ (big yus, the Bulgarian ъ) "A" "a", Ѥ ѥ "YE" "ye", Ѡ ѡ Ѻ ѻ Ѽ ѽ
+     (omegas) "O" "o", Ѿ ѿ "OT" "ot", Ѯ ѯ "KS" "ks", Ѱ ѱ "PS" "ps", Ѹ ѹ (uk)
+     "OU" "ou";
+   - the letters of Kazakh, Tatar, Bashkir, Uzbek, Tajik, Abkhaz and the
+     other languages of Russia and Central Asia decode as the Russian letter
+     of their base, as their names are spelled in Russian: Ә "A", Ө "O", Ғ Ҕ
+     "G", Қ Ҝ Ҟ Ҡ Ӄ "K", Ң Ӈ "N", Ҥ "NG", Ұ "OU", Һ Ҩ "H", Ҳ "KH", Ҷ Ҹ Ӌ Ҽ Ҿ
+     "TCH", Җ "J", Ҙ "Z", Ҫ "S", Ҭ "T", Ҧ "P", Ҵ "TS", Ӡ "DZ", Ҏ "R";
+   - Ҍ ҍ (semisoft sign) decodes as nothing, as ь. *)
+let added_cyrillic =
+  [
+    ("Є", "YE");
+    ("є", "ye");
+    ("Ѣ", "E");
+    ("ѣ", "e");
+    ("Ѳ", "F");
+    ("ѳ", "f");
+    ("Ѵ", "I");
+    ("ѵ", "i");
+    ("Ѥ", "YE");
+    ("ѥ", "ye");
+    ("Ѧ", "YA");
+    ("ѧ", "ya");
+    ("Ѩ", "YA");
+    ("ѩ", "ya");
+    ("Ѫ", "A");
+    ("ѫ", "a");
+    ("Ѭ", "YA");
+    ("ѭ", "ya");
+    ("Ѡ", "O");
+    ("ѡ", "o");
+    ("Ѻ", "O");
+    ("ѻ", "o");
+    ("Ѽ", "O");
+    ("ѽ", "o");
+    ("Ѿ", "OT");
+    ("ѿ", "ot");
+    ("Ѯ", "KS");
+    ("ѯ", "ks");
+    ("Ѱ", "PS");
+    ("ѱ", "ps");
+    ("Ѹ", "OU");
+    ("ѹ", "ou");
+    ("Ә", "A");
+    ("ә", "a");
+    ("Ө", "O");
+    ("ө", "o");
+    ("Ғ", "G");
+    ("ғ", "g");
+    ("Ҕ", "G");
+    ("ҕ", "g");
+    ("Қ", "K");
+    ("қ", "k");
+    ("Ҝ", "K");
+    ("ҝ", "k");
+    ("Ҟ", "K");
+    ("ҟ", "k");
+    ("Ҡ", "K");
+    ("ҡ", "k");
+    ("Ӄ", "K");
+    ("ӄ", "k");
+    ("Ң", "N");
+    ("ң", "n");
+    ("Ӈ", "N");
+    ("ӈ", "n");
+    ("Ҥ", "NG");
+    ("ҥ", "ng");
+    ("Ұ", "OU");
+    ("ұ", "ou");
+    ("Һ", "H");
+    ("һ", "h");
+    ("Ҳ", "KH");
+    ("ҳ", "kh");
+    ("Ҷ", "TCH");
+    ("ҷ", "tch");
+    ("Ҹ", "TCH");
+    ("ҹ", "tch");
+    ("Ӌ", "TCH");
+    ("ӌ", "tch");
+    ("Ҽ", "TCH");
+    ("ҽ", "tch");
+    ("Ҿ", "TCH");
+    ("ҿ", "tch");
+    ("Җ", "J");
+    ("җ", "j");
+    ("Ҙ", "Z");
+    ("ҙ", "z");
+    ("Ҫ", "S");
+    ("ҫ", "s");
+    ("Ҭ", "T");
+    ("ҭ", "t");
+    ("Ҧ", "P");
+    ("ҧ", "p");
+    ("Ҩ", "H");
+    ("ҩ", "h");
+    ("Ҵ", "TS");
+    ("ҵ", "ts");
+    ("Ӡ", "DZ");
+    ("ӡ", "dz");
+    ("Ҏ", "R");
+    ("ҏ", "r");
+    ("Ҍ", "");
+    ("ҍ", "");
+  ]
+
+(* Armenian ligature և "ev" (Երևան Yerevan), its decomposition ե ւ giving
+   "ew". *)
+let added_armenian = [ ("և", "ev") ]
+
+(* Georgian letters (mkhedruli, the modern script). The French conventions of
+   the Cyrillic of the table, which are also how Russian spells the Georgian
+   names, so that a person written in Georgian or in Russian has the same key
+   (შევარდნაძე and Шеварднадзе give chevardnadze, ჯუღაშვილი and Джугашвили
+   djougachvili): შ "ch", ჩ ჭ "tch", ჟ "j", ჯ "dj", ხ "kh", ც წ "ts", ძ "dz",
+   უ "ou", ღ "g" and ყ "k" as in Russian; the aspirated and ejective
+   consonants merge (თ ტ "t", ფ პ "p", ქ კ "k"), without apostrophes. The
+   archaic letters ჱ ჲ ჳ ჴ ჵ ჶ ჷ ჹ decode as their sound. The capitals
+   (mtavruli, since Unicode 11) decode as their lowercase by the fallback. *)
+let added_georgian =
+  [
+    ("ა", "a");
+    ("ბ", "b");
+    ("გ", "g");
+    ("დ", "d");
+    ("ე", "e");
+    ("ვ", "v");
+    ("ზ", "z");
+    ("თ", "t");
+    ("ი", "i");
+    ("კ", "k");
+    ("ლ", "l");
+    ("მ", "m");
+    ("ნ", "n");
+    ("ო", "o");
+    ("პ", "p");
+    ("ჟ", "j");
+    ("რ", "r");
+    ("ს", "s");
+    ("ტ", "t");
+    ("უ", "ou");
+    ("ფ", "p");
+    ("ქ", "k");
+    ("ღ", "g");
+    ("ყ", "k");
+    ("შ", "ch");
+    ("ჩ", "tch");
+    ("ც", "ts");
+    ("ძ", "dz");
+    ("წ", "ts");
+    ("ჭ", "tch");
+    ("ხ", "kh");
+    ("ჯ", "dj");
+    ("ჰ", "h");
+    ("ჱ", "e");
+    ("ჲ", "i");
+    ("ჳ", "ou");
+    ("ჴ", "kh");
+    ("ჵ", "o");
+    ("ჶ", "f");
+    ("ჷ", "e");
+    ("ჹ", "g");
+  ]
+
+let added =
+  List.concat
+    [
+      added_latin;
+      added_latin_spelling;
+      added_cyrillic;
+      added_armenian;
+      added_georgian;
+    ]
+  |> List.to_seq
+  |> Seq.map (fun (c, t) ->
+      (Uchar.utf_decode_uchar (String.get_utf_8_uchar c 0), t))
+  |> Hashtbl.of_seq
+
 let table_output u =
   let b = Buffer.create 4 in
   Buffer.add_utf_8_uchar b u;
@@ -810,11 +1321,16 @@ let table_output u =
     (fun _ -> None)
     s 0 (String.length s)
 
+let known u =
+  match table_output u with
+  | Some _ as t -> t
+  | None -> Hashtbl.find_opt added u
+
 let case_output u =
   let single m =
     match m with `Uchars [ c ] -> Some c | `Self | `Uchars _ -> None
   in
-  List.find_map table_output
+  List.find_map known
     (List.filter_map single
        [ Uucp.Case.Map.to_lower u; Uucp.Case.Map.to_upper u ])
 
@@ -827,10 +1343,11 @@ let nfd u =
   in
   List.rev (add (add [] (`Uchar u)) `End)
 
-(* The decoding of a character missing from the table: nothing for a
-   combining mark shared by the scripts (as U+0300..U+036F in the table); the
-   decoding of its base letter for a letter decomposed into one letter and
-   combining marks (Ș, ǰ, ї, ἀ); the decoding of its other case (ſ, ʉ, Ь).
+(* The decoding of a character missing from the table and from [added]:
+   nothing for a combining mark shared by the scripts (as U+0300..U+036F in
+   the table); the decoding of its base letter for a letter decomposed into
+   one letter and combining marks (Ș, ǰ, ї, ἀ, Ǯ); the decoding of its other
+   case (ſ, ʉ, Ь, the Georgian mtavruli).
    Syllables (Hangul) and letters whose marks change the sound (kana) are
    left undecoded. *)
 let fallback u =
@@ -840,7 +1357,7 @@ let fallback u =
     let base =
       match List.filter (fun c -> Uunf.ccc c = 0) (nfd u) with
       | [ c ] when not (Uchar.equal c u) -> (
-          match table_output c with Some _ as t -> t | None -> case_output c)
+          match known c with Some _ as t -> t | None -> case_output c)
       | [] | _ :: _ -> None
     in
     match base with Some _ as t -> t | None -> case_output u
@@ -955,10 +1472,15 @@ let decode fns fnc unsupported s i len =
         then unsupported n
         else
           let u = Uchar.utf_decode_uchar d in
-          match hard_sign s n len u with
+          match Hashtbl.find_opt added u with
           | Some t -> fns n t
           | None -> (
-              match fallback u with Some t -> fns n t | None -> unsupported n))
+              match hard_sign s n len u with
+              | Some t -> fns n t
+              | None -> (
+                  match fallback u with
+                  | Some t -> fns n t
+                  | None -> unsupported n)))
       s i len
 
 (* [string_forall fn s] is [true] iff [fn] holds for every byte of [s]

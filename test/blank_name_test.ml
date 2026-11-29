@@ -145,9 +145,9 @@ let test_lower_blank_chars () =
     ||
     let u = Uchar.of_int c in
     (Uunf.ccc u > 0 && Uucp.Script.script u = `Zinh)
-    (* The silent letters: the Cyrillic hard and soft signs (Ъ alone, without
-       a consonant after it). *)
-    || List.mem c [ 0x042A; 0x042C; 0x044A; 0x044C ]
+    (* The silent letters: the Cyrillic hard, soft and semisoft signs (Ъ
+       alone, without a consonant after it). *)
+    || List.mem c [ 0x042A; 0x042C; 0x044A; 0x044C; 0x048C; 0x048D ]
   in
   let mismatches = ref [] in
   for c = 0x10FFFF downto 0 do

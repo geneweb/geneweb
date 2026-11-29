@@ -33,6 +33,19 @@ let v =
         test_case "Ъ Bulgarian" `Quick (lower "tarnovo" "Търново");
         test_case "Ъ Bulgarian capital" `Quick (lower "tarnovo" "ТЪРНОВО");
         test_case "Ŋ" `Quick (lower "ngana" "Ŋana");
+        test_case "Ə" `Quick (lower "aliyev" "Əliyev");
+        test_case "Ȝ" `Quick (lower "menzies" "Menȝies");
+        test_case "Ɓ" `Quick (lower "bello" "Ɓello");
+        test_case "Ǯ" `Quick (lower "z" "Ǯ");
+        test_case "Є" `Quick (lower "yevgen" "Євген");
+        test_case "Ѳ" `Quick (lower "fedor" "Ѳедоръ");
+        test_case "Ѣ" `Quick (lower "aleksei" "Алексѣй");
+        test_case "Қ" `Quick (lower "kazak" "Қазақ");
+        test_case "և" `Quick (lower "erevan" "Երևան");
+        test_case "Georgian" `Quick (lower "chevardnadze" "შევარდნაძე");
+        test_case "Georgian as Russian" `Quick
+          (lower (Name.lower "Джугашвили") "ჯუღაშვილი");
+        test_case "mtavruli" `Quick (lower "chevardnadze" "ᲨᲔᲕᲐᲠᲓᲜᲐᲫᲔ");
         test_case "東京" `Quick (lower "東京" "東京");
         test_case "が" `Quick (lower "が" "が");
         test_case "no-break space" `Quick
@@ -50,6 +63,7 @@ let v =
         test_case "Ь" `Quick (former "igor'" "Игорь");
         test_case "Ъ" `Quick (former "petrъ" "Петръ");
         test_case "Ŋ" `Quick (former "nana" "Ŋana");
+        test_case "added left" `Quick (former "Əliyev" "Əliyev");
         test_case "unchanged" `Quick (former "muller" "Müller");
         test_case "restored" `Quick restored;
       ] );
