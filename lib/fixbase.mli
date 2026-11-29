@@ -214,9 +214,10 @@ val fix_unidecode_keys :
     base built with the current folding, only the files are renamed. *)
 
 val note_entry : Geneweb_db.Driver.base -> patch -> (int * string) option
-(** [note_entry base patch] is, for a renumbered person or a case to verify, its
-    section in the note written by [write_note] and its line, with links to the
-    persons; [None] for the other patches. *)
+(** [note_entry base patch] is, for a person whose key changed with the folding
+    of the names, a renumbered person or a case to verify, its section in the
+    note written by [write_note] and its line, with links to the persons; [None]
+    for the other patches. *)
 
 val write_note :
   Config.config ->
@@ -226,8 +227,9 @@ val write_note :
   unit
 (** [write_note conf base origin entries] appends to the note [gwfixbase]
     (created with its title) a heading with [origin] and the date, and a section
-    per kind of [entries] (from [note_entry]), in their order; nothing if
-    [entries] is empty. *)
+    per kind of [entries] (from [note_entry]), in their order, one item per
+    line, except the keys changed by the folding, joined in one paragraph;
+    nothing if [entries] is empty. *)
 
 val fix_key :
   ?report:(patch -> unit) ->

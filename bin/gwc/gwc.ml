@@ -383,7 +383,7 @@ let finish_base bname bpath =
       (Hashtbl.length renumbered);
   if !entries <> [] then
     Format.eprintf
-      "Cases to verify: %d, listed in the note gwfixbase \
+      "Keys changed and cases to verify: %d, listed in the note gwfixbase \
        (m=NOTES&f=gwfixbase)@."
       (List.length !entries)
 

@@ -910,6 +910,7 @@ let fix_unidecode_keys ~apply conf ?report progress base =
 let note_sections =
   [|
     "Keys renumbered by -unidecode-keys";
+    "Keys changed by the current folding of the names";
     "Keys left to -unidecode-keys by -person-key";
     "Links of notes not rewritten by -unidecode-keys";
     "Files not renamed by -unidecode-keys";
@@ -929,21 +930,22 @@ let note_entry base patch =
   | Fix_UnidecodeKey (ip, o, _, Some kip) ->
       Some
         (0, Printf.sprintf "%s (formerly %s), key of %s" (link ip) o (link kip))
+  | Fix_UnidecodeKey (ip, _, _, None) -> Some (1, link ip)
   | Unfixed_FoldingCollision (ip, kip) ->
-      Some (1, Printf.sprintf "%s, key of %s" (link ip) (link kip))
+      Some (2, Printf.sprintf "%s, key of %s" (link ip) (link kip))
   | Unfixed_AmbiguousLinks (ip, kip, n) ->
       Some
-        (2, Printf.sprintf "%d pages linking %s and %s" n (link ip) (link kip))
+        (3, Printf.sprintf "%d pages linking %s and %s" n (link ip) (link kip))
   | Unfixed_RenamedFile (o, n, why) ->
-      Some (3, Printf.sprintf "%s to %s (%s)" o n why)
+      Some (4, Printf.sprintf "%s to %s (%s)" o n why)
   | Unfixed_UnknownBurial ip ->
-      Some (4, link ip ^ ": burial event without date nor place")
+      Some (5, link ip ^ ": burial event without date nor place")
   | Unfixed_NotDead ip ->
-      Some (5, link ip ^ ": not dead, with a death, burial or cremation event")
+      Some (6, link ip ^ ": not dead, with a death, burial or cremation event")
   | Fix_UpdatedOcc (ip, o, _) ->
       let p = Driver.poi base ip in
       Some
-        ( 6,
+        ( 7,
           if o < 0 then Printf.sprintf "%s, formerly %d" (link ip) o
           else
             Printf.sprintf "%s, same key as [[%s/%s/%d]]" (link ip)
@@ -956,12 +958,16 @@ let write_note conf base origin entries =
     let tm = Unix.localtime (Unix.time ()) in
     let section i title =
       match
-        List.filter_map
-          (fun (j, l) -> if j = i then Some ("* " ^ l) else None)
-          entries
+        List.filter_map (fun (j, l) -> if j = i then Some l else None) entries
       with
       | [] -> []
-      | lines -> "" :: ("=== " ^ title ^ " ===") :: "" :: lines
+      | lines ->
+          ""
+          :: ("=== " ^ title ^ " ===")
+          :: ""
+          ::
+          (if i = 1 then [ String.concat ", " lines ]
+           else List.map (( ^ ) "* ") lines)
     in
     let previous = String.trim (Driver.base_notes_read base "gwfixbase") in
     Notes.commit_notes conf base "gwfixbase"
