@@ -193,9 +193,7 @@ let aux txt
     else fun _ _ -> ()
   in
   let count s =
-    Option.iter
-      (fun e -> note_entries := e :: !note_entries)
-      (Fixbase.note_entry base s);
+    note_entries := s :: !note_entries;
     match s with
     | Fixbase.Unfixed_UnknownBurial _ | Unfixed_NotDead _
     | Unfixed_RenamedFile _ | Unfixed_AmbiguousLinks _
@@ -316,10 +314,10 @@ let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     else if v1 then (
       Printf.printf "No change\n";
       flush stdout);
-    Fixbase.write_note conf base "gwfixbase" (List.rev !note_entries);
-    if v1 && !note_entries <> [] then
+    let n = Fixbase.write_note conf base "gwfixbase" (List.rev !note_entries) in
+    if v1 && n > 0 then
       Printf.printf "%d entries in the note gwfixbase (m=NOTES&f=gwfixbase)\n%!"
-        (List.length !note_entries);
+        n;
     if v1 then (
       Printf.printf "Rebuilding the indexes..\n";
       flush stdout);
