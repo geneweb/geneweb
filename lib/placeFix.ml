@@ -416,6 +416,16 @@ let split_terms rest =
       | d :: (_ :: _ as rev_terms) -> Some (List.rev rev_terms, d)
       | [ _ ] | [] -> None
 
+(* [t] is the name of a commune of the department [d] in [communes] *)
+let commune_in communes t d =
+  match communes with
+  | Some r ->
+      List.exists
+        (fun (c : FrCommunes.commune) ->
+          PlaceTerms.cluster_key c.dept = PlaceTerms.cluster_key d)
+        (FrCommunes.find_communes r t)
+  | None -> false
+
 let dept_suffix ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] <> '(' then None
@@ -439,16 +449,7 @@ let dept_suffix ?communes s =
                       (* a commune of that department is a term of the
                          place, not a suburb ("Le Bourg" is a commune of
                          the Lot, a hamlet elsewhere) *)
-                      let commune =
-                        match communes with
-                        | Some r ->
-                            List.exists
-                              (fun (c : FrCommunes.commune) ->
-                                PlaceTerms.cluster_key c.dept
-                                = PlaceTerms.cluster_key d)
-                              (FrCommunes.find_communes r info)
-                        | None -> false
-                      in
+                      let commune = commune_in communes info d in
                       let r =
                         if commune then
                           Printf.sprintf "%s, %s (%s)" info
@@ -784,9 +785,25 @@ let street_of_terms terms =
             else None)
     | _ -> None
 
-let with_suburb s info tail =
+(* the terms before the first commune of the department go into the
+   suburb with the address: "12 rue X, Quartier du Port, Granville, Manche"
+   gives "[12, rue X, Quartier du Port] - Granville (Manche)" *)
+let with_suburb ?communes s info tail =
   match terms_and_dept tail with
   | Some (terms, d) ->
+      let rec split before terms =
+        match terms with
+        | t :: rest when not (commune_in communes t d) ->
+            split (t :: before) rest
+        | _ :: _ -> Some (List.rev before, terms)
+        | [] -> None
+      in
+      let info, terms =
+        match split [] terms with
+        | Some ((_ :: _ as before), terms) ->
+            (String.concat ", " (info :: before), terms)
+        | Some ([], _) | None -> (info, terms)
+      in
       let r =
         Printf.sprintf "[%s] - %s (%s)" info (String.concat ", " terms) d
       in
@@ -801,19 +818,19 @@ let take_drop k l =
   aux k [] l
 
 (* the address as the first one or two terms, the place after it *)
-let address_first s segs =
+let address_first ?communes s segs =
   List.find_map
     (fun k ->
       match take_drop k segs with
       | Some (street, (_ :: _ as tail)) ->
           Option.bind (street_of_terms street) (fun info ->
-              with_suburb s info (String.concat "," tail))
+              with_suburb ?communes s info (String.concat "," tail))
       | Some (_, []) | None -> None)
     [ 2; 1 ]
 
 (* the address as the last one or two terms, or in the parentheses ending
    the place *)
-let address_last s s' segs =
+let address_last ?communes s s' segs =
   let n = String.length s' in
   let in_parens =
     match String.rindex_opt s' '(' with
@@ -821,7 +838,7 @@ let address_last s s' segs =
         let inside = String.sub s' (i + 1) (n - i - 2) in
         Option.bind
           (street_of_terms (String.split_on_char ',' inside))
-          (fun info -> with_suburb s info (String.sub s' 0 i))
+          (fun info -> with_suburb ?communes s info (String.sub s' 0 i))
     | Some _ | None -> None
   in
   match in_parens with
@@ -835,18 +852,19 @@ let address_last s s' segs =
               Option.bind
                 (street_of_terms (List.rev street))
                 (fun info ->
-                  with_suburb s info (String.concat "," (List.rev head)))
+                  with_suburb ?communes s info
+                    (String.concat "," (List.rev head)))
           | Some (_, []) | None -> None)
         [ 2; 1 ]
 
-let address s =
+let address ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] = '[' || s'.[0] = '(' then None
   else
     let segs = String.split_on_char ',' s' in
-    match address_first s segs with
+    match address_first ?communes s segs with
     | Some r -> Some r
-    | None -> address_last s s' segs
+    | None -> address_last ?communes s s' segs
 
 (* English-speaking countries and their parts: "St" followed by a space is
    there "Street" (or an official "St Helier"), not to be expanded *)
@@ -1226,7 +1244,7 @@ let rewrite ?(exists = fun _ -> false) ?communes rule s =
   | Dept_suffix -> dept_suffix ?communes s
   | Dept_info_last -> dept_info_last s
   | Dept_number -> dept_number ~exists s
-  | Address -> address s
+  | Address -> address ?communes s
   | Saint -> saint s
   | Words -> words s
   | Commune -> Option.bind communes (fun r -> commune_dept r s)
@@ -1235,8 +1253,8 @@ let plan ?only ?communes base rule =
   let communes =
     match (communes, rule) with
     | Some r, _ -> Some r
-    | None, (Commune | Dept_suffix) -> load_communes ()
-    | None, (Dept_info_last | Dept_number | Address | Saint | Words) -> None
+    | None, (Commune | Dept_suffix | Address) -> load_communes ()
+    | None, (Dept_info_last | Dept_number | Saint | Words) -> None
   in
   let places = List.map fst (PlaceTerms.place_uses base) in
   (* a string is a place of the base: used by an event *)

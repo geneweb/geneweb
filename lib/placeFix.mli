@@ -105,7 +105,7 @@ val dept_number : exists:(string -> bool) -> string -> string option
     (["[x] - ..."]) is kept. A number in a term with other text ("Paris 16",
     "Marseille 13", which may be districts) is not read as a department. *)
 
-val address : string -> string option
+val address : ?communes:FrCommunes.t -> string -> string option
 (** [address s] rewrites a place starting or ending with a street address or a
     church. The address is one or two terms:
     - a street: a word such as rue, avenue, boulevard, place, impasse, allée,
@@ -120,7 +120,10 @@ val address : string -> string option
     department [D] may be written ["tn, D"], ["tn (D)"] or ["tn, (D)"], and
     there must be at least one term before it. The result is
     ["[address] - t1, ..., tn (D)"], [D] in its official spelling. The words are
-    compared ignoring case and accents. [None] when [s] has not this form. *)
+    compared ignoring case and accents. [None] when [s] has not this form. With
+    [communes], the terms before the first commune of [D] go into the suburb
+    with the address: ["12 rue X, Quartier du Port, Granville, Manche"] becomes
+    ["[12, rue X, Quartier du Port] - Granville (Manche)"]. *)
 
 val saint : string -> string option
 (** [saint s] replaces in [s] the words ["St"] and ["Ste"] followed by a space
@@ -168,8 +171,8 @@ val rewrite :
   string ->
   string option
 (** The rewriting of a place by a rule; [exists] (none by default) is used by
-    {!Dept_number}, [communes] by {!Dept_suffix} and by {!Commune} (none by
-    default: {!Commune} rewrites nothing). *)
+    {!Dept_number}, [communes] by {!Dept_suffix}, {!Address} and {!Commune}
+    (none by default: {!Commune} rewrites nothing). *)
 
 val plan :
   ?only:Geneweb_db.Driver.istr list ->
@@ -180,5 +183,5 @@ val plan :
 (** Every place of the base rewritten by the rule, or those of [only],
     classified by {!PlaceRename.classify}: the new string may already exist, or
     be shared by several places. The places of the base are read from the index
-    of the dictionaries. For {!Dept_suffix} and {!Commune}, [communes] is by
-    default {!load_communes}[ ()]. *)
+    of the dictionaries. For {!Dept_suffix}, {!Address} and {!Commune},
+    [communes] is by default {!load_communes}[ ()]. *)
