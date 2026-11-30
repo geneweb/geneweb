@@ -612,6 +612,31 @@ let fix_address () =
   no "Granville (Manche)";
   no "[12, rue Lecampion] - Granville (Manche)";
   no "12 rue (haute), Granville (Manche)";
+  (* the terms before the first commune of the department, with the address *)
+  let r =
+    Geneweb.FrCommunes.of_lines
+      [
+        "D\t50\tManche";
+        "Granville";
+        "Saint-Pair-sur-Mer";
+        "D\t46\tLot";
+        "Le Bourg";
+      ]
+  in
+  let okc s expected =
+    (check (option string)) s (Some expected) (PlaceFix.address ~communes:r s)
+  in
+  okc "12 rue Lecampion, Quartier du Port, Granville, Manche"
+    "[12, rue Lecampion, Quartier du Port] - Granville (Manche)";
+  okc "paroisse Saint-Paterne, Le Bourg, La Haye, Granville (Manche)"
+    "[paroisse Saint-Paterne, Le Bourg, La Haye] - Granville (Manche)";
+  okc "12 rue Lecampion, Granville, Manche"
+    "[12, rue Lecampion] - Granville (Manche)";
+  okc "La Haye, Granville (Manche), 12 rue Lecampion"
+    "[12, rue Lecampion, La Haye] - Granville (Manche)";
+  (* no commune of the department in the terms: as before *)
+  okc "12 rue Lecampion, Quartier du Port, Manche"
+    "[12, rue Lecampion] - Quartier du Port (Manche)";
   ()
 
 let fix_saint () =
