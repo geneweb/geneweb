@@ -7,8 +7,10 @@ type rule =
   | Address
   | Saint
   | Words
+  | Commune
 
-let rules = [ Dept_suffix; Dept_info_last; Dept_number; Address; Saint; Words ]
+let rules =
+  [ Dept_suffix; Dept_info_last; Dept_number; Address; Saint; Words; Commune ]
 
 let rule_of_string s =
   match s with
@@ -18,6 +20,7 @@ let rule_of_string s =
   | "addr" -> Some Address
   | "saint" -> Some Saint
   | "words" -> Some Words
+  | "commune" -> Some Commune
   | _ -> None
 
 let string_of_rule r =
@@ -28,6 +31,7 @@ let string_of_rule r =
   | Address -> "addr"
   | Saint -> "saint"
   | Words -> "words"
+  | Commune -> "commune"
 
 let departements =
   [
@@ -1134,7 +1138,73 @@ let words s =
         if fixed = sub then None
         else Some ("[" ^ fixed ^ String.sub s k (String.length s - k))
 
-let rewrite ?(exists = fun _ -> false) rule s =
+let communes_file = Filename.concat "etc" "communes-fr.tsv"
+
+let load_communes () =
+  match Mutil.search_asset_opt communes_file with
+  | None -> None
+  | Some f -> ( try Some (FrCommunes.load f) with Sys_error _ -> None)
+
+(* a term that already tells the department, or more *)
+let precise r t =
+  FrCommunes.department r t <> None
+  || FrCommunes.is_region r t || FrCommunes.is_france t
+  || departement t <> None
+  || is_higher t
+
+(* the department of the commune [t] when there is only one *)
+let only_department r t =
+  match FrCommunes.find_communes r t with
+  | [] -> None
+  | c :: l ->
+      if List.for_all (fun (c' : FrCommunes.commune) -> c'.dept = c.dept) l then
+        Some c.dept
+      else None
+
+let commune_dept r s =
+  let s' = String.trim s in
+  if s' = "" || s'.[0] = '(' then None
+  else
+    let sub, rest = Place.split_suburb s' in
+    let prefix = if sub = "" then "" else "[" ^ sub ^ "] - " in
+    let rest = String.trim rest in
+    let n = String.length rest in
+    (* "head (town)" or "head, town" or "town" *)
+    let head, town, in_parens =
+      match String.rindex_opt rest '(' with
+      | Some i when n > 0 && rest.[n - 1] = ')' ->
+          ( String.trim (String.sub rest 0 i),
+            String.trim (String.sub rest (i + 1) (n - i - 2)),
+            true )
+      | Some _ | None -> (
+          match String.rindex_opt rest ',' with
+          | Some i ->
+              ( String.trim (String.sub rest 0 i),
+                String.trim (String.sub rest (i + 1) (n - i - 1)),
+                false )
+          | None -> ("", rest, false))
+    in
+    let head_terms =
+      if head = "" then []
+      else List.map String.trim (String.split_on_char ',' head)
+    in
+    if
+      town = "" || has_delims town || has_delims head
+      || (in_parens && head = "")
+      || List.exists (fun t -> t = "" || precise r t) head_terms
+      || precise r town
+    then None
+    else
+      match only_department r town with
+      | None -> None
+      | Some d ->
+          let r =
+            if in_parens then Printf.sprintf "%s%s, %s (%s)" prefix head town d
+            else Printf.sprintf "%s%s (%s)" prefix rest d
+          in
+          if r = s then None else Some r
+
+let rewrite ?(exists = fun _ -> false) ?communes rule s =
   match rule with
   | Dept_suffix -> dept_suffix s
   | Dept_info_last -> dept_info_last s
@@ -1142,8 +1212,18 @@ let rewrite ?(exists = fun _ -> false) rule s =
   | Address -> address s
   | Saint -> saint s
   | Words -> words s
+  | Commune -> Option.bind communes (fun r -> commune_dept r s)
 
-let plan ?only base rule =
+let plan ?only ?communes base rule =
+  let communes =
+    match (communes, rule) with
+    | Some r, _ -> Some r
+    | None, Commune -> load_communes ()
+    | ( None,
+        (Dept_suffix | Dept_info_last | Dept_number | Address | Saint | Words) )
+      ->
+        None
+  in
   let places = List.map fst (PlaceTerms.place_uses base) in
   (* a string is a place of the base: used by an event *)
   let exists =
@@ -1163,7 +1243,7 @@ let plan ?only base rule =
         List.filter (Hashtbl.mem h) places)
   |> List.filter_map (fun istr ->
       let old_s = Driver.sou base istr in
-      match rewrite ~exists rule old_s with
+      match rewrite ~exists ?communes rule old_s with
       | None -> None
       | Some new_s ->
           let new_s = Mutil.normalize_utf_8 new_s in
