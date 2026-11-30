@@ -114,7 +114,7 @@
       this.refButton.addEventListener('click', () => this.lookup());
       this.ref.addEventListener('click', ev => {
         const v = ev.target.closest('[data-v]')?.dataset.v;
-        if (v) this.insert(v);
+        if (v) this.insertText(v);
       });
       this.ref.addEventListener('keydown', ev => {
         if (ev.key !== 'Escape') return;
@@ -356,7 +356,8 @@
           other.querySelector('.book-n').textContent = data.records;
         }
         li.remove();
-      } else if (this.insert(li, data.place)) {
+      } else {
+        this.insert(li, data.place);
         li.id = 'k' + data.key;
         const u = new URL(a.href);
         u.searchParams.set('key', data.key);
@@ -367,9 +368,6 @@
         if (data.after === data.entry) delete a.dataset.v;
         else a.dataset.v = data.after;
         (a.nextElementSibling ?? a).textContent = data.entry;
-      } else {
-        location.reload();
-        return;
       }
       if (head?.classList.contains('book-head')
         && !head.nextElementSibling?.querySelector('a[data-entry]')) {
@@ -386,7 +384,7 @@
     insert(li, { ini, prev, head }) {
       const ul = document.getElementById('_' + ini)?.nextElementSibling;
       let at = prev && document.getElementById('k' + prev);
-      if (!ul || (prev && !at)) return false;
+      if (!ul || (prev && !at)) return;
       if (head) {
         const next = at ? at.nextElementSibling : ul.firstElementChild;
         let h = at;
@@ -403,7 +401,6 @@
       }
       if (at) at.after(li);
       else ul.prepend(li);
-      return true;
     },
     lookup() {
       const a = this.a;
@@ -549,7 +546,7 @@
       this.spread();
       this.ref.scrollIntoView({ block: 'nearest' });
     },
-    insert(v) {
+    insertText(v) {
       const f = this.field;
       f.setRangeText(v, f.selectionStart, f.selectionEnd, 'end');
       f.dispatchEvent(new Event('input'));
