@@ -436,6 +436,29 @@ let fix_dept () =
   no "(Le Bourg) Saint-Pair (Haut), Manche";
   no "(rue X) 16e, Paris";
   no "[Le Bourg] - Saint-Pair (Manche)";
+  (* info is a commune of France: a term of the place *)
+  let r =
+    Geneweb.FrCommunes.of_lines
+      [
+        "D\t50\tManche";
+        "Saint-Pair-sur-Mer";
+        "Granville";
+        "D\t46\tLot";
+        "Le Bourg";
+      ]
+  in
+  let okc s expected =
+    (check (option string))
+      s (Some expected)
+      (PlaceFix.dept_suffix ~communes:r s)
+  in
+  okc "(Saint-Pair-sur-Mer) Granville, Manche"
+    "Saint-Pair-sur-Mer, Granville (Manche)";
+  okc "(saint pair sur mer) - Granville (Manche)"
+    "saint pair sur mer, Granville (Manche)";
+  (* a commune of another department stays a suburb *)
+  okc "(Le Bourg) Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  okc "(Le Bourg) Figeac, Lot" "Le Bourg, Figeac (Lot)";
   ()
 
 let fix_dept_info () =

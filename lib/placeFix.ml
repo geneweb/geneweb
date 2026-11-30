@@ -416,7 +416,7 @@ let split_terms rest =
       | d :: (_ :: _ as rev_terms) -> Some (List.rev rev_terms, d)
       | [ _ ] | [] -> None
 
-let dept_suffix s =
+let dept_suffix ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] <> '(' then None
   else
@@ -436,9 +436,26 @@ let dept_suffix s =
                   match departement d with
                   | None -> None
                   | Some d ->
+                      (* a commune of that department is a term of the
+                         place, not a suburb ("Le Bourg" is a commune of
+                         the Lot, a hamlet elsewhere) *)
+                      let commune =
+                        match communes with
+                        | Some r ->
+                            List.exists
+                              (fun (c : FrCommunes.commune) ->
+                                PlaceTerms.cluster_key c.dept
+                                = PlaceTerms.cluster_key d)
+                              (FrCommunes.find_communes r info)
+                        | None -> false
+                      in
                       let r =
-                        Printf.sprintf "[%s] - %s (%s)" info
-                          (String.concat ", " terms) d
+                        if commune then
+                          Printf.sprintf "%s, %s (%s)" info
+                            (String.concat ", " terms) d
+                        else
+                          Printf.sprintf "[%s] - %s (%s)" info
+                            (String.concat ", " terms) d
                       in
                       if r = s then None else Some r)))
 
@@ -1206,7 +1223,7 @@ let commune_dept r s =
 
 let rewrite ?(exists = fun _ -> false) ?communes rule s =
   match rule with
-  | Dept_suffix -> dept_suffix s
+  | Dept_suffix -> dept_suffix ?communes s
   | Dept_info_last -> dept_info_last s
   | Dept_number -> dept_number ~exists s
   | Address -> address s
@@ -1218,11 +1235,8 @@ let plan ?only ?communes base rule =
   let communes =
     match (communes, rule) with
     | Some r, _ -> Some r
-    | None, Commune -> load_communes ()
-    | ( None,
-        (Dept_suffix | Dept_info_last | Dept_number | Address | Saint | Words) )
-      ->
-        None
+    | None, (Commune | Dept_suffix) -> load_communes ()
+    | None, (Dept_info_last | Dept_number | Address | Saint | Words) -> None
   in
   let places = List.map fst (PlaceTerms.place_uses base) in
   (* a string is a place of the base: used by an event *)
