@@ -185,7 +185,7 @@
                        href="%prefix;m=L&data=%e.data;&key=%entry_key;&parents=on"
                      %end;
                      data-entry="%escape.printable.entry_value;" data-n="%entry_records;"%nn;
-                     %if;(entry_value.original!=entry_value) data-v="%escape.entry_value.original;"%end;>%nn;
+                     %if;(entry_value.original!=printable.entry_value) data-v="%escape.entry_value.original;"%end;>%nn;
                      %if;(e.data="src")</a>%end;
                      %if;(e.data="place" and suburb!="")
                        %if;(first)
