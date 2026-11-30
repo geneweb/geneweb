@@ -648,6 +648,50 @@ let fix_words () =
   no "[\xC3\xA9glise Saint-Pierre] - Caen";
   ()
 
+let fix_commune () =
+  let r =
+    Geneweb.FrCommunes.of_lines
+      [
+        "R\tNormandie";
+        "D\t50\tManche";
+        "Granville";
+        "Saint-Pair-sur-Mer";
+        "Br\xC3\xA9hal";
+        "D\t35\tIlle-et-Vilaine";
+        "Saint-Malo";
+        "D\t75\tParis";
+        "Paris";
+        "D\t11\tAude";
+        "Montr\xC3\xA9al";
+        "D\t32\tGers";
+        "Montr\xC3\xA9al";
+      ]
+  in
+  let ok s expected =
+    (check (option string)) s (Some expected) (PlaceFix.commune_dept r s)
+  and no s = (check (option string)) s None (PlaceFix.commune_dept r s) in
+  ok "Granville" "Granville (Manche)";
+  ok "La Haye, Granville" "La Haye, Granville (Manche)";
+  ok "La Haye (Granville)" "La Haye, Granville (Manche)";
+  ok "[Le Bourg] - Granville" "[Le Bourg] - Granville (Manche)";
+  ok "[Le Bourg] - La Haye (Granville)"
+    "[Le Bourg] - La Haye, Granville (Manche)";
+  ok "St Malo" "St Malo (Ille-et-Vilaine)";
+  ok "brehal" "brehal (Manche)";
+  (* the department, a region or the country is already there *)
+  no "Granville (Manche)";
+  no "Granville, Manche";
+  no "Granville (50)";
+  no "Granville, Normandie";
+  no "Granville, France";
+  no "Granville, Manche, Saint-Pair-sur-Mer";
+  (* a department, ambiguous or unknown *)
+  no "Paris";
+  no "Montr\xC3\xA9al";
+  no "Londres";
+  no "(Granville)";
+  ()
+
 let v =
   [
     ("place-normalize", [ test_case "Place normalize" `Quick normalize ]);
@@ -677,6 +721,7 @@ let v =
         test_case "PlaceFix address" `Quick fix_address;
         test_case "PlaceFix saint" `Quick fix_saint;
         test_case "PlaceFix words" `Quick fix_words;
+        test_case "PlaceFix commune" `Quick fix_commune;
       ] );
     ( "place-rename",
       [

@@ -958,6 +958,7 @@ let fix_description conf rule =
         "address or parish, terms (department) → [address] - terms (department)"
   | PlaceFix.Saint -> transl conf "St, Ste → Saint, Sainte"
   | PlaceFix.Words -> transl conf "[église, moulin, rue…]: spelling and case"
+  | PlaceFix.Commune -> transl conf "xxx, town → xxx, town (department)"
 
 (* one tab per rule, each a separate pass *)
 let print_fix_tabs conf rule =
@@ -1028,7 +1029,22 @@ let print_fix_bar conf rule ~size ~pg ~pages =
    the lines come unchecked *)
 let print_fix conf base rule =
   print_fix_tabs conf rule;
-  let all = PlaceFix.plan base rule in
+  let communes, missing =
+    match rule with
+    | PlaceFix.Commune -> (
+        match PlaceFix.load_communes () with
+        | Some r -> (Some r, false)
+        | None -> (None, true))
+    | PlaceFix.Dept_suffix | PlaceFix.Dept_info_last | PlaceFix.Dept_number
+    | PlaceFix.Address | PlaceFix.Saint | PlaceFix.Words ->
+        (None, false)
+  in
+  if missing then
+    Output.printf conf "<div class=\"alert alert-warning\">%s</div>\n"
+      (esc
+         (Utf8.capitalize_fst
+            (transl conf "the list of the communes of France is missing")));
+  let all = PlaceFix.plan ?communes base rule in
   let total = List.length all in
   let size, pg, pages = fix_page conf total in
   if total = 0 then

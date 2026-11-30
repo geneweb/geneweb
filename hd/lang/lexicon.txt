@@ -23366,6 +23366,16 @@ sl: zadnjih %t smrti
 sv: de senaste %t avlidna
 tr: son %t ölüm
 
+    the list of the communes of France is missing
+de: die Liste der französischen Gemeinden fehlt
+en: the list of the communes of France is missing
+es: falta la lista de los municipios de Francia
+fr: la liste des communes de France est absente
+it: manca l’elenco dei comuni di Francia
+nl: de lijst van de Franse gemeenten ontbreekt
+pt: falta a lista dos municípios de França
+sv: listan över Frankrikes kommuner saknas
+
     the parents
 af: die ouers
 bg: родителите
@@ -25370,6 +25380,16 @@ fr: écritures par commande
 de: Schreibvorgänge in der Datenbank
 en: writes to the base
 fr: écritures dans la base
+
+    xxx, town → xxx, town (department)
+de: xxx, Ort → xxx, Ort (Departement)
+en: xxx, town → xxx, town (department)
+es: xxx, ciudad → xxx, ciudad (departamento)
+fr: xxx, ville → xxx, ville (département)
+it: xxx, città → xxx, città (dipartimento)
+nl: xxx, plaats → xxx, plaats (departement)
+pt: xxx, cidade → xxx, cidade (departamento)
+sv: xxx, ort → xxx, ort (departement)
 
     Y/N
 af: J/N
