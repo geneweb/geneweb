@@ -200,8 +200,12 @@
       pre.setEnd(r.startContainer, r.startOffset);
       return pre.toString().trimStart().length;
     },
+    unchanged() {
+      const v = this.field.value;
+      return v === this.original || v.trim() === this.original;
+    },
     changed() {
-      this.extra.hidden = this.field.value.trim() === this.original;
+      this.extra.hidden = this.unchanged();
       this.warn.hidden = true;
     },
     open(a, value, pos) {
@@ -296,7 +300,7 @@
       const a = this.a;
       const form = this.form;
       const value = this.field.value.trim();
-      if (!value || value === this.original) {
+      if (!value || this.unchanged()) {
         this.move(1);
         return;
       }
