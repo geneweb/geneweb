@@ -121,13 +121,6 @@
       return;
     }
 
-    const pl = t.closest(SELECTORS.pl);
-    if (pl?.closest(SELECTORS.err)) {
-      e.preventDefault();
-      handlePersonList(pl);
-      return;
-    }
-
     const btn = t.closest(SELECTORS.button);
     if (btn?.closest(SELECTORS.err)) {
       e.preventDefault();
@@ -151,20 +144,6 @@
       e.preventDefault();
       navigate(err, key === 'ArrowUp');
     }
-  };
-
-  const handlePersonList = btn => {
-    const err = btn.closest(SELECTORS.err);
-    const s2Btn = q(SELECTORS.s2, err);
-    const u = new URL(s2Btn.href);
-    const p = new URLSearchParams();
-    const b = u.searchParams.get('b');
-    if (b) p.set('b', b);
-    p.set('m', 'CHK_DATA_L');
-    p.set('data', u.searchParams.get('d') || '');
-    p.set('k', u.searchParams.get('s') || '');
-    p.set('key', u.searchParams.get('k') || '');
-    window.open(`${u.origin}${u.pathname}?${p}`, '_blank');
   };
 
   const showEditInput = btn => {

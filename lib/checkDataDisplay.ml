@@ -1,6 +1,5 @@
 open Config
 module Server = Geneweb_http.Server
-module Connection = Geneweb_http.Connection
 
 let t conf ?(c = 1) l =
   let s = Util.transl conf l in
@@ -247,63 +246,29 @@ let get_max_results conf =
   | None, Some f -> Some f
   | None, None -> None
 
-let print_redirect_to_list conn conf base =
-  try
-    let _, p_list = List.hd (UpdateData.get_person_from_data conf base) in
-    let nb = List.length p_list in
-    let base_url = Util.commd conf in
-    let params =
-      List.fold_left
-        (fun acc (k, v) ->
-          if k = "m" then acc
-          else
-            let v = (v : Adef.encoded_string :> string) in
-            let base_param = acc ^ "&" ^ k ^ "=" ^ v in
-            if k = "data" && v = "place" then
-              base_param ^ "&bi=on&ba=on&ma=on&de=on&bu=on"
-            else base_param)
-        "" conf.env
-    in
-    let final_url =
-      if nb = 1 then
-        Printf.sprintf "%s%s%s"
-          (base_url :> string)
-          (Util.acces conf base (List.hd p_list) :> string)
-          params
-      else
-        let redirect_url =
-          Printf.sprintf "%sm=L&nb=%d%s" (base_url :> string) nb params
-        in
-        let person_params =
-          List.mapi
-            (fun i p ->
-              let ip = Geneweb_db.Driver.get_iper p in
-              Printf.sprintf "&i%d=%s" i (Geneweb_db.Driver.Iper.to_string ip))
-            p_list
-        in
-        redirect_url ^ String.concat "" person_params
-    in
-    Connection.http_redirect_temporarily conn final_url
-  with Failure _ | Not_found ->
-    let error_url = Printf.sprintf "%sm=CHK_DATA" (Util.commd conf :> string) in
-    Connection.http_redirect_temporarily conn error_url
-
 let render_error_entry_fast conf base dict_param istr s error_type ~book_title
     ~list_title ~fix_title =
   let hled, url_mod, url_chk, entry, visible =
     CheckData.make_error_html conf base dict_param istr s error_type
+  in
+  let url_list =
+    Printf.sprintf "%sm=L&data=%s&key=%s&parents=on"
+      (Util.prefix_base_password conf :> string)
+      dict_param
+      (Geneweb_db.Driver.Istr.to_string istr)
   in
   let dict_vis = if url_mod = "" then " style=\"visibility:hidden\"" else "" in
   let chk_vis = if visible then "" else " style=\"visibility:hidden\"" in
   Printf.sprintf
     {|    <div class="err" data-ori="%s">
       <a href="%s" class="bk" title="%s"%s></a>
-      <a class="pl" title="%s"></a>
+      <a href="%s" class="pl" title="%s"></a>
       <button type="button">%s</button>
       <a href="%s" class="s2" title="%s"%s></a>
     </div>
 |}
-    entry url_mod book_title dict_vis list_title hled url_chk fix_title chk_vis
+    entry url_mod book_title dict_vis url_list list_title hled url_chk fix_title
+    chk_vis
 
 let render_dict_section conf base dict filtrd_entries sel_err_types =
   let dict_title = tn conf (DictInfo.get_name dict) 1 in
