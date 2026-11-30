@@ -1000,12 +1000,26 @@ let print_retry_forms conf =
   |> Util.submit_input conf "submit";
   Output.print_sstring conf "</form></td></tr></table>"
 
+let ajax conf = Util.p_getenv conf.env "ajax" <> None
+
+let print_ajax_error conf err message =
+  Output.header conf "Content-type: application/json";
+  Output.print_sstring conf
+    (Yojson.Basic.to_string
+       (`Assoc [ ("success", `Bool false); ("message", `String message) ]));
+  Output.flush conf;
+  raise @@ ModErr err
+
 let error_locked conf =
   let err = UERR_locked_base in
+  let msg =
+    transl conf "the file is temporarily locked: please try again"
+    |> Utf8.capitalize_fst
+  in
+  if ajax conf then print_ajax_error conf err (msg ^ ".");
   prerr conf err @@ fun () ->
   Output.print_sstring conf "<p>\n";
-  transl conf "the file is temporarily locked: please try again"
-  |> Utf8.capitalize_fst |> Output.print_sstring conf;
+  Output.print_sstring conf msg;
   Output.print_sstring conf ".</p>";
   print_retry_forms conf
 
@@ -1040,22 +1054,29 @@ let print_already_saved conf =
 
 let error_bulk conf (st : BulkStatus.t) =
   let err = UERR_locked_base in
-  prerr conf err @@ fun () ->
   let tm = Unix.localtime st.started in
   let at = Printf.sprintf "%02d:%02d" tm.Unix.tm_hour tm.Unix.tm_min in
   let user = if st.user = "" then "?" else st.user in
+  let started user =
+    Printf.sprintf
+      (ftransl conf "a large update started by %s at %s is in progress")
+      user at
+    |> Utf8.capitalize_fst
+  in
+  let not_applied =
+    transl conf "your request has not been applied yet" |> Utf8.capitalize_fst
+  in
+  if ajax conf then
+    print_ajax_error conf err
+      (Printf.sprintf "%s (%s). %s." (started user) st.command not_applied);
+  prerr conf err @@ fun () ->
   Output.print_sstring conf {|<div class="alert alert-warning"><p>|};
   Output.print_string conf
-    (Printf.sprintf
-       (ftransl conf "a large update started by %s at %s is in progress")
-       (Util.escape_html user :> string)
-       at
-    |> Utf8.capitalize_fst |> Adef.safe);
+    (started (Util.escape_html user :> string) |> Adef.safe);
   Output.print_sstring conf {| <small class="text-body-secondary">(|};
   Output.print_string conf (Util.escape_html st.command);
   Output.print_sstring conf {|)</small>.<br>|};
-  Output.print_sstring conf
-    (transl conf "your request has not been applied yet" |> Utf8.capitalize_fst);
+  Output.print_sstring conf not_applied;
   Output.print_sstring conf ".</p></div>";
   print_retry_forms conf
 

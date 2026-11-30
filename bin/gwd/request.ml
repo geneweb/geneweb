@@ -258,10 +258,12 @@ let lock_deadline = 10.
 
 (* The lock is tried without waiting, again and again until [lock_deadline]:
    a request never blocks on the lock, and is never killed by the time limit
-   while waiting for it. When the lock is held by a bulk task (see [w_bulk]),
-   checked at each try, the wizard is told so at once ([onbulk]); past the
-   deadline, the base being still busy, the wizard is offered to post the
-   request again ([onerror]). *)
+   while waiting for it. When the lock is held by a bulk task (see [w_bulk])
+   running for longer than [lock_deadline], checked at each try, the wizard is
+   told so at once ([onbulk]); a shorter one, such as the change of a book
+   entry, is waited for like any other update. Past the deadline, the base
+   being still busy, the wizard is offered to post the request again
+   ([onerror]). *)
 let w_lock ~onerror ?onbulk fn conn conf (base_name : string option) =
   let bpath = GWPARAM.bpath conf.bname in
   let lock_file = Mutil.lock_file bpath in
@@ -270,13 +272,30 @@ let w_lock ~onerror ?onbulk fn conn conf (base_name : string option) =
     match onbulk with
     | None -> None
     | Some onbulk ->
-        Option.map (onbulk conn conf base_name) (BulkStatus.read bpath)
+        Option.bind (BulkStatus.read bpath) (fun (st : BulkStatus.t) ->
+            if Unix.time () -. st.started > lock_deadline then
+              Some (onbulk conn conf base_name st)
+            else None)
+  in
+  let held () =
+    let t0 = Unix.gettimeofday () in
+    Fun.protect
+      (fun () -> fn conn conf base_name)
+      ~finally:(fun () ->
+        let d = Unix.gettimeofday () -. t0 in
+        if d > lock_deadline /. 10. then
+          let size =
+            try (Unix.stat (Filename.concat bpath "patches")).Unix.st_size
+            with Unix.Unix_error _ -> 0
+          in
+          Log.warn (fun k ->
+              k "%s: %s by %s held the lock %.1f s, patches %d MB" conf.bname
+                (Option.value ~default:"" (p_getenv conf.env "m"))
+                conf.user d (size / 1_048_576)))
   in
   (* FIXME: we lost the backtrace because onerror does not handle it. *)
   let rec loop () =
-    Lock.control ~wait:false ~lock_file
-      (fun () -> fn conn conf base_name)
-      ~on_exn:(fun exn _bt ->
+    Lock.control ~wait:false ~lock_file held ~on_exn:(fun exn _bt ->
         match exn with
         | Unix.Unix_error ((Unix.EAGAIN | Unix.EACCES), _, _) -> (
             match bulk () with
