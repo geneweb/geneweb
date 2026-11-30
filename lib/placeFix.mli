@@ -55,7 +55,7 @@ val departement : string -> string option
     today (Paris excepted: it is mostly a town in the places) and the former
     ones (Seine-et-Oise, Basses-Pyrénées, Côtes-du-Nord...) are known. *)
 
-val dept_suffix : string -> string option
+val dept_suffix : ?communes:FrCommunes.t -> string -> string option
 (** [dept_suffix s] rewrites [s] when it is ["(info) sep t1, ..., tn, D"]:
     - [info] not empty, without brackets nor parentheses;
     - [sep] one or several spaces, or a comma or a dash (-, – or —) with
@@ -64,8 +64,12 @@ val dept_suffix : string -> string option
     - [D] a French department ({!departement}), possibly written ["tn (D)"]
       instead of ["tn, D"].
 
-    The result is ["[info] - t1, ..., tn (D)"], [D] in its official spelling.
-    [None] when [s] has not this form, or is already written so. *)
+    The result is ["[info] - t1, ..., tn (D)"], [D] in its official spelling, or
+    ["info, t1, ..., tn (D)"] when [info] is the name of a commune of [D] in
+    [communes] (["(Saint-Pair-sur-Mer) Granville, Manche"] becomes
+    ["Saint-Pair-sur-Mer, Granville (Manche)"]; "Le Bourg", a commune of the
+    Lot, stays a suburb in the Manche). [None] when [s] has not this form, or is
+    already written so. *)
 
 val dept_info_last : string -> string option
 (** [dept_info_last s] rewrites [s] when it is ["t1, ..., tn, D, info"] or
@@ -164,8 +168,8 @@ val rewrite :
   string ->
   string option
 (** The rewriting of a place by a rule; [exists] (none by default) is used by
-    {!Dept_number}, [communes] (none by default: nothing is rewritten) by
-    {!Commune}. *)
+    {!Dept_number}, [communes] by {!Dept_suffix} and by {!Commune} (none by
+    default: {!Commune} rewrites nothing). *)
 
 val plan :
   ?only:Geneweb_db.Driver.istr list ->
@@ -176,5 +180,5 @@ val plan :
 (** Every place of the base rewritten by the rule, or those of [only],
     classified by {!PlaceRename.classify}: the new string may already exist, or
     be shared by several places. The places of the base are read from the index
-    of the dictionaries. For {!Commune}, [communes] is by default
-    {!load_communes}[ ()]. *)
+    of the dictionaries. For {!Dept_suffix} and {!Commune}, [communes] is by
+    default {!load_communes}[ ()]. *)
