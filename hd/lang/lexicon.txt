@@ -18874,6 +18874,16 @@ nl: overzee
 pt: ultramar
 sv: utomeuropeiska departement
 
+    places: explore
+de: Orte erkunden
+en: explore the places
+es: explorar los lugares
+fr: explorer les lieux
+it: esplorare i luoghi
+nl: de plaatsen verkennen
+pt: explorar os lugares
+sv: utforska orterna
+
     places: outside the borders
 de: außerhalb der heutigen Grenzen
 en: outside today’s borders
@@ -18883,6 +18893,16 @@ it: fuori dai confini attuali
 nl: buiten de huidige grenzen
 pt: fora das fronteiras atuais
 sv: utanför dagens gränser
+
+    places: persons and surnames
+de: Personen und Familiennamen nach Ort
+en: persons and surnames by place
+es: personas y apellidos por lugar
+fr: individus et patronymes par lieu
+it: persone e cognomi per luogo
+nl: personen en familienamen per plaats
+pt: pessoas e apelidos por lugar
+sv: personer och efternamn per ort
 
     places: regions and departments
 de: Regionen und Departements
@@ -22472,15 +22492,6 @@ ru: ветвь фамилии
 sv: efternamnsgrenar
 tr: isme göre satırlar
 
-    surnames in the places
-de: Familiennamen in den Orten
-en: surnames in the places
-es: apellidos en los lugares
-fr: patronymes dans les lieux
-it: cognomi nei luoghi
-nl: achternamen in de plaatsen
-pt: apelidos nos lugares
-sv: efternamn på orterna
 
     table
 co: tavula

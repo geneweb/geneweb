@@ -916,7 +916,7 @@ let treat_request =
                  w_wizard @@ w_lock @@ w_base @@ ImageCarrousel.print_main_c
              | "PORTRAIT_TO_BLASON" ->
                  w_wizard @@ w_lock @@ w_base @@ ImageCarrousel.print_main_c
-             | "PS" -> w_base @@ PlaceDisplay.print_all_places_surnames
+             | "PLACES" -> w_base @@ PlaceDisplay.print_all_places_surnames
              | "R" -> (
                  w_base @@ fun conf base ->
                  let r_not_found conf q =

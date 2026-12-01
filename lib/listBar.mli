@@ -1,6 +1,6 @@
 (** Long lists sent a slice at a time: [n] rows from row [from], the rows chosen
     by their beginning [bw], and the bar of the page that changes them. Used by
-    the pages of spellings to group ({!PlaceTermsDisplay}) and by m=PS
+    the pages of spellings to group ({!PlaceTermsDisplay}) and by m=PLACES
     ({!PlaceDisplay}). *)
 
 val page_sizes : int list

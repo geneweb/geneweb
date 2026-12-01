@@ -232,17 +232,7 @@ zh: 网络家谱
         </tr><tr>
         <td colspan="2">
         %if;(bvar.propose_place_surnames != "no")%nl;
-          <form method="get" action="%prefix;">
-            %hidden;
-            [*place/places]0 / [event/events]1[:]
-            <input type="hidden" name="m" value="PS"%/>
-            <label><input type="checkbox" name="bi" value="on" checked="checked" %l_on1;%/>[birth]</label>
-            <label><input type="checkbox" name="ma" value="on" checked="checked" %l_on1;%/>[marriage/marriages]0</label>
-            <label><input type="checkbox" name="de" value="on" checked="checked" %l_on1;%/>[death]</label>
-            <label><input type="checkbox" name="ba" value="on" %l_on1;%/>[baptism]</label>
-            <label><input type="checkbox" name="bu" value="on" %l_on1;%/>[burial]</label>
-            <input type="submit" value="Ok"%/>
-          </form>
+          <a href="%prefix;m=PLACES">[*places: explore]</a>
         %end;
      </td></tr>
   </table>

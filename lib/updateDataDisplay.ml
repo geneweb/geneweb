@@ -41,7 +41,7 @@ let print_list conn conf base =
     (p_getenv conf.env "data", p_getenv conf.env "key", p_getenv conf.env "i0")
   with
   | Some "place", None, None when p_getenv conf.env "lv" <> None -> (
-      (* a level of m=PS; too large, its page in m=PS instead *)
+      (* a level of m=PLACES; too large, its page in m=PLACES instead *)
       match PlaceDisplay.level_persons conf base with
       | Some (_, [ p ]) ->
           (* one person: her page *)
@@ -65,7 +65,7 @@ let print_list conn conf base =
             }
       | None ->
           Connection.http_redirect_temporarily conn
-            (Printf.sprintf "%sm=PS&lv=%s"
+            (Printf.sprintf "%sm=PLACES&lv=%s"
                (commd conf :> string)
                (Mutil.encode (Option.value ~default:"" (p_getenv conf.env "lv"))
                  :> string)))

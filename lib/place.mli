@@ -74,9 +74,9 @@ val terms : bool -> string -> string list
     dropped. *)
 
 val normalize_place : bool -> string -> string
-(** [normalize_place inverted s] The place [s] as m=PS labels it, its last term
-    first: {!terms} in the reverse order. The m=L markers compare it with the
-    place chosen. Examples: ["Paris (75)"] -> ["Paris, 75"],
+(** [normalize_place inverted s] The place [s] as m=PLACES labels it, its last
+    term first: {!terms} in the reverse order. The m=L markers compare it with
+    the place chosen. Examples: ["Paris (75)"] -> ["Paris, 75"],
     ["Granville (Manche), France"] -> ["Granville, Manche, France"]. *)
 
 val places_inverted : config -> bool
@@ -105,5 +105,5 @@ val find_in : config -> string list -> string -> bool
 val match_depth : config -> string list -> string -> int
 (** [match_depth conf components ini] The number of leading [components] down to
     the deepest one matched by a part of the query [ini], as in {!find_in}; [0]
-    if none matches. m=PS shows a place found by a deeper term
+    if none matches. m=PLACES shows a place found by a deeper term
     ("Châteaumeillant" in "Cher, Châteaumeillant") at that depth. *)

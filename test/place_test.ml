@@ -57,7 +57,7 @@ let compare_places () =
   ()
 
 let normalize_place () =
-  (* last term first, as m=PS labels a place: the m=L markers compare them *)
+  (* last term first, as m=PLACES labels a place: the m=L markers compare them *)
   (check string) "berlin false" "Berlin, Allemagne"
     (Place.normalize_place false "Berlin, Allemagne");
   (check string) "berlin true" "Allemagne, Berlin"

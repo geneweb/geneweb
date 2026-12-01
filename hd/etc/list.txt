@@ -93,7 +93,7 @@
 %let;death_symbol;%evt_symbol.death;%in;
 %let;burial_symbol;%evt_symbol.burial;%in;
 %define;book_of(xx)[*book of %s:::xx]%end;
-%( a level of m=PS (lv): each event toggles its filter; none chosen, all %)
+%( a level of m=PLACES (lv): each event toggles its filter; none chosen, all %)
 %let;any_evt;%if;(e.bi="on" or e.ba="on" or e.ma="on" or e.de="on" or e.bu="on")1%else;0%end;%in;
 %define;evt(p_key,p_lbl,p_sym)
   %if;("p_key"!="bi"), %end;%nn;
@@ -181,8 +181,8 @@
           <i class="fa fa-wand-magic-sparkles fa-fw ms-2" arial-hidden="true"></i>
         </a>
       %end;
-      %if;(e.data="place" and e.lv!="")<a href="%prefix;m=PS&lv=%apply;url_encode(e.lv)" title="[place/places]0/[surname/surnames]0">%k;</a>%nn;
-      %elseif;(e.data="place")<a href="%prefix;m=PS&k=%k;%opt;" title="[place/places]0/[surname/surnames]0">%k;</a>%end;
+      %if;(e.data="place" and e.lv!="")<a href="%prefix;m=PLACES&lv=%apply;url_encode(e.lv)" title="[place/places]0/[surname/surnames]0">%k;</a>%nn;
+      %elseif;(e.data="place")<a href="%prefix;m=PLACES&k=%k;%opt;" title="[place/places]0/[surname/surnames]0">%k;</a>%end;
     %sp;(%end;
     %if;(e.nb!="")%e.nb; %if;(e.nb>1)[person/persons]1%else;[person/persons]0%end;, %end;
       %if;(e.datesort=1)[date/dates]1%else;[sort by/branch/alphabetic order]2%end;
