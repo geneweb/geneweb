@@ -1,0 +1,3 @@
+(library
+ (public_name geneweb.geo)
+ (name geneweb_geo))
