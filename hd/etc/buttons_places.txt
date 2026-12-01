@@ -2,6 +2,9 @@
 <!-- Copyright (c) 1998-2007 INRIA -->
 %( m=PS: the search in the places, the sort and the display %)
 
+%if;(bvar.show_french_place_subdivisions="yes")
+  %french_divisions;
+%end;
 <form class="mx-1" name="ps" method="get" action="%action;">
   <input type="hidden" name="m" value="PS">
   %( the form lists the places even with an empty field %)

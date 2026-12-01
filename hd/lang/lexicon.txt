@@ -18864,6 +18864,56 @@ nl: Om hem toe te voegen: %s (een database in een oud formaat moet opnieuw worde
 pt: Para o adicionar: %s (uma base num formato antigo deve ser reconstruída: gwu e depois gwc).
 sv: För att lägga till det: %s (en databas i ett gammalt format måste byggas om: gwu och sedan gwc).
 
+    places: overseas
+de: Übersee
+en: overseas
+es: ultramar
+fr: outre-mer
+it: oltremare
+nl: overzee
+pt: ultramar
+sv: utomeuropeiska departement
+
+    places: outside the borders
+de: außerhalb der heutigen Grenzen
+en: outside today’s borders
+es: fuera de las fronteras actuales
+fr: hors des frontières actuelles
+it: fuori dai confini attuali
+nl: buiten de huidige grenzen
+pt: fora das fronteiras atuais
+sv: utanför dagens gränser
+
+    places: regions and departments
+de: Regionen und Departements
+en: regions and departments
+es: regiones y departamentos
+fr: régions et départements
+it: regioni e dipartimenti
+nl: regio’s en departementen
+pt: regiões e departamentos
+sv: regioner och departement
+
+    places: since %d
+de: seit %d
+en: since %d
+es: desde %d
+fr: depuis %d
+it: dal %d
+nl: sinds %d
+pt: desde %d
+sv: sedan %d
+
+    places: until %d
+de: bis %d
+en: until %d
+es: hasta %d
+fr: jusqu’en %d
+it: fino al %d
+nl: tot %d
+pt: até %d
+sv: till %d
+
     plugins
 co: moduli d’estensione
 de: Plugins

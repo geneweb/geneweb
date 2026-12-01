@@ -2990,5 +2990,24 @@ body.upd-edit [data-updfield] a {
 /* m=PS: the actions of a place, pale until its row is pointed or focused */
 .ps-act { opacity: .45; }
 li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
-.ps-head { background: var(--bs-tertiary-bg); }
+.ps-head { display: flow-root; background: var(--bs-tertiary-bg); }
 .ps-head .ps-search { max-width: 32rem; flex: 1 1 18rem; }
+/* m=PS: the French regions and departments, on the right of the page */
+.ps-geo { float: right; margin: 0 0 .5rem 1rem; }
+.ps-geo > details[open] { width: 22rem; }
+.ps-geo summary { display: inline-block; list-style: none; cursor: pointer; }
+.ps-geo summary::-webkit-details-marker { display: none; }
+.ps-geo summary::before { content: "▸"; display: inline-block; width: 1em; }
+.ps-geo details[open] > summary::before { content: "▾"; }
+.ps-geo-list { list-style: none; margin: 0; padding-left: 1em; }
+.ps-geo-dep { display: grid; grid-template-columns: 2.5em 1fr; }
+.ps-geo-code {
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+.ps-geo-meta { margin-left: .35em; }
+.ps-geo-search { margin-left: .25em; }
+@media (max-width: 767.98px) {
+  .ps-geo { float: none; margin: 0 0 .5rem; }
+  .ps-geo > details[open] { width: auto; }
+}

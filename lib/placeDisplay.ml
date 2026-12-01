@@ -13,6 +13,7 @@ open Util
 module Driver = Geneweb_db.Driver
 module Dict = Geneweb_db.Dict
 module Gutil = Geneweb_db.Gutil
+module Divisions = Geneweb_geo.FrenchDivisions
 
 type 'a env = Vother of 'a
 
@@ -557,6 +558,111 @@ let print_surnames conf base lv istrs =
     sns;
   Output.print_sstring conf "</p>\n"
 
+let division_period conf (p : Divisions.period) =
+  match (p.since, p.until) with
+  | Some s, Some u when s = u -> string_of_int s
+  | Some s, Some u -> Printf.sprintf "%d–%d" s u
+  | Some s, None -> Printf.sprintf (ftransl conf "places: since %d") s
+  | None, Some u -> Printf.sprintf (ftransl conf "places: until %d") u
+  | None, None -> ""
+
+let division_years conf (nm : Divisions.name) =
+  match
+    List.filter (( <> ) "") (List.map (division_period conf) nm.periods)
+  with
+  | [] -> ""
+  | l ->
+      Printf.sprintf {|<small class="text-body-secondary">(%s)</small>|}
+        (String.concat ", " l)
+
+let division_href conf (nm : Divisions.name) =
+  Printf.sprintf "%sm=PS%s&k=%s"
+    (commd conf :> string)
+    (get_opt conf) (enc nm.name)
+
+let division_current k (nm : Divisions.name) =
+  if k = Some nm.name then {| class="fw-bold" aria-current="true"|} else ""
+
+let division_name conf k (nm : Divisions.name) =
+  let years = division_years conf nm in
+  Printf.sprintf {|<a href="%s"%s>%s</a>%s|} (division_href conf nm)
+    (division_current k nm) (esc nm.name)
+    (if years = "" then "" else " " ^ years)
+
+let division_summary k (nm : Divisions.name) =
+  Printf.sprintf {|<span%s>%s</span>|}
+    (if k = Some nm.name then {| class="fw-bold"|} else "")
+    (esc nm.name)
+
+let division_search conf (nm : Divisions.name) =
+  let title =
+    esc
+      (Utf8.capitalize_fst (transl_nth conf "search/case sensitive" 0)
+      ^ " " ^ nm.name)
+  in
+  Printf.sprintf
+    {|<span class="ps-geo-meta">%s<a href="%s" class="ps-geo-search" title="%s" aria-label="%s"><i class="fa fa-magnifying-glass fa-sm" aria-hidden="true"></i></a></span>|}
+    (division_years conf nm) (division_href conf nm) title title
+
+let rec division_has k (e : Divisions.entity) =
+  List.exists (fun (nm : Divisions.name) -> nm.name = k) e.names
+  || List.exists (division_has k) e.children
+
+let division_opened k l =
+  match k with Some k -> List.exists (division_has k) l | None -> false
+
+let division_details buf ~opened summary search f =
+  Printf.bprintf buf
+    {|<details%s><summary>%s</summary>%s<ul class="ps-geo-list">|}
+    (if opened then " open" else "")
+    summary search;
+  f ();
+  Buffer.add_string buf "</ul></details>"
+
+let rec print_division conf k buf (e : Divisions.entity) =
+  match (e.children, e.names) with
+  | [], names ->
+      Printf.bprintf buf
+        {|<li class="ps-geo-dep"><span class="ps-geo-code">%s</span><span>%s</span></li>|}
+        (Option.value ~default:"" e.code)
+        (String.concat "<br>" (List.map (division_name conf k) names))
+  | l, nm :: former ->
+      Buffer.add_string buf "<li>";
+      division_details buf ~opened:(division_opened k [ e ])
+        (division_summary k nm) (division_search conf nm) (fun () ->
+          List.iter
+            (fun nm ->
+              Printf.bprintf buf "<li>%s</li>" (division_name conf k nm))
+            former;
+          List.iter (print_division conf k buf) l);
+      Buffer.add_string buf "</li>\n"
+  | _, [] -> ()
+
+let french_divisions conf =
+  let k = p_getenv conf.env "k" in
+  let buf = Buffer.create 65536 in
+  let heading key l =
+    Buffer.add_string buf "<li>";
+    division_details buf ~opened:(division_opened k l)
+      (esc (Utf8.capitalize_fst (transl conf key)))
+      ""
+      (fun () -> List.iter (print_division conf k buf) l);
+    Buffer.add_string buf "</li>\n"
+  in
+  let france = Divisions.france in
+  Printf.bprintf buf {|<nav class="ps-geo" aria-label="%s">|}
+    (esc (Utf8.capitalize_fst (transl conf "places: regions and departments")));
+  (match france.names with
+  | nm :: _ ->
+      division_details buf ~opened:true (division_summary k nm)
+        (division_search conf nm) (fun () ->
+          List.iter (print_division conf k buf) france.children;
+          heading "places: overseas" Divisions.overseas;
+          heading "places: outside the borders" Divisions.abroad)
+  | [] -> ());
+  Buffer.add_string buf "</nav>\n";
+  Buffer.contents buf
+
 let print_all_places_surnames conf base =
   let lv = level conf in
   let budget = ref page_budget in
@@ -586,7 +692,10 @@ let print_all_places_surnames conf base =
     let ifun =
       Templ.
         {
-          eval_var = (fun _ -> raise Not_found);
+          eval_var =
+            (fun _ _ _ -> function
+              | [ "french_divisions" ] -> VVstring (french_divisions conf)
+              | _ -> raise Not_found);
           eval_transl = (fun _ -> Templ.eval_transl conf);
           eval_predefined_apply = (fun _ -> raise Not_found);
           get_vother;
@@ -695,4 +804,5 @@ let print_all_places_surnames conf base =
            if rows <> [] then bar (List.length rows);
            print_children conf base ~budget ~fragment:false lv (page rows)
              (List.length rows) exact);
+    Output.print_sstring conf "<div class=\"clearfix\"></div>\n";
     Hutil.trailer conf
