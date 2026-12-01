@@ -50,6 +50,10 @@ val escache_value : Geneweb_db.Driver.base -> Adef.encoded_string
 val commit_patches : config -> Geneweb_db.Driver.base -> unit
 (** Commits the patches and logs the modification *)
 
+val commit_time : float ref
+(** Seconds spent writing the patches in {!commit_patches}, added up until gwd
+    resets it at the start of a write request. *)
+
 val record_nonce : config -> unit
 (** [record_nonce conf] records the nonce of the form posted, if any, as
     applied: the same form posted again is not applied twice ({!FormNonce}). *)

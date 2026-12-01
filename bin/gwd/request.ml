@@ -263,26 +263,37 @@ let lock_deadline = 10.
    told so at once ([onbulk]); a shorter one, such as the change of a book
    entry, is waited for like any other update. Past the deadline, the base
    being still busy, the wizard is offered to post the request again
-   ([onerror]). *)
+   ([onerror]). Each request is recorded with its outcome and timings
+   ({!StatsLog.record_write}). *)
 let w_lock ~onerror ?onbulk fn conn conf (base_name : string option) =
   let bpath = GWPARAM.bpath conf.bname in
   let lock_file = Mutil.lock_file bpath in
-  let deadline = Unix.gettimeofday () +. lock_deadline in
+  let start = Unix.gettimeofday () in
+  let deadline = start +. lock_deadline in
+  let refused outcome =
+    StatsLog.record_write conf outcome ~start
+      ~wait:(Unix.gettimeofday () -. start)
+      ~hold:0. ~commit:0.
+  in
   let bulk () =
     match onbulk with
     | None -> None
     | Some onbulk ->
         Option.bind (BulkStatus.read bpath) (fun (st : BulkStatus.t) ->
-            if Unix.time () -. st.started > lock_deadline then
-              Some (onbulk conn conf base_name st)
+            if Unix.time () -. st.started > lock_deadline then (
+              refused StatsLog.Bulk;
+              Some (onbulk conn conf base_name st))
             else None)
   in
   let held () =
     let t0 = Unix.gettimeofday () in
+    Util.commit_time := 0.;
     Fun.protect
       (fun () -> fn conn conf base_name)
       ~finally:(fun () ->
         let d = Unix.gettimeofday () -. t0 in
+        StatsLog.record_write conf StatsLog.Held ~start ~wait:(t0 -. start)
+          ~hold:d ~commit:!Util.commit_time;
         if d > lock_deadline /. 10. then
           let size =
             try (Unix.stat (Filename.concat bpath "patches")).Unix.st_size
@@ -304,8 +315,12 @@ let w_lock ~onerror ?onbulk fn conn conf (base_name : string option) =
                 if Unix.gettimeofday () < deadline then (
                   Unix.sleepf 0.1;
                   loop ())
-                else onerror conn conf base_name)
-        | _ -> onerror conn conf base_name)
+                else (
+                  refused StatsLog.Locked;
+                  onerror conn conf base_name))
+        | _ ->
+            refused StatsLog.Locked;
+            onerror conn conf base_name)
   in
   loop ()
 

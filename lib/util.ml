@@ -2865,9 +2865,13 @@ let record_nonce conf =
         ~fingerprint:(FormNonce.fingerprint conf.env)
   | Some _ | None -> ()
 
+let commit_time = ref 0.
+
 let commit_patches conf base =
   let _ = test_cnt_d in
+  let t0 = Unix.gettimeofday () in
   Driver.commit_patches base;
+  commit_time := !commit_time +. (Unix.gettimeofday () -. t0);
   record_nonce conf;
   conf.henv <-
     List.map
