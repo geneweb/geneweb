@@ -80,7 +80,10 @@ val places_inverted : config -> bool
 val max_rlm_nbr : config -> int
 (** Maximum number of persons for which an m=RLM relationship graph is computed.
     Read from the ["max_rlm_nbr"] request parameter, then the base [.gwf], then
-    a built-in default. *)
+    a built-in default (80); bounded by {!max_rlm_nbr_max}. *)
+
+val max_rlm_nbr_max : int
+(** 100: the links to m=L carry one parameter per person. *)
 
 val get_all :
   ?only:(istr -> bool) ->

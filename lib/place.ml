@@ -54,25 +54,21 @@ let compare_places s1 s2 =
   | 0 -> Gutil.alphabetic_order ss1 ss2
   | x -> x
 
+(* the links to m=L carry one person per parameter: beyond, the URL is too
+   long for browsers and servers *)
+let max_rlm_nbr_max = 100
+
 let max_rlm_nbr conf =
-  match p_getenv conf.env "max_rlm_nbr" with
-  | Some n -> (
-      match int_of_string_opt n with
-      | Some n -> n
-      | None -> (
-          match List.assoc_opt "max_rlm_nbr" conf.base_env with
-          | Some n -> (
-              match int_of_string_opt n with
-              | Some n -> n
-              | None -> max_rlm_nbr_default)
-          | None -> max_rlm_nbr_default))
-  | None -> (
-      match List.assoc_opt "max_rlm_nbr" conf.base_env with
-      | Some n -> (
-          match int_of_string_opt n with
-          | Some n -> n
-          | None -> max_rlm_nbr_default)
-      | None -> max_rlm_nbr_default)
+  let get v = Option.bind v int_of_string_opt in
+  let n =
+    match get (p_getenv conf.env "max_rlm_nbr") with
+    | Some n -> n
+    | None -> (
+        match get (List.assoc_opt "max_rlm_nbr" conf.base_env) with
+        | Some n -> n
+        | None -> max_rlm_nbr_default)
+  in
+  max 1 (min max_rlm_nbr_max n)
 
 (* [String.length s > 0] is always true because we already tested [is_empty_string].
    If it is not true, then the base should be cleaned. *)
