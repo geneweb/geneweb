@@ -155,6 +155,13 @@
   "all the places", the sorts and the display as buttons (the active
   one filled); below, the matching options as toggle buttons and the
   maximum of the graph.
+- With `show_french_place_subdivisions=yes` in the `.gwf`, `m=PS` shows
+  on the right of the page a panel unfolding the French regions (those of
+  2016, then the 22 they merged) and their departments, current and
+  former, the overseas departments, and the former departments outside
+  today's borders (Revolution, Empire, Algeria), with their names over
+  time, one under the other: each name searches its places (`k`), as the
+  magnifying glass of an unfolded region.
 - `m=PS` opens empty, without reading the base: the places are listed
   once a place (`k`), a level (`lv`) or all of them (`go=on`) is asked.
 - The events (birth, baptism, marriage, death, burial) are no longer

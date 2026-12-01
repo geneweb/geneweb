@@ -244,6 +244,11 @@
 # 100); also the limit of the relationship graph of that list.
 #max_rlm_nbr=80
 
+# The Places/surnames page unfolds the French regions and departments,
+# current and former, each name searching its places. For bases whose
+# places are mostly in France.
+#show_french_place_subdivisions=yes
+
 # Maximum number of generations when displaying ancestors.
 #max_anc_level=13
 
