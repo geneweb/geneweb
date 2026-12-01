@@ -213,16 +213,31 @@ let events conf base p =
     pevents @ fevents
 
 let sorted_events conf base p =
+  let birth = Driver.get_birth p in
+  let birth_dmy = Date.cdate_to_gregorian_dmy_opt birth in
+  (* An end-of-life event can never precede the birth: clamp its sort key to
+     the birth date, so that rounding (partial / non-Gregorian dates) or a
+     data error cannot put the death before the birth, e.g. for a stillborn
+     child.  Only the sort key changes; the displayed date stays the same. *)
+  let clamp name d =
+    match (name, birth_dmy, Date.cdate_to_gregorian_dmy_opt d) with
+    | ( Pevent (Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation),
+        Some b,
+        Some dd )
+      when Date.compare_dmy_period dd b < 0 ->
+        birth
+    | _ -> d
+  in
   let anchored, _, _ =
     List.fold_left
-      (fun (l, src, prev) ((_, date, _, _, _, _, isp) as e) ->
+      (fun (l, src, prev) ((name, date, _, _, _, _, isp) as e) ->
         let prev = if src = Some isp then prev else Date.cdate_None in
         let d =
           match Date.cdate_to_gregorian_dmy_opt date with
           | Some _ -> date
           | None -> prev
         in
-        ((d, e) :: l, Some isp, d))
+        ((clamp name d, e) :: l, Some isp, d))
       ([], None, Date.cdate_None)
       (events conf base p)
   in
