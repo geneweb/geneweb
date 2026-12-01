@@ -1,12 +1,12 @@
-<!-- $Id: buttons_places.txt v7.1 01/12/2026 $ -->
+<!-- $Id: places.txt v7.1 01/12/2026 $ -->
 <!-- Copyright (c) 1998-2007 INRIA -->
-%( m=PS: the search in the places, the sort and the display %)
+%( m=PLACES: the search in the places, the sort and the display %)
 
 %if;(bvar.show_french_place_subdivisions="yes")
   %french_divisions;
 %end;
 <form class="mx-1" name="ps" method="get" action="%action;">
-  <input type="hidden" name="m" value="PS">
+  <input type="hidden" name="m" value="PLACES">
   %( the form lists the places even with an empty field %)
   <input type="hidden" name="go" value="on">
   %if;(e.lang!="" and e.lang!=default_lang)
@@ -93,7 +93,7 @@ document.forms.ps.addEventListener("submit", function (ev) {
   if (k !== null) q.append("k", k);
   location.href = this.action + "?" + q.toString();
 });
-%( m=PS: a place unfolds the places under it in place, without leaving
+%( m=PLACES: a place unfolds the places under it in place, without leaving
    the page; unfolded again, they hide %)
 (function () {
   %( a toggle: its surnames or its places, both fetched once %)

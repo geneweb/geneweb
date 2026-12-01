@@ -617,7 +617,7 @@
 # will be:
 #   My name is Bond, James Bond.
 
-# Number of rows of a page of the places/surnames list (m=PS): the places
+# Number of rows of a page of the places/surnames list (m=PLACES): the places
 # under a level, or the places of the detailed display. The user can change
 # it on the page. From 1 to 5000.
 #places_page_size=100

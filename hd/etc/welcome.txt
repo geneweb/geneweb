@@ -331,10 +331,6 @@ fr: Autour de l’arbre
         <i class="fa fa-magnifying-glass-plus fa-fw me-1" aria-hidden="true"></i>[*advanced request]0</a>
     %end;
     %if;(nb_persons.v!=0)
-      %if;(b.propose_place_surnames!="no" and nb_persons.v!=0)
-        <a class="btn btn-outline-primary" href="%prefix;m=PS&bi=on&ba=on&ma=on&de=on&bu=on">%nn;
-          <i class="fas fa-globe fa-fw me-1" aria-hidden="true"></i>[*place/places]1/[surname/surnames]0</a>
-      %end;
       %if;(has_history and b.history="yes")
         <a class="btn btn-outline-primary" href="%prefix;m=HIST&k=20">%nn;
           <i class="fas fa-clock-rotate-left fa-fw me-1" aria-hidden="true"></i>[*history]</a>
@@ -410,8 +406,15 @@ fr: Autour de l’arbre
         %apply;book_button("qual","qualifier/qualifiers","comment",dico)
         %apply;book_button("alias","alias/aliases","mask",dico)
         %apply;book_button("occu","occupation/occupations","briefcase",dico)
-        %apply;book_button("place","place/places","location-dot",dico)
-        %apply;book_button("src","source/sources","box-archive",dico)
+      %end;
+      %if;(dico=1 or (b.propose_place_surnames!="no" and nb_persons.v!=0))
+        <div class="btn-group" role="group" aria-label="[*place/places]1">
+          %apply;book_button("place","place/places","location-dot",dico)
+          %if;(b.propose_place_surnames!="no" and nb_persons.v!=0)
+            <a class="btn btn-outline-primary" href="%prefix;m=PLACES" data-bs-toggle="tooltip"
+              title="[*places: explore]"><i class="fas fa-globe fa-fw" aria-hidden="true"></i></a>
+          %end;
+        </div>
       %end;
       %if;(b.propose_titles!="no" or dico=1)
         <div class="btn-group" role="group" aria-label="[*title/titles]1">
@@ -428,6 +431,9 @@ fr: Autour de l’arbre
               title="[*all the estates]"><i class="fa fa-list-ul fa-fw" aria-hidden="true"></i></a>
           %end;
         </div>
+      %end;
+      %if;(dico=1)
+        %apply;book_button("src","source/sources","box-archive",dico)
       %end;
       %if;wizard;
         <div class="w-100"></div>

@@ -65,7 +65,7 @@ let max_rlm_nbr_of_base conf =
     (Option.value ~default:max_rlm_nbr_default
        (get_int (List.assoc_opt "max_rlm_nbr" conf.base_env)))
 
-(* [rlm], the short name m=PS gives it, or [max_rlm_nbr] *)
+(* [rlm], the short name m=PLACES gives it, or [max_rlm_nbr] *)
 let max_rlm_nbr conf =
   match get_int (p_getenv conf.env "rlm") with
   | Some n -> bound n

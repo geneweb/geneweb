@@ -1,6 +1,6 @@
 (* Copyright (c) 1998-2007 INRIA *)
 
-(* m=PS: the places by levels (country, then region, then town...), read
+(* m=PLACES: the places by levels (country, then region, then town...), read
    from the index of the book of places. A level is the list of the terms
    above it, country first, given by [lv]; its places are an interval of the
    section [Place_last], whose keys put the terms in that order. The numbers
@@ -153,7 +153,7 @@ let sort_rows conf rows =
     rows
 
 let level_url conf lv =
-  Printf.sprintf "%sm=PS%s&%s"
+  Printf.sprintf "%sm=PLACES%s&%s"
     (commd conf :> string)
     (get_opt conf)
     (if lv = [] then "go=on" else "lv=" ^ enc (level_key lv))
@@ -297,7 +297,7 @@ let print_counts conf base ~budget ?exact ?suburb lv n istrs =
     let ipl = List.concat_map snd sns in
     Output.printf conf
       "<span class=\"text-body-secondary ms-1\">(<a class=\"ps-sn-toggle\" \
-       aria-expanded=\"false\" href=\"%sm=PS%s%s&snl=on\" \
+       aria-expanded=\"false\" href=\"%sm=PLACES%s%s&snl=on\" \
        title=\"%s\">%d</a>/<a href=\"%s\" title=\"%s\">%d</a>)</span>"
       (commd conf :> string)
       (get_opt conf) lv_url
@@ -520,7 +520,7 @@ let print_children conf base ~budget ~fragment lv shown total exact =
       (level_url conf lv) total;
   Output.print_sstring conf "</ul>\n"
 
-(* m=PS&snl=on: the surnames of the places designated, each with the list
+(* m=PLACES&snl=on: the surnames of the places designated, each with the list
    of its persons there *)
 let print_surnames conf base lv istrs =
   let f_sort = p_getenv conf.env "f_sort" = Some "on" in
@@ -576,7 +576,7 @@ let division_years conf (nm : Divisions.name) =
         (String.concat ", " l)
 
 let division_href conf (nm : Divisions.name) =
-  Printf.sprintf "%sm=PS%s&k=%s"
+  Printf.sprintf "%sm=PLACES%s&k=%s"
     (commd conf :> string)
     (get_opt conf) (enc nm.name)
 
@@ -686,7 +686,7 @@ let print_all_places_surnames conf base =
   else
     let title _ =
       Output.print_sstring conf
-        (Utf8.capitalize_fst (transl conf "surnames in the places"))
+        (Utf8.capitalize_fst (transl conf "places: persons and surnames"))
     in
     Hutil.header conf title;
     let ifun =
@@ -705,7 +705,7 @@ let print_all_places_surnames conf base =
     in
     Templ.output conf ifun Templ.Env.empty
       (Driver.empty_person base Driver.Iper.dummy)
-      "buttons_places";
+      "places";
     let k =
       match p_getenv conf.env "k" with
       | Some k when String.trim k <> "" -> Some k
@@ -728,13 +728,15 @@ let print_all_places_surnames conf base =
        let href, tail =
          match k with
          | Some k ->
-             ( Printf.sprintf "%sm=PS%s" (commd conf :> string) (get_opt conf),
+             ( Printf.sprintf "%sm=PLACES%s"
+                 (commd conf :> string)
+                 (get_opt conf),
                "&k=" ^ enc k )
          | None -> (level_url conf lv, "")
        in
        let hidden () =
          let h n v = Util.hidden_input_s conf n v in
-         h "m" "PS";
+         h "m" "PLACES";
          List.iter
            (fun n -> if p_getenv conf.env n = Some "on" then h n "on")
            ("go" :: opt_names);

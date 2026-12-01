@@ -105,7 +105,7 @@ let print_list_bar ~gwf_key ?(begins = true) ?(offer_all = false) ?(tail = "")
         (button
            (esc (Utf8.capitalize_fst (transl conf "all")))
            (Printf.sprintf "%s&all=on&n=%s%s" href n_s tail));
-      (* its fields last: [k] ends the URL of m=PS *)
+      (* its fields last: [k] ends the URL of m=PLACES *)
       hidden ();
       Output.print_sstring conf "</form>\n"
   | Some (total, (from, upto)) ->
@@ -145,6 +145,6 @@ let print_list_bar ~gwf_key ?(begins = true) ?(offer_all = false) ?(tail = "")
              (Printf.sprintf "%s%s&n=all%s" href
                 (match bw with Some b -> "&bw=" ^ enc b | None -> "")
                 tail));
-      (* its fields last: [k] ends the URL of m=PS *)
+      (* its fields last: [k] ends the URL of m=PLACES *)
       hidden ();
       Output.print_sstring conf "</form>\n"
