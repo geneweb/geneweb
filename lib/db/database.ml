@@ -1112,7 +1112,13 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
      logged, as this applies to every request. *)
   let perm, rdonly_reason =
     match (perm, version) with
-    | RDRW, (GnWb0025 | GnWb0024 | GnWb0023 | GnWb0022 | GnWb0021 | GnWb0020) ->
+    | RDRW, GnWb0025 ->
+        ( RDONLY,
+          Printf.sprintf
+            "base %s lacks the index of its dictionaries, read-only until gwc \
+             -reindex"
+            bpath )
+    | RDRW, (GnWb0024 | GnWb0023 | GnWb0022 | GnWb0021 | GnWb0020) ->
         ( RDONLY,
           Printf.sprintf
             "base %s is in an earlier format, read-only until rebuilt (gwu \
