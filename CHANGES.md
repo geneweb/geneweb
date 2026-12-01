@@ -81,6 +81,14 @@
   base. A book of `book_max_results` entries or more (500 by default)
   shows an index of its next characters, cut into pages of fewer
   entries, each listed by one click.
+- In the books (`m=MOD_DATA`), the keys of the editor (up and down to the
+  previous or next entry, Alt+left and right across the columns, Escape to
+  close it) work from anywhere in it, the reference sources included. The
+  columns widen to the length of the entries, a book on one column takes
+  a third of the page, and Wikidata gives the other names of an item, its
+  aliases and its labels in the regional languages (German names of
+  Alsace-Moselle, Breton, Occitan...). Each reference source is shown as
+  soon as it answers.
 - templm no longer has its own books (`m=MOD_DATA`) and uses those of
   the default templates. The completion of its person and family forms
   from the books (`datalist_fn`, `datalist_sn`, `datalist_occu`,

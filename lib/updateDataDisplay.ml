@@ -388,12 +388,16 @@ and eval_simple_str_var conf base env _xx = function
   | "columns" -> (
       match (get_env "list" env, p_getenv conf.env "data") with
       | _, Some "src" -> ""
-      | Vlist_data b, data ->
-          Util.columns_style
-            ~wide:
-              (List.mem data
-                 [ Some "place"; Some "occu"; Some "title"; Some "domain" ])
-            (b.count + (3 * List.length b.groups))
+      | Vlist_data b, data -> (
+          match
+            Util.columns_style
+              ~wide:
+                (List.mem data
+                   [ Some "place"; Some "occu"; Some "title"; Some "domain" ])
+              (b.count + (3 * List.length b.groups))
+          with
+          | "" -> {| class="book-single"|}
+          | s -> s)
       | _ -> "")
   | "current_s" -> Option.value ~default:"" (p_getenv_notrim conf.env "s")
   | "entry_page" -> eval_string_env "entry_page" env
