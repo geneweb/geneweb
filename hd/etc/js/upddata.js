@@ -68,31 +68,36 @@
       ? new Promise(ok => setTimeout(ok, 1000)).then(run) : Promise.reject(e));
     return queue;
   };
+  // the languages whose labels and aliases are offered as other names: the
+  // regional and neighbouring languages of French places (German names of
+  // Alsace-Moselle, Breton, Occitan...)
+  const NAME_LANGS = ['mul', 'fr', 'de', 'br', 'oc', 'co', 'eu', 'ca', 'it', 'nl', 'lb'];
   const wikidata = (q, cls, lang) => {
     if (!q) return Promise.resolve([]);
-    const items = cls
+    const ids = cls
       ? wdJSON({
           action: 'query', list: 'search', srsearch: `${q} haswbstatement:${cls}`,
           srnamespace: 0, srlimit: 8, format: 'json', origin: '*'
-        }).then(r => {
-          const ids = r.query.search.map(e => e.title);
-          return ids.length ? wdJSON({
-            action: 'wbgetentities', ids: ids.join('|'), props: 'labels|descriptions',
-            languages: lang, languagefallback: 1, format: 'json', origin: '*'
-          }).then(r => ids.map(id => ({
-            id,
-            label: r.entities[id].labels?.[lang]?.value,
-            description: r.entities[id].descriptions?.[lang]?.value
-          }))) : [];
-        })
+        }).then(r => r.query.search.map(e => e.title))
       : wdJSON({
           action: 'wbsearchentities', search: q, language: lang, uselang: lang,
           type: 'item', limit: 8, format: 'json', origin: '*'
-        }).then(r => r.search);
-    return items.then(l => l.filter(e => e.label).map(e => ({
-      name: e.label, details: [e.description],
-      link: { href: `https://www.wikidata.org/wiki/${e.id}`, title: 'Wikidata', icon: 'fab fa-wikipedia-w' }
-    })));
+        }).then(r => r.search.map(e => e.id));
+    return ids.then(ids => ids.length ? wdJSON({
+      action: 'wbgetentities', ids: ids.join('|'), props: 'labels|descriptions|aliases',
+      languages: [...new Set([lang, ...NAME_LANGS])].join('|'), languagefallback: 1,
+      format: 'json', origin: '*'
+    }).then(r => ids.map(id => {
+      const e = r.entities[id] ?? {};
+      const name = e.labels?.[lang]?.value;
+      const other = [...Object.values(e.labels ?? {}),
+        ...Object.values(e.aliases ?? {}).flat()].map(v => v.value);
+      return {
+        name, details: [e.descriptions?.[lang]?.value],
+        forms: [...new Set(other)].filter(s => s !== name),
+        link: { href: `https://www.wikidata.org/wiki/${id}`, title: 'Wikidata', icon: 'fab fa-wikipedia-w' }
+      };
+    }).filter(e => e.name)) : []);
   };
   const BookEdit = {
     a: null,
@@ -115,11 +120,6 @@
       this.ref.addEventListener('click', ev => {
         const v = ev.target.closest('[data-v]')?.dataset.v;
         if (v) this.insertText(v);
-      });
-      this.ref.addEventListener('keydown', ev => {
-        if (ev.key !== 'Escape') return;
-        this.hideRef();
-        this.field.focus();
       });
       addEventListener('resize', () => { if (this.a) this.fit(); });
       this.field.addEventListener('input', () => {
@@ -144,7 +144,12 @@
         if (ev.key === 'Enter' && !ev.isComposing) {
           ev.preventDefault();
           this.save();
-        } else if (ev.key === 'Escape') {
+        }
+      });
+      // anywhere in the editor: the reference sources, its links and buttons
+      form.addEventListener('keydown', ev => {
+        if (ev.isComposing) return;
+        if (ev.key === 'Escape') {
           ev.preventDefault();
           this.close();
         } else if (ev.altKey && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
@@ -415,7 +420,7 @@
       const { cities, places } = this.ref.dataset;
       const data = this.form.elements.data.value;
       let terms = [value];
-      let groups;
+      let parts;
       if (data === 'place' || data === 'domain') {
         const p = placeParts(value, 'inverted' in this.ref.dataset);
         const context = e => (e.context ?? '').split(', ').slice(1);
@@ -430,48 +435,48 @@
             ?? (same.length === 1 ? same[0] : null);
           return dicotopo(p.suburb || p.town, dep?.depcode);
         });
-        groups = Promise.allSettled([
-          topo,
-          communes,
-          geo(p.suburb ? `${p.suburb} ${p.town}` : p.town, 'locality'),
-          wikidata(p.town, null, lang)
-        ]).then(r => {
-          if (r.every(e => e.status === 'rejected')) throw r[0].reason;
-          return r.map(e => e.value ?? []);
-        }).then(([d, c, l, w]) => [
-          { head: 'DicoTopo', items: d },
-          { head: cities, items: c.map(e => ({
+        parts = [
+          { head: 'DicoTopo', items: topo },
+          { head: cities, items: communes.then(c => c.map(e => ({
             name: e.name, picks: context(e),
             details: [e.postcode, `Insee ${e.citycode}`]
-          })) },
-          { head: places, items: l.map(e => ({
-            name: e.name, picks: [e.city, ...context(e)], details: [e.postcode]
-          })) },
-          { head: 'Wikidata', items: w }
-        ]);
+          }))) },
+          { head: places, items: geo(p.suburb ? `${p.suburb} ${p.town}` : p.town, 'locality')
+            .then(l => l.map(e => ({
+              name: e.name, picks: [e.city, ...context(e)], details: [e.postcode]
+            }))) },
+          { head: 'Wikidata', items: wikidata(p.town, null, lang) }
+        ];
       } else {
         // each first name, each occupation without its dates, apart
-        const parts = data === 'fn' || data === 'fna' ? value.split(/\s+/)
+        const words = data === 'fn' || data === 'fna' ? value.split(/\s+/)
           : data === 'occu' ? value.replace(/\s*\([^()]*\d[^()]*\)/g, '').split(',')
           : [value];
-        terms = [...new Set(parts.map(t => t.trim()).filter(Boolean))];
-        groups = Promise.allSettled(terms.map(t => wikidata(t, CLASSES[data], lang)
-          .then(items => ({ head: `Wikidata · ${t}`, items })))).then(r => {
-          if (r.every(e => e.status === 'rejected')) throw r[0].reason;
-          return r.filter(e => e.value).map(e => e.value);
-        });
+        terms = [...new Set(words.map(t => t.trim()).filter(Boolean))];
+        parts = terms.map(t => ({ head: `Wikidata · ${t}`, items: wikidata(t, CLASSES[data], lang) }));
       }
+      // each source shown as soon as it answers, in the order of [parts]
+      const done = parts.map(() => null);
+      const render = () => {
+        if (this.a === a) this.show(done.filter(Boolean), terms, done.includes(null));
+      };
       const icon = this.refButton.firstElementChild;
       icon.className = 'spinner-border spinner-border-sm';
-      groups
-        .then(g => { if (this.a === a) this.show(g, terms); })
+      Promise.allSettled(parts.map((g, i) => g.items.then(
+        items => { done[i] = { head: g.head, items }; render(); },
+        err => { done[i] = { head: g.head, items: [] }; throw err; })))
+        .then(r => {
+          if (r.every(e => e.status === 'rejected')) throw r[0].reason;
+          render();
+        })
         .catch(err => {
           console.error('reference sources', err);
           if (this.a === a) notify('danger', this.form.dataset.error);
         })
         .finally(() => { icon.className = 'fa fa-globe'; });
     },
-    show(groups, terms) {
+    // [pending]: some sources have not answered yet
+    show(groups, terms, pending) {
       const { same, near, use, none } = this.ref.dataset;
       const fold1 = c => {
         const f = c.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -540,11 +545,13 @@
         }
         return [el('div', 'fw-semibold mt-1', g.head), ul];
       });
+      if (!nodes.length && pending) return;
+      const first = this.ref.hidden;
       this.ref.replaceChildren(el('div', 'book-ref-cols', ...(nodes.length ? nodes : [none])));
       this.ref.hidden = false;
       this.refButton.setAttribute('aria-expanded', 'true');
       this.spread();
-      this.ref.scrollIntoView({ block: 'nearest' });
+      if (first) this.ref.scrollIntoView({ block: 'nearest' });
     },
     insertText(v) {
       const f = this.field;
@@ -586,6 +593,7 @@
         this.helpPopover();
         this.searchFocus();
         this.balanceIndex();
+        this.fitColumns();
         BookEdit.init();
       } catch (e) {
         console.error('updateData init failed:', e);
@@ -690,6 +698,18 @@
       };
       fit();
       addEventListener('resize', fit);
+    },
+
+    // columns wide enough for most entries (8 out of 10): fewer columns for
+    // long names, the width of the stylesheet for short ones
+    fitColumns() {
+      const box = document.querySelector('#main-content.list-columns');
+      const l = box ? [...box.querySelectorAll('a[data-entry]')]
+        .map(a => a.dataset.entry.length).sort((x, y) => x - y) : [];
+      if (!l.length) return;
+      const w = getComputedStyle(box).getPropertyValue('--colw').trim();
+      box.style.setProperty('--colw',
+        `max(${w}, ${l[Math.floor(l.length * 0.8)]}ch + 3em)`);
     },
 
     removeLoadingOverlay() {

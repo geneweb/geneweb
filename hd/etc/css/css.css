@@ -965,6 +965,13 @@ a[id^="p_"]:target {
   border-color: var(--bs-primary);
 }
 
+/* a book on one column: its counts near its entries */
+.book-single
+{
+  max-width: max(33%, 20rem);
+  margin-inline: auto;
+}
+
 .book-n
 {
   align-self: center;
