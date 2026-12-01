@@ -41,8 +41,8 @@ let parse_line l =
       with Failure _ -> None)
   | _ -> None
 
-(* snapshots in chronological order (the file is appended to) *)
-let read_snaps fname =
+(* the lines of [fname] read by [parse], in the order of the file *)
+let read_lines parse fname =
   match Secure.open_in fname with
   | exception Sys_error _ -> []
   | ic ->
@@ -50,12 +50,15 @@ let read_snaps fname =
       let rec loop acc =
         match input_line ic with
         | l -> (
-            match parse_line (String.trim l) with
+            match parse (String.trim l) with
             | Some s -> loop (s :: acc)
             | None -> loop acc)
         | exception End_of_file -> List.rev acc
       in
       loop []
+
+(* snapshots in chronological order (the file is appended to) *)
+let read_snaps = read_lines parse_line
 
 (* One line of [<base>_countries.txt]: timestamp and users by country. The
    header line fails on its timestamp and is skipped. *)
@@ -311,7 +314,7 @@ let record snaps =
       match r with Some r when r.conn >= s.conn -> Some r | _ -> Some s)
     None snaps
 
-let json period ~day ~prev ~next ~first ~record ~countries pts =
+let json period ~day ~prev ~next ~first ~record ~countries ~writes pts =
   let col f =
     `List
       (List.map
@@ -384,6 +387,7 @@ let json period ~day ~prev ~next ~first ~record ~countries pts =
             if a.req = 0 then None
             else Some (round3 (a.time_sum /. float a.req))) );
       ("max", col (fun a -> if a.req = 0 then None else Some (round3 a.tmax)));
+      ("writes", writes);
       ( "totals",
         `Assoc
           [
@@ -398,6 +402,203 @@ let json period ~day ~prev ~next ~first ~record ~countries pts =
             ("bytes_out", `Int total.bout);
           ] );
     ]
+
+(* One line of the write files, see {!StatsLog.writes_file}. The header line
+   fails on its timestamp and is skipped. *)
+type write = {
+  start : float;
+  cmd : string;
+  outcome : string;
+  wait : float;
+  hold : float;
+  commit : float;
+  patches : int;
+  synchro : int;
+}
+
+let parse_write l =
+  match String.split_on_char '\t' l with
+  | [ _date; start; cmd; outcome; wait; hold; commit; patches; synchro ] -> (
+      try
+        Some
+          {
+            start = float_of_string start;
+            cmd;
+            outcome;
+            wait = float_of_string wait;
+            hold = float_of_string hold;
+            commit = float_of_string commit;
+            patches = int_of_string patches;
+            synchro = int_of_string synchro;
+          }
+      with Failure _ -> None)
+  | _ -> None
+
+(* the write requests of [start, stop), from the files of its months *)
+let read_writes conf ~start ~stop =
+  let rec months t acc =
+    if t >= stop then List.rev acc
+    else
+      let y, m, _ = ymd (Unix.localtime t) in
+      months (fst (mk y (m + 1) 1)) ((y, m) :: acc)
+  in
+  List.concat_map
+    (fun ym ->
+      read_lines parse_write (StatsLog.writes_file conf ym)
+      |> List.filter (fun (w : write) -> w.start >= start && w.start < stop))
+    (months start [])
+
+(* Buckets of the write charts: a quarter of an hour (day), the hour (week)
+   or the day (month). *)
+let quarter = 900.
+
+let write_bucket period ~start t =
+  match period with
+  | Day -> start +. (quarter *. Float.floor ((t -. start) /. quarter))
+  | Week | Month -> bucket_start period t
+
+let next_write_bucket period t =
+  match period with Day -> t +. quarter | Week | Month -> next_bucket period t
+
+(* Write requests aggregated in a bucket or for a command; the sizes are
+   those left by the last request held. *)
+type wacc = {
+  held : int;
+  locked : int;
+  bulk : int;
+  commits : int;  (** held requests which wrote the patches *)
+  wait_sum : float;
+  wait_max : float;
+  hold_sum : float;
+  hold_max : float;
+  commit_sum : float;
+  commit_max : float;
+  patches : int option;
+  synchro : int option;
+}
+
+let wacc0 =
+  {
+    held = 0;
+    locked = 0;
+    bulk = 0;
+    commits = 0;
+    wait_sum = 0.;
+    wait_max = 0.;
+    hold_sum = 0.;
+    hold_max = 0.;
+    commit_sum = 0.;
+    commit_max = 0.;
+    patches = None;
+    synchro = None;
+  }
+
+let wadd (a : wacc) (w : write) =
+  let a =
+    {
+      a with
+      wait_sum = a.wait_sum +. w.wait;
+      wait_max = Float.max a.wait_max w.wait;
+    }
+  in
+  match w.outcome with
+  | "held" ->
+      {
+        a with
+        held = a.held + 1;
+        commits = a.commits + Bool.to_int (w.commit > 0.);
+        hold_sum = a.hold_sum +. w.hold;
+        hold_max = Float.max a.hold_max w.hold;
+        commit_sum = a.commit_sum +. w.commit;
+        commit_max = Float.max a.commit_max w.commit;
+        patches = Some w.patches;
+        synchro = Some w.synchro;
+      }
+  | "bulk" -> { a with bulk = a.bulk + 1 }
+  | _ -> { a with locked = a.locked + 1 }
+
+let wtotal a = a.held + a.locked + a.bulk
+let mb n = round3 (float n /. 1_048_576.)
+
+(* at most so many points in the scatter chart, taken at regular steps *)
+let max_scatter = 20_000
+
+let writes_json period ~start ~stop = function
+  | [] -> `Null
+  | ws ->
+      let tbl = Hashtbl.create 256 in
+      let cmds = Hashtbl.create 32 in
+      let find t k = Option.value ~default:wacc0 (Hashtbl.find_opt t k) in
+      List.iter
+        (fun (w : write) ->
+          let b = write_bucket period ~start w.start in
+          Hashtbl.replace tbl b (wadd (find tbl b) w);
+          Hashtbl.replace cmds w.cmd (wadd (find cmds w.cmd) w))
+        ws;
+      let rec grid t acc =
+        if t >= stop then List.rev acc
+        else grid (next_write_bucket period t) ((t, find tbl t) :: acc)
+      in
+      let pts = grid start [] in
+      let total = List.fold_left wadd wacc0 ws in
+      let mean sum n = if n = 0 then `Null else round3 (sum /. float n) in
+      let max_or_null n x = if n = 0 then `Null else round3 x in
+      let col f = `List (List.map (fun (_, a) -> f a) pts) in
+      let size = function Some n -> mb n | None -> `Null in
+      let held = List.filter (fun (w : write) -> w.outcome = "held") ws in
+      let step = 1 + (List.length held / max_scatter) in
+      `Assoc
+        [
+          ( "labels",
+            `List (List.map (fun (t, _) -> `String (label period t)) pts) );
+          ("held", col (fun a -> `Int a.held));
+          ("locked", col (fun a -> `Int a.locked));
+          ("bulk", col (fun a -> `Int a.bulk));
+          ("wait_mean", col (fun a -> mean a.wait_sum (wtotal a)));
+          ("wait_max", col (fun a -> max_or_null (wtotal a) a.wait_max));
+          ("hold_mean", col (fun a -> mean a.hold_sum a.held));
+          ("hold_max", col (fun a -> max_or_null a.held a.hold_max));
+          ("commit_mean", col (fun a -> mean a.commit_sum a.commits));
+          ("commit_max", col (fun a -> max_or_null a.commits a.commit_max));
+          ("patches", col (fun a -> size a.patches));
+          ("synchro", col (fun a -> size a.synchro));
+          ( "scatter",
+            `List
+              (List.filteri (fun i _ -> i mod step = 0) held
+              |> List.map (fun (w : write) ->
+                  `List [ mb w.patches; round3 w.commit; round3 w.hold ])) );
+          ( "commands",
+            Hashtbl.fold (fun m a l -> (m, a) :: l) cmds []
+            |> List.sort (fun (m1, a1) (m2, a2) ->
+                match Float.compare a2.hold_sum a1.hold_sum with
+                | 0 -> String.compare m1 m2
+                | c -> c)
+            |> List.map (fun (m, a) ->
+                `Assoc
+                  [
+                    ("m", `String m);
+                    ("n", `Int (wtotal a));
+                    ("refused", `Int (a.locked + a.bulk));
+                    ("wait_mean", mean a.wait_sum (wtotal a));
+                    ("hold_mean", mean a.hold_sum a.held);
+                    ("hold_max", max_or_null a.held a.hold_max);
+                    ("hold_sum", round3 a.hold_sum);
+                    ("commit_mean", mean a.commit_sum a.commits);
+                  ])
+            |> fun l -> `List l );
+          ( "totals",
+            `Assoc
+              [
+                ("held", `Int total.held);
+                ("locked", `Int total.locked);
+                ("bulk", `Int total.bulk);
+                ("wait_max", round3 total.wait_max);
+                ("hold_max", round3 total.hold_max);
+                ("commit_mean", mean total.commit_sum total.commits);
+                ("patches", size total.patches);
+                ("synchro", size total.synchro);
+              ] );
+        ]
 
 let print_json conf =
   let period = period_of_string (Util.p_getenv conf.env "p") in
@@ -431,6 +632,7 @@ let print_json conf =
         (Option.map (fun f -> string_of_ymd (ymd (Unix.localtime f))) first)
       ~record:(record snaps)
       ~countries:(read_countries (StatsLog.countries_file conf) ~start ~stop)
+      ~writes:(writes_json period ~start ~stop (read_writes conf ~start ~stop))
       pts
   in
   Output.header conf "Content-type: application/json; charset=utf-8";

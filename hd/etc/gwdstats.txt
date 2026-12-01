@@ -69,6 +69,43 @@
         <a href="https://db-ip.com">DB-IP</a></p>
     </div></div></div>
   </div>
+  <div id="gs-writes" class="d-none">
+    <h2 class="h5 mt-2 mb-3">[*writes to the base]</h2>
+    <div class="row" id="gs-wkpi"></div>
+    <div class="row">
+      <div class="col-12 col-xl-6 mb-3"><div class="card"><div class="card-body">
+        <h2 class="h6">[*write/writes]1</h2>
+        <div style="height:280px"><canvas id="gs-wcount"></canvas></div>
+      </div></div></div>
+      <div class="col-12 col-xl-6 mb-3"><div class="card"><div class="card-body">
+        <h2 class="h6">[*lock wait], [lock held], [patches written]</h2>
+        <div style="height:280px"><canvas id="gs-wtime"></canvas></div>
+      </div></div></div>
+      <div class="col-12 col-xl-6 mb-3"><div class="card"><div class="card-body">
+        <h2 class="h6">[*duration by size of the patches]</h2>
+        <div style="height:280px"><canvas id="gs-wscatter"></canvas></div>
+      </div></div></div>
+      <div class="col-12 col-xl-6 mb-3"><div class="card"><div class="card-body">
+        <h2 class="h6">[*writes by command]</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover small mb-0">
+            <thead><tr>
+              <th scope="col">m</th>
+              <th scope="col" class="text-end">[*write/writes]1</th>
+              <th scope="col" class="text-end">[*refused writes]</th>
+              <th scope="col" class="text-end">[*lock wait]</th>
+              <th scope="col" class="text-end">[*lock held]</th>
+              <th scope="col" class="text-end">[*lock held] ([maximum])</th>
+              <th scope="col" class="text-end">[*lock held] ([total])</th>
+              <th scope="col" class="text-end">[*patches written]</th>
+            </tr></thead>
+            <tbody id="gs-wcmd"></tbody>
+          </table>
+        </div>
+        <p class="small text-body-secondary mt-2 mb-0">[*mean (average)] ([s (seconds)])</p>
+      </div></div></div>
+    </div>
+  </div>
 </div>
 
 %include;trl
@@ -87,6 +124,9 @@ var GS = {
     rec:"[record (all-time maximum)]", unk:"[*unknown]",
     mean:"[*mean (average)]", rpm:"[*requests per minute]", s:"[s (seconds)]",
     req:"[*request/requests]1",
+    writes:"[*write/writes]1", held:"[*applied writes]",
+    rlock:"[*refused, base locked]", rbulk:"[*refused, large update]",
+    wait:"[*lock wait]", hold:"[*lock held]", commit:"[*patches written]",
     per:%["[*day/week/month]0","[*day/week/month]1","[*day/week/month]2"%],
     ds:"[(decimal separator)]", ts:"[(thousand separator)]"
   }
@@ -96,7 +136,8 @@ var GS = {
 var C = {
   b:"rgba(54,162,235,1)", bA:"rgba(54,162,235,0.15)",
   r:"rgba(255,99,132,1)", g:"rgba(75,192,192,1)", gA:"rgba(75,192,192,0.15)",
-  o:"rgba(255,159,64,1)", p:"rgba(153,102,255,1)", n:"rgba(160,160,160,0.35)"
+  o:"rgba(255,159,64,1)", p:"rgba(153,102,255,1)", n:"rgba(160,160,160,0.35)",
+  oS:"rgba(255,159,64,0.5)", gS:"rgba(75,192,192,0.5)"
 };
 Chart.defaults.animation = false;
 Chart.defaults.plugins.legend.labels.boxWidth = 12;
@@ -128,14 +169,14 @@ function link(id, url) {
   if (url) { a.href = url; a.classList.remove("disabled"); a.removeAttribute("aria-disabled"); }
   else { a.removeAttribute("href"); a.classList.add("disabled"); a.setAttribute("aria-disabled", "true"); }
 }
-function kpi(label, value, color) {
+function kpi(label, value, color, box) {
   var d = document.createElement("div");
   d.className = "col-6 col-md-4 col-lg-2 mb-2";
   d.innerHTML = '<div class="card" style="border-left:4px solid ' + color + '">'
     + '<div class="card-body py-2 px-3">'
     + '<div class="text-body-secondary small">' + label + '</div>'
     + '<div class="h5 mb-0 fw-bold">' + value + '</div></div></div>';
-  document.getElementById("gs-kpi").appendChild(d);
+  document.getElementById(box || "gs-kpi").appendChild(d);
 }
 function show(id) {
   %["gs-loading","gs-error","gs-empty","gs-content"%].forEach(function(x) {
@@ -205,18 +246,6 @@ fetch(href(period, day) + "&json=1").then(function(r) {
       scales:{x:{ticks:xTicks()}, y:{beginAtZero:true, title:{display:true, text:L.kbs}}}}
   });
 
-  /* lower bound: the power of ten below the smallest mean (log axes have
-     no zero), ticks only at 1, 2 and 5 times a power of ten */
-  var pos = D.mean.concat(D.max).filter(function(v) { return v > 0; });
-  var logMin = pos.length
-    ? Math.pow(10, Math.floor(Math.log10(Math.min.apply(null, pos))))
-    : 0.01;
-  /* upper bound: the first 1, 2 or 5 times a power of ten above the max */
-  var logMax = (function(m) {
-    var p = Math.pow(10, Math.floor(Math.log10(m)));
-    return %[1, 2, 5, 10%].map(function(k) { return k * p; })
-      .filter(function(v) { return v >= m * 1.0001; })%[0%];
-  })(pos.length ? Math.max.apply(null, pos) : 1);
   function isStep(v) {
     var m = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9));
     return %[1, 2, 5%].some(function(k) { return Math.abs(m - k) < 1e-6; });
@@ -224,6 +253,25 @@ fetch(href(period, day) + "&json=1").then(function(r) {
   function logTick(v) {
     if (!isStep(v)) return "";
     return num(v, v < 1 ? Math.min(3, Math.ceil(-Math.log10(v) - 1e-9)) : 0);
+  }
+  /* logarithmic axis of seconds: a single request of several tens of
+     seconds must not flatten a mean of a fraction of a second. From the
+     power of ten below the smallest value (log axes have no zero) to the
+     first 1, 2 or 5 times a power of ten above the largest, ticks only at 1,
+     2 and 5 times a power of ten */
+  function logAxis(vals) {
+    var pos = vals.filter(function(v) { return v > 0; });
+    var lo = pos.length ? pos.reduce(function(a, b) { return Math.min(a, b); }) : 0.01;
+    var hi = pos.length ? pos.reduce(function(a, b) { return Math.max(a, b); }) : 1;
+    var p = Math.pow(10, Math.floor(Math.log10(hi)));
+    return {type:"logarithmic", position:"left", title:{display:true, text:L.s},
+      min:Math.pow(10, Math.floor(Math.log10(lo))),
+      max:%[1, 2, 5, 10%].map(function(k) { return k * p; })
+        .filter(function(v) { return v >= hi * 1.0001; })%[0%],
+      ticks:{callback:logTick, autoSkip:false},
+      grid:{color:function(c) {
+        return c.tick && isStep(c.tick.value) ? "rgba(0,0,0,0.1)" : "transparent";
+      }}};
   }
 
   new Chart(document.getElementById("gs-time"), {
@@ -235,13 +283,7 @@ fetch(href(period, day) + "&json=1").then(function(r) {
     %]},
     options:{maintainAspectRatio:false, scales:{
       x:{ticks:xTicks()},
-      /* logarithmic: a single request of several tens of seconds must not
-         flatten a mean of a fraction of a second */
-      y:{type:"logarithmic", position:"left", title:{display:true, text:L.s},
-         min:logMin, max:logMax, ticks:{callback:logTick, autoSkip:false},
-         grid:{color:function(c) {
-           return c.tick && isStep(c.tick.value) ? "rgba(0,0,0,0.1)" : "transparent";
-         }}},
+      y:logAxis(D.mean.concat(D.max)),
       y1:{beginAtZero:true, position:"right", grid:{drawOnChartArea:false},
           title:{display:true, text:L.rpm}}
     }}
@@ -272,6 +314,81 @@ fetch(href(period, day) + "&json=1").then(function(r) {
             return L.mean + " " + num(c.mean, 1) + " — " + L.max + " " + num(c.max, 0);
           }}}},
         scales:{x:{beginAtZero:true}, y:{ticks:{autoSkip:false}}}}
+    });
+  }
+
+  /* write requests: held or refused, with the size of the patches; timings
+     of the lock and of the writing of the patches (a wait of less than a
+     millisecond, recorded as 0, has no point on the log axis); duration of
+     each request held by the size of the patches it found */
+  var W = D.writes;
+  if (W) {
+    var WT = W.totals, MB = L.bu%[2%];
+    document.getElementById("gs-writes").classList.remove("d-none");
+    kpi(L.held, num(WT.held, 0), C.n, "gs-wkpi");
+    kpi(L.rlock, num(WT.locked, 0), C.r, "gs-wkpi");
+    kpi(L.rbulk, num(WT.bulk, 0), C.o, "gs-wkpi");
+    kpi(L.max + " — " + L.wait, num(WT.wait_max, 3) + " " + L.s, C.b, "gs-wkpi");
+    kpi(L.max + " — " + L.hold, num(WT.hold_max, 3) + " " + L.s, C.g, "gs-wkpi");
+    kpi("patches / synchro_patches", num(WT.patches, 1) + " / "
+      + num(WT.synchro, 1) + " " + MB, C.p, "gs-wkpi");
+    new Chart(document.getElementById("gs-wcount"), {
+      data:{labels:W.labels, datasets:%[
+        {type:"bar", label:L.held, data:W.held, backgroundColor:C.n, stack:"w", order:2},
+        {type:"bar", label:L.rlock, data:W.locked, backgroundColor:C.r, stack:"w", order:2},
+        {type:"bar", label:L.rbulk, data:W.bulk, backgroundColor:C.o, stack:"w", order:2},
+        {type:"line", label:"patches", data:W.patches, borderColor:C.b,
+         spanGaps:true, yAxisID:"y1", order:1},
+        {type:"line", label:"synchro_patches", data:W.synchro, borderColor:C.p,
+         borderDash:%[4,4%], spanGaps:true, yAxisID:"y1", order:1}
+      %]},
+      options:{maintainAspectRatio:false, scales:{
+        x:{stacked:true, ticks:xTicks()},
+        y:{stacked:true, beginAtZero:true, title:{display:true, text:L.writes}},
+        y1:{beginAtZero:true, position:"right", grid:{drawOnChartArea:false},
+            title:{display:true, text:MB}}
+      }}
+    });
+    new Chart(document.getElementById("gs-wtime"), {
+      type:"line",
+      data:{labels:W.labels, datasets:%[
+        {label:L.wait, data:W.wait_mean, borderColor:C.b},
+        {label:L.wait + " — " + L.max, data:W.wait_max, borderColor:C.b,
+         showLine:false, pointRadius:2},
+        {label:L.hold, data:W.hold_mean, borderColor:C.g},
+        {label:L.hold + " — " + L.max, data:W.hold_max, borderColor:C.g,
+         showLine:false, pointRadius:2},
+        {label:L.commit, data:W.commit_mean, borderColor:C.o},
+        {label:L.commit + " — " + L.max, data:W.commit_max, borderColor:C.o,
+         showLine:false, pointRadius:2}
+      %]},
+      options:{maintainAspectRatio:false, scales:{x:{ticks:xTicks()},
+        y:logAxis(W.wait_max.concat(W.hold_max, W.commit_max,
+          W.wait_mean, W.hold_mean, W.commit_mean))}}
+    });
+    var pt = function(i) {
+      return function(p) { return {x:p%[0%], y:p%[i%]}; };
+    };
+    new Chart(document.getElementById("gs-wscatter"), {
+      type:"scatter",
+      data:{datasets:%[
+        {label:L.commit, data:W.scatter.map(pt(1)), backgroundColor:C.oS, pointRadius:1.5},
+        {label:L.hold, data:W.scatter.map(pt(2)), backgroundColor:C.gS, pointRadius:1.5}
+      %]},
+      options:{maintainAspectRatio:false, interaction:{mode:"nearest", intersect:true},
+        scales:{x:{beginAtZero:true, title:{display:true, text:"patches (" + MB + ")"}},
+          y:logAxis(W.scatter.map(function(p) { return p%[1%]; })
+            .concat(W.scatter.map(function(p) { return p%[2%]; })))}}
+    });
+    var tb = document.getElementById("gs-wcmd");
+    W.commands.forEach(function(c) {
+      var tr = tb.insertRow();
+      %[c.m, num(c.n, 0), num(c.refused, 0), num(c.wait_mean, 3), num(c.hold_mean, 3),
+        num(c.hold_max, 3), num(c.hold_sum, 1), num(c.commit_mean, 3)%].forEach(function(v, i) {
+        var td = tr.insertCell();
+        td.textContent = v;
+        if (i) td.className = "text-end";
+      });
     });
   }
 }).catch(function(e) {

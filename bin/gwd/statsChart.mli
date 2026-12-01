@@ -17,6 +17,16 @@
     snapshot reaching it), over the whole file, and the users by country of the
     period ([countries], from [<base>_countries.txt], see {!StatsLog}): for each
     country code, the mean number of connected users over the snapshots of the
-    period and its maximum, most present first. *)
+    period and its maximum, most present first.
+
+    [writes] gives the write requests of the period (see
+    {!StatsLog.writes_file}), [null] without any: by bucket (a quarter of an
+    hour, the hour or the day), the requests held and refused, the mean and
+    maximum seconds waited for the lock, held and spent writing the patches, the
+    sizes in MB of [patches] and [synchro_patches] left by the last request
+    held; for the requests held, the points (size of [patches], seconds writing
+    the patches, seconds held), at most 20 000 taken at regular steps; by
+    command, the longest held in total first, the counts and timings; the totals
+    of the period. *)
 
 val print : Geneweb.Config.config -> unit

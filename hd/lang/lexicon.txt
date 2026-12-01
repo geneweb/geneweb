@@ -3440,6 +3440,11 @@ de: erscheint/Mal/Male
 en: appears/time/times
 fr: apparaît/fois/fois
 
+    applied writes
+de: ausgeführt
+en: applied
+fr: abouties
+
     arbre 8 gen
 co: arburu in H d’8 generazioni
 de: H-Baum 8 Generationen
@@ -9866,6 +9871,11 @@ no: varighet
 pl: czas trwania
 ru: продолжительность
 
+    duration by size of the patches
+de: Dauer nach Größe der Patches
+en: duration by size of the patches
+fr: durée selon la taille des patches
+
     edit conflict
 af: veranderinge is intussen gestoor/u invoer is behou, en die veranderinge wat ander sedert die opening van die vorm gestoor het, is daarby gevoeg./intussen gestoor/om te kontroleer/u invoer/herstel my invoer/gekontroleer/kontroleer elke verskil voordat u stoor./geskrap/die toestand van die rekord toe die vorm oopgemaak is, is onbekend: elke verskil moet gekontroleer word./kontroleer elke verskil wat in rooi gemerk is, en stoor dan weer./lees die vorm na, en stoor dan weer./sedert die vorm oopgemaak is, is die gesinne hieronder by hierdie persoon gevoeg: maak seker dat die een wat u invoer nie daaronder is nie, en stoor dan weer./herstel die gestoorde invoer/huidige invoer/hierdie rekord is gewysig sedert die vorm oopgemaak is./laai die vorm weer/voeg die veranderinge by my invoer/regel/reëls/met die hand gewysig: kopieer uit die reëls hierbo wat u wil behou.
 bg: междувременно са записани промени/въведеното от вас е запазено и към него са добавени промените, записани от други след отварянето на формуляра./записано междувременно/за проверка/вашето въвеждане/възстанови въведеното от мен/проверено/проверете всяка разлика преди записване./изтрито/състоянието на записа при отварянето на формуляра е неизвестно: всяка разлика трябва да бъде проверена./проверете всяка разлика, отбелязана в червено, и запишете отново./прегледайте формуляра и запишете отново./след отварянето на формуляра към това лице са добавени семействата по-долу: уверете се, че въвежданото от вас не е сред тях, и запишете отново./възстанови записаното/текущо въвеждане/този запис е променен след отварянето на формуляра./презареди формуляра/добави промените към въведеното от мен/ред/редове/редактирано ръчно: копирайте от редовете по-горе това, което искате да запазите.
@@ -13955,6 +13965,16 @@ fr: chargement en cours…/erreur de chargement
 de: diese Gruppe verriegeln
 en: lock this group
 fr: verrouiller ce groupe
+
+    lock held
+de: Sperre gehalten
+en: lock held
+fr: verrou détenu
+
+    lock wait
+de: Warten auf die Sperre
+en: lock wait
+fr: attente du verrou
 
     long display
 af: uitgebreide weergawe
@@ -18346,6 +18366,11 @@ en: passing by
 es: pasando por
 fr: en passant par
 
+    patches written
+de: Schreiben der Patches
+en: writing the patches
+fr: écriture des patches
+
     paternal and maternal lines in Sosa order/near the axis/on the edges
 ca: línies paterna i materna en ordre Sosa/línies paterna i materna a prop de l'eix/línies paterna i materna a les vores
 cs: otcovská a mateřská linie v pořadí Sosa/otcovská a mateřská linie u osy/otcovská a mateřská linie na okrajích
@@ -19425,6 +19450,21 @@ tr: azalt/arttır
 de: zwischengespeicherte Dateien aktualisieren
 en: refresh cached files
 fr: rafraîchir les données en cache
+
+    refused writes
+de: abgelehnt
+en: refused
+fr: refusées
+
+    refused, base locked
+de: abgelehnt, Datenbank gesperrt
+en: refused, base locked
+fr: refusées, base verrouillée
+
+    refused, large update
+de: abgelehnt, große Aktualisierung
+en: refused, large update
+fr: refusées, grosse mise à jour
 
     region
 co: rughjone
@@ -25205,6 +25245,21 @@ sk: bol/bola by svoj vlastný predok
 sl: bi bil svoj lasten prednik
 sv: skulle vara sin egen ana
 tr: kendi atası olurdu
+
+    write/writes
+de: Schreibvorgang/Schreibvorgänge
+en: write/writes
+fr: écriture/écritures
+
+    writes by command
+de: Schreibvorgänge nach Befehl
+en: writes by command
+fr: écritures par commande
+
+    writes to the base
+de: Schreibvorgänge in der Datenbank
+en: writes to the base
+fr: écritures dans la base
 
     Y/N
 af: J/N
