@@ -31,19 +31,40 @@ of a function, or the last use of a module, breaks the build on the
 now unused value (warning 32) or `open` (warning 33). Remove them in
 the same commit, and grep `bin/`, `benchmark/` and `test/` for the
 removed names too. Every commit must build and pass `dune fmt` on its
-own.
+own. `implicit_transitive_deps` keeps its default: add a library the CI
+reports missing to the `libraries` of the `dune` file. Tools are
+written in OCaml, not in Python or shell.
 
 ## Architecture
 
 Avoid bloating catch-all modules. `perso.ml` (~6300 LOC) and
 `util.ml` (~3600 LOC) are already overloaded — prefer creating focused
 modules, in a dedicated `lib/<x>/` subfolder rather than at the root of
-`lib/`, and never two modules of the same name.
+`lib/`, and never two modules of the same name. Reuse `lib/util/`
+before writing a helper: the paths of a base through `Layout`, the
+sorts shown to users through `Collation` (not `compare`), the output
+of the command line tools through `Console`.
 `templ.ml` is the template engine runtime; changes there affect every
 page.
 
 `plugins/` is legacy and is being phased out. Do not add new plugins,
 and do not propose a plugin as the solution to a feature request.
+
+## Design Rules
+
+- Minimal changes; reuse the mechanisms of gwd (e.g. `allowed_tags`)
+  rather than a new hardcoded list. Remove dead code once checked.
+- No hardcoded threshold that depends on usage, law or country: make
+  it a base variable of the `.gwf`.
+- Data corrections belong in maintenance tools (gwfixbase, chk_data,
+  `m=UNKNOWN`), never in display or statistics code. Code must not
+  legitimise placeholder persons ("N N"): the unknown person is "? ?".
+- A tool writing into a base runs dry by default (`-apply` to write,
+  as gwfixbase), reports a doubtful case instead of forcing a fix,
+  logs what really changes (person, field, before/after) and lists the
+  cases to check in a note of the base, with wiki links.
+- A user never resends an entry: it is refused for a stated reason or
+  delayed by the server. No periodic maintenance asked of end users.
 
 ## OCaml Conventions
 
@@ -88,13 +109,18 @@ and do not propose a plugin as the solution to a feature request.
     `Output.printf`, near 80 columns; no inline JS (`onclick`…), put a
     function in `js.txt` behind `%if;(e.m="…")`.
 15. Document functions in English in the `.mli`; comment the `.ml`
-    only for what the code cannot say.
+    only for what the code cannot say. A doc comment between two
+    `val` is followed by a blank line, or ocamlformat fails (warning
+    50).
+16. A new tool comes with its tests in `test/`.
 
 ## Template Engine
 
 Templates are `.txt` files in `hd/etc/`. The engine is in
-`lib/templ/` (parser/lexer) and `lib/templ.ml` (runtime). Custom
-template engine.
+`lib/templ/` (parser/lexer) and `lib/templ.ml` (runtime). Shared
+macros go in `*_utils.txt`; prefer an OCaml variable to heavy template
+computation; name the files of a tool (template, `.js`, `.css`) after
+it. `templm` is not maintained: do not port new tools to it.
 
 ### Variable Resolution on Person Pages
 
@@ -186,6 +212,7 @@ conditional includes; page JS belongs there, not inline in
 minified: gwd sends their precompressed `.br`/`.gz` variants. Only
 third-party libraries are shipped as `.min.js`.
 Prefer template + CSS over JS that computes or toggles classes.
+Load a tool's JS only where it is used, or at first use (`p_mod.js`).
 
 ### Best Practices
 
@@ -197,13 +224,23 @@ Prefer template + CSS over JS that computes or toggles classes.
 - **Person links**: every link to a person on a results page (search,
   lists, reports such as anomalies) carries the full key `fn.oc sn` in
   its `title` attribute, occ 0 included (`Jean.0 DUPONT`), so homonyms
-  can be told apart by hovering.
+  can be told apart by hovering. To designate an existing person, use
+  the person picker (`m=PNOC_LOOKUP`), never a field to type keys in.
+- **Edits** validated from a tool answer in AJAX with the diff and a
+  notification; the user stays on the page.
+- **Lists**: search and navigation at the top only, `k=` for the
+  number of lines; a few thousand entries fit on one page.
+- **Accessibility**: many users are seniors with poor sight: readable
+  text, clearly visible hover and focus. The `default_lang` of the
+  base is not overridden by the browser language.
 - **Styles**: a class in `css.css` rather than `style="…"`; vertical
   spacing with `mt-*`, not `mb-*`; a literal U+00A0, not `&nbsp;`.
+  Closing punctuation and prepositions stay outside link text.
 - **Roglo**: `%if;roglo;` (base_env `roglo=yes`) only for what is
   really specific to Roglo; an improvement for all bases is not
   guarded. Grey out (`disabled`) an unwanted option rather than hide
-  it.
+  it. Roglo runs without `access_by_key` (persons by `i=`), with
+  `--cache-database`, behind a reverse proxy.
 - **Separation of concerns**: keep HTML, CSS, and JS disentangled.
   Isolate responsibilities into focused sub-templates via `%include;`.
 - **W3C validation** helps catch structural issues.
@@ -248,9 +285,13 @@ The lexicon supports declension for Slavic languages and specific
 handling for German grammar; entries with arguments must allow for
 it. No HTML markup in the lexicon beyond a little inline text: the
 markup stays in the template, the variants in stacked entries. Remove
-the entries a change leaves unused, and translate new ones into as
-many languages as possible. Messages to users avoid internal jargon
-(executable names, format magics); technical detail goes to the log.
+the entries a change leaves unused (`gwlex orphans`), and translate
+new ones into as many languages as possible, idiomatically. Keys are
+short and meaningful, never a copy of the English sentence; one
+wording rather than `/` variants for a minor gain; empty `xx:` lines
+are kept (typographic information). Messages to users avoid internal
+jargon (executable names, format magics); technical detail goes to
+the log, except the command to run when an index is missing.
 
 ## Calendar / Date System
 
@@ -275,16 +316,16 @@ The search system (introduced by DDR) uses a 4-level fallback:
 `Name.crush_lower` (phonetic) → `Name.lower` (exact) →
 `Name.strip_lower` → all phonetic. Variants are generated at query
 time only: never canonicalize stored data. Distinct apostrophes
-(U+0027, U+2019, U+02BC, U+02BB) are distinct in keys.
+(U+0027, U+2019, U+02BC, U+02BB) are distinct in keys. The keys fold
+the names through the table of `Unidecode`: a change of the table
+changes keys and needs a migration (`gwfixbase -unidecode-keys`).
 
 The index of the dictionaries (`base.inx`/`base.dat`, written by
 `Outbase.output`, module `BaseIndex`) gives each of the 12
 dictionaries of `Dict` (first names, surnames, places, sources,
 titles, estates…) sorted by key, with the persons and families using
 each entry:
-- `Driver.dict_size`, `dict_groups`, `dict_entries`, `dict_records`,
-  `dict_count`, `dict_select`, and `Driver.persons_of_surname` /
-  `persons_of_first_name` / `spi_count`.
+- Read through the `dict_*` functions of `Driver`.
 - Keys are compared byte-wise: surnames and estates without their
   particle, places without their suburb, other strings as is. It is no
   case- or accent-insensitive index: `Driver.base_strings_of_*` still
@@ -317,15 +358,7 @@ Images served via `m=IM&s=filename` (binary). Files in
 (`lib/util.ml`) — only whitelisted tags preserved, `on*` attributes
 stripped.
 
-## Database Iteration API
-
-```ocaml
-Driver.persons  : base -> person Collection.t
-Driver.families : ?select:(family -> bool) -> base -> family Collection.t
-Collection.fold : ?from:int -> ?until:int ->
-  ('a -> 'b -> 'a) -> 'a -> 'b Collection.t -> 'a
-Collection.iter : ('a -> unit) -> 'a Collection.t -> unit
-```
+## Database Access
 
 Always check `Util.authorized_age conf base p` before exposing
 date-based information.
