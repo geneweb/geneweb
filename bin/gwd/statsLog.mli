@@ -39,6 +39,37 @@ val record :
     window, in seconds. Does nothing when the statistics are disabled or the
     base does not exist; errors are ignored. *)
 
+type outcome =
+  | Held  (** the request held the lock *)
+  | Locked  (** refused: the lock was still held at the deadline *)
+  | Bulk  (** refused at once: the lock was held by a long bulk task *)
+
+val record_write :
+  Geneweb.Config.config ->
+  outcome ->
+  start:float ->
+  wait:float ->
+  hold:float ->
+  commit:float ->
+  unit
+(** [record_write conf outcome ~start ~wait ~hold ~commit] records a write
+    request on the base of [conf], when the statistics are enabled, in the file
+    of the month of [start] ({!writes_file}): its first try of the lock at
+    [start], the seconds waited for the lock until it was held or refused
+    ([wait]), held ([hold], [0] when refused) and spent writing the patches
+    ([commit], see {!Geneweb.Util.commit_time}). Called with the lock held for
+    [Held], so that the sizes of the files [patches] and [synchro_patches]
+    recorded with it are those it left. Errors are logged. *)
+
+val writes_file : Geneweb.Config.config -> int * int -> string
+(** [writes_file conf (y, m)] is the path of the file of the write requests of
+    the month [m] of the year [y] (local time) on the base of [conf], in the
+    counter directory of the base: a header line, then one tab-separated line
+    per request: date (UTC, ISO 8601), timestamp of the first try of the lock
+    (with milliseconds), command ([m]), outcome ([held], [locked] or [bulk]),
+    seconds waited, held and spent writing the patches, sizes in bytes of the
+    files [patches] and [synchro_patches]. *)
+
 val stats_file : Geneweb.Config.config -> string
 (** [stats_file conf] is the path of the snapshot file of the base of [conf]. *)
 

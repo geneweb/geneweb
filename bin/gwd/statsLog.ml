@@ -123,6 +123,49 @@ let snapshot conf ~window tm r =
     (if r.count = 0 then 0. else r.total /. float r.count)
     r.max r.bytes_in r.bytes_out
 
+type outcome = Held | Locked | Bulk
+
+let writes_file conf (y, m) =
+  cnt_file conf (Printf.sprintf "_writes_%04d-%02d.txt" y m)
+
+let writes_header =
+  "date\ttimestamp\tcommand\toutcome\twait\thold\tcommit\tpatches\tsynchro_patches\n"
+
+let file_size fname =
+  try (Unix.stat fname).Unix.st_size with Unix.Unix_error _ -> 0
+
+let record_write conf outcome ~start ~wait ~hold ~commit =
+  match period conf with
+  | None -> ()
+  | Some _ when conf.bname = "" -> ()
+  | Some _ -> (
+      let bpath = bpath conf in
+      let tm = Unix.localtime start in
+      let fname =
+        writes_file conf (tm.Unix.tm_year + 1900, tm.Unix.tm_mon + 1)
+      in
+      try
+        let is_new = not (Sys.file_exists fname) in
+        Secure.with_open_out_gen
+          [ Open_wronly; Open_creat; Open_append; Open_text ]
+          0o644 fname
+        @@ fun oc ->
+        if is_new then output_string oc writes_header;
+        Printf.fprintf oc "%s\t%.3f\t%s\t%s\t%.3f\t%.3f\t%.3f\t%d\t%d\n"
+          (iso8601 start) start
+          (Option.value ~default:"" (Util.p_getenv conf.env "m"))
+          (match outcome with
+          | Held -> "held"
+          | Locked -> "locked"
+          | Bulk -> "bulk")
+          wait hold commit
+          (file_size (Filename.concat bpath "patches"))
+          (file_size (Filename.concat bpath "synchro_patches"))
+      with e ->
+        Log.warn (fun k ->
+            k "write record of %s failed: %s" conf.bname (Printexc.to_string e))
+      )
+
 let record conf ~window ~bytes_in ~bytes_out duration =
   match period conf with
   | None -> ()
