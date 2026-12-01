@@ -7,6 +7,7 @@
   place_test
   dict_test
   event_align_test
+  french_divisions_test
   base_index_test
   place_rename_test
   source_test
@@ -33,7 +34,7 @@
   book_test
   form_nonce_test
   p_auth_test)
- (libraries alcotest geneweb geneweb.oidc fmt unix yojson))
+ (libraries alcotest geneweb geneweb.geo geneweb.oidc fmt unix yojson))
 
 (test
  (package geneweb)
