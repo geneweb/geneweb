@@ -858,8 +858,7 @@ let term_of_env conf =
   Option.bind (filter_value conf "et") (fun t ->
       PlaceFix.term_edit
         ~paren:(filter_value conf "ep" = Some "on")
-        ~dist:(filter_dist conf)
-        t
+        ~dist:(filter_dist conf) t
         ~by:(Option.value ~default:"" (filter_value conf "eb")))
 
 let filters_query conf =
@@ -893,17 +892,20 @@ let fix_description conf rule =
   | PlaceFix.Term -> transl conf "edit a term"
 
 (* one tab per rule, each a separate pass *)
+(* the rules, one per line, numbered in the order of [PlaceFix.rules] so that
+   they can be named by their number; the current one is not a link *)
 let print_fix_tabs conf rule =
-  Output.print_sstring conf "<ul class=\"nav nav-tabs mt-2\">\n";
+  Output.print_sstring conf "<ol class=\"mt-2 mb-3\">\n";
   List.iter
     (fun r ->
-      Output.printf conf
-        "<li class=\"nav-item\"><a class=\"nav-link%s\" href=\"%s\">%s</a></li>\n"
-        (if r = rule then " active" else "")
-        (fix_href conf r)
-        (esc (fix_description conf r)))
+      if r = rule then
+        Output.printf conf "<li><strong>%s</strong></li>\n"
+          (esc (fix_description conf r))
+      else
+        Output.printf conf "<li><a href=\"%s\">%s</a></li>\n" (fix_href conf r)
+          (esc (fix_description conf r)))
     PlaceFix.rules;
-  Output.print_sstring conf "</ul>\n"
+  Output.print_sstring conf "</ol>\n"
 
 (* the page [pg] of the places rewritten by a rule, [n] lines a page
    ({!page_size}) *)
@@ -1021,8 +1023,7 @@ let print_fix_filter conf rule ~is_commune all =
   Output.printf conf
     "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
      ms-2\"><label for=\"fd\">%s</label>\n\
-     <select class=\"form-select form-select-sm w-auto\" id=\"fd\" \
-     name=\"fd\">\n"
+     <select class=\"form-select form-select-sm w-auto\" id=\"fd\" name=\"fd\">\n"
     (esc (Utf8.capitalize_fst (transl conf "spelling tolerance")));
   List.iter
     (fun k ->
@@ -1069,7 +1070,8 @@ let print_fix_filter conf rule ~is_commune all =
     (if fix_go conf then "btn-outline-primary" else "btn-primary")
     (esc
        (Utf8.capitalize_fst
-          (transl conf (if fix_go conf then "filter" else "show the corrections"))))
+          (transl conf
+             (if fix_go conf then "filter" else "show the corrections"))))
 
 (* a page of the places rewritten by [rule]; the new places can be edited,
    the lines come unchecked *)
@@ -1110,8 +1112,8 @@ and print_term_places conf base e =
         let raw = Driver.sou base istr in
         if
           (match fw with
-          | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw
-          | None -> true)
+            | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw
+            | None -> true)
           && PlaceFix.term_spans e raw <> []
         then Some (raw, uses)
         else None)
@@ -1141,13 +1143,14 @@ and print_fix_plan ?communes ?term conf base rule =
     List.filter
       (fun (it : PlaceRename.item) ->
         (match fw with
-        | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w it.old_s
-        | None -> true)
+          | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w it.old_s
+          | None -> true)
         &&
         match fv with
         | Some v when is_commune ->
             PlaceFix.same_name ~dist:(filter_dist conf)
-              (PlaceFix.town_of it.new_s) v
+              (PlaceFix.town_of it.new_s)
+              v
         | Some _ | None -> true)
       all
   in
