@@ -127,7 +127,17 @@ val address : ?communes:FrCommunes.t -> string -> string option
     compared ignoring case and accents. [None] when [s] has not this form. With
     [communes], the terms before the first commune of [D] go into the suburb
     with the address: ["12 rue X, Quartier du Port, Granville, Manche"] becomes
-    ["[12, rue X, Quartier du Port] - Granville (Manche)"]. *)
+    ["[12, rue X, Quartier du Port] - Granville (Manche)"].
+
+    Without street nor church, with [communes], whatever precedes the first term
+    that is a commune of France goes into the suburb, when that commune is not
+    ambiguous: with a department at the end, the first commune of that
+    department (["Le Moulin, Hameau, Granville, Manche"] becomes
+    ["[Le Moulin, Hameau] - Granville (Manche)"]); without department, a last
+    term that is the name of communes of one department only, no term before it
+    being a commune of that department (["Le Moulin, Granville"] becomes
+    ["[Le Moulin] - Granville (Manche)"]). The terms put into the suburb tell no
+    department, region nor country. *)
 
 val saint : string -> string option
 (** [saint s] replaces in [s] the words ["St"] and ["Ste"] followed by a space
