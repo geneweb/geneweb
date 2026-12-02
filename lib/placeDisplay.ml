@@ -5,8 +5,9 @@
    above it, country first, given by [lv]; its places are an interval of the
    section [Place_last], whose keys put the terms in that order. The numbers
    are the mentions of the index (persons and families using a place),
-   counted without reading anyone; the persons are read only for the
-   surnames of the detailed display, for the places of its page. *)
+   counted without reading anyone. The page is built by places.js from the
+   JSON of json=list (the rows of a level, the places found, the places of
+   the detailed display) and json=sn (the surnames of the places shown). *)
 
 open Config
 open Util
@@ -98,15 +99,6 @@ let designated conf base under exact =
       if p_getenv conf.env "lx" = Some "on" then suburb ""
       else List.rev_append (List.rev exact) under
 
-(* the parameters of a link designating a level, alone, or a suburb *)
-let designation ?(exact = false) ?suburb lv =
-  "&lv="
-  ^ enc (level_key lv)
-  ^
-  match suburb with
-  | Some sb -> "&sb=" ^ enc sb
-  | None -> if exact then "&lx=on" else ""
-
 (* the rows of a list of places: [row terms] is the level of a place, or
    [None] to leave it out; each row with its mentions, its places, and
    whether some of them are under it *)
@@ -139,10 +131,15 @@ let rec compare_terms l1 l2 =
       let c = Gutil.alphabetic_order t1 t2 in
       if c <> 0 then c else compare_terms l1 l2
 
-let sort_rows conf rows =
-  let f_sort = p_getenv conf.env "f_sort" = Some "on" in
-  let up = p_getenv conf.env "up" = Some "on" in
-  let a_sort = p_getenv conf.env "a_sort" = Some "on" in
+(* the sort asked: by frequency (upwards with [up]), else alphabetic,
+   reversed with [a_sort] *)
+let sort_of conf =
+  let on n = p_getenv conf.env n = Some "on" in
+  (on "f_sort", on "up", on "a_sort")
+
+let no_sort = (false, false, false)
+
+let sort_rows (f_sort, up, a_sort) rows =
   List.sort
     (fun (r1, n1, _, _) (r2, n2, _, _) ->
       if f_sort then
@@ -152,60 +149,14 @@ let sort_rows conf rows =
       else compare_terms r1 r2)
     rows
 
-let level_url conf lv =
-  Printf.sprintf "%sm=PLACES%s%s"
-    (commd conf :> string)
-    (get_opt conf)
-    ("&lv=" ^ enc (level_key lv))
-
-let link_icon href title icon =
-  Printf.sprintf
-    "<a href=\"%s\" class=\"ps-act ms-1\" title=\"%s\" aria-label=\"%s\"><i \
-     class=\"fa %s fa-sm\" aria-hidden=\"true\"></i></a>"
-    href title title icon
-
-(* for wizards, the book of places at the entries of a level *)
-let book_link conf lv =
-  if (not conf.wizard) || lv = [] then ""
-  else
-    let book =
-      Printf.sprintf
-        (ftransl conf "book of %s")
-        (transl_nth conf "place/places" 1)
-    in
-    link_icon
-      (Printf.sprintf "%sm=MOD_DATA&data=place%s&s=%s"
-         (commd conf :> string)
-         (if Place.places_inverted conf then "" else "&o=r")
-         (enc (level_key lv)))
-      (esc (Utf8.capitalize_fst book ^ transl conf ":" ^ " “" ^ label lv ^ "”"))
-      "fa-wand-magic-sparkles"
-
-(* for wizards, the entry of a suburb in the book of places, when it has one
-   spelling; else the entries of its level *)
-let suburb_book_link conf base lv istrs =
-  match istrs with
-  | [ istr ] when conf.wizard ->
-      let s = Driver.sou base istr in
-      link_icon
-        (Printf.sprintf "%sm=MOD_DATA&data=place&key=%s&s=%s"
-           (commd conf :> string)
-           (Driver.Istr.to_string istr)
-           (enc s))
-        (esc
-           (Utf8.capitalize_fst
-              (Printf.sprintf
-                 (ftransl conf "book of %s")
-                 (transl_nth conf "place/places" 1))
-           ^ transl conf ":" ^ " “" ^ s ^ "”"))
-        "fa-wand-magic-sparkles"
-  | _ -> book_link conf lv
-
-let print_mentions conf n =
-  Output.printf conf
-    "<span class=\"text-body-secondary ms-1\" title=\"%s\">(%d)</span>"
-    (esc (Utf8.capitalize_fst (transl conf "mentions title")))
-    n
+(* the places of a level in the order of the book, by frequency or reversed *)
+let sort_places (f_sort, up, a_sort) l =
+  if f_sort then
+    List.stable_sort
+      (fun (_, n1) (_, n2) -> if up then compare n1 n2 else compare n2 n1)
+      l
+  else if a_sort then List.rev l
+  else l
 
 (* the surnames of the persons using some places, those the user may see,
    each with its persons *)
@@ -240,17 +191,10 @@ let surnames conf base istrs =
    [page_budget] on a page *)
 let page_budget = 10_000
 
-(* the link to a list of persons; to the page of the person when it has one *)
-let persons_href conf base list = function
-  | [ ip ] ->
-      (commd conf :> string)
-      ^ (Util.acces conf base (pget conf base ip) :> string)
-  | _ -> list
-
 (* the relationship graph of the persons of some places (m=RLM), as at the
    end of their list m=L: each person with the events at these places, N B M
-   D S; between 2 and max_rlm_nbr persons *)
-let rlm_link conf base istrs ipl =
+   D S; between 2 and max_rlm_nbr persons, else "" *)
+let rlm_query conf base istrs ipl =
   let n = List.length ipl in
   if n < 2 || n >= Place.max_rlm_nbr conf then ""
   else
@@ -279,146 +223,7 @@ let rlm_link conf base istrs ipl =
         Printf.bprintf b "&i%d=%s&t%d=%s" (i + 1) (Driver.Iper.to_string ip)
           (i + 1) (tag ip))
       ipl;
-    link_icon
-      ((commd conf :> string) ^ "m=RLM" ^ Buffer.contents b)
-      (esc (Utf8.capitalize_fst (transl conf "multi relations graph")))
-      "fa-bezier-curve"
-
-(* "(surnames / persons)" of a level, read when its mentions fit in the
-   budget: the surnames lead to their list, the persons to m=L; else its
-   mentions, from the index. Returns the link to the graph of its persons,
-   when they are read *)
-let print_counts conf base ~budget ?exact ?suburb lv n istrs =
-  if lv <> [] && n <= max_list && n <= !budget then (
-    budget := !budget - n;
-    let sns = surnames conf base istrs in
-    let np = List.fold_left (fun np (_, l) -> np + List.length l) 0 sns in
-    let lv_url = designation ?exact ?suburb lv in
-    let ipl = List.concat_map snd sns in
-    Output.printf conf
-      "<span class=\"text-body-secondary ms-1\">(<a class=\"ps-sn-toggle\" \
-       aria-expanded=\"false\" href=\"%sm=PLACES%s%s&snl=on\" \
-       title=\"%s\">%d</a>/<a href=\"%s\" title=\"%s\">%d</a>)</span>"
-      (commd conf :> string)
-      (get_opt conf) lv_url
-      (esc (Utf8.capitalize_fst (transl_nth conf "surname/surnames" 1)))
-      (List.length sns)
-      (persons_href conf base
-         ((commd conf :> string) ^ "m=L&data=place" ^ lv_url)
-         ipl)
-      (esc (Utf8.capitalize_fst (transl_nth conf "person/persons" 1)))
-      np;
-    rlm_link conf base istrs ipl)
-  else (
-    print_mentions conf n;
-    "")
-
-(* a row: a place with places under it unfolds them in place (JS), its
-   arrow enters its level; [text]: the whole place in a search, its last
-   term in a level *)
-let print_row conf base ~budget ?(text = label) (lv, n, istrs, sub) =
-  Output.print_sstring conf "<li>";
-  if sub then
-    Output.printf conf
-      "<a class=\"ps-toggle\" href=\"%s\" aria-expanded=\"false\"><i \
-       class=\"fa fa-caret-right fa-fw\" aria-hidden=\"true\"></i>%s</a>"
-      (level_url conf lv)
-      (esc (text lv))
-  else Output.printf conf "<span class=\"ps-leaf\">%s</span>" (esc (text lv));
-  let rlm = print_counts conf base ~budget lv n istrs in
-  if sub then
-    Output.print_sstring conf
-      (link_icon (level_url conf lv)
-         (esc (Utf8.capitalize_fst (transl conf "show more")))
-         "fa-magnifying-glass");
-  Output.print_sstring conf (book_link conf lv);
-  Output.print_sstring conf rlm;
-  Output.print_sstring conf "</li>\n"
-
-(* the levels above [lv], each a link, and [lv] *)
-let print_breadcrumb conf base ~budget lv total istrs =
-  if lv <> [] then (
-    Output.print_sstring conf
-      "<nav aria-label=\"breadcrumb\"><ol class=\"breadcrumb mb-2\">";
-    let crumb href text =
-      Output.printf conf
-        "<li class=\"breadcrumb-item\"><a href=\"%s\">%s</a></li>" href text
-    in
-    crumb (level_url conf [])
-      (esc (Utf8.capitalize_fst (transl_nth conf "place/places" 1)));
-    let rec loop above = function
-      | [] -> ()
-      | [ t ] ->
-          Output.printf conf
-            "<li class=\"breadcrumb-item active\" aria-current=\"page\">%s"
-            (esc t);
-          let rlm = print_counts conf base ~budget lv total istrs in
-          Output.print_sstring conf (book_link conf lv);
-          Output.print_sstring conf rlm;
-          Output.print_sstring conf "</li>"
-      | t :: l ->
-          let above = t :: above in
-          crumb (level_url conf (List.rev above)) (esc t);
-          loop above l
-    in
-    loop [] lv;
-    Output.print_sstring conf "</ol></nav>\n")
-
-(* a surname and the list of its persons at the place *)
-let print_surname conf base place (sn, ipl) =
-  let n = List.length ipl in
-  let href =
-    match ipl with
-    | [ ip ]
-      when List.assoc_opt "place_surname_link_to_ind" conf.base_env = Some "yes"
-      ->
-        (Util.commd conf :> string)
-        ^ (Util.acces conf base (pget conf base ip) :> string)
-    | _ -> Printf.sprintf "%sm=N&v=%s" (commd conf :> string) (enc sn)
-  in
-  Output.printf conf "<a href=\"%s\">%s</a>&nbsp;(" href (esc sn);
-  if n = 1 then
-    Output.printf conf "<a href=\"%s\">1</a>)" (persons_href conf base "" ipl)
-  else if n < Place.max_rlm_nbr conf then (
-    Output.printf conf "<a href=\"%sm=L&data=place&k=%s&nb=%d"
-      (commd conf :> string)
-      (enc place) n;
-    List.iteri
-      (fun i ip ->
-        Output.printf conf "&i%d=%s&p%d=%s" i (Driver.Iper.to_string ip) i
-          (enc place))
-      ipl;
-    Output.printf conf "\">%d</a>)" n)
-  else Output.printf conf "%d)" n
-
-(* the detailed display: the places of the page, each with its surnames *)
-let sort_places conf l =
-  if p_getenv conf.env "f_sort" = Some "on" then
-    let up = p_getenv conf.env "up" = Some "on" in
-    List.stable_sort
-      (fun (_, n1) (_, n2) -> if up then compare n1 n2 else compare n2 n1)
-      l
-  else if p_getenv conf.env "a_sort" = Some "on" then List.rev l
-  else l
-
-let print_details conf base places =
-  Output.print_sstring conf "<ul class=\"list-unstyled\">\n";
-  List.iter
-    (fun (istr, _) ->
-      let s = Driver.sou base istr in
-      let place = Place.normalize_place (Place.places_inverted conf) s in
-      Output.printf conf
-        "<li class=\"mb-1\"><span class=\"fw-semibold\">%s</span>" (esc s);
-      Output.print_sstring conf (book_link conf (terms conf s));
-      Output.print_sstring conf "<br><span class=\"ms-3\">";
-      Mutil.list_iter_first
-        (fun first sn ->
-          if not first then Output.print_sstring conf ", ";
-          print_surname conf base place sn)
-        (surnames conf base [ istr ]);
-      Output.print_sstring conf "</span></li>\n")
-    places;
-  Output.print_sstring conf "</ul>\n"
+    "m=RLM" ^ Buffer.contents b
 
 (* m=L for a level: its persons, or [None] beyond [max_list] mentions. With
    [lx=on], only the places named exactly by the level. The events chosen
@@ -482,91 +287,207 @@ let children conf base lv under =
         Some (List.filteri (fun i _ -> i <= depth) tl)
       else None)
     under
-  |> sort_rows conf
 
-(* the rows [shown] of the [total] places under a level, after the places it
-   names exactly; in a fragment (unfolded in place), a link to the level
-   when some are not shown *)
-let print_children conf base ~budget ~fragment lv shown total exact =
-  let last r = List.fold_left (fun _ t -> t) "" r in
-  Output.print_sstring conf
-    (if fragment then "<ul class=\"list-unstyled ms-4\">\n"
-     else "<ul class=\"list-unstyled\">\n");
-  (* the places named exactly by the level: itself, then its suburbs *)
-  let by_suburb = Hashtbl.create 8 in
+(* the places found by a search [k], each down to the term found *)
+let found conf base k under =
+  rows conf base
+    (fun tl ->
+      if Place.find_in conf tl k then
+        Some
+          (List.filteri (fun i _ -> i < max 1 (Place.match_depth conf tl k)) tl)
+      else None)
+    under
+
+let search conf =
+  match p_getenv conf.env "k" with
+  | Some k when String.trim k <> "" -> Some k
+  | Some _ | None -> None
+
+(* beyond, a list is sent sorted, a page at a time *)
+let list_max = 10_000
+
+let print_json conf json =
+  Output.header conf "Content-type: application/json; charset=UTF-8";
+  Output.header conf "Connection: close";
+  Output.print_sstring conf (Yojson.Safe.to_string json)
+
+let istr_json istr = `Intlit (Driver.Istr.to_string istr)
+let strings_json l = `List (List.map (fun s -> `String s) l)
+
+(* the places of some mentions, when their persons may be read *)
+let ids_json n istrs =
+  if n > page_budget then `Null else `List (List.map istr_json istrs)
+
+let row_json (r, n, istrs, sub) =
+  `List [ strings_json r; `Int n; `Bool sub; ids_json n istrs ]
+
+(* the places named exactly by a level: itself, then its suburbs; each with
+   its mentions, its places, and its place when it has one spelling *)
+let exact_json base exact =
+  let h = Hashtbl.create 8 in
   List.iter
     (fun (istr, n) ->
       let sb = Place.only_suburb (Driver.sou base istr) in
-      let n', l =
-        Option.value ~default:(0, []) (Hashtbl.find_opt by_suburb sb)
-      in
-      Hashtbl.replace by_suburb sb (n + n', istr :: l))
+      let n', l = Option.value ~default:(0, []) (Hashtbl.find_opt h sb) in
+      Hashtbl.replace h sb (n + n', istr :: l))
     exact;
-  (match Hashtbl.find_opt by_suburb "" with
-  | Some (n, istrs) ->
-      Output.printf conf "<li><span class=\"ps-leaf\">%s</span>"
-        (esc (if fragment then last lv else label lv));
-      let rlm = print_counts conf base ~budget ~exact:true lv n istrs in
-      Output.print_sstring conf (book_link conf lv);
-      Output.print_sstring conf rlm;
-      Output.print_sstring conf "</li>\n"
-  | None -> ());
-  List.iter
-    (fun (sb, (n, istrs)) ->
-      Output.printf conf "<li><span class=\"ps-leaf fst-italic\">%s</span>"
-        (esc sb);
-      let rlm = print_counts conf base ~budget ~suburb:sb lv n istrs in
-      Output.print_sstring conf (suburb_book_link conf base lv istrs);
-      Output.print_sstring conf rlm;
-      Output.print_sstring conf "</li>\n")
-    (List.sort
-       (fun (s1, _) (s2, _) -> Gutil.alphabetic_order s1 s2)
-       (Hashtbl.fold
-          (fun sb v acc -> if sb = "" then acc else (sb, v) :: acc)
-          by_suburb []));
-  List.iter (print_row conf base ~budget ~text:last) shown;
-  if fragment && List.length shown < total then
-    Output.printf conf "<li class=\"ps-leaf\"><a href=\"%s\">… %d</a></li>\n"
-      (level_url conf lv) total;
-  Output.print_sstring conf "</ul>\n"
+  `List
+    (List.map
+       (fun (sb, (n, istrs)) ->
+         `List
+           [
+             `String sb;
+             `Int n;
+             ids_json n istrs;
+             (match istrs with
+             | [ istr ] ->
+                 `List [ istr_json istr; `String (Driver.sou base istr) ]
+             | _ -> `Null);
+           ])
+       (List.sort
+          (fun (s1, _) (s2, _) ->
+            match (s1, s2) with
+            | "", _ -> -1
+            | _, "" -> 1
+            | _ -> Gutil.alphabetic_order s1 s2)
+          (Hashtbl.fold (fun sb v acc -> (sb, v) :: acc) h [])))
 
-(* m=PLACES&snl=on: the surnames of the places designated, each with the list
-   of its persons there *)
-let print_surnames conf base lv istrs =
-  let f_sort = p_getenv conf.env "f_sort" = Some "on" in
-  let sns = surnames conf base istrs in
-  let sns =
-    if f_sort then
-      List.stable_sort
-        (fun (_, l1) (_, l2) -> compare (List.length l2) (List.length l1))
-        sns
-    else sns
+(* m=PLACES&json=list: the mentions of [lv] and its places, its exact places,
+   and as [items] its rows, the places found by [k], or with [display=long]
+   its places; whole and in their default order up to [list_max], else the
+   page asked, sorted *)
+let print_list_json conf base =
+  let lv = level conf in
+  let under, exact = entries conf base lv in
+  let all = List.rev_append (List.rev exact) under in
+  let total = sum all in
+  let page sort to_json l =
+    let n = List.length l in
+    let full = n <= list_max in
+    let l = sort (if full then no_sort else sort_of conf) l in
+    let from, l =
+      if full then (1, l)
+      else
+        let ((from, _) as s) =
+          ListBar.slice ~gwf_key:page_size_key ~offer_all:conf.wizard conf n
+        in
+        (from, ListBar.take s l)
+    in
+    [
+      ("total", `Int n);
+      ("from", `Int from);
+      ("full", `Bool full);
+      ("items", `List (List.map to_json l));
+    ]
   in
-  let des =
-    designation
-      ~exact:(p_getenv conf.env "lx" = Some "on")
-      ?suburb:
-        (match p_getenv conf.env "sb" with
-        | Some sb when sb <> "" -> Some sb
-        | Some _ | None -> None)
-      lv
+  let place_json (istr, n) =
+    let s = Driver.sou base istr in
+    `List [ `String s; `Int n; strings_json (terms conf s); istr_json istr ]
   in
-  Output.print_sstring conf "<p class=\"ps-surnames\">\n";
-  Mutil.list_iter_first
-    (fun first (sn, ipl) ->
-      if not first then Output.print_sstring conf ", ";
-      Output.printf conf
-        "<a href=\"%sm=N&v=%s\">%s</a>&nbsp;(<a href=\"%s\">%d</a>)"
-        (commd conf :> string)
-        (enc sn) (esc sn)
-        (persons_href conf base
-           (Printf.sprintf "%sm=L&data=place%s&snf=%s"
-              (commd conf :> string)
-              des (enc sn))
-           ipl)
-        (List.length ipl))
-    sns;
-  Output.print_sstring conf "</p>\n"
+  let items =
+    match search conf with
+    | Some k -> page sort_rows row_json (found conf base k under)
+    | None when p_getenv conf.env "display" = Some "long" ->
+        page sort_places place_json all
+    | None -> page sort_rows row_json (children conf base lv under)
+  in
+  print_json conf
+    (`Assoc
+       (("n", `Int total)
+       :: ("i", ids_json total (List.map fst all))
+       :: ("x", exact_json base exact)
+       :: items))
+
+(* m=PLACES&json=sn, [g]: groups of places, separated by semicolons, their
+   numbers by commas. For each, the surnames of their persons, each with its
+   persons and the access to its person when it has one; with [r=on], the
+   relationship graph of their persons *)
+let print_sn_json conf base =
+  let nb = Driver.nb_of_strings base in
+  let istr s =
+    match int_of_string_opt s with
+    | Some i when i >= 0 && i < nb -> Some (Driver.Istr.of_string s)
+    | Some _ | None -> None
+  in
+  let graph = p_getenv conf.env "r" = Some "on" in
+  let access = function
+    | [ ip ] -> `String (Util.acces conf base (pget conf base ip) :> string)
+    | _ -> `Null
+  in
+  let group g =
+    let istrs = List.filter_map istr (String.split_on_char ',' g) in
+    let sns = surnames conf base istrs in
+    `Assoc
+      [
+        ( "s",
+          `List
+            (List.map
+               (fun (sn, ipl) ->
+                 `List
+                   [
+                     `String sn;
+                     `List
+                       (List.map
+                          (fun ip -> `Intlit (Driver.Iper.to_string ip))
+                          ipl);
+                     access ipl;
+                   ])
+               sns) );
+        ( "r",
+          `String
+            (if graph then rlm_query conf base istrs (List.concat_map snd sns)
+             else "") );
+      ]
+  in
+  print_json conf
+    (`List
+       (List.map group
+          (String.split_on_char ';'
+             (Option.value ~default:"" (p_getenv conf.env "g")))))
+
+(* the settings and the words of the list, for places.js *)
+let places_conf conf base =
+  let t key s = (key, `String (Utf8.capitalize_fst s)) in
+  let book =
+    Printf.sprintf
+      (ftransl conf "book of %s")
+      (transl_nth conf "place/places" 1)
+  in
+  Yojson.Safe.to_string
+    (`Assoc
+       [
+         ("prefix", `String (commd conf :> string));
+         ("index", `Bool (Driver.dict_has base (section conf)));
+         ("wizard", `Bool conf.wizard);
+         ("inverted", `Bool (Place.places_inverted conf));
+         ( "ind",
+           `Bool
+             (List.assoc_opt "place_surname_link_to_ind" conf.base_env
+             = Some "yes") );
+         ("max_list", `Int max_list);
+         ("budget", `Int page_budget);
+         ("rlm", `Int (Place.max_rlm_nbr_of_base conf));
+         ("rlm_max", `Int Place.max_rlm_nbr_max);
+         ("size", `Int (ListBar.default_page_size ~gwf_key:page_size_key conf));
+         ("sizes", `List (List.map (fun n -> `Int n) ListBar.page_sizes));
+         ( "t",
+           `Assoc
+             [
+               t "mentions" (transl conf "mentions title");
+               t "surnames" (transl_nth conf "surname/surnames" 1);
+               t "persons" (transl_nth conf "person/persons" 1);
+               t "rlm" (transl conf "multi relations graph");
+               t "more" (transl conf "show more");
+               t "book" (book ^ transl conf ":");
+               t "places" (transl_nth conf "place/places" 1);
+               t "rows" (transl conf "rows per page");
+               t "all" (transl conf "all");
+               t "previous" (transl conf "previous");
+               t "next" (transl conf "next");
+             ] );
+       ])
+  |> Str.split_delim (Str.regexp_string "</")
+  |> String.concat "<\\/"
 
 let division_period conf (p : Divisions.period) =
   match (p.since, p.until) with
@@ -674,150 +595,43 @@ let french_divisions conf =
   Buffer.contents buf
 
 let print_all_places_surnames conf base =
-  let lv = level conf in
-  let budget = ref page_budget in
-  if p_getenv conf.env "frag" = Some "on" && p_getenv conf.env "snl" = Some "on"
-  then (
-    (* the surnames of a place, unfolded under it *)
-    let under, exact = entries conf base lv in
-    let istrs = designated conf base under exact in
-    if lv <> [] && sum istrs <= max_list then (
-      Output.print_sstring conf "<div class=\"ps-sn ms-4\">";
-      print_surnames conf base lv (List.map fst istrs);
-      Output.print_sstring conf "</div>\n"))
-  else if p_getenv conf.env "frag" = Some "on" then
-    (* the places under [lv], unfolded in the page that asked them *)
-    let under, exact = entries conf base lv in
-    let rows = children conf base lv under in
-    let n = ListBar.page_size ~gwf_key:page_size_key conf in
-    print_children conf base ~budget ~fragment:true lv
-      (List.filteri (fun i _ -> i < n) rows)
-      (List.length rows) exact
-  else
-    let title _ =
-      Output.print_sstring conf
-        (Utf8.capitalize_fst (transl conf "places: persons and surnames"))
-    in
-    Hutil.header conf title;
-    let ifun =
-      Templ.
-        {
-          eval_var =
-            (fun _ _ _ -> function
-              | [ "french_divisions" ] -> VVstring (french_divisions conf)
-              | [ "lv_tail" ] ->
-                  VVstring
-                    (if p_getenv conf.env "lv" = Some "" then "&lv=" else "")
-              | _ -> raise Not_found);
-          eval_transl = (fun _ -> Templ.eval_transl conf);
-          eval_predefined_apply = (fun _ -> raise Not_found);
-          get_vother;
-          set_vother;
-          print_foreach = (fun _ -> raise Not_found);
-        }
-    in
-    Templ.output conf ifun Templ.Env.empty
-      (Driver.empty_person base Driver.Iper.dummy)
-      "places";
-    let k =
-      match p_getenv conf.env "k" with
-      | Some k when String.trim k <> "" -> Some k
-      | Some _ | None -> None
-    in
-    let long = p_getenv conf.env "display" = Some "long" in
-    let asked = k <> None || p_getenv conf.env "lv" <> None in
-    let has_index = Driver.dict_has base (section conf) in
-    (if asked && not has_index then (
-       if conf.wizard then
-         Output.printf conf
-           "<div class=\"alert alert-warning py-2 mt-2\">%s %s</div>\n"
-           (Utf8.capitalize_fst (transl conf "places: no index"))
-           (Printf.sprintf
-              (ftransl conf "places: no index, reindex %s")
-              ("<kbd>gwc -reindex " ^ esc conf.bname ^ "</kbd>")))
-     else if asked then
-       (* the page without [n] and [from] *)
-       (* [k] last in the links *)
-       let href, tail =
-         match k with
-         | Some k ->
-             ( Printf.sprintf "%sm=PLACES%s"
-                 (commd conf :> string)
-                 (get_opt conf),
-               "&k=" ^ enc k )
-         | None -> (level_url conf lv, "")
-       in
-       let hidden () =
-         let h n v = Util.hidden_input_s conf n v in
-         h "m" "PLACES";
-         List.iter
-           (fun n -> if p_getenv conf.env n = Some "on" then h n "on")
-           opt_names;
-         (let n = Place.max_rlm_nbr conf in
-          if n <> Place.max_rlm_nbr_of_base conf then h "rlm" (string_of_int n));
-         if p_getenv conf.env "lv" <> None then h "lv" (level_key lv);
-         if long then h "display" "long";
-         Option.iter (h "k") k
-       in
-       let offer_all = conf.wizard in
-       let bar total =
-         ListBar.print_list_bar ~gwf_key:page_size_key ~begins:false ~offer_all
-           ~tail conf
-           ~href:(href ^ if long then "&display=long" else "")
-           ~hidden
-           (Some
-              (total, ListBar.slice ~gwf_key:page_size_key ~offer_all conf total))
-       in
-       let page l =
-         ListBar.take
-           (ListBar.slice ~gwf_key:page_size_key ~offer_all conf (List.length l))
-           l
-       in
-       let under, exact = entries conf base lv in
-       let all = List.rev_append (List.rev exact) under in
-       match k with
-       | Some k ->
-           (* the search, in any place: each place found is shown down to the
-            term found *)
-           let found =
-             rows conf base
-               (fun tl ->
-                 if Place.find_in conf tl k then
-                   Some
-                     (List.filteri
-                        (fun i _ -> i < max 1 (Place.match_depth conf tl k))
-                        tl)
-                 else None)
-               under
-             |> sort_rows conf
-           in
-           bar (List.length found);
-           Output.print_sstring conf "<ul class=\"list-unstyled\">\n";
-           List.iter (print_row conf base ~budget) (page found);
-           Output.print_sstring conf "</ul>\n"
-       | None when p_getenv conf.env "snl" = Some "on" && lv <> [] ->
-           let istrs = List.map fst (designated conf base under exact) in
-           print_breadcrumb conf base ~budget:(ref 0) lv (sum all) istrs;
-           (match p_getenv conf.env "sb" with
-           | Some sb when sb <> "" ->
-               Output.printf conf "<p class=\"fw-semibold\">[%s] - %s</p>\n"
-                 (esc sb)
-                 (esc (label lv))
-           | Some _ | None ->
-               if p_getenv conf.env "lx" = Some "on" then
-                 Output.printf conf "<p class=\"fw-semibold\"><em>%s</em></p>\n"
-                   (esc (label lv)));
-           if sum all <= page_budget then print_surnames conf base lv istrs
-       | None when long ->
-           (* the places of the level in the order of the book *)
-           print_breadcrumb conf base ~budget lv (sum all) (List.map fst all);
-           bar (List.length all);
-           print_details conf base (page (sort_places conf all))
-       | None ->
-           let rows = children conf base lv under in
-           print_breadcrumb conf base ~budget lv (sum all) (List.map fst all);
-           if rows <> [] then bar (List.length rows);
-           print_children conf base ~budget ~fragment:false lv (page rows)
-             (List.length rows) exact);
-    Output.print_sstring conf "<div class=\"clearfix\"></div>\n";
-    Hutil.trailer conf
+  match p_getenv conf.env "json" with
+  | Some "list" -> print_list_json conf base
+  | Some "sn" -> print_sn_json conf base
+  | Some _ | None ->
+      let title _ =
+        Output.print_sstring conf
+          (Utf8.capitalize_fst (transl conf "places: persons and surnames"))
+      in
+      Hutil.header conf title;
+      let ifun =
+        Templ.
+          {
+            eval_var =
+              (fun _ _ _ -> function
+                | [ "french_divisions" ] -> VVstring (french_divisions conf)
+                | [ "lv_tail" ] ->
+                    VVstring
+                      (if p_getenv conf.env "lv" = Some "" then "&lv=" else "")
+                | [ "places_conf" ] -> VVstring (places_conf conf base)
+                | _ -> raise Not_found);
+            eval_transl = (fun _ -> Templ.eval_transl conf);
+            eval_predefined_apply = (fun _ -> raise Not_found);
+            get_vother;
+            set_vother;
+            print_foreach = (fun _ -> raise Not_found);
+          }
+      in
+      Templ.output conf ifun Templ.Env.empty
+        (Driver.empty_person base Driver.Iper.dummy)
+        "places";
+      let asked = search conf <> None || p_getenv conf.env "lv" <> None in
+      if asked && conf.wizard && not (Driver.dict_has base (section conf)) then
+        Output.printf conf
+          "<div class=\"alert alert-warning py-2 mt-2\">%s %s</div>\n"
+          (Utf8.capitalize_fst (transl conf "places: no index"))
+          (Printf.sprintf
+             (ftransl conf "places: no index, reindex %s")
+             ("<kbd>gwc -reindex " ^ esc conf.bname ^ "</kbd>"));
+      Output.print_sstring conf "<div class=\"clearfix\"></div>\n";
+      Hutil.trailer conf

@@ -8,17 +8,20 @@ let page_sizes = [ 25; 50; 100; 200; 500; 1000 ]
 let all_rows ?(offer_all = false) conf =
   offer_all && p_getenv conf.env "n" = Some "all"
 
+let ok n = n >= 1 && n <= 5000
+
+let default_page_size ~gwf_key conf =
+  match
+    Option.bind (List.assoc_opt gwf_key conf.base_env) int_of_string_opt
+  with
+  | Some n when ok n -> n
+  | Some _ | None -> 100
+
 let page_size ~gwf_key ?offer_all conf =
-  let ok n = n >= 1 && n <= 5000 in
   match p_getint conf.env "n" with
   | Some n when ok n -> n
   | _ when all_rows ?offer_all conf -> max_int
-  | Some _ | None -> (
-      match
-        Option.bind (List.assoc_opt gwf_key conf.base_env) int_of_string_opt
-      with
-      | Some n when ok n -> n
-      | Some _ | None -> 100)
+  | Some _ | None -> default_page_size ~gwf_key conf
 
 let slice ~gwf_key ?offer_all conf total =
   let from =

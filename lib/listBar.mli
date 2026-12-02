@@ -6,6 +6,10 @@
 val page_sizes : int list
 (** The sizes offered in the bar: 25, 50, 100, 200, 500, 1000. *)
 
+val default_page_size : gwf_key:string -> Config.config -> int
+(** Number of rows of a slice when the page does not choose it: the value of
+    [gwf_key] in the [.gwf], else 100. *)
+
 val page_size : gwf_key:string -> ?offer_all:bool -> Config.config -> int
 (** Number of rows of a slice: [n] chosen on the page, else the value of
     [gwf_key] in the [.gwf], else 100; [max_int] with [n=all] when [offer_all]
