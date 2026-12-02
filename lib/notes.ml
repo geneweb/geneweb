@@ -1208,33 +1208,36 @@ let wiki_of_source conf base ~always_show_link p s =
   Util.string_with_macros conf env (Wiki.syntax_links conf wi s)
 
 let fold_linked_pages conf base db key type_filter transform =
-  List.fold_left
-    (fun acc (pg, (_, il)) ->
-      let record_it =
-        match (pg, type_filter) with
-        | Def.NLDB.PgMisc n, Some typ -> (
-            let nenv = read_notes base n |> fst in
-            try
-              let t = List.assoc "TYPE" nenv in
-              t = typ || (t = "album" && typ = "gallery")
-            with Not_found -> false)
-        | Def.NLDB.PgInd ip, None -> (
-            authorized_age conf base (pget conf base ip)
-            && match type_filter with Some "gallery" -> false | _ -> true)
-        | Def.NLDB.PgFam ifam, None -> (
-            authorized_age conf base
-              (pget conf base (Driver.get_father @@ Driver.foi base ifam))
-            && match type_filter with Some "gallery" -> false | _ -> true)
-        | _, _ -> (
-            match type_filter with Some "gallery" -> false | _ -> true)
-      in
-      if record_it then
-        List.fold_left
-          (fun acc (k, ind) ->
-            if Def.NLDB.equal_key k key then transform pg k ind acc else acc)
-          acc il
-      else acc)
-    [] (existing_pages base db)
+  let record_it pg =
+    match (pg, type_filter) with
+    | Def.NLDB.PgMisc n, Some typ -> (
+        let nenv = read_notes base n |> fst in
+        try
+          let t = List.assoc "TYPE" nenv in
+          t = typ || (t = "album" && typ = "gallery")
+        with Not_found -> false)
+    | Def.NLDB.PgInd ip, None -> (
+        authorized_age conf base (pget conf base ip)
+        && match type_filter with Some "gallery" -> false | _ -> true)
+    | Def.NLDB.PgFam ifam, None -> (
+        authorized_age conf base
+          (pget conf base (Driver.get_father @@ Driver.foi base ifam))
+        && match type_filter with Some "gallery" -> false | _ -> true)
+    | _, _ -> ( match type_filter with Some "gallery" -> false | _ -> true)
+  in
+  List.filter_map
+    (fun (pg, (_, il)) ->
+      match List.filter (fun (k, _) -> Def.NLDB.equal_key k key) il with
+      | [] -> None
+      | il -> Some (pg, il))
+    db
+  |> existing_pages base
+  |> List.fold_left
+       (fun acc (pg, il) ->
+         if record_it pg then
+           List.fold_left (fun acc (k, ind) -> transform pg k ind acc) acc il
+         else acc)
+       []
   |> List.sort_uniq compare
 
 let links_to_ind conf base db key typ =
