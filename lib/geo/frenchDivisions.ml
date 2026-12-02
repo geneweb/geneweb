@@ -126,12 +126,12 @@ let centre_val_de_loire =
 let corse =
   region (n ~since:1970 "Corse")
     [
-      dep ~since:1976 "2A" "Corse-du-Sud";
-      dep ~since:1976 "2B" "Haute-Corse";
       gone_name ~successors:[ "2A"; "2B" ]
         (ns "Corse" [ (Some 1790, Some 1793); (Some 1811, Some 1975) ]);
       gone ~successors:[ "2B" ] ~since:1793 ~until:1811 "Golo";
       gone ~successors:[ "2A" ] ~since:1793 ~until:1811 "Liamone";
+      dep ~since:1976 "2A" "Corse-du-Sud";
+      dep ~since:1976 "2B" "Haute-Corse";
     ]
 
 let grand_est =
@@ -143,6 +143,20 @@ let grand_est =
           dep_name "68" (ns "Haut-Rhin" annexed);
         ];
       region
+        ~former:[ n ~since:1871 ~until:1918 "Elsaß-Lothringen" ]
+        (n ~since:1871 ~until:1918 "Alsace-Lorraine")
+        [
+          gone ~successors:[ "67" ]
+            ~former:[ n ~since:1871 ~until:1918 "Basse-Alsace" ]
+            ~since:1871 ~until:1918 "Unterelsass";
+          gone ~successors:[ "68" ]
+            ~former:[ n ~since:1871 ~until:1918 "Haute-Alsace" ]
+            ~since:1871 ~until:1918 "Oberelsass";
+          gone_name ~successors:[ "57" ]
+            (ns "Lothringen" [ (Some 1871, Some 1918); (Some 1940, Some 1944) ]);
+          gone ~successors:[ "67"; "68" ] ~since:1940 ~until:1944 "Elsass";
+        ];
+      region
         (n ~until:2015 "Champagne-Ardenne")
         [
           dep "08" "Ardennes";
@@ -152,11 +166,11 @@ let grand_est =
         ];
       region (n ~until:2015 "Lorraine")
         [
+          gone ~successors:[ "54"; "57" ] ~since:1790 ~until:1871 "Meurthe";
           dep ~since:1871 "54" "Meurthe-et-Moselle";
           dep "55" "Meuse";
           dep_name "57" (ns "Moselle" annexed);
           dep "88" "Vosges";
-          gone ~successors:[ "54"; "57" ] ~since:1790 ~until:1871 "Meurthe";
         ];
     ]
 

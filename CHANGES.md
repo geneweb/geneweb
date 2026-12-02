@@ -171,7 +171,8 @@
   on the right of the page a panel unfolding the French regions (those of
   2016, then the 22 they merged) and their departments, current and
   former, the overseas departments, and the former departments outside
-  today's borders (Revolution, Empire, Algeria), with their names over
+  today's borders (Revolution, Empire, Algeria), the annexed territories
+  of Alsace and Moselle (1871-1918, 1940-1944), with their names over
   time, one under the other: each name searches its places (`k`), as the
   magnifying glass of an unfolded region.
 - `m=PLACES` opens empty, without reading the base: the places are listed
