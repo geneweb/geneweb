@@ -742,6 +742,13 @@ let fix_commune () =
   no "(Granville)";
   ()
 
+let search_key () =
+  let k = Place.search_key in
+  (check string) "’" (k "Val-d'Oise") (k "Val-d’Oise");
+  (check string) "space" (k "Val-d'Oise") (k "Val d’Oise");
+  (check string) "ʼ" (k "L'Isle") (k "Lʼisle");
+  ()
+
 let v =
   [
     ("place-normalize", [ test_case "Place normalize" `Quick normalize ]);
@@ -773,6 +780,8 @@ let v =
         test_case "PlaceFix words" `Quick fix_words;
         test_case "PlaceFix commune" `Quick fix_commune;
       ] );
+    ( "place-search-key",
+      [ test_case "Place search key, apostrophes" `Quick search_key ] );
     ( "place-rename",
       [
         test_case "PlaceRename rewrite" `Quick rename_rewrite;

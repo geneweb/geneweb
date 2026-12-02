@@ -847,7 +847,7 @@ let print_fix_tabs conf rule =
 (* the page [pg] of the places rewritten by a rule, [n] lines a page
    ({!page_size}) *)
 let fix_page conf total =
-  let size = page_size conf in
+  let size = ListBar.page_size ~gwf_key conf in
   let pages = max 1 ((total + size - 1) / size) in
   let pg =
     match p_getint conf.env "pg" with
@@ -893,7 +893,7 @@ let print_fix_bar conf rule ~size ~pg ~pages =
       Output.printf conf "<option value=\"%d\"%s>%d</option>\n" k
         (if k = size then " selected" else "")
         k)
-    (List.sort_uniq compare (size :: page_sizes));
+    (List.sort_uniq compare (size :: ListBar.page_sizes));
   Output.print_sstring conf "</select>\n</form>\n"
 
 (* a page of the places rewritten by [rule]; the new places can be edited,
@@ -923,7 +923,7 @@ let print_fix conf base rule =
       (Utf8.capitalize_fst (transl conf "no modification"))
   else (
     if pages > 1 then print_fix_bar conf rule ~size ~pg ~pages;
-    let items = take (((pg - 1) * size) + 1, pg * size) all in
+    let items = ListBar.take (((pg - 1) * size) + 1, pg * size) all in
     print_plan ~keys:true ~range:(pg, pages, total) ~size conf base
       (PlaceRename.usage base) items
       ~hidden:(fun () ->
@@ -1458,7 +1458,7 @@ let print_ok conf base =
       Output.printf conf "<p><a href=\"%s\">%s</a></p>\n"
         (fix_page_href conf rule
            ~pg:(Option.value ~default:1 (p_getint conf.env "pg"))
-           ~size:(page_size conf))
+           ~size:(ListBar.page_size ~gwf_key conf))
         (Utf8.capitalize_fst (transl conf "continue correcting"))
   | _ when p_getenv conf.env "gt" <> None -> (
       (* recomputed: the base may have changed since the preview *)
