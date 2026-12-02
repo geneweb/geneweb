@@ -820,6 +820,23 @@ let fix_term () =
     "Saint-Pair (Manche)";
   ok "Pair" "Pair-sur-Mer" "Saint\xE2\x80\x93Pair (Manche)"
     "Saint\xE2\x80\x93Pair-sur-Mer (Manche)";
+  (* ", xxx" written " (xxx)" *)
+  let okp t by s expected =
+    (check (option string))
+      s (Some expected)
+      (Option.bind (PlaceFix.term_edit ~paren:true t ~by) (fun e ->
+           PlaceFix.edit_term e s))
+  in
+  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord" "Plouha, C\xC3\xB4tes-d'Armor"
+    "Plouha (C\xC3\xB4tes-du-Nord)";
+  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord" "Plouha ,  C\xC3\xB4tes-d'Armor "
+    "Plouha (C\xC3\xB4tes-du-Nord)";
+  (* already in parentheses, or not the last term: only replaced *)
+  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord" "Plouha (C\xC3\xB4tes-d'Armor)"
+    "Plouha (C\xC3\xB4tes-du-Nord)";
+  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord"
+    "Plouha, C\xC3\xB4tes-d'Armor, France"
+    "Plouha, C\xC3\xB4tes-du-Nord, France";
   ()
 
 let v =

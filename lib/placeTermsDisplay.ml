@@ -837,7 +837,7 @@ let print_bulk_denied conf =
 (* the filters of the list: [fw] a word of the place, [fv] the town of
    m=PLACE_TERMS&fix=commune; [et] and [eb], the term to edit and its
    replacement of m=PLACE_TERMS&fix=term *)
-let filter_keys = [ "fw"; "fv"; "et"; "eb" ]
+let filter_keys = [ "fw"; "fv"; "et"; "eb"; "ep" ]
 
 let filter_value conf k =
   match p_getenv conf.env k with
@@ -848,7 +848,9 @@ let fix_filters conf = (filter_value conf "fw", filter_value conf "fv")
 
 let term_of_env conf =
   Option.bind (filter_value conf "et") (fun t ->
-      PlaceFix.term_edit t
+      PlaceFix.term_edit
+        ~paren:(filter_value conf "ep" = Some "on")
+        t
         ~by:(Option.value ~default:"" (filter_value conf "eb")))
 
 let filters_query conf =
@@ -948,33 +950,38 @@ let print_fix_bar conf rule ~size ~pg ~pages =
     (List.sort_uniq compare (size :: ListBar.page_sizes));
   Output.print_sstring conf "</select>\n</form>\n"
 
-(* [raw] with the occurrences of the term marked *)
+(* [raw] with the occurrences of the term marked; the spaces around them
+   are no spaces at the ends of [raw], not to be shown as such *)
 let mark_term_html conf e raw =
-  let n = String.length raw in
-  let b = Buffer.create (2 * n) in
-  let last =
-    List.fold_left
-      (fun k (pos, len) ->
-        Buffer.add_string b (vis conf (String.sub raw k (pos - k)));
-        Buffer.add_string b
-          ("<mark>" ^ vis conf (String.sub raw pos len) ^ "</mark>");
-        pos + len)
-      0
-      (PlaceFix.term_spans e raw)
-  in
-  Buffer.add_string b (vis conf (String.sub raw last (n - last)));
-  Buffer.contents b
+  match PlaceFix.term_spans e raw with
+  | [] -> vis conf raw
+  | spans ->
+      let n = String.length raw in
+      let b = Buffer.create (2 * n) in
+      let last =
+        List.fold_left
+          (fun k (pos, len) ->
+            Buffer.add_string b (esc (String.sub raw k (pos - k)));
+            Buffer.add_string b
+              ("<mark>" ^ esc (String.sub raw pos len) ^ "</mark>");
+            pos + len)
+          0 spans
+      in
+      Buffer.add_string b (esc (String.sub raw last (n - last)));
+      "<span class=\"inv-hl\">" ^ Buffer.contents b ^ "</span>"
 
 (* a word to look for in the places, and for m=PLACE_TERMS&fix=commune the
    town, among those of the list (datalist, most used first) *)
 let print_fix_filter conf rule ~is_commune all =
   let fv = filter_value conf "fv" in
+  (* a label and its field stay on the same line *)
   let field ?(cls = "") ?(required = false) label k =
     Output.printf conf
-      "<label for=\"%s\" class=\"%s\">%s</label>\n\
+      "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
+       %s\"><label for=\"%s\">%s</label>\n\
        <input type=\"search\" class=\"form-control form-control-sm w-auto\" \
-       id=\"%s\" name=\"%s\" value=\"%s\"%s>\n"
-      k cls
+       id=\"%s\" name=\"%s\" value=\"%s\"%s></span>\n"
+      cls k
       (esc (Utf8.capitalize_fst (transl conf label)))
       k k
       (esc (Option.value ~default:"" (filter_value conf k)))
@@ -991,7 +998,13 @@ let print_fix_filter conf rule ~is_commune all =
   if rule = PlaceFix.Term then (
     field ~required:true "term to correct (\"(term)\": in parentheses only)"
       "et";
-    field ~cls:"ms-2" "replace by" "eb");
+    field ~cls:"ms-2" "replace by" "eb";
+    Output.printf conf
+      "<span class=\"form-check text-nowrap ms-2\"><input type=\"checkbox\" \
+       class=\"form-check-input\" id=\"ep\" name=\"ep\" value=\"on\"%s><label \
+       class=\"form-check-label\" for=\"ep\">%s</label></span>\n"
+      (if filter_value conf "ep" = Some "on" then " checked" else "")
+      (esc (transl conf "\", xxx\" written \" (xxx)\"")));
   field
     ~cls:(if rule = PlaceFix.Term then "ms-3" else "")
     "containing the word" "fw";
@@ -1009,9 +1022,10 @@ let print_fix_filter conf rule ~is_commune all =
       |> List.filteri (fun i _ -> i < 1000)
     in
     Output.printf conf
-      "<label for=\"fv\" class=\"ms-3\">%s</label>\n\
+      "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
+       ms-3\"><label for=\"fv\">%s</label>\n\
        <input type=\"search\" class=\"form-control form-control-sm w-auto\" \
-       id=\"fv\" name=\"fv\" value=\"%s\" list=\"fv-dl\">\n\
+       id=\"fv\" name=\"fv\" value=\"%s\" list=\"fv-dl\"></span>\n\
        <datalist id=\"fv-dl\">\n"
       (esc (Utf8.capitalize_fst (transl conf "town")))
       (esc (Option.value ~default:"" fv));
@@ -1581,7 +1595,7 @@ let continue_form ~m conf =
        (fun (k, _) ->
          k = "nt" || k = "t" || k = "g" || k = "gt" || k = "gn" || k = "part"
          || k = "fix" || k = "pg" || k = "fw" || k = "fv" || k = "et"
-         || k = "eb" || k = "dn"
+         || k = "eb" || k = "ep" || k = "dn"
          || PlaceRename.occurrence_of_key k <> None
          || String.starts_with ~prefix:"np" k
          || String.length k > 1

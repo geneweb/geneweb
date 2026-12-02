@@ -196,11 +196,14 @@ val town_of : string -> string
 type term_edit
 (** A term to replace, and its replacement. *)
 
-val term_edit : string -> by:string -> term_edit option
+val term_edit : ?paren:bool -> string -> by:string -> term_edit option
 (** [term_edit term ~by]: [term] is one or several words; written ["(term)"], it
     is only looked for as the whole content of parentheses (["(Manche)"] finds
-    ["Granville (Manche)"], not ["Manche, France"]). [None] when [term] has no
-    word. *)
+    ["Granville (Manche)"], not ["Manche, France"]). With [paren] (default
+    [false]), an occurrence ending the place after a comma is written in
+    parentheses: ["Plouha, Côtes-d'Armor"] becomes ["Plouha (Côtes-du-Nord)"];
+    an occurrence already in parentheses or followed by other terms is only
+    replaced. [None] when [term] has no word. *)
 
 val term_spans : term_edit -> string -> (int * int) list
 (** The [(position, length)] in [s] of the occurrences of the term, in order. *)
