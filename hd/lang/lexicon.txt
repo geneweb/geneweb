@@ -3451,19 +3451,7 @@ ru: любой человек в генеалогическом дереве
 sv: en person i ditt träd
 tr: tabandaki herhangi bir kişi
 
-    any place
-co: sottulochi
-de: Teilort
-en: sub-places
-es: sublugares
-fr: sous-lieux
 
-    any place title
-co: circà in a lista di i sottulochi
-de: suche in der Liste der Teilorte
-en: search in the list of sub-places
-es: buscar en la lista de sublugares
-fr: rechercher dans la liste des sous-lieux
 
     appears/time/times
 de: erscheint/Mal/Male
@@ -5267,18 +5255,7 @@ de: Karussell der besuchten Person
 en: carousel of the visited person
 fr: carrousel de la personne visitée
 
-    case
-co: maiuscule è alette
-de: Groß-/Kleinschreibung
-en: case sensitive/accents
-fr: majuscules/accents
 
-    case sensitive title
-co: tene contu di e maiuscule è alette
-de: Beim Titel muss auf Groß- und Kleinschreibung geachtet werden
-en: dont ignore case and accents
-es: tener en cuenta mayúsculas y acentos
-fr: tenir compte des majuscules et accents
 
     caution: these persons are lost when exporting with gwu without the -isolated option
 de: Achtung: diese Personen gehen beim Export mit gwu ohne die Option -isolated verloren
@@ -14687,15 +14664,14 @@ sv: mormor och morfar
 tr: annenin ebeveynleri
 
     max nbr
-co: num mas rel
-de: max. Personen im Graphen
-en: max persons in the graph
-es: máx. personas en el grafo
-fr: max. de personnes du graphe
-it: max. persone nel grafo
-nl: max. personen in de graaf
-pt: máx. de pessoas no grafo
-sv: max. personer i grafen
+de: max. Personen
+en: max persons
+es: máx. personas
+fr: max. personnes
+it: max. persone
+nl: max. personen
+pt: máx. pessoas
+sv: max. personer
 
     max nbr title
 co: numeru massimu per e liste di rilazione

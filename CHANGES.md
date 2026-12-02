@@ -165,9 +165,11 @@
   is titled "persons and surnames by place", and the place searched (`k`) ends
   its links.
 - The header of `m=PLACES` is a toolbar: the search field with its button,
-  "all the places", the sorts and the display as buttons (the active
-  one filled); below, the matching options as toggle buttons and the
-  maximum of the graph.
+  "all the places" and the sorts (the active one filled); below, the two
+  matching options ("starting with", "word match") as toggle buttons,
+  the maximum of the graph and the detailed display. The search looks in
+  every term of a place and folds the case and the accents: its options
+  `any` and `case` are removed.
 - With `show_french_place_subdivisions=yes` in the `.gwf`, `m=PLACES` shows
   on the right of the page a panel unfolding the French regions (those of
   2016, then the 22 they merged) and their departments, current and
