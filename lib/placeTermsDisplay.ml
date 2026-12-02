@@ -846,6 +846,10 @@ let filter_value conf k =
 
 let fix_filters conf = (filter_value conf "fw", filter_value conf "fv")
 
+(* [go=on]: the list was asked for; a tab opens on its filters only, not to
+   compute a rule over the whole base before the wizard chooses *)
+let fix_go conf = p_getenv conf.env "go" = Some "on"
+
 (* [fd]: the Levenshtein distance of the filters, 0 (exact), 1 or 2 *)
 let filter_dist conf =
   match p_getint conf.env "fd" with Some d -> max 0 (min 2 d) | None -> 0
@@ -854,7 +858,8 @@ let term_of_env conf =
   Option.bind (filter_value conf "et") (fun t ->
       PlaceFix.term_edit
         ~paren:(filter_value conf "ep" = Some "on")
-        ~dist:(filter_dist conf) t
+        ~dist:(filter_dist conf)
+        t
         ~by:(Option.value ~default:"" (filter_value conf "eb")))
 
 let filters_query conf =
@@ -913,7 +918,7 @@ let fix_page conf total =
   (size, pg, pages)
 
 let fix_page_href conf rule ~pg ~size =
-  Printf.sprintf "%s&pg=%d&n=%d%s" (fix_href conf rule) pg size
+  Printf.sprintf "%s&go=on&pg=%d&n=%d%s" (fix_href conf rule) pg size
     (filters_query conf)
 
 (* previous and next pages, a field to go to a page, the rows per page *)
@@ -1016,7 +1021,8 @@ let print_fix_filter conf rule ~is_commune all =
   Output.printf conf
     "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
      ms-2\"><label for=\"fd\">%s</label>\n\
-     <select class=\"form-select form-select-sm w-auto\" id=\"fd\" name=\"fd\">\n"
+     <select class=\"form-select form-select-sm w-auto\" id=\"fd\" \
+     name=\"fd\">\n"
     (esc (Utf8.capitalize_fst (transl conf "spelling tolerance")));
   List.iter
     (fun k ->
@@ -1057,10 +1063,13 @@ let print_fix_filter conf rule ~is_commune all =
       towns;
     Output.print_sstring conf "</datalist>\n");
   Output.printf conf
-    "<button type=\"submit\" class=\"btn btn-sm \
-     btn-outline-primary\">%s</button>\n\
+    "<input type=\"hidden\" name=\"go\" value=\"on\">\n\
+     <button type=\"submit\" class=\"btn btn-sm %s\">%s</button>\n\
      </form>\n"
-    (esc (Utf8.capitalize_fst (transl conf "filter")))
+    (if fix_go conf then "btn-outline-primary" else "btn-primary")
+    (esc
+       (Utf8.capitalize_fst
+          (transl conf (if fix_go conf then "filter" else "show the corrections"))))
 
 (* a page of the places rewritten by [rule]; the new places can be edited,
    the lines come unchecked *)
@@ -1084,6 +1093,7 @@ let rec print_fix conf base rule =
   let term = term_of_env conf in
   let is_term = rule = PlaceFix.Term in
   match term with
+  | _ when not (fix_go conf) -> print_fix_filter conf rule ~is_commune:false []
   | None when is_term -> print_fix_filter conf rule ~is_commune:false []
   | Some e when is_term && filter_value conf "eb" = None ->
       print_fix_filter conf rule ~is_commune:false [];
@@ -1100,8 +1110,8 @@ and print_term_places conf base e =
         let raw = Driver.sou base istr in
         if
           (match fw with
-            | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw
-            | None -> true)
+          | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw
+          | None -> true)
           && PlaceFix.term_spans e raw <> []
         then Some (raw, uses)
         else None)
@@ -1131,14 +1141,13 @@ and print_fix_plan ?communes ?term conf base rule =
     List.filter
       (fun (it : PlaceRename.item) ->
         (match fw with
-          | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w it.old_s
-          | None -> true)
+        | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w it.old_s
+        | None -> true)
         &&
         match fv with
         | Some v when is_commune ->
             PlaceFix.same_name ~dist:(filter_dist conf)
-              (PlaceFix.town_of it.new_s)
-              v
+              (PlaceFix.town_of it.new_s) v
         | Some _ | None -> true)
       all
   in
@@ -1622,7 +1631,7 @@ let continue_form ~m conf =
        (fun (k, _) ->
          k = "nt" || k = "t" || k = "g" || k = "gt" || k = "gn" || k = "part"
          || k = "fix" || k = "pg" || k = "fw" || k = "fv" || k = "et"
-         || k = "eb" || k = "ep" || k = "fd" || k = "dn"
+         || k = "eb" || k = "ep" || k = "fd" || k = "go" || k = "dn"
          || PlaceRename.occurrence_of_key k <> None
          || String.starts_with ~prefix:"np" k
          || String.length k > 1

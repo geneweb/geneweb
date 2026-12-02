@@ -21698,6 +21698,16 @@ de: Seitenleiste anzeigen
 en: show panel
 fr: afficher le panneau
 
+    show the corrections
+de: Korrekturen anzeigen
+en: show the corrections
+es: mostrar las correcciones
+fr: afficher les corrections
+it: mostrare le correzioni
+nl: correcties tonen
+pt: mostrar as correções
+sv: visa rättelserna
+
     siblings
 af: broers en susters
 bg: братя и сестри
