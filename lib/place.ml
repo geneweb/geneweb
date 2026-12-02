@@ -208,6 +208,9 @@ let normalize_place inverted s =
 let places_inverted conf =
   List.assoc_opt "places_inverted" conf.base_env = Some "yes"
 
+let apostrophes = Str.regexp "\xE2\x80\x99\\|\xE2\x80\x98\\|\xCA\xBC"
+let search_key s = Name.lower (Str.global_replace apostrophes "'" s)
+
 (* The parts of a query [ini] (split on commas, or "aaaa (bbbb)") and the
    test of a part against a term, honouring [word] and [case]. *)
 let query conf ini =
@@ -215,7 +218,7 @@ let query conf ini =
   (* full words *)
   let case = p_getenv conf.env "case" = Some "on" in
   (* case sensitive *)
-  let low s = if not case then Name.lower s else s in
+  let low s = if not case then search_key s else s in
   let inil = String.split_on_char ',' ini in
   let inil =
     if List.length inil = 1 then

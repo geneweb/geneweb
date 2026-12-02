@@ -158,7 +158,8 @@
   level. A place of 2 persons or more (less than `max_rlm_nbr`) links to
   the graph of their relationships (`m=RLM`), as their list does.
 - The search of a place in `m=PLACES` can match the beginning of a term
-  ("starting with", `start=on`), and the form shows the maximum number
+  ("starting with", `start=on`); unless case sensitive, it takes the
+  typographic apostrophes (’ ‘ ʼ) as the straight one, and the form shows the maximum number
   of persons of the graph (`rlm`, at most 100; `max_rlm_nbr` of the base
   by default, left out of the URL), which the user can change. The page
   is titled "persons and surnames by place", and the place searched (`k`) ends
