@@ -8,9 +8,19 @@ type rule =
   | Saint
   | Words
   | Commune
+  | Term
 
 let rules =
-  [ Dept_suffix; Dept_info_last; Dept_number; Address; Saint; Words; Commune ]
+  [
+    Dept_suffix;
+    Dept_info_last;
+    Dept_number;
+    Address;
+    Saint;
+    Words;
+    Commune;
+    Term;
+  ]
 
 let rule_of_string s =
   match s with
@@ -21,6 +31,7 @@ let rule_of_string s =
   | "saint" -> Some Saint
   | "words" -> Some Words
   | "commune" -> Some Commune
+  | "term" -> Some Term
   | _ -> None
 
 let string_of_rule r =
@@ -32,6 +43,7 @@ let string_of_rule r =
   | Saint -> "saint"
   | Words -> "words"
   | Commune -> "commune"
+  | Term -> "term"
 
 let departements =
   [
@@ -1239,7 +1251,483 @@ let commune_dept r s =
           in
           if r = s then None else Some r
 
-let rewrite ?(exists = fun _ -> false) ?communes rule s =
+(* foreign countries, current and former, in French and English: a place
+   ending with one of them is not corrected *)
+let foreign_countries =
+  [
+    "Afghanistan";
+    "Afrique du Sud";
+    "South Africa";
+    "Albanie";
+    "Albania";
+    "Algérie";
+    "Algeria";
+    "Allemagne";
+    "Germany";
+    "Andorre";
+    "Andorra";
+    "Angola";
+    "Arabie saoudite";
+    "Saudi Arabia";
+    "Argentine";
+    "Argentina";
+    "Arménie";
+    "Armenia";
+    "Australie";
+    "Australia";
+    "Autriche";
+    "Austria";
+    "Azerbaïdjan";
+    "Azerbaijan";
+    "Bahamas";
+    "Belgique";
+    "Belgium";
+    "Bénin";
+    "Benin";
+    "Biélorussie";
+    "Belarus";
+    "Bolivie";
+    "Bolivia";
+    "Bosnie-Herzégovine";
+    "Bosnia and Herzegovina";
+    "Brésil";
+    "Brazil";
+    "Bulgarie";
+    "Bulgaria";
+    "Burkina Faso";
+    "Cambodge";
+    "Cambodia";
+    "Cameroun";
+    "Cameroon";
+    "Canada";
+    "Chili";
+    "Chile";
+    "Chine";
+    "China";
+    "Chypre";
+    "Cyprus";
+    "Colombie";
+    "Colombia";
+    "Comores";
+    "Comoros";
+    "Congo";
+    "Corée";
+    "Korea";
+    "Côte d'Ivoire";
+    "Ivory Coast";
+    "Croatie";
+    "Croatia";
+    "Cuba";
+    "Danemark";
+    "Denmark";
+    "Djibouti";
+    "Égypte";
+    "Egypt";
+    "Équateur";
+    "Ecuador";
+    "Espagne";
+    "Spain";
+    "Estonie";
+    "Estonia";
+    "États-Unis";
+    "États-Unis d'Amérique";
+    "United States";
+    "United States of America";
+    "USA";
+    "Éthiopie";
+    "Ethiopia";
+    "Finlande";
+    "Finland";
+    "Gabon";
+    "Géorgie";
+    "Grèce";
+    "Greece";
+    "Guatemala";
+    "Guinée";
+    "Guinea";
+    "Haïti";
+    "Haiti";
+    "Honduras";
+    "Hongrie";
+    "Hungary";
+    "Inde";
+    "India";
+    "Indochine";
+    "Indonésie";
+    "Indonesia";
+    "Irak";
+    "Iraq";
+    "Iran";
+    "Irlande";
+    "Ireland";
+    "Islande";
+    "Iceland";
+    "Israël";
+    "Israel";
+    "Italie";
+    "Italy";
+    "Japon";
+    "Japan";
+    "Jordanie";
+    "Jordan";
+    "Kazakhstan";
+    "Kenya";
+    "Laos";
+    "Lettonie";
+    "Latvia";
+    "Liban";
+    "Lebanon";
+    "Liberia";
+    "Libye";
+    "Libya";
+    "Liechtenstein";
+    "Lituanie";
+    "Lithuania";
+    "Luxembourg";
+    "Madagascar";
+    "Malaisie";
+    "Malaysia";
+    "Mali";
+    "Malte";
+    "Malta";
+    "Maroc";
+    "Morocco";
+    "Maurice";
+    "Mauritius";
+    "Mauritanie";
+    "Mauritania";
+    "Mexique";
+    "Mexico";
+    "Moldavie";
+    "Moldova";
+    "Monaco";
+    "Mongolie";
+    "Mongolia";
+    "Monténégro";
+    "Montenegro";
+    "Mozambique";
+    "Népal";
+    "Nepal";
+    "Nicaragua";
+    "Niger";
+    "Nigeria";
+    "Norvège";
+    "Norway";
+    "Nouvelle-Zélande";
+    "New Zealand";
+    "Pakistan";
+    "Panama";
+    "Paraguay";
+    "Pays-Bas";
+    "Netherlands";
+    "Hollande";
+    "Holland";
+    "Pérou";
+    "Peru";
+    "Philippines";
+    "Pologne";
+    "Poland";
+    "Portugal";
+    "Québec";
+    "Quebec";
+    "République dominicaine";
+    "Dominican Republic";
+    "République tchèque";
+    "Czech Republic";
+    "Tchéquie";
+    "Czechia";
+    "Roumanie";
+    "Romania";
+    "Royaume-Uni";
+    "United Kingdom";
+    "UK";
+    "Grande-Bretagne";
+    "Great Britain";
+    "Angleterre";
+    "England";
+    "Écosse";
+    "Scotland";
+    "Pays de Galles";
+    "Wales";
+    "Irlande du Nord";
+    "Northern Ireland";
+    "Jersey";
+    "Guernesey";
+    "Guernsey";
+    "Russie";
+    "Russia";
+    "Rwanda";
+    "Saint-Marin";
+    "San Marino";
+    "Sénégal";
+    "Senegal";
+    "Serbie";
+    "Serbia";
+    "Singapour";
+    "Singapore";
+    "Slovaquie";
+    "Slovakia";
+    "Slovénie";
+    "Slovenia";
+    "Somalie";
+    "Somalia";
+    "Soudan";
+    "Sudan";
+    "Suède";
+    "Sweden";
+    "Suisse";
+    "Switzerland";
+    "Syrie";
+    "Syria";
+    "Tanzanie";
+    "Tanzania";
+    "Tchad";
+    "Chad";
+    "Thaïlande";
+    "Thailand";
+    "Togo";
+    "Tunisie";
+    "Tunisia";
+    "Turquie";
+    "Turkey";
+    "Ukraine";
+    "Uruguay";
+    "Vatican";
+    "Venezuela";
+    "Viêt Nam";
+    "Vietnam";
+    "Yémen";
+    "Yemen";
+    "Zambie";
+    "Zambia";
+    "Zimbabwe";
+    (* former *)
+    "Autriche-Hongrie";
+    "Austria-Hungary";
+    "Bohême";
+    "Bohemia";
+    "Prusse";
+    "Prussia";
+    "Bavière";
+    "Bavaria";
+    "Saxe";
+    "Saxony";
+    "Empire ottoman";
+    "Ottoman Empire";
+    "URSS";
+    "USSR";
+    "Union soviétique";
+    "Soviet Union";
+    "Yougoslavie";
+    "Yugoslavia";
+    "Tchécoslovaquie";
+    "Czechoslovakia";
+    "Royaume de Sardaigne";
+    "Piémont";
+    "Piedmont";
+    "Royaume de Naples";
+    "États pontificaux";
+    "Pays-Bas autrichiens";
+    "Saint-Empire";
+    "Saint-Domingue";
+    "Nouvelle-France";
+    "Louisiane";
+  ]
+
+let foreign_keys = word_keys foreign_countries
+
+(* the last term of a place: after the last comma, or in the parentheses
+   ending it *)
+let last_term s =
+  let s = String.trim s in
+  let n = String.length s in
+  match String.rindex_opt s '(' with
+  | Some i when n > 0 && s.[n - 1] = ')' ->
+      String.trim (String.sub s (i + 1) (n - i - 2))
+  | Some _ | None -> (
+      match String.rindex_opt s ',' with
+      | Some i -> String.trim (String.sub s (i + 1) (n - i - 1))
+      | None -> s)
+
+let ends_abroad s =
+  List.mem (PlaceTerms.cluster_key (last_term s)) (Lazy.force foreign_keys)
+
+(* the apostrophes, dashes and non-breaking spaces of the filters: UTF-8
+   encodings and their ASCII equivalent *)
+let punct =
+  [
+    ("\xE2\x80\x99", "'") (* ’ *);
+    ("\xE2\x80\x98", "'") (* ‘ *);
+    ("\xCA\xBC", "'") (* ʼ *);
+    ("\xCA\xBB", "'") (* ʻ *);
+    ("\xC2\xB4", "'") (* ´ *);
+    ("\xE2\x80\xB2", "'") (* ′ *);
+    ("\xE2\x80\x90", "-") (* ‐ *);
+    ("\xE2\x80\x91", "-") (* non-breaking hyphen *);
+    ("\xE2\x80\x92", "-") (* ‒ *);
+    ("\xE2\x80\x93", "-") (* – *);
+    ("\xE2\x80\x94", "-") (* — *);
+    ("\xE2\x88\x92", "-") (* − *);
+    ("\xC2\xA0", " ") (* no-break space *);
+    ("\xE2\x80\xAF", " ") (* narrow no-break space *);
+  ]
+
+(* the length of the punctuation of [punct] starting at [i] in [s], 0 if
+   none *)
+let punct_at s i =
+  let n = String.length s in
+  match
+    List.find_opt
+      (fun (e, _) ->
+        let l = String.length e in
+        i + l <= n && String.sub s i l = e)
+      punct
+  with
+  | Some (e, _) -> String.length e
+  | None -> 0
+
+(* the same for the punctuation ending at [j] *)
+let punct_before s j =
+  match
+    List.find_opt
+      (fun (e, _) ->
+        let l = String.length e in
+        j - l >= 0 && String.sub s (j - l) l = e)
+      punct
+  with
+  | Some (e, _) -> String.length e
+  | None -> 0
+
+let fold_punct s =
+  let n = String.length s in
+  let b = Buffer.create n in
+  let rec loop i =
+    if i < n then
+      match punct_at s i with
+      | 0 ->
+          Buffer.add_char b s.[i];
+          loop (i + 1)
+      | l ->
+          Buffer.add_string b (List.assoc (String.sub s i l) punct);
+          loop (i + l)
+  in
+  loop 0;
+  Buffer.contents b
+
+(* lowered for the filters: case, accents and punctuation ignored, the
+   apostrophes and dashes of all kinds being separators *)
+let filter_key s = Name.lower (fold_punct s)
+
+let same_name a b =
+  PlaceTerms.cluster_key (fold_punct a) = PlaceTerms.cluster_key (fold_punct b)
+
+let has_word w s =
+  let w = filter_key w in
+  w <> ""
+  &&
+  let s = " " ^ filter_key s ^ " " and w = " " ^ w ^ " " in
+  let n = String.length s and l = String.length w in
+  let rec at i = i + l <= n && (String.sub s i l = w || at (i + 1)) in
+  at 0
+
+let town_of s =
+  (* the new place "..., town (D)" or "[x] - town (D)": town *)
+  let s = Place.without_suburb (String.trim s) in
+  let n = String.length s in
+  let s =
+    match String.rindex_opt s '(' with
+    | Some i when n > 0 && s.[n - 1] = ')' -> String.trim (String.sub s 0 i)
+    | Some _ | None -> s
+  in
+  match String.rindex_opt s ',' with
+  | Some i -> String.trim (String.sub s (i + 1) (String.length s - i - 1))
+  | None -> s
+
+(* ---- one term edited ---- *)
+
+type term_edit = { key : string; in_parens : bool; by : string }
+
+let term_edit term ~by =
+  let t = String.trim term in
+  let n = String.length t in
+  let t, in_parens =
+    if n >= 2 && t.[0] = '(' && t.[n - 1] = ')' then
+      (String.trim (String.sub t 1 (n - 2)), true)
+    else (t, false)
+  in
+  let key = filter_key t in
+  if key = "" then None else Some { key; in_parens; by = String.trim by }
+
+(* a byte of a word: an ASCII letter or digit, or a byte of a non-ASCII
+   character *)
+let word_byte c =
+  match c with
+  | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> true
+  | c -> Char.code c >= 0x80
+
+(* the spans [(pos, len)] of the occurrences of the term in [s]: from the
+   start of a word to the end of a word, equal to the term once lowered (case,
+   accents and punctuation ignored); with [in_parens], the whole content of
+   parentheses *)
+let term_spans e s =
+  let n = String.length s in
+  (* an apostrophe or a dash of [punct] is no letter *)
+  let letter_at i = word_byte s.[i] && punct_at s i = 0 in
+  let starts_word i =
+    letter_at i && (i = 0 || (not (word_byte s.[i - 1])) || punct_before s i > 0)
+  in
+  let ends_word j =
+    j > 0
+    && word_byte s.[j - 1]
+    && punct_before s j = 0
+    && (j = n || (not (word_byte s.[j])) || punct_at s j > 0)
+  in
+  let in_parens i j =
+    let rec back k = if k > 0 && s.[k - 1] = ' ' then back (k - 1) else k in
+    let rec fwd k = if k < n && s.[k] = ' ' then fwd (k + 1) else k in
+    let b = back i and f = fwd j in
+    b > 0 && s.[b - 1] = '(' && f < n && s.[f] = ')'
+  in
+  let max_len = (4 * String.length e.key) + 16 in
+  let rec from i acc =
+    if i >= n then List.rev acc
+    else if not (starts_word i) then from (i + 1) acc
+    else
+      let rec ends j =
+        if j > n || j - i > max_len then None
+        else if
+          ends_word j
+          && filter_key (String.sub s i (j - i)) = e.key
+          && ((not e.in_parens) || in_parens i j)
+        then Some j
+        else ends (j + 1)
+      in
+      match ends (i + 1) with
+      | Some j -> from j ((i, j - i) :: acc)
+      | None -> from (i + 1) acc
+  in
+  from 0 []
+
+let edit_term e s =
+  if e.by = "" || not (has_word e.key s) then None
+  else
+    match term_spans e s with
+    | [] -> None
+    | spans ->
+        let b = Buffer.create (String.length s + 16) in
+        let last =
+          List.fold_left
+            (fun k (pos, len) ->
+              Buffer.add_string b (String.sub s k (pos - k));
+              Buffer.add_string b e.by;
+              pos + len)
+            0 spans
+        in
+        Buffer.add_string b (String.sub s last (String.length s - last));
+        let r = Buffer.contents b in
+        if r = s then None else Some r
+
+let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
   match rule with
   | Dept_suffix -> dept_suffix ?communes s
   | Dept_info_last -> dept_info_last s
@@ -1248,13 +1736,14 @@ let rewrite ?(exists = fun _ -> false) ?communes rule s =
   | Saint -> saint s
   | Words -> words s
   | Commune -> Option.bind communes (fun r -> commune_dept r s)
+  | Term -> Option.bind term (fun e -> edit_term e s)
 
-let plan ?only ?communes base rule =
+let plan ?only ?communes ?term base rule =
   let communes =
     match (communes, rule) with
     | Some r, _ -> Some r
     | None, (Commune | Dept_suffix | Address) -> load_communes ()
-    | None, (Dept_info_last | Dept_number | Saint | Words) -> None
+    | None, (Dept_info_last | Dept_number | Saint | Words | Term) -> None
   in
   let places = List.map fst (PlaceTerms.place_uses base) in
   (* a string is a place of the base: used by an event *)
@@ -1275,18 +1764,21 @@ let plan ?only ?communes base rule =
         List.filter (Hashtbl.mem h) places)
   |> List.filter_map (fun istr ->
       let old_s = Driver.sou base istr in
-      match rewrite ~exists ?communes rule old_s with
-      | None -> None
-      | Some new_s ->
-          let new_s = Mutil.normalize_utf_8 new_s in
-          if new_s = old_s then None
-          else
-            Some
-              {
-                PlaceRename.istr;
-                old_s;
-                new_s;
-                depths = [];
-                kind = PlaceRename.New_place;
-              })
+      (* a term is edited wherever the wizard asks, abroad too *)
+      if rule <> Term && ends_abroad old_s then None
+      else
+        match rewrite ~exists ?communes ?term rule old_s with
+        | None -> None
+        | Some new_s ->
+            let new_s = Mutil.normalize_utf_8 new_s in
+            if new_s = old_s then None
+            else
+              Some
+                {
+                  PlaceRename.istr;
+                  old_s;
+                  new_s;
+                  depths = [];
+                  kind = PlaceRename.New_place;
+                })
   |> PlaceRename.classify base

@@ -37,6 +37,9 @@ type rule =
           ["xxx, ville"] becomes ["xxx, ville (département)"] and
           ["xxx (ville)"] ["xxx, ville (département)"] when the town is the name
           of communes of one department only (see {!commune_dept}). *)
+  | Term
+      (** a term chosen by the wizard replaced by another one in every place
+          containing it (see {!edit_term}). *)
 
 val rules : rule list
 (** All the rules, in the order of their pages. *)
@@ -44,7 +47,8 @@ val rules : rule list
 val rule_of_string : string -> rule option
 (** The rule of the form field [fix]: ["dept"] is {!Dept_suffix}, ["dept-info"]
     {!Dept_info_last}, ["dept-num"] {!Dept_number}, ["addr"] {!Address},
-    ["saint"] {!Saint}, ["words"] {!Words}, ["commune"] {!Commune}. *)
+    ["saint"] {!Saint}, ["words"] {!Words}, ["commune"] {!Commune}, ["term"]
+    {!Term}. *)
 
 val string_of_rule : rule -> string
 
@@ -164,9 +168,55 @@ val commune_dept : FrCommunes.t -> string -> string option
     ["Granville, France"]), when the town is a department too ("Paris"), or is
     unknown or ambiguous ("Montréal": Aude, Gers...). *)
 
+val ends_abroad : string -> bool
+(** [ends_abroad s]: the last term of [s], after its last comma or in its final
+    parentheses, is a foreign country, current or former, in French or in
+    English (["Mainz, Allemagne"], ["Gand (Belgique)"], ["Boston, USA"],
+    ["Königsberg, Prusse"]). Such places are not proposed by {!plan}. *)
+
+val filter_key : string -> string
+(** [s] lowered for the filters: case, accents and punctuation ignored, the
+    apostrophes (' ’ ‘ ʼ ʻ ´ ′), the dashes (- ‐ ‒ – — −) and the no-break
+    spaces read as separators: ["l’Église"] and ["L'eglise"] give ["l eglise"],
+    ["Saint—Pair"] and ["Saint-Pair"] ["saint pair"]. *)
+
+val same_name : string -> string -> bool
+(** The same name, compared by {!PlaceTerms.cluster_key} once the apostrophes,
+    dashes and no-break spaces of {!filter_key} are made ASCII. *)
+
+val has_word : string -> string -> bool
+(** [has_word w s]: [s] contains the word, or the words, [w] as whole words,
+    compared by {!filter_key}: ["pair"] is in ["Saint-Pair (Manche)"], not in
+    ["Saint-Paire"]. *)
+
+val town_of : string -> string
+(** The town of a place written ["..., town (D)"] or ["[x] - town (D)"]: the
+    last term before the department, as {!Commune} writes it. *)
+
+type term_edit
+(** A term to replace, and its replacement. *)
+
+val term_edit : string -> by:string -> term_edit option
+(** [term_edit term ~by]: [term] is one or several words; written ["(term)"], it
+    is only looked for as the whole content of parentheses (["(Manche)"] finds
+    ["Granville (Manche)"], not ["Manche, France"]). [None] when [term] has no
+    word. *)
+
+val term_spans : term_edit -> string -> (int * int) list
+(** The [(position, length)] in [s] of the occurrences of the term, in order. *)
+
+val edit_term : term_edit -> string -> string option
+(** [edit_term e s] replaces in [s] every occurrence of the term of [e] by its
+    replacement, the rest of [s] kept byte for byte. An occurrence goes from the
+    start of a word to the end of a word, an apostrophe or a dash of any kind
+    ending a word, and equals the term by {!filter_key}: ["saint pair"] finds
+    ["Saint-Pair"] in ["Saint-Pair (Manche)"], not in ["Saint-Paire"]. [None]
+    when the replacement is empty or [s] is unchanged. *)
+
 val rewrite :
   ?exists:(string -> bool) ->
   ?communes:FrCommunes.t ->
+  ?term:term_edit ->
   rule ->
   string ->
   string option
@@ -177,11 +227,14 @@ val rewrite :
 val plan :
   ?only:Geneweb_db.Driver.istr list ->
   ?communes:FrCommunes.t ->
+  ?term:term_edit ->
   Geneweb_db.Driver.base ->
   rule ->
   PlaceRename.item list
 (** Every place of the base rewritten by the rule, or those of [only],
     classified by {!PlaceRename.classify}: the new string may already exist, or
-    be shared by several places. The places of the base are read from the index
-    of the dictionaries. For {!Dept_suffix}, {!Address} and {!Commune},
-    [communes] is by default {!load_communes}[ ()]. *)
+    be shared by several places. The places ending with a foreign country
+    ({!ends_abroad}) are left out, except for {!Term} ([term]: the term to edit,
+    without which {!Term} rewrites nothing). The places of the base are read
+    from the index of the dictionaries. For {!Dept_suffix}, {!Address} and
+    {!Commune}, [communes] is by default {!load_communes}[ ()]. *)

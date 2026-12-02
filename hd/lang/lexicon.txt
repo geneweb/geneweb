@@ -4881,6 +4881,16 @@ nl: bulkcorrecties
 pt: correções em massa
 sv: masskorrigeringar
 
+    bulk corrections are reserved to some wizards
+de: Sammelkorrekturen sind bestimmten Magiern vorbehalten
+en: bulk corrections are reserved to some wizards
+es: las correcciones en bloque están reservadas a algunos magos
+fr: les corrections en masse sont réservées à certains magiciens
+it: le correzioni in blocco sono riservate ad alcuni maghi
+nl: bulkcorrecties zijn voorbehouden aan bepaalde tovenaars
+pt: as correções em massa estão reservadas a alguns magos
+sv: masskorrigeringar är förbehållna vissa trollkarlar
+
     burial
 af: begrawe
 bg: погребение
@@ -6410,6 +6420,16 @@ sk: pokrvenstvo
 sl: krvno sorodstvo
 sv: blodsband
 tr: akrabalık
+
+    containing the word
+de: mit dem Wort
+en: containing the word
+es: que contienen la palabra
+fr: contenant le mot
+it: contenenti la parola
+nl: met het woord
+pt: que contêm a palavra
+sv: som innehåller ordet
 
     contexts
 de: Kontexte
@@ -9908,6 +9928,16 @@ ru: продолжительность
 de: Dauer nach Größe der Patches
 en: duration by size of the patches
 fr: durée selon la taille des patches
+
+    edit a term
+de: einen Begriff bearbeiten
+en: edit a term
+es: editar un término
+fr: modifier un terme
+it: modificare un termine
+nl: een term bewerken
+pt: editar um termo
+sv: redigera en term
 
     edit conflict
 af: veranderinge is intussen gestoor/u invoer is behou, en die veranderinge wat ander sedert die opening van die vorm gestoor het, is daarby gevoeg./intussen gestoor/om te kontroleer/u invoer/herstel my invoer/gekontroleer/kontroleer elke verskil voordat u stoor./geskrap/die toestand van die rekord toe die vorm oopgemaak is, is onbekend: elke verskil moet gekontroleer word./kontroleer elke verskil wat in rooi gemerk is, en stoor dan weer./lees die vorm na, en stoor dan weer./sedert die vorm oopgemaak is, is die gesinne hieronder by hierdie persoon gevoeg: maak seker dat die een wat u invoer nie daaronder is nie, en stoor dan weer./herstel die gestoorde invoer/huidige invoer/hierdie rekord is gewysig sedert die vorm oopgemaak is./laai die vorm weer/voeg die veranderinge by my invoer/regel/reëls/met die hand gewysig: kopieer uit die reëls hierbo wat u wil behou.
@@ -20179,6 +20209,16 @@ sv: ändra ordningen på titlarna
 tr: unvanların sırasını değiştir
 zh: 调整头衔顺序
 
+    replace by
+de: ersetzen durch
+en: replace by
+es: reemplazar por
+fr: remplacer par
+it: sostituire con
+nl: vervangen door
+pt: substituir por
+sv: ersätt med
+
     replace/skip/rename
 ca: substitueix/omet/canvia el nom
 da: erstat/spring over/omdøb
@@ -22533,6 +22573,16 @@ sl: ni podatkov v tabeli
 sv: inga data i tabellen
 tr: tabloda veri yok
 zh: 表中无数据
+
+    term to correct ("(term)": in parentheses only)
+de: zu korrigierender Begriff („(Begriff)“: nur in Klammern)
+en: term to correct ("(term)": in parentheses only)
+es: término a corregir («(término)»: solo entre paréntesis)
+fr: terme à corriger (« (terme) » : entre parenthèses seulement)
+it: termine da correggere («(termine)»: solo tra parentesi)
+nl: te corrigeren term ("(term)": alleen tussen haakjes)
+pt: termo a corrigir («(termo)»: só entre parênteses)
+sv: term att rätta (”(term)”: endast inom parentes)
 
     terms (department number) → terms (department)
 de: Begriffe (Departementsnummer) → Begriffe (Departement)

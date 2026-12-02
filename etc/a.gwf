@@ -229,6 +229,11 @@
 # county = ""; region = ""; country = "".
 #place=autre, ville, agglomération, canton, district, conté, région, pays
 
+# Wizards allowed to use the bulk corrections of places
+# (Places > Bulk corrections), comma-separated, as their identifier
+# (%user.ident;). Not set: every wizard.
+#bulk_corrections=H.Gouraud,S.Milani
+
 # Tell that in this database the order of places are registered inverted
 # (being more general to less general), e.g. "USA, New York" instead of
 # "New-York, USA". Set it to "yes" if it is the case. Important for display
