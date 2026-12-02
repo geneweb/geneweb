@@ -27,13 +27,15 @@ type entity = {
     [code]: the official code of a current department. [successors]: the [id] of
     the departments that took over the territory of a former department, if they
     are current ones. [children]: the divisions inside it, in the order of
-    presentation: departments by code, then the former ones. *)
+    presentation: mostly departments by code, then the former ones. *)
 
 val france : entity
 (** Metropolitan France: its 13 regions of 2016, each with the regions of
     1960-2015 it merged, if more than one, and their departments. A former
     department is under the region holding its territory today. The provisional
-    names of 2016 are left out. *)
+    names of 2016 are left out. The Grand Est also holds the annexed
+    territories: the Reichsland Alsace-Lorraine (1871-1918) with its three
+    districts, and the Elsass and Lothringen of 1940-1944. *)
 
 val overseas : entity list
 (** The overseas departments, current and former. *)
