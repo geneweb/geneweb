@@ -199,6 +199,15 @@
 
 (rule
   (package geneweb)
+  (targets places.js.gz places.js.br)
+  (deps (:input places.js))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
   (targets regex.min.js.gz regex.min.js.br)
   (deps (:input regex.min.js))
   (action

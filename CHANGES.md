@@ -158,7 +158,7 @@
   level. A place of 2 persons or more (less than `max_rlm_nbr`) links to
   the graph of their relationships (`m=RLM`), as their list does.
 - The search of a place in `m=PLACES` can match the beginning of a term
-  ("starting with", `start=on`); unless case sensitive, it takes the
+  ("starting with", `start=on`); it takes the
   typographic apostrophes (’ ‘ ʼ) as the straight one, and the form shows the maximum number
   of persons of the graph (`rlm`, at most 100; `max_rlm_nbr` of the base
   by default, left out of the URL), which the user can change. The page
@@ -170,6 +170,13 @@
   the maximum of the graph and the detailed display. The search looks in
   every term of a place and folds the case and the accents: its options
   `any` and `case` are removed.
+- The list of `m=PLACES` is built by `places.js` from the JSON of
+  `m=PLACES&json=list` (the rows of a level, the places found, the places
+  of the detailed display) and of `json=sn` (the surnames of the places
+  shown, posted by groups): the sorts, the pages, the detailed display,
+  the levels and the places unfolded change the page without reloading
+  it, from the places already fetched. A list of more than 10000 rows is
+  sent a page at a time, sorted by the server.
 - With `show_french_place_subdivisions=yes` in the `.gwf`, `m=PLACES` shows
   on the right of the page a panel unfolding the French regions (those of
   2016, then the 22 they merged) and their departments, current and

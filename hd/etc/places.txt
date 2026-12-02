@@ -34,18 +34,20 @@
           <i class="fa fa-magnifying-glass me-1" aria-hidden="true"></i>[*search/case sensitive]0
         </button>
       </div>
-      <a class="btn btn-sm btn-outline-secondary text-nowrap"
+      <a class="btn btn-sm btn-outline-secondary text-nowrap" data-ps="all"
         href="%apply;url_set%with;k/lv/from%and;//%end;&lv=">
         <i class="fa fa-earth-europe me-1" aria-hidden="true"></i>[*all the places]</a>
       %( sort: alphabetic (by default) or by frequency; the active one is
          filled and shows its order, clicked again it reverses it %)
       <div class="btn-group btn-group-sm" role="group">
-        <a class="btn btn-%if;(e.f_sort="on")outline-%end;secondary" data-ps-keep
+        <a class="btn btn-%if;(e.f_sort="on")outline-%end;secondary" data-ps="alpha"
+          data-title="[*sort by/branch/alphabetic order]0 [sort by/branch/alphabetic order]2"
           aria-pressed="%if;(e.f_sort="on")false%else;true%end;"
           href="%apply;url_set%with;a_sort/f_sort/up/from/k%and;%if;(e.f_sort!="on" and e.a_sort!="on")on%end;%end;%lv_tail;%k_tail;"
           title="[*sort by/branch/alphabetic order]0 [sort by/branch/alphabetic order]2 (%if;(e.f_sort!="on" and e.a_sort="on")Z → A%else;A → Z%end;)">
           <i class="fas fa-arrow-down-%if;(e.f_sort!="on" and e.a_sort="on")z-a%else;a-z%end;" aria-hidden="true"></i></a>
-        <a class="btn btn-%if;(e.f_sort!="on")outline-%end;secondary" data-ps-keep
+        <a class="btn btn-%if;(e.f_sort!="on")outline-%end;secondary" data-ps="freq"
+          data-title="[*sort by/branch/alphabetic order]0 [frequency]"
           aria-pressed="%if;(e.f_sort="on")true%else;false%end;"
           href="%apply;url_set%with;f_sort/up/a_sort/from/k%and;on/%if;(e.f_sort="on" and e.up!="on")on%end;%end;%lv_tail;%k_tail;"
           title="[*sort by/branch/alphabetic order]0 [frequency] (%if;(e.f_sort="on" and e.up="on")1 → 9%else;9 → 1%end;)">
@@ -69,94 +71,12 @@
           min="1" max="100" data-default="%rlm_default;"
           value="%if;(evar.rlm!="")%evar.rlm;%elseif;(evar.max_rlm_nbr!="")%evar.max_rlm_nbr;%else;%rlm_default;%end;">
       </div>
-      %if;(evar.k="")
-        <a class="btn btn-sm btn-%if;(e.display!="long")outline-%end;secondary" data-ps-keep
-          href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%lv_tail;%k_tail;">
-          <i class="fa fa-list me-1" aria-hidden="true"></i>[*long display]</a>
-      %end;
+      <a class="btn btn-sm btn-%if;(e.display!="long")outline-%end;secondary" data-ps="long"
+        %if;(evar.k!="")hidden %end;href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%lv_tail;%k_tail;">
+        <i class="fa fa-list me-1" aria-hidden="true"></i>[*long display]</a>
     </div>
   </div>
 </form>
-<script>
-%( the form: rlm left out at its default, k last in the URL %)
-document.forms.ps.addEventListener("submit", function (ev) {
-  ev.preventDefault();
-  var q = new URLSearchParams(new FormData(this)), k = q.get("k");
-  var r = this.elements.rlm;
-  if (r.value === r.dataset.default) q.delete("rlm");
-  q.delete("k");
-  if (k !== null) q.append("k", k);
-  location.href = this.action + "?" + q.toString();
-});
-%( m=PLACES: a place unfolds the places under it in place, without leaving
-   the page; unfolded again, they hide %)
-(function () {
-  %( a toggle: its surnames or its places, both fetched once %)
-  function toggle(a) {
-    var sn = a.classList.contains("ps-sn-toggle");
-    var row = a.closest("li");
-    var block = row.querySelector(sn ? ":scope > .ps-sn" : ":scope > ul");
-    if (block) {
-      block.hidden = !block.hidden;
-      a.setAttribute("aria-expanded", block.hidden ? "false" : "true");
-      return Promise.resolve();
-    }
-    return fetch(a.href + "&frag=on")
-      .then(function (r) { return r.text(); })
-      .then(function (html) {
-        %( the surnames of a place, under its row, before the places under it %)
-        var sub = sn && row.querySelector(":scope > ul");
-        if (sub) sub.insertAdjacentHTML("beforebegin", html);
-        else row.insertAdjacentHTML("beforeend", html);
-        a.setAttribute("aria-expanded", "true");
-      });
-  }
-  %( a toggle is known by its link, whatever the sort %)
-  function key(a) {
-    var q = new URL(a.href, location.href).searchParams;
-    ["f_sort", "up", "a_sort", "display", "from", "n"].forEach(function (p) {
-      q.delete(p);
-    });
-    q.sort();
-    return a.className + "?" + q.toString();
-  }
-  function toggles() {
-    return Array.prototype.filter.call(
-      document.querySelectorAll("a.ps-toggle, a.ps-sn-toggle"),
-      function (a) { return !a.closest(".breadcrumb"); });
-  }
-  document.addEventListener("click", function (ev) {
-    %( a sort or the display keeps the places unfolded %)
-    var keep = ev.target.closest("a[data-ps-keep]");
-    if (keep) {
-      var open = toggles().filter(function (a) {
-        return a.getAttribute("aria-expanded") === "true"
-          && !a.closest("[hidden]");
-      }).map(key);
-      try { sessionStorage.setItem("ps-open", JSON.stringify(open)); }
-      catch (e) {}
-      return;
-    }
-    var a = ev.target.closest("a.ps-toggle, a.ps-sn-toggle");
-    if (!a || a.closest(".breadcrumb")) return;
-    ev.preventDefault();
-    toggle(a);
-  });
-  var open = null;
-  try {
-    open = JSON.parse(sessionStorage.getItem("ps-open"));
-    sessionStorage.removeItem("ps-open");
-  } catch (e) {}
-  if (!Array.isArray(open)) return;
-  %( once the list is there (this script comes before it), one after the
-     other: a place is shown once its parent is unfolded %)
-  document.addEventListener("DOMContentLoaded", function () {
-    open.reduce(function (p, k) {
-      return p.then(function () {
-        var a = toggles().find(function (a) { return key(a) === k; });
-        if (a && a.getAttribute("aria-expanded") !== "true") return toggle(a);
-      });
-    }, Promise.resolve());
-  });
-})();
-</script>
+<div id="ps-list"></div>
+<script id="ps-conf" type="application/json">%places_conf;</script>
+<script src="%etc_prefix;js/places.js?hash=%apply;hash%with;%etc_prefix;js/places.js%end;"></script>
