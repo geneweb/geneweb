@@ -435,12 +435,66 @@ let w_index ~none fn conn conf base =
   if Driver.base_format base = Driver.current_base_format then fn conn conf base
   else none conn conf base
 
+(* the link to connect with the OpenID provider of the base, if any *)
+let oidc_login_link conf =
+  if Gwd_oidc.enabled conf.base_env then
+    let provider =
+      match List.assoc_opt "oidc_provider_name" conf.base_env with
+      | Some p when p <> "" -> p
+      | _ -> "SSO"
+    in
+    let base_name =
+      if conf.cgi then Printf.sprintf "b=%s&" conf.bname else ""
+    in
+    Printf.sprintf {|<li><a href="%s?%sm=OIDC_LOGIN">%s</a></li>|}
+      (conf.command :> string)
+      base_name
+      (Utf8.capitalize_fst
+         (Printf.sprintf (Util.ftransl conf "connect with %s") provider))
+  else ""
+
+(* the same request with w=w, which asks for the password of a wizard *)
+let wizard_login_href conf =
+  let req = Util.get_request_string conf in
+  let req =
+    if req = "" then
+      (conf.command :> string)
+      ^ if conf.cgi then Printf.sprintf "?b=%s" conf.bname else ""
+    else req
+  in
+  let path, query =
+    match String.index_opt req '?' with
+    | Some i ->
+        (String.sub req 0 i, String.sub req (i + 1) (String.length req - i - 1))
+    | None -> (req, "")
+  in
+  let params =
+    List.filter
+      (fun kv -> kv <> "" && not (String.starts_with ~prefix:"w=" kv))
+      (String.split_on_char '&' query)
+  in
+  path ^ "?" ^ String.concat "&" (params @ [ "w=w" ])
+
+(* A page reserved to the wizards asked without being one: the status 401,
+   and a page to connect as a wizard, coming back to the same request. *)
+let wizard_required conf =
+  Output.status conf Code.Unauthorized;
+  Hutil.rheader conf (fun _ ->
+      Output.print_sstring conf
+        (Utf8.capitalize_fst (transl conf "page reserved to the wizards")));
+  Output.printf conf {|<ul class="mt-3">
+<li><a href="%s">%s</a></li>
+%s</ul>
+|}
+    (Util.escape_html (wizard_login_href conf) :> string)
+    (Utf8.capitalize_fst (transl conf "connect as a wizard"))
+    (oidc_login_link conf);
+  Hutil.trailer conf
+
 let w_wizard fn conn conf base =
   if conf.wizard then fn conn conf base
   else if conf.just_friend_wizard then GWPARAM.output_error conf Code.Forbidden
-  else
-    (* FIXME: send authentification headers *)
-    GWPARAM.output_error conf Code.Unauthorized
+  else wizard_required conf
 
 (* The closures w_lock, w_base, w_person, print_page and handle_no_bpath
    are constructed once at module load time (treat_request being a value
@@ -1061,20 +1115,7 @@ let treat_request =
           | referer when referer <> "" -> "&" ^ referer
           | _ -> ""
         in
-        let oidc_login =
-          if Gwd_oidc.enabled conf.base_env then
-            let provider =
-              match List.assoc_opt "oidc_provider_name" conf.base_env with
-              | Some p when p <> "" -> p
-              | _ -> "SSO"
-            in
-            Printf.sprintf {|<li><a href="%s?%sm=OIDC_LOGIN">%s</a></li>|}
-              (conf.command :> string)
-              base_name
-              (Utf8.capitalize_fst
-                 (Printf.sprintf (Util.ftransl conf "connect with %s") provider))
-          else ""
-        in
+        let oidc_login = oidc_login_link conf in
         let body =
           if conf.cgi then
             Printf.sprintf
