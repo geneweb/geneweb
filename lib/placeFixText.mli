@@ -85,10 +85,12 @@ val fold_punct : string -> string
     ASCII. *)
 
 val filter_key : string -> string
-(** [s] lowered for the filters: case, accents and punctuation ignored, the
-    apostrophes (' ’ ‘ ʼ ʻ ´ ′), the dashes (- ‐ ‒ – — −) and the no-break
-    spaces read as separators: ["l’Église"] and ["L'eglise"] give ["l eglise"],
-    ["Saint—Pair"] and ["Saint-Pair"] ["saint pair"]. *)
+(** [s] lowered for the filters: the key of the search of places
+    ({!Place.search_key}: case and accents ignored, the apostrophes ’ ‘ ʼ read
+    as '), once the other apostrophes (ʻ ´ ′), the dashes (‐ ‒ – — −) and the
+    no-break spaces are folded too; they all separate words: ["l’Église"] and
+    ["L'eglise"] give ["l eglise"], ["Saint—Pair"] and ["Saint-Pair"]
+    ["saint pair"]. *)
 
 val within : int -> string -> string -> bool
 (** [within d a b]: [a] and [b] are at a Levenshtein distance of [d] at most

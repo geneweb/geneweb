@@ -266,9 +266,40 @@ let fold_punct s =
   loop 0;
   Buffer.contents b
 
-(* lowered for the filters: case, accents and punctuation ignored, the
-   apostrophes and dashes of all kinds being separators *)
-let filter_key s = Name.lower (fold_punct s)
+(* the punctuation of [punct] that {!Place.search_key} does not fold: the
+   apostrophes ’ ‘ ʼ are its own *)
+let more_punct =
+  List.filter
+    (fun (e, _) ->
+      not (List.mem e [ "\xE2\x80\x99"; "\xE2\x80\x98"; "\xCA\xBC" ]))
+    punct
+
+let fold_more s =
+  let n = String.length s in
+  let b = Buffer.create n in
+  let rec loop i =
+    if i < n then
+      match
+        List.find_opt
+          (fun (e, _) ->
+            let l = String.length e in
+            i + l <= n && String.sub s i l = e)
+          more_punct
+      with
+      | None ->
+          Buffer.add_char b s.[i];
+          loop (i + 1)
+      | Some (e, a) ->
+          Buffer.add_string b a;
+          loop (i + String.length e)
+  in
+  loop 0;
+  Buffer.contents b
+
+(* lowered for the filters: the key of the search of places
+   ({!Place.search_key}), the other apostrophes, the dashes and the no-break
+   spaces folded first *)
+let filter_key s = Place.search_key (fold_more s)
 
 (* [a] and [b] are at a Levenshtein distance of [d] at most *)
 let within d a b =
