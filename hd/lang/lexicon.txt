@@ -6305,6 +6305,16 @@ no: til konfirmasjonen (LDS)
 pl: konfirmacji (LDS)
 ru: конфирмации (СПД)
 
+    connect as a wizard
+de: als Magier anmelden
+en: connect as a wizard
+es: conectarse como mago
+fr: se connecter comme magicien
+it: connettersi come mago
+nl: aanmelden als tovenaar
+pt: ligar-se como mago
+sv: logga in som trollkarl
+
     connect with %s
 bg: вход чрез %s
 co: cunnettesi cù %s
@@ -18365,6 +18375,16 @@ it: pagina %d/%d
 nl: pagina %d/%d
 pt: página %d/%d
 sv: sida %d/%d
+
+    page reserved to the wizards
+de: Seite den Magiern vorbehalten
+en: page reserved to the wizards
+es: página reservada a los magos
+fr: page réservée aux magiciens
+it: pagina riservata ai maghi
+nl: pagina voorbehouden aan de tovenaars
+pt: página reservada aos magos
+sv: sida reserverad för trollkarlarna
 
     parents
 af: ouers
