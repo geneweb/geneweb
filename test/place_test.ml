@@ -779,6 +779,22 @@ let fix_filters () =
   b "em dash" true (PlaceFix.has_word "pair" "Saint\xE2\x80\x94Pair");
   b "en dash" true (PlaceFix.has_word "saint-pair" "Saint\xE2\x80\x93Pair");
   b "same town" true (PlaceFix.same_name "Saint\xE2\x80\x93Pair" "saint pair");
+  (* Levenshtein distance *)
+  b "within 0" true (PlaceFix.within 0 "abc" "abc");
+  b "within 1" true (PlaceFix.within 1 "granvile" "granville");
+  b "within 1 no" false (PlaceFix.within 1 "granvil" "granville");
+  b "within 2" true (PlaceFix.within 2 "granvil" "granville");
+  b "dist 0" false (PlaceFix.has_word "granvile" "Granville, Manche");
+  b "dist 1" true (PlaceFix.has_word ~dist:1 "granvile" "Granville, Manche");
+  b "dist 1 accents" true
+    (PlaceFix.has_word ~dist:1 "Coutance" "Coutances (Manche)");
+  b "dist 2" true
+    (PlaceFix.has_word ~dist:2 "cote d armour" "Plouha, C\xC3\xB4tes-d'Armor");
+  b "space lost" true (PlaceFix.has_word ~dist:1 "saintpair" "Saint-Pair");
+  b "short word exact" false (PlaceFix.has_word ~dist:2 "Lot" "Lit, Manche");
+  b "below 8: 1 only" false
+    (PlaceFix.has_word ~dist:2 "granvi" "Granville, Manche");
+  b "town dist" true (PlaceFix.same_name ~dist:1 "Granville" "granvile");
   ()
 
 let fix_term () =
@@ -837,6 +853,18 @@ let fix_term () =
   okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord"
     "Plouha, C\xC3\xB4tes-d'Armor, France"
     "Plouha, C\xC3\xB4tes-du-Nord, France";
+  (* with a distance *)
+  let okd d t by s expected =
+    (check (option string))
+      s (Some expected)
+      (Option.bind (PlaceFix.term_edit ~dist:d t ~by) (fun e ->
+           PlaceFix.edit_term e s))
+  in
+  okd 1 "Granville" "Granville" "La Haye, Granvile (Manche)"
+    "La Haye, Granville (Manche)";
+  okd 2 "C\xC3\xB4tes-d'Armor" "C\xC3\xB4tes-d'Armor" "Plouha, Cote-d'Armour"
+    "Plouha, C\xC3\xB4tes-d'Armor";
+  okd 1 "Saint-Pair" "Saint-Pair" "Saint-Paire-sur-Mer" "Saint-Pair-sur-Mer";
   ()
 
 let v =

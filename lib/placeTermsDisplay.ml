@@ -837,7 +837,7 @@ let print_bulk_denied conf =
 (* the filters of the list: [fw] a word of the place, [fv] the town of
    m=PLACE_TERMS&fix=commune; [et] and [eb], the term to edit and its
    replacement of m=PLACE_TERMS&fix=term *)
-let filter_keys = [ "fw"; "fv"; "et"; "eb"; "ep" ]
+let filter_keys = [ "fw"; "fv"; "et"; "eb"; "ep"; "fd" ]
 
 let filter_value conf k =
   match p_getenv conf.env k with
@@ -846,11 +846,15 @@ let filter_value conf k =
 
 let fix_filters conf = (filter_value conf "fw", filter_value conf "fv")
 
+(* [fd]: the Levenshtein distance of the filters, 0 (exact), 1 or 2 *)
+let filter_dist conf =
+  match p_getint conf.env "fd" with Some d -> max 0 (min 2 d) | None -> 0
+
 let term_of_env conf =
   Option.bind (filter_value conf "et") (fun t ->
       PlaceFix.term_edit
         ~paren:(filter_value conf "ep" = Some "on")
-        t
+        ~dist:(filter_dist conf) t
         ~by:(Option.value ~default:"" (filter_value conf "eb")))
 
 let filters_query conf =
@@ -1008,6 +1012,23 @@ let print_fix_filter conf rule ~is_commune all =
   field
     ~cls:(if rule = PlaceFix.Term then "ms-3" else "")
     "containing the word" "fw";
+  let d = filter_dist conf in
+  Output.printf conf
+    "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
+     ms-2\"><label for=\"fd\">%s</label>\n\
+     <select class=\"form-select form-select-sm w-auto\" id=\"fd\" name=\"fd\">\n"
+    (esc (Utf8.capitalize_fst (transl conf "spelling tolerance")));
+  List.iter
+    (fun k ->
+      Output.printf conf "<option value=\"%d\"%s>%s</option>\n" k
+        (if k = d then " selected" else "")
+        (esc
+           (if k = 0 then transl conf "exact"
+            else
+              Printf.sprintf "%d %s" k
+                (transl_nth conf "letter/letters" (k - 1)))))
+    [ 0; 1; 2 ];
+  Output.print_sstring conf "</select></span>\n";
   if is_commune then (
     let h = Hashtbl.create 1024 in
     List.iter
@@ -1078,7 +1099,9 @@ and print_term_places conf base e =
     |> List.filter_map (fun (istr, uses) ->
         let raw = Driver.sou base istr in
         if
-          (match fw with Some w -> PlaceFix.has_word w raw | None -> true)
+          (match fw with
+            | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw
+            | None -> true)
           && PlaceFix.term_spans e raw <> []
         then Some (raw, uses)
         else None)
@@ -1107,11 +1130,15 @@ and print_fix_plan ?communes ?term conf base rule =
   let all =
     List.filter
       (fun (it : PlaceRename.item) ->
-        (match fw with Some w -> PlaceFix.has_word w it.old_s | None -> true)
+        (match fw with
+          | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w it.old_s
+          | None -> true)
         &&
         match fv with
         | Some v when is_commune ->
-            PlaceFix.same_name (PlaceFix.town_of it.new_s) v
+            PlaceFix.same_name ~dist:(filter_dist conf)
+              (PlaceFix.town_of it.new_s)
+              v
         | Some _ | None -> true)
       all
   in
@@ -1595,7 +1622,7 @@ let continue_form ~m conf =
        (fun (k, _) ->
          k = "nt" || k = "t" || k = "g" || k = "gt" || k = "gn" || k = "part"
          || k = "fix" || k = "pg" || k = "fw" || k = "fv" || k = "et"
-         || k = "eb" || k = "ep" || k = "dn"
+         || k = "eb" || k = "ep" || k = "fd" || k = "dn"
          || PlaceRename.occurrence_of_key k <> None
          || String.starts_with ~prefix:"np" k
          || String.length k > 1

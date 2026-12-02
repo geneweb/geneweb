@@ -1618,17 +1618,66 @@ let fold_punct s =
    apostrophes and dashes of all kinds being separators *)
 let filter_key s = Name.lower (fold_punct s)
 
-let same_name a b =
-  PlaceTerms.cluster_key (fold_punct a) = PlaceTerms.cluster_key (fold_punct b)
+(* [a] and [b] are at a Levenshtein distance of [d] at most *)
+let within d a b =
+  if d <= 0 then a = b
+  else
+    let la = String.length a and lb = String.length b in
+    if abs (la - lb) > d then false
+    else
+      let prev = Array.init (lb + 1) Fun.id and cur = Array.make (lb + 1) 0 in
+      let rec rows i =
+        if i > la then prev.(lb) <= d
+        else (
+          cur.(0) <- i;
+          let best = ref cur.(0) in
+          for j = 1 to lb do
+            let cost = if a.[i - 1] = b.[j - 1] then 0 else 1 in
+            cur.(j) <-
+              min (min (prev.(j) + 1) (cur.(j - 1) + 1)) (prev.(j - 1) + cost);
+            if cur.(j) < !best then best := cur.(j)
+          done;
+          Array.blit cur 0 prev 0 (lb + 1);
+          (* no cell of the row is within [d]: the distance is greater *)
+          !best <= d && rows (i + 1))
+      in
+      rows 1
 
-let has_word w s =
+(* the distance allowed for a key: none below 4 letters, at most 1 below 8 *)
+let allowed dist key =
+  let l = String.length key in
+  if l < 4 then 0 else if l < 8 then min dist 1 else min dist 2
+
+let has_word ?(dist = 0) w s =
   let w = filter_key w in
   w <> ""
   &&
-  let s = " " ^ filter_key s ^ " " and w = " " ^ w ^ " " in
-  let n = String.length s and l = String.length w in
-  let rec at i = i + l <= n && (String.sub s i l = w || at (i + 1)) in
-  at 0
+  let d = allowed dist w in
+  if d = 0 then
+    let s = " " ^ filter_key s ^ " " and w = " " ^ w ^ " " in
+    let n = String.length s and l = String.length w in
+    let rec at i = i + l <= n && (String.sub s i l = w || at (i + 1)) in
+    at 0
+  else
+    (* every run of words of [s], as many as in [w] give or take one (a
+       space added or lost is a difference too) *)
+    let words = Array.of_list (String.split_on_char ' ' (filter_key s)) in
+    let k = List.length (String.split_on_char ' ' w) in
+    let n = Array.length words in
+    let run i len = String.concat " " (Array.to_list (Array.sub words i len)) in
+    let rec at i =
+      i < n
+      && (List.exists
+            (fun len -> len >= 1 && i + len <= n && within d (run i len) w)
+            [ k; k - 1; k + 1 ]
+         || at (i + 1))
+    in
+    at 0
+
+let same_name ?(dist = 0) a b =
+  let a = PlaceTerms.cluster_key (fold_punct a)
+  and b = PlaceTerms.cluster_key (fold_punct b) in
+  within (allowed dist b) a b
 
 let town_of s =
   (* the new place "..., town (D)" or "[x] - town (D)": town *)
@@ -1651,9 +1700,10 @@ type term_edit = {
   by : string;
   paren : bool;
       (** the replacement of a last term after a comma put in parentheses *)
+  dist : int;  (** the Levenshtein distance allowed, see [allowed] *)
 }
 
-let term_edit ?(paren = false) term ~by =
+let term_edit ?(paren = false) ?(dist = 0) term ~by =
   let t = String.trim term in
   let n = String.length t in
   let t, in_parens =
@@ -1662,7 +1712,9 @@ let term_edit ?(paren = false) term ~by =
     else (t, false)
   in
   let key = filter_key t in
-  if key = "" then None else Some { key; in_parens; by = String.trim by; paren }
+  if key = "" then None
+  else
+    Some { key; in_parens; by = String.trim by; paren; dist = allowed dist key }
 
 (* a byte of a word: an ASCII letter or digit, or a byte of a non-ASCII
    character *)
@@ -1699,23 +1751,33 @@ let term_spans e s =
     if i >= n then List.rev acc
     else if not (starts_word i) then from (i + 1) acc
     else
-      let rec ends j =
-        if j > n || j - i > max_len then None
-        else if
-          ends_word j
-          && filter_key (String.sub s i (j - i)) = e.key
-          && ((not e.in_parens) || in_parens i j)
-        then Some j
-        else ends (j + 1)
+      (* the end giving the nearest text, the shortest one among equals *)
+      let rec ends j best =
+        if j > n || j - i > max_len then Option.map snd best
+        else if ends_word j && ((not e.in_parens) || in_parens i j) then
+          let t = filter_key (String.sub s i (j - i)) in
+          let d =
+            if t = e.key then Some 0
+            else
+              List.find_opt
+                (fun d -> within d t e.key)
+                (List.init e.dist (fun k -> k + 1))
+          in
+          match (d, best) with
+          | Some 0, _ -> Some j
+          | Some d, Some (bd, _) when d >= bd -> ends (j + 1) best
+          | Some d, (Some _ | None) -> ends (j + 1) (Some (d, j))
+          | None, _ -> ends (j + 1) best
+        else ends (j + 1) best
       in
-      match ends (i + 1) with
+      match ends (i + 1) None with
       | Some j -> from j ((i, j - i) :: acc)
       | None -> from (i + 1) acc
   in
   from 0 []
 
 let edit_term e s =
-  if e.by = "" || not (has_word e.key s) then None
+  if e.by = "" || not (has_word ~dist:e.dist e.key s) then None
   else
     match term_spans e s with
     | [] -> None
