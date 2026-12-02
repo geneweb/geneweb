@@ -2,20 +2,12 @@
     in the places: compared by {!PlaceTerms.cluster_key} unless said otherwise.
 *)
 
-val departements : string list
-(** The French departments, current (Paris excepted: it is mostly a town in the
-    places) and former, in their official spelling. *)
-
-val numbered : (int * string) list
-(** The departments by number, 1 to 95, the former ones with the number they
-    had; 2A and 2B are 201 and 202, 20 the former Corse and both. *)
-
 val aliases : (string * string) list
 (** Other spellings of departments: the spelling and the department. *)
 
-val higher_levels : string list
-(** Levels above a department: France, regions current and former, old
-    provinces, overseas terms. *)
+val other_levels : string list
+(** Levels above a department that are no region: France, overseas terms, old
+    provinces. *)
 
 val road_words : string list
 (** The first words of a street (rue, avenue, boulevard...). *)
@@ -35,3 +27,23 @@ val suburb_words : string list
 
 val foreign_countries : string list
 (** Foreign countries, current and former, in French and English. *)
+
+val departments : string list Lazy.t
+(** The names of the departments of {!Geneweb_geo.FrenchDivisions}, current and
+    former, metropolitan and overseas, all their names over time, those outside
+    today's borders left out; Paris left out too, mostly a town in the places.
+*)
+
+val not_departments : string list
+(** Department names that are mostly towns in the places: Paris. *)
+
+val regions : string list Lazy.t
+(** The names of the regions of {!Geneweb_geo.FrenchDivisions}, current and
+    former, all their names over time. *)
+
+val names_of_number : int -> string list
+(** The names of the department of number [n], 1 to 95 (201 and 202 for 2A and
+    2B): the names of the current department of that code still in force in 1940
+    or later, when the numbers came (Seine-Inférieure for 76, not
+    Mayenne-et-Loire for 49), and the former departments that had that number
+    (20 Corse, 75 Seine, 78 Seine-et-Oise). *)

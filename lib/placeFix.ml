@@ -52,11 +52,14 @@ let string_of_rule r =
 
 (* ---- departments ---- *)
 
-let higher_keys = lazy (List.map PlaceTerms.cluster_key D.higher_levels)
+let higher_keys =
+  lazy (List.map PlaceTerms.cluster_key (D.other_levels @ Lazy.force D.regions))
 
 let keys =
   lazy
-    (List.map (fun d -> (PlaceTerms.cluster_key d, d)) D.departements
+    (List.map
+       (fun d -> (PlaceTerms.cluster_key d, d))
+       (Lazy.force D.departments)
     @ List.map (fun (a, d) -> (PlaceTerms.cluster_key a, d)) D.aliases)
 
 let departement t =
@@ -150,8 +153,7 @@ let number_of t =
         if n >= 1 && n <= 95 then Some n else None
       else None
 
-let names_of_number n =
-  List.filter_map (fun (m, d) -> if m = n then Some d else None) D.numbered
+let names_of_number = D.names_of_number
 
 (* a term of a place: a department number, a department name, both
    ("Manche 50", "50-Manche", "Manche - 50") or something else *)
@@ -470,12 +472,15 @@ let load_communes () =
   | None -> None
   | Some f -> ( try Some (FrCommunes.load f) with Sys_error _ -> None)
 
-(* a term that already tells the department, or more *)
-let precise r t =
-  FrCommunes.department r t <> None
-  || FrCommunes.is_region r t || FrCommunes.is_france t
-  || departement t <> None
+(* a term that already tells the department, or more: a department by its
+   name or its number, a region, France... (see {!is_higher}); the communes of
+   [FrCommunes] are only used for the communes *)
+let precise t =
+  number_of t <> None
   || is_higher t
+  || List.exists
+       (fun d -> PlaceTerms.cluster_key d = PlaceTerms.cluster_key t)
+       D.not_departments
 
 (* the department of the commune [t] when there is only one *)
 let only_department r t =
@@ -510,12 +515,16 @@ let commune_dept r s =
     if
       town = "" || has_delims town || has_delims head
       || (in_parens && head = "")
-      || List.exists (fun t -> t = "" || precise r t) head_terms
-      || precise r town
+      || List.exists (fun t -> t = "" || precise t) head_terms
+      || precise town
     then None
     else
       match only_department r town with
       | None -> None
+      (* a town named as its department, Paris: "Paris (Paris)" says
+         nothing more *)
+      | Some d when PlaceTerms.cluster_key d = PlaceTerms.cluster_key town ->
+          None
       | Some d ->
           let r =
             if in_parens then Printf.sprintf "%s%s, %s (%s)" prefix head town d
