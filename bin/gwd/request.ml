@@ -743,8 +743,13 @@ let treat_request =
                  w_base @@ NotesDisplay.print_misc_notes_search
              | "MOD_DATA" when conf.wizard || conf.friend ->
                  w_base @@ w_index @@ UpdateDataDisplay.print_mod
+             | "PLACE_TERMS" when p_getenv conf.env "fix" <> None ->
+                 w_wizard @@ w_base @@ w_index @@ PlaceFixDisplay.print
              | "PLACE_TERMS" ->
                  w_wizard @@ w_base @@ w_index @@ PlaceTermsDisplay.print
+             | "PLACE_TERMS_OK" when p_getenv conf.env "fix" <> None ->
+                 w_wizard @@ w_lock @@ w_bulk @@ w_base @@ w_index
+                 @@ PlaceFixDisplay.print_ok
              | "PLACE_TERMS_OK" ->
                  w_wizard @@ w_lock @@ w_bulk @@ w_base @@ w_index
                  @@ PlaceTermsDisplay.print_ok
