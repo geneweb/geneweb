@@ -226,11 +226,14 @@ module Bench : sig
   (** Results of a benchmarks. *)
 
   val pp : t Fmt.t
-  (** [pp ppf t] pretty prints the results on the formatter [ppf]. *)
+  (** [pp ppf t] prints on one line the elapsed and CPU times, the memory
+      allocated and the number of major collections, e.g.
+      ["7.011711s (~7.011244s CPU), 3.1 GB allocated, 5 major GC"]. *)
 
   val bench : (unit -> 'a) -> t * 'a
-  (** [bench f] executes [f] and returns its result and the benchmark results.
-  *)
+  (** [bench f] executes [f] and returns its result and its benchmark. The GC
+      counters are read by [Gc.quick_stat]: [Gc.stat] would walk the whole heap,
+      a cost counted in the time of every request. *)
 end
 
 val encode : string -> Adef.encoded_string
