@@ -51,11 +51,6 @@
           title="[*sort by/branch/alphabetic order]0 [frequency] (%if;(e.f_sort="on" and e.up="on")1 → 9%else;9 → 1%end;)">
           <i class="fas fa-arrow-down-%if;(e.f_sort="on" and e.up="on")1-9%else;9-1%end;" aria-hidden="true"></i></a>
       </div>
-      %if;(evar.k="")
-        <a class="btn btn-sm btn-%if;(e.display!="long")outline-%end;secondary" data-ps-keep
-          href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%lv_tail;%k_tail;">
-          <i class="fa fa-list me-1" aria-hidden="true"></i>[*long display]</a>
-      %end;
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
       %( the matching options, as toggle buttons %)
@@ -66,12 +61,6 @@
         <input type="checkbox" class="btn-check" name="word" id="word" value="on"
           %if;(evar.word="on") checked%end;>
         <label class="btn btn-outline-secondary" title="[*word match title]" for="word">[*word match]</label>
-        <input type="checkbox" class="btn-check" name="case" id="case" value="on"
-          %if;(evar.case="on") checked%end;>
-        <label class="btn btn-outline-secondary" title="[*case sensitive title]" for="case">[*case]</label>
-        <input type="checkbox" class="btn-check" name="any" id="any" value="on"
-          %if;(evar.any="on") checked%end;>
-        <label class="btn btn-outline-secondary" title="[*any place title]" for="any">[*any place]</label>
       </div>
       <div class="input-group input-group-sm w-auto" title="[*max nbr title]">
         <label class="input-group-text" for="rlm">
@@ -80,6 +69,11 @@
           min="1" max="100" data-default="%rlm_default;"
           value="%if;(evar.rlm!="")%evar.rlm;%elseif;(evar.max_rlm_nbr!="")%evar.max_rlm_nbr;%else;%rlm_default;%end;">
       </div>
+      %if;(evar.k="")
+        <a class="btn btn-sm btn-%if;(e.display!="long")outline-%end;secondary" data-ps-keep
+          href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%lv_tail;%k_tail;">
+          <i class="fa fa-list me-1" aria-hidden="true"></i>[*long display]</a>
+      %end;
     </div>
   </div>
 </form>

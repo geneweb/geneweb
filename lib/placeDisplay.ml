@@ -37,7 +37,7 @@ let level_key lv = String.concat Dict.last_terms_sep lv
 let level conf =
   match p_getenv conf.env "lv" with Some s -> split_terms s | None -> []
 
-let opt_names = [ "f_sort"; "up"; "a_sort"; "word"; "start"; "case"; "any" ]
+let opt_names = [ "f_sort"; "up"; "a_sort"; "word"; "start" ]
 
 (* [rlm] in the links when it is not the default *)
 let rlm_param conf =
@@ -392,6 +392,15 @@ let print_surname conf base place (sn, ipl) =
   else Output.printf conf "%d)" n
 
 (* the detailed display: the places of the page, each with its surnames *)
+let sort_places conf l =
+  if p_getenv conf.env "f_sort" = Some "on" then
+    let up = p_getenv conf.env "up" = Some "on" in
+    List.stable_sort
+      (fun (_, n1) (_, n2) -> if up then compare n1 n2 else compare n2 n1)
+      l
+  else if p_getenv conf.env "a_sort" = Some "on" then List.rev l
+  else l
+
 let print_details conf base places =
   Output.print_sstring conf "<ul class=\"list-unstyled\">\n";
   List.iter
@@ -803,7 +812,7 @@ let print_all_places_surnames conf base =
            (* the places of the level in the order of the book *)
            print_breadcrumb conf base ~budget lv (sum all) (List.map fst all);
            bar (List.length all);
-           print_details conf base (page all)
+           print_details conf base (page (sort_places conf all))
        | None ->
            let rows = children conf base lv under in
            print_breadcrumb conf base ~budget lv (sum all) (List.map fst all);

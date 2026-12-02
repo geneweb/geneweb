@@ -212,13 +212,10 @@ let apostrophes = Str.regexp "\xE2\x80\x99\\|\xE2\x80\x98\\|\xCA\xBC"
 let search_key s = Name.lower (Str.global_replace apostrophes "'" s)
 
 (* The parts of a query [ini] (split on commas, or "aaaa (bbbb)") and the
-   test of a part against a term, honouring [word] and [case]. *)
+   test of a part against a term, honouring [word] and [start]. *)
 let query conf ini =
   let word = p_getenv conf.env "word" = Some "on" in
-  (* full words *)
-  let case = p_getenv conf.env "case" = Some "on" in
-  (* case sensitive *)
-  let low s = if not case then search_key s else s in
+  let start = p_getenv conf.env "start" = Some "on" in
   let inil = String.split_on_char ',' ini in
   let inil =
     if List.length inil = 1 then
@@ -232,33 +229,21 @@ let query conf ini =
       | None -> [ ini ]
     else inil
   in
-  (* [start]: the term starts with the part *)
-  let start = p_getenv conf.env "start" = Some "on" in
   let matches p ini =
-    let ini = low (String.trim ini) in
-    if word then low p = ini
-    else if start then String.starts_with ~prefix:ini (low p)
-    else Mutil.contains (low p) ini
+    let ini = search_key (String.trim ini) in
+    if word then search_key p = ini
+    else if start then String.starts_with ~prefix:ini (search_key p)
+    else Mutil.contains (search_key p) ini
   in
   (inil, matches)
 
 let find_in conf x ini =
-  let any = p_getenv conf.env "any" = Some "on" in
-  (* anywhere in place list *)
   let inil, matches = query conf ini in
-  List.for_all
-    (fun ini ->
-      if any || List.length inil > 1 then List.exists (fun p -> matches p ini) x
-      else match x with [] -> false | x :: _ -> matches x ini)
-    inil
+  List.for_all (fun ini -> List.exists (fun p -> matches p ini) x) inil
 
 let match_depth conf x ini =
-  let any = p_getenv conf.env "any" = Some "on" in
   let inil, matches = query conf ini in
-  if any || List.length inil > 1 then
-    List.fold_left
-      (fun (i, d) p ->
-        (i + 1, if List.exists (matches p) inil then i + 1 else d))
-      (0, 0) x
-    |> snd
-  else match x with x :: _ when List.exists (matches x) inil -> 1 | _ -> 0
+  List.fold_left
+    (fun (i, d) p -> (i + 1, if List.exists (matches p) inil then i + 1 else d))
+    (0, 0) x
+  |> snd

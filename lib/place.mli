@@ -96,17 +96,17 @@ val max_rlm_nbr_max : int
 (** 100: the links to m=L carry one parameter per person. *)
 
 val search_key : string -> string
-(** [search_key s] The form of [s] compared by the search of places when it is
-    not case sensitive: {!Name.lower}, the typographic apostrophes (’ ‘ ʼ) taken
-    as the straight one, so that "Val-d’Oise", "Val d’Oise" and "Val-d'Oise"
-    match each other. *)
+(** [search_key s] The form of [s] compared by the search of places:
+    {!Name.lower}, the typographic apostrophes (’ ‘ ʼ) taken as the straight
+    one, so that "Val-d’Oise", "Val d’Oise" and "Val-d'Oise" match each other.
+*)
 
 val find_in : config -> string list -> string -> bool
 (** [find_in conf components ini] tests whether the query [ini] matches the
-    place [components]. Honours the ["word"] (whole word), ["start"] (a term
-    starting with the query), ["case"] (case sensitive) and ["any"] (match any
-    component) request parameters, and splits [ini] on commas or a parenthesised
-    tail so a multi-part query can match across components. *)
+    place [components], each part of [ini] matching any component. Honours the
+    ["word"] (whole word) and ["start"] (a term starting with the query) request
+    parameters, and splits [ini] on commas or a parenthesised tail so a
+    multi-part query can match across components. *)
 
 val match_depth : config -> string list -> string -> int
 (** [match_depth conf components ini] The number of leading [components] down to
