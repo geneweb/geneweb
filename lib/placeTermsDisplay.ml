@@ -816,6 +816,55 @@ let fix_href conf rule =
 let fix_rule conf =
   Option.bind (p_getenv conf.env "fix") PlaceFix.rule_of_string
 
+(* [bulk_corrections] in the .gwf: the wizards allowed to use the bulk
+   corrections ([%user.ident;], comma-separated); all the wizards when it is
+   not set *)
+let bulk_allowed conf =
+  match List.assoc_opt "bulk_corrections" conf.base_env with
+  | None -> true
+  | Some l when String.trim l = "" -> true
+  | Some l ->
+      List.exists
+        (fun u -> String.trim u = conf.user)
+        (String.split_on_char ',' l)
+
+let print_bulk_denied conf =
+  Output.printf conf "<div class=\"alert alert-warning\">%s</div>\n"
+    (esc
+       (Utf8.capitalize_fst
+          (transl conf "bulk corrections are reserved to some wizards")))
+
+(* the filters of the list: [fw] a word of the place, [fv] the town of
+   m=PLACE_TERMS&fix=commune; [et] and [eb], the term to edit and its
+   replacement of m=PLACE_TERMS&fix=term *)
+let filter_keys = [ "fw"; "fv"; "et"; "eb" ]
+
+let filter_value conf k =
+  match p_getenv conf.env k with
+  | Some v when String.trim v <> "" -> Some (String.trim v)
+  | Some _ | None -> None
+
+let fix_filters conf = (filter_value conf "fw", filter_value conf "fv")
+
+let term_of_env conf =
+  Option.bind (filter_value conf "et") (fun t ->
+      PlaceFix.term_edit t
+        ~by:(Option.value ~default:"" (filter_value conf "eb")))
+
+let filters_query conf =
+  String.concat ""
+    (List.filter_map
+       (fun k ->
+         Option.map
+           (fun v -> Printf.sprintf "&%s=%s" k (enc v))
+           (filter_value conf k))
+       filter_keys)
+
+let hidden_filters conf =
+  List.iter
+    (fun k -> Option.iter (Util.hidden_input_s conf k) (filter_value conf k))
+    filter_keys
+
 let fix_description conf rule =
   match rule with
   | PlaceFix.Dept_suffix ->
@@ -830,6 +879,7 @@ let fix_description conf rule =
   | PlaceFix.Saint -> transl conf "St, Ste → Saint, Sainte"
   | PlaceFix.Words -> transl conf "[église, moulin, rue…]: spelling and case"
   | PlaceFix.Commune -> transl conf "xxx, town → xxx, town (department)"
+  | PlaceFix.Term -> transl conf "edit a term"
 
 (* one tab per rule, each a separate pass *)
 let print_fix_tabs conf rule =
@@ -857,7 +907,8 @@ let fix_page conf total =
   (size, pg, pages)
 
 let fix_page_href conf rule ~pg ~size =
-  Printf.sprintf "%s&pg=%d&n=%d" (fix_href conf rule) pg size
+  Printf.sprintf "%s&pg=%d&n=%d%s" (fix_href conf rule) pg size
+    (filters_query conf)
 
 (* previous and next pages, a field to go to a page, the rows per page *)
 let print_fix_bar conf rule ~size ~pg ~pages =
@@ -874,6 +925,7 @@ let print_fix_bar conf rule ~size ~pg ~pages =
   Util.hidden_env conf;
   Util.hidden_input conf "m" (Adef.encoded "PLACE_TERMS");
   Util.hidden_input_s conf "fix" (PlaceFix.string_of_rule rule);
+  hidden_filters conf;
   if pg > 1 then Output.print_sstring conf (button "previous" (pg - 1));
   Output.printf conf
     "<input type=\"number\" class=\"form-control form-control-sm w-auto\" \
@@ -896,9 +948,88 @@ let print_fix_bar conf rule ~size ~pg ~pages =
     (List.sort_uniq compare (size :: ListBar.page_sizes));
   Output.print_sstring conf "</select>\n</form>\n"
 
+(* [raw] with the occurrences of the term marked *)
+let mark_term_html conf e raw =
+  let n = String.length raw in
+  let b = Buffer.create (2 * n) in
+  let last =
+    List.fold_left
+      (fun k (pos, len) ->
+        Buffer.add_string b (vis conf (String.sub raw k (pos - k)));
+        Buffer.add_string b
+          ("<mark>" ^ vis conf (String.sub raw pos len) ^ "</mark>");
+        pos + len)
+      0
+      (PlaceFix.term_spans e raw)
+  in
+  Buffer.add_string b (vis conf (String.sub raw last (n - last)));
+  Buffer.contents b
+
+(* a word to look for in the places, and for m=PLACE_TERMS&fix=commune the
+   town, among those of the list (datalist, most used first) *)
+let print_fix_filter conf rule ~is_commune all =
+  let fv = filter_value conf "fv" in
+  let field ?(cls = "") ?(required = false) label k =
+    Output.printf conf
+      "<label for=\"%s\" class=\"%s\">%s</label>\n\
+       <input type=\"search\" class=\"form-control form-control-sm w-auto\" \
+       id=\"%s\" name=\"%s\" value=\"%s\"%s>\n"
+      k cls
+      (esc (Utf8.capitalize_fst (transl conf label)))
+      k k
+      (esc (Option.value ~default:"" (filter_value conf k)))
+      (if required then " required" else "")
+  in
+  Output.printf conf
+    "<form method=\"get\" action=\"%s\" class=\"d-flex flex-wrap \
+     align-items-center gap-2 my-2\">\n"
+    conf.command;
+  Util.hidden_env conf;
+  Util.hidden_input conf "m" (Adef.encoded "PLACE_TERMS");
+  Util.hidden_input_s conf "fix" (PlaceFix.string_of_rule rule);
+  Util.hidden_input_s conf "n" (string_of_int (ListBar.page_size ~gwf_key conf));
+  if rule = PlaceFix.Term then (
+    field ~required:true "term to correct (\"(term)\": in parentheses only)"
+      "et";
+    field ~cls:"ms-2" "replace by" "eb");
+  field
+    ~cls:(if rule = PlaceFix.Term then "ms-3" else "")
+    "containing the word" "fw";
+  if is_commune then (
+    let h = Hashtbl.create 1024 in
+    List.iter
+      (fun (it : PlaceRename.item) ->
+        let t = PlaceFix.town_of it.new_s in
+        Hashtbl.replace h t (1 + Option.value ~default:0 (Hashtbl.find_opt h t)))
+      all;
+    let towns =
+      Hashtbl.fold (fun t n acc -> (t, n) :: acc) h []
+      |> List.sort (fun (t1, n1) (t2, n2) ->
+          match compare n2 n1 with 0 -> compare t1 t2 | c -> c)
+      |> List.filteri (fun i _ -> i < 1000)
+    in
+    Output.printf conf
+      "<label for=\"fv\" class=\"ms-3\">%s</label>\n\
+       <input type=\"search\" class=\"form-control form-control-sm w-auto\" \
+       id=\"fv\" name=\"fv\" value=\"%s\" list=\"fv-dl\">\n\
+       <datalist id=\"fv-dl\">\n"
+      (esc (Utf8.capitalize_fst (transl conf "town")))
+      (esc (Option.value ~default:"" fv));
+    List.iter
+      (fun (t, n) ->
+        Output.printf conf "<option value=\"%s\">%s (%d)</option>\n" (esc t)
+          (esc t) n)
+      towns;
+    Output.print_sstring conf "</datalist>\n");
+  Output.printf conf
+    "<button type=\"submit\" class=\"btn btn-sm \
+     btn-outline-primary\">%s</button>\n\
+     </form>\n"
+    (esc (Utf8.capitalize_fst (transl conf "filter")))
+
 (* a page of the places rewritten by [rule]; the new places can be edited,
    the lines come unchecked *)
-let print_fix conf base rule =
+let rec print_fix conf base rule =
   print_fix_tabs conf rule;
   let communes, missing =
     match rule with
@@ -907,7 +1038,7 @@ let print_fix conf base rule =
         | Some r -> (Some r, false)
         | None -> (None, true))
     | PlaceFix.Dept_suffix | PlaceFix.Dept_info_last | PlaceFix.Dept_number
-    | PlaceFix.Address | PlaceFix.Saint | PlaceFix.Words ->
+    | PlaceFix.Address | PlaceFix.Saint | PlaceFix.Words | PlaceFix.Term ->
         (None, false)
   in
   if missing then
@@ -915,7 +1046,61 @@ let print_fix conf base rule =
       (esc
          (Utf8.capitalize_fst
             (transl conf "the list of the communes of France is missing")));
-  let all = PlaceFix.plan ?communes base rule in
+  let term = term_of_env conf in
+  let is_term = rule = PlaceFix.Term in
+  match term with
+  | None when is_term -> print_fix_filter conf rule ~is_commune:false []
+  | Some e when is_term && filter_value conf "eb" = None ->
+      print_fix_filter conf rule ~is_commune:false [];
+      print_term_places conf base e
+  | Some _ | None -> print_fix_plan ?communes ?term conf base rule
+
+(* the places containing the term of m=PLACE_TERMS&fix=term, its occurrences
+   marked, before a replacement is given *)
+and print_term_places conf base e =
+  let fw = filter_value conf "fw" in
+  let places =
+    PlaceTerms.place_uses base
+    |> List.filter_map (fun (istr, uses) ->
+        let raw = Driver.sou base istr in
+        if
+          (match fw with Some w -> PlaceFix.has_word w raw | None -> true)
+          && PlaceFix.term_spans e raw <> []
+        then Some (raw, uses)
+        else None)
+    |> List.sort (fun (a, _) (b, _) -> Place.compare_places a b)
+  in
+  let total = List.length places in
+  Output.printf conf "<p>%d %s</p>\n" total
+    (transl_nth conf "full place/full places" (if total > 1 then 1 else 0));
+  if places <> [] then (
+    Output.print_sstring conf "<ul class=\"list-unstyled ms-3\">\n";
+    List.iteri
+      (fun i (raw, uses) ->
+        if i < ListBar.page_size ~gwf_key conf then
+          Output.printf conf
+            "<li>%s <span class=\"text-muted\">(%d)</span>%s</li>\n"
+            (mark_term_html conf e raw)
+            uses (place_edit_link conf raw))
+      places;
+    Output.print_sstring conf "</ul>\n")
+
+and print_fix_plan ?communes ?term conf base rule =
+  let all = PlaceFix.plan ?communes ?term base rule in
+  let fw, fv = fix_filters conf in
+  let is_commune = rule = PlaceFix.Commune in
+  print_fix_filter conf rule ~is_commune all;
+  let all =
+    List.filter
+      (fun (it : PlaceRename.item) ->
+        (match fw with Some w -> PlaceFix.has_word w it.old_s | None -> true)
+        &&
+        match fv with
+        | Some v when is_commune ->
+            PlaceFix.same_name (PlaceFix.town_of it.new_s) v
+        | Some _ | None -> true)
+      all
+  in
   let total = List.length all in
   let size, pg, pages = fix_page conf total in
   if total = 0 then
@@ -928,10 +1113,14 @@ let print_fix conf base rule =
       (PlaceRename.usage base) items
       ~hidden:(fun () ->
         Util.hidden_input_s conf "fix" (PlaceFix.string_of_rule rule);
+        hidden_filters conf;
         Util.hidden_input_s conf "pg" (string_of_int pg);
         Util.hidden_input_s conf "n" (string_of_int size))
       ~back:(prefix conf ^ "m=PLACE_TERMS")
-      ~old_html:(fun (it : PlaceRename.item) -> vis conf it.old_s))
+      ~old_html:(fun (it : PlaceRename.item) ->
+        match term with
+        | Some e -> mark_term_html conf e it.old_s
+        | None -> vis conf it.old_s))
 
 (* ---- sources to group ---- *)
 
@@ -1317,17 +1506,24 @@ let header ?(section = Places) ~title conf =
                "object-group" "spelling clusters";
              link (groups_href conf) "up-right-and-down-left-from-center"
                "places to complete";
-             link
-               (fix_href conf PlaceFix.Dept_suffix)
-               "wand-magic-sparkles" "bulk corrections";
-           ]))
+           ]
+           @
+           if bulk_allowed conf then
+             [
+               link
+                 (fix_href conf PlaceFix.Dept_suffix)
+                 "wand-magic-sparkles" "bulk corrections";
+             ]
+           else []))
 
 let place_page conf base =
   let nonempty = nonempty conf in
   match (PlaceRename.terms_of_env conf, new_term_of_env conf) with
   | _ when fix_rule conf <> None ->
       page conf "bulk corrections" (fun () ->
-          print_fix conf base (Option.get (fix_rule conf)))
+          if bulk_allowed conf then
+            print_fix conf base (Option.get (fix_rule conf))
+          else print_bulk_denied conf)
   | (_ :: _ as terms), Some nt ->
       page conf "preview of the changes" (fun () ->
           print_preview conf base terms nt)
@@ -1384,7 +1580,8 @@ let continue_form ~m conf =
     (List.filter
        (fun (k, _) ->
          k = "nt" || k = "t" || k = "g" || k = "gt" || k = "gn" || k = "part"
-         || k = "fix" || k = "pg" || k = "dn"
+         || k = "fix" || k = "pg" || k = "fw" || k = "fv" || k = "et"
+         || k = "eb" || k = "dn"
          || PlaceRename.occurrence_of_key k <> None
          || String.starts_with ~prefix:"np" k
          || String.length k > 1
@@ -1446,12 +1643,16 @@ let print_ok conf base =
     ~title:(Utf8.capitalize_fst (transl conf "modification successful"))
     conf;
   (match (PlaceRename.terms_of_env conf, p_getenv_notrim conf.env "nt") with
+  | _ when fix_rule conf <> None && not (bulk_allowed conf) ->
+      print_bulk_denied conf
   | _ when fix_rule conf <> None ->
       let rule = Option.get (fix_rule conf) in
       (* recomputed: the base may have changed since the preview; only the
          lines shown and checked are changed *)
       let items =
-        PlaceFix.plan ~only:(PlaceRename.places_of_env conf) base rule
+        PlaceFix.plan
+          ~only:(PlaceRename.places_of_env conf)
+          ?term:(term_of_env conf) base rule
       in
       apply_confirmed ~valid:PlaceRename.valid_place ~shown_only:true conf base
         items;

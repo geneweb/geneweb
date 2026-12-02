@@ -749,6 +749,79 @@ let search_key () =
   (check string) "ʼ" (k "L'Isle") (k "Lʼisle");
   ()
 
+let fix_filters () =
+  let b = check bool in
+  b "Allemagne" true (PlaceFix.ends_abroad "Mainz, Allemagne");
+  b "Belgique" true (PlaceFix.ends_abroad "Gand (Belgique)");
+  b "USA" true (PlaceFix.ends_abroad "Boston, Massachusetts, USA");
+  b "Prusse" true (PlaceFix.ends_abroad "K\xC3\xB6nigsberg, Prusse");
+  b "suisse" true (PlaceFix.ends_abroad "(Le Bourg) Gen\xC3\xA8ve, suisse");
+  b "Manche" false (PlaceFix.ends_abroad "Granville, Manche");
+  b "France" false (PlaceFix.ends_abroad "Granville (Manche), France");
+  b "Martinique" false (PlaceFix.ends_abroad "Le Lamentin, Martinique");
+  b "word" true (PlaceFix.has_word "pair" "Saint-Pair (Manche)");
+  b "accents" true (PlaceFix.has_word "eglise" "[\xC3\x89glise] - Caen");
+  b "words" true (PlaceFix.has_word "rue x" "12, Rue X, Granville");
+  b "part" false (PlaceFix.has_word "pair" "Saint-Paire (Manche)");
+  b "empty" false (PlaceFix.has_word " " "Granville");
+  (check string) "town" "Granville"
+    (PlaceFix.town_of "La Haye, Granville (Manche)");
+  (check string) "town suburb" "Granville"
+    (PlaceFix.town_of "[Le Bourg] - Granville (Manche)");
+  (check string) "town alone" "Granville"
+    (PlaceFix.town_of "Granville (Manche)");
+  b "apostrophe" true
+    (PlaceFix.has_word "l'eglise" "[l\xE2\x80\x99\xC3\x89glise] - Caen");
+  b "apostrophe 2" true
+    (PlaceFix.has_word "l\xE2\x80\x99\xC3\xA9glise" "[L'Eglise] - Caen");
+  b "modifier letter" true
+    (PlaceFix.has_word "eglise" "[l\xCA\xBCEglise] - Caen");
+  b "em dash" true (PlaceFix.has_word "pair" "Saint\xE2\x80\x94Pair");
+  b "en dash" true (PlaceFix.has_word "saint-pair" "Saint\xE2\x80\x93Pair");
+  b "same town" true (PlaceFix.same_name "Saint\xE2\x80\x93Pair" "saint pair");
+  ()
+
+let fix_term () =
+  let edit t by s =
+    match PlaceFix.term_edit t ~by with
+    | Some e -> PlaceFix.edit_term e s
+    | None -> None
+  in
+  let ok t by s expected =
+    (check (option string)) s (Some expected) (edit t by s)
+  and no t by s = (check (option string)) s None (edit t by s) in
+  ok "Manche" "Manche" "Granville, manche" "Granville, Manche";
+  ok "St Pair" "Saint-Pair-sur-Mer" "[Le Bourg] - St-Pair (Manche)"
+    "[Le Bourg] - Saint-Pair-sur-Mer (Manche)";
+  ok "eglise" "\xC3\xA9glise" "[Eglise Notre-Dame] - Granville"
+    "[\xC3\xA9glise Notre-Dame] - Granville";
+  ok "50" "Manche" "Granville (50)" "Granville (Manche)";
+  (* every occurrence *)
+  ok "x" "y" "x, a x, x" "y, a y, y";
+  (* in parentheses only *)
+  ok "(Manche)" "Calvados" "Vire (Manche)" "Vire (Calvados)";
+  ok "(Manche)" "Calvados" "Vire ( Manche )" "Vire ( Calvados )";
+  no "(Manche)" "Calvados" "Vire, Manche";
+  no "(Bourg)" "Village" "(Le Bourg) Saint-Pair, Manche";
+  (* whole words only *)
+  no "Pair" "Paire" "Saint-Paire (Manche)";
+  no "Manche" "Manche" "Granville (Manche)";
+  no "Manche" "" "Granville (Manche)";
+  no "" "x" "Granville";
+  no "( )" "x" "Granville ( )";
+  (* apostrophes and dashes of all kinds *)
+  ok "l'eglise" "l\xE2\x80\x99\xC3\xA9glise" "[l\xE2\x80\x99Eglise] - Caen"
+    "[l\xE2\x80\x99\xC3\xA9glise] - Caen";
+  ok "eglise" "\xC3\xA9glise" "[chapelle de l\xE2\x80\x99Eglise] - Caen"
+    "[chapelle de l\xE2\x80\x99\xC3\xA9glise] - Caen";
+  ok "eglise" "\xC3\xA9glise" "[l\xCA\xBCEglise] - Caen"
+    "[l\xCA\xBC\xC3\xA9glise] - Caen";
+  ok "saint pair" "Saint-Pair" "Saint\xE2\x80\x94Pair (Manche)"
+    "Saint-Pair (Manche)";
+  ok "Pair" "Pair-sur-Mer" "Saint\xE2\x80\x93Pair (Manche)"
+    "Saint\xE2\x80\x93Pair-sur-Mer (Manche)";
+  ()
+
 let v =
   [
     ("place-normalize", [ test_case "Place normalize" `Quick normalize ]);
@@ -779,6 +852,8 @@ let v =
         test_case "PlaceFix saint" `Quick fix_saint;
         test_case "PlaceFix words" `Quick fix_words;
         test_case "PlaceFix commune" `Quick fix_commune;
+        test_case "PlaceFix filters" `Quick fix_filters;
+        test_case "PlaceFix term" `Quick fix_term;
       ] );
     ( "place-search-key",
       [ test_case "Place search key, apostrophes" `Quick search_key ] );
