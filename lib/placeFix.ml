@@ -1,3 +1,8 @@
+(* Bulk corrections of places: the rules. The text helpers are in
+   {!PlaceFixText}, the word lists in {!PlaceFixData}. *)
+
+open PlaceFixText
+module D = PlaceFixData
 module Driver = Geneweb_db.Driver
 
 type rule =
@@ -45,388 +50,19 @@ let string_of_rule r =
   | Commune -> "commune"
   | Term -> "term"
 
-let departements =
-  [
-    "Ain";
-    "Aisne";
-    "Allier";
-    "Alpes-de-Haute-Provence";
-    "Hautes-Alpes";
-    "Alpes-Maritimes";
-    "Ardèche";
-    "Ardennes";
-    "Ariège";
-    "Aube";
-    "Aude";
-    "Aveyron";
-    "Bouches-du-Rhône";
-    "Calvados";
-    "Cantal";
-    "Charente";
-    "Charente-Maritime";
-    "Cher";
-    "Corrèze";
-    "Corse-du-Sud";
-    "Haute-Corse";
-    "Côte-d'Or";
-    "Côtes-d'Armor";
-    "Creuse";
-    "Dordogne";
-    "Doubs";
-    "Drôme";
-    "Eure";
-    "Eure-et-Loir";
-    "Finistère";
-    "Gard";
-    "Haute-Garonne";
-    "Gers";
-    "Gironde";
-    "Hérault";
-    "Ille-et-Vilaine";
-    "Indre";
-    "Indre-et-Loire";
-    "Isère";
-    "Jura";
-    "Landes";
-    "Loir-et-Cher";
-    "Loire";
-    "Haute-Loire";
-    "Loire-Atlantique";
-    "Loiret";
-    "Lot";
-    "Lot-et-Garonne";
-    "Lozère";
-    "Maine-et-Loire";
-    "Manche";
-    "Marne";
-    "Haute-Marne";
-    "Mayenne";
-    "Meurthe-et-Moselle";
-    "Meuse";
-    "Morbihan";
-    "Moselle";
-    "Nièvre";
-    "Nord";
-    "Oise";
-    "Orne";
-    "Pas-de-Calais";
-    "Puy-de-Dôme";
-    "Pyrénées-Atlantiques";
-    "Hautes-Pyrénées";
-    "Pyrénées-Orientales";
-    "Bas-Rhin";
-    "Haut-Rhin";
-    "Rhône";
-    "Haute-Saône";
-    "Saône-et-Loire";
-    "Sarthe";
-    "Savoie";
-    "Haute-Savoie";
-    "Seine-Maritime";
-    "Seine-et-Marne";
-    "Yvelines";
-    "Deux-Sèvres";
-    "Somme";
-    "Tarn";
-    "Tarn-et-Garonne";
-    "Var";
-    "Vaucluse";
-    "Vendée";
-    "Vienne";
-    "Haute-Vienne";
-    "Vosges";
-    "Yonne";
-    "Territoire de Belfort";
-    "Essonne";
-    "Hauts-de-Seine";
-    "Seine-Saint-Denis";
-    "Val-de-Marne";
-    "Val-d'Oise";
-    "Guadeloupe";
-    "Martinique";
-    "Guyane";
-    "La Réunion";
-    "Mayotte";
-    (* former departments *)
-    "Basses-Alpes";
-    "Basses-Pyrénées";
-    "Charente-Inférieure";
-    "Corse";
-    "Côtes-du-Nord";
-    "Loire-Inférieure";
-    "Meurthe";
-    "Seine";
-    "Seine-et-Oise";
-    "Seine-Inférieure";
-  ]
+(* ---- departments ---- *)
 
-(* the departments by number, 1 to 95: today's, then the former ones that
-   had the same number; 2A and 2B are read as 201 and 202, 20 being the
-   former Corse and the code still used for both *)
-let numbered =
-  [
-    (1, "Ain");
-    (2, "Aisne");
-    (3, "Allier");
-    (4, "Alpes-de-Haute-Provence");
-    (4, "Basses-Alpes");
-    (5, "Hautes-Alpes");
-    (6, "Alpes-Maritimes");
-    (7, "Ardèche");
-    (8, "Ardennes");
-    (9, "Ariège");
-    (10, "Aube");
-    (11, "Aude");
-    (12, "Aveyron");
-    (13, "Bouches-du-Rhône");
-    (14, "Calvados");
-    (15, "Cantal");
-    (16, "Charente");
-    (17, "Charente-Maritime");
-    (17, "Charente-Inférieure");
-    (18, "Cher");
-    (19, "Corrèze");
-    (20, "Corse");
-    (20, "Corse-du-Sud");
-    (20, "Haute-Corse");
-    (201, "Corse-du-Sud");
-    (202, "Haute-Corse");
-    (21, "Côte-d'Or");
-    (22, "Côtes-d'Armor");
-    (22, "Côtes-du-Nord");
-    (23, "Creuse");
-    (24, "Dordogne");
-    (25, "Doubs");
-    (26, "Drôme");
-    (27, "Eure");
-    (28, "Eure-et-Loir");
-    (29, "Finistère");
-    (30, "Gard");
-    (31, "Haute-Garonne");
-    (32, "Gers");
-    (33, "Gironde");
-    (34, "Hérault");
-    (35, "Ille-et-Vilaine");
-    (36, "Indre");
-    (37, "Indre-et-Loire");
-    (38, "Isère");
-    (39, "Jura");
-    (40, "Landes");
-    (41, "Loir-et-Cher");
-    (42, "Loire");
-    (43, "Haute-Loire");
-    (44, "Loire-Atlantique");
-    (44, "Loire-Inférieure");
-    (45, "Loiret");
-    (46, "Lot");
-    (47, "Lot-et-Garonne");
-    (48, "Lozère");
-    (49, "Maine-et-Loire");
-    (50, "Manche");
-    (51, "Marne");
-    (52, "Haute-Marne");
-    (53, "Mayenne");
-    (54, "Meurthe-et-Moselle");
-    (55, "Meuse");
-    (56, "Morbihan");
-    (57, "Moselle");
-    (58, "Nièvre");
-    (59, "Nord");
-    (60, "Oise");
-    (61, "Orne");
-    (62, "Pas-de-Calais");
-    (63, "Puy-de-Dôme");
-    (64, "Pyrénées-Atlantiques");
-    (64, "Basses-Pyrénées");
-    (65, "Hautes-Pyrénées");
-    (66, "Pyrénées-Orientales");
-    (67, "Bas-Rhin");
-    (68, "Haut-Rhin");
-    (69, "Rhône");
-    (70, "Haute-Saône");
-    (71, "Saône-et-Loire");
-    (72, "Sarthe");
-    (73, "Savoie");
-    (74, "Haute-Savoie");
-    (75, "Seine");
-    (76, "Seine-Maritime");
-    (76, "Seine-Inférieure");
-    (77, "Seine-et-Marne");
-    (78, "Yvelines");
-    (78, "Seine-et-Oise");
-    (79, "Deux-Sèvres");
-    (80, "Somme");
-    (81, "Tarn");
-    (82, "Tarn-et-Garonne");
-    (83, "Var");
-    (84, "Vaucluse");
-    (85, "Vendée");
-    (86, "Vienne");
-    (87, "Haute-Vienne");
-    (88, "Vosges");
-    (89, "Yonne");
-    (90, "Territoire de Belfort");
-    (91, "Essonne");
-    (92, "Hauts-de-Seine");
-    (93, "Seine-Saint-Denis");
-    (94, "Val-de-Marne");
-    (95, "Val-d'Oise");
-  ]
-
-(* other spellings whose key differs from the official one *)
-let aliases = [ ("Réunion", "La Réunion") ]
-
-(* terms above a department: a last term after the department that is one
-   of them is no information on the place, as in "Saint-Pair, Manche,
-   France" *)
-let higher_levels =
-  [
-    "France";
-    "Europe";
-    "Royaume de France";
-    (* overseas: the overseas departments themselves are departments *)
-    "Départements d'outre-mer";
-    "Département d'outre-mer";
-    "Territoires d'outre-mer";
-    "Collectivités d'outre-mer";
-    "Outre-mer";
-    "France d'outre-mer";
-    "DOM";
-    "TOM";
-    "DOM-TOM";
-    "DROM";
-    "COM";
-    "Antilles";
-    "Antilles françaises";
-    "Petites Antilles";
-    "Caraïbes";
-    "Indes occidentales";
-    "Océan Indien";
-    "Mascareignes";
-    "Île Bourbon";
-    "Île de la Réunion";
-    "Réunion";
-    "Saint-Pierre-et-Miquelon";
-    "Saint-Barthélemy";
-    "Wallis-et-Futuna";
-    "Polynésie française";
-    "Nouvelle-Calédonie";
-    "Terres australes et antarctiques françaises";
-    (* regions *)
-    "Auvergne-Rhône-Alpes";
-    "Bourgogne-Franche-Comté";
-    "Bretagne";
-    "Centre-Val de Loire";
-    "Corse";
-    "Grand Est";
-    "Hauts-de-France";
-    "Île-de-France";
-    "Normandie";
-    "Nouvelle-Aquitaine";
-    "Occitanie";
-    "Pays de la Loire";
-    "Provence-Alpes-Côte d'Azur";
-    "Alsace";
-    "Aquitaine";
-    "Auvergne";
-    "Basse-Normandie";
-    "Bourgogne";
-    "Centre";
-    "Champagne-Ardenne";
-    "Franche-Comté";
-    "Haute-Normandie";
-    "Languedoc-Roussillon";
-    "Limousin";
-    "Lorraine";
-    "Midi-Pyrénées";
-    "Nord-Pas-de-Calais";
-    "Picardie";
-    "Poitou-Charentes";
-    "Rhône-Alpes";
-    "PACA";
-    (* provinces *)
-    "Angoumois";
-    "Anjou";
-    "Artois";
-    "Aunis";
-    "Béarn";
-    "Berry";
-    "Bourbonnais";
-    "Champagne";
-    "Dauphiné";
-    "Flandre";
-    "Foix";
-    "Gascogne";
-    "Guyenne";
-    "Languedoc";
-    "Lyonnais";
-    "Maine";
-    "Marche";
-    "Nivernais";
-    "Orléanais";
-    "Poitou";
-    "Provence";
-    "Roussillon";
-    "Saintonge";
-    "Touraine";
-  ]
-
-let higher_keys = lazy (List.map PlaceTerms.cluster_key higher_levels)
+let higher_keys = lazy (List.map PlaceTerms.cluster_key D.higher_levels)
 
 let keys =
   lazy
-    (List.map (fun d -> (PlaceTerms.cluster_key d, d)) departements
-    @ List.map (fun (a, d) -> (PlaceTerms.cluster_key a, d)) aliases)
+    (List.map (fun d -> (PlaceTerms.cluster_key d, d)) D.departements
+    @ List.map (fun (a, d) -> (PlaceTerms.cluster_key a, d)) D.aliases)
 
 let departement t =
   let t = PlaceTerms.clean_term t in
   if t = "" then None
   else List.assoc_opt (PlaceTerms.cluster_key t) (Lazy.force keys)
-
-let has_delims s =
-  String.exists (fun c -> c = '(' || c = ')' || c = '[' || c = ']') s
-
-(* a dash: "-", or the en dash or em dash (3 bytes in UTF-8) *)
-let dash_len s i =
-  let n = String.length s in
-  if i < n && s.[i] = '-' then 1
-  else if
-    i + 2 < n
-    && s.[i] = '\xE2'
-    && s.[i + 1] = '\x80'
-    && (s.[i + 2] = '\x93' || s.[i + 2] = '\x94')
-  then 3
-  else 0
-
-let rec skip_spaces s i =
-  if i < String.length s && s.[i] = ' ' then skip_spaces s (i + 1) else i
-
-(* the end of the separator starting at [i], [None] when there is none *)
-let separator s i =
-  let j = skip_spaces s i in
-  let k =
-    if j < String.length s && s.[j] = ',' then j + 1 else j + dash_len s j
-  in
-  let k = skip_spaces s k in
-  if k > i then Some k else None
-
-(* "t1, ..., tn, D" or "t1, ..., tn (D)" split in ([t1; ...; tn], D) *)
-let split_terms rest =
-  let n = String.length rest in
-  let body =
-    match String.rindex_opt rest '(' with
-    | Some i when n > 0 && rest.[n - 1] = ')' ->
-        String.sub rest 0 i ^ "," ^ String.sub rest (i + 1) (n - i - 2)
-    | Some _ | None -> rest
-  in
-  if has_delims body then None
-  else
-    let terms = List.map String.trim (String.split_on_char ',' body) in
-    if List.exists (fun t -> t = "") terms then None
-    else
-      match List.rev terms with
-      | d :: (_ :: _ as rev_terms) -> Some (List.rev rev_terms, d)
-      | [ _ ] | [] -> None
 
 (* [t] is the name of a commune of the department [d] in [communes] *)
 let commune_in communes t d =
@@ -476,23 +112,6 @@ let is_higher t =
   List.mem (PlaceTerms.cluster_key t) (Lazy.force higher_keys)
   || departement t <> None
 
-(* "rest, info" or "rest (info)": [Some (rest, info)] *)
-let split_info s =
-  let n = String.length s in
-  let last_paren =
-    if n > 0 && s.[n - 1] = ')' then
-      match String.rindex_opt s '(' with
-      | Some i -> Some (String.sub s 0 i, String.sub s (i + 1) (n - i - 2))
-      | None -> None
-    else None
-  in
-  match last_paren with
-  | Some _ -> last_paren
-  | None -> (
-      match String.rindex_opt s ',' with
-      | Some i -> Some (String.sub s 0 i, String.sub s (i + 1) (n - i - 1))
-      | None -> None)
-
 let dept_info_last s =
   let s' = String.trim s in
   if s' = "" || s'.[0] = '(' || s'.[0] = '[' then None
@@ -532,7 +151,7 @@ let number_of t =
       else None
 
 let names_of_number n =
-  List.filter_map (fun (m, d) -> if m = n then Some d else None) numbered
+  List.filter_map (fun (m, d) -> if m = n then Some d else None) D.numbered
 
 (* a term of a place: a department number, a department name, both
    ("Manche 50", "50-Manche", "Manche - 50") or something else *)
@@ -573,27 +192,6 @@ let term_of t =
 
 let consistent n d = List.mem d (names_of_number n)
 
-(* "a (b)" read as "a, b" *)
-let unparen seg =
-  let seg = String.trim seg in
-  let n = String.length seg in
-  match String.index_opt seg '(' with
-  | Some i when n > 0 && seg.[n - 1] = ')' ->
-      [ String.sub seg 0 i; String.sub seg (i + 1) (n - i - 2) ]
-  | Some _ | None -> [ seg ]
-
-(* the suburb part "[x] - " kept as is, and the terms of the rest, each
-   "a (b)" read as "a, b" *)
-let suburb_and_terms s =
-  let sub, rest = Place.split_suburb s in
-  let prefix = if sub = "" then "" else "[" ^ sub ^ "] - " in
-  let terms =
-    List.concat_map unparen (String.split_on_char ',' rest)
-    |> List.map String.trim
-  in
-  if List.exists (fun t -> t = "" || has_delims t) terms then None
-  else Some (prefix, terms)
-
 let dept_number ~exists s =
   match suburb_and_terms (String.trim s) with
   | None -> None
@@ -630,141 +228,13 @@ let dept_number ~exists s =
       | [ last; prev ] -> last_term [ prev ] last
       | [ _ ] | [] -> None)
 
-(* the first words of a street, after its number *)
-let road_words =
-  [
-    "rue";
-    "avenue";
-    "av.";
-    "boulevard";
-    "bd";
-    "place";
-    "impasse";
-    "allée";
-    "chemin";
-    "quai";
-    "route";
-    "cours";
-    "passage";
-    "square";
-    "ruelle";
-    "sentier";
-    "cité";
-    "villa";
-    "faubourg";
-    "rond-point";
-    "chaussée";
-    "promenade";
-    "esplanade";
-    "carrefour";
-  ]
+(* ---- addresses ---- *)
 
-(* the first words of a parish or a church *)
-let church_words = [ "paroisse"; "église"; "chapelle" ]
-let word_keys words = lazy (List.map PlaceTerms.cluster_key words)
-let road_keys = word_keys road_words
-let church_keys = word_keys church_words
+let road_keys = word_keys D.road_words
+let church_keys = word_keys D.church_words
 
-(* the first word of [s] is one of [keys] *)
-let starts_with_word keys s =
-  let w =
-    match String.index_opt s ' ' with Some i -> String.sub s 0 i | None -> s
-  in
-  w <> "" && List.mem (PlaceTerms.cluster_key w) (Lazy.force keys)
-
-let is_digit c = c >= '0' && c <= '9'
-
-(* the end of a street number starting at [i0] in [s]: "12", "12-14",
-   "12 bis", "12bis", "12b", after an optional "n°" *)
-let number_end s i0 =
-  let n = String.length s in
-  let i0 =
-    if i0 + 2 < n && s.[i0] = 'n' && String.sub s (i0 + 1) 2 = "\xC2\xB0" then
-      skip_spaces s (i0 + 3)
-    else i0
-  in
-  let rec digits i = if i < n && is_digit s.[i] then digits (i + 1) else i in
-  let i = digits i0 in
-  if i = i0 then None
-  else
-    let i =
-      if i + 1 < n && s.[i] = '-' && is_digit s.[i + 1] then digits (i + 1)
-      else i
-    in
-    let lower = String.lowercase_ascii s in
-    let at_end j = j = n || s.[j] = ' ' || s.[j] = ',' in
-    let suffix =
-      List.find_opt
-        (fun x ->
-          let l = String.length x in
-          i + l <= n && String.sub lower i l = x && at_end (i + l))
-        [ " quater"; " bis"; " ter"; "quater"; "bis"; "ter" ]
-    in
-    match suffix with
-    | Some x -> Some (i + String.length x)
-    | None ->
-        if i < n && lower.[i] >= 'a' && lower.[i] <= 'z' && at_end (i + 1) then
-          Some (i + 1)
-        else if at_end i then Some i
-        else None
-
-(* [t] is a street number and nothing else *)
-let number_only t =
-  let t = String.trim t in
-  number_end t 0 = Some (String.length t)
-
-(* [Some (number, rest)] when [s] starts with a number, then a space or a
-   comma *)
-let leading_number s =
-  let n = String.length s in
-  match number_end s 0 with
-  | None -> None
-  | Some j ->
-      let k = skip_spaces s j in
-      let k = if k < n && s.[k] = ',' then skip_spaces s (k + 1) else k in
-      if k = j || k >= n then None
-      else Some (String.trim (String.sub s 0 j), String.sub s k (n - k))
-
-(* [Some (street, number)] when [s] ends with a number after a space:
-   "rue X 12", "rue X n° 12 bis" *)
-let trailing_number s =
-  let s = String.trim s in
-  let n = String.length s in
-  let rec try_from i =
-    if i <= 0 then None
-    else
-      match String.rindex_from_opt s (i - 1) ' ' with
-      | None -> None
-      | Some k ->
-          let nb = String.trim (String.sub s (k + 1) (n - k - 1)) in
-          let street = String.trim (String.sub s 0 k) in
-          if number_only nb && street <> "" then
-            let street =
-              (* "rue X n° 12": "n°" alone before the number *)
-              let l = String.length street in
-              if l > 3 && String.sub street (l - 3) 3 = "n\xC2\xB0" then
-                String.trim (String.sub street 0 (l - 3))
-              else street
-            in
-            Some (street, nb)
-          else try_from k
-  in
-  try_from n
-
-(* "terms, D", "terms (D)" or "terms, (D)": [Some (terms, D)] *)
 let terms_and_dept tail =
-  let tail = String.trim tail in
-  let n = String.length tail in
-  let rec unstutter i acc =
-    (* ", (" read as " (" *)
-    if i >= n then String.concat "" (List.rev acc)
-    else if tail.[i] = ',' then
-      let j = skip_spaces tail (i + 1) in
-      if j < n && tail.[j] = '(' then unstutter j (" " :: acc)
-      else unstutter (i + 1) (String.make 1 ',' :: acc)
-    else unstutter (i + 1) (String.make 1 tail.[i] :: acc)
-  in
-  match split_terms (unstutter 0 []) with
+  match split_terms (unstutter (String.trim tail)) with
   | Some (terms, d) -> Option.map (fun d -> (terms, d)) (departement d)
   | None -> None
 
@@ -822,13 +292,6 @@ let with_suburb ?communes s info tail =
       if r = s then None else Some r
   | None -> None
 
-let take_drop k l =
-  let rec aux k acc l =
-    if k = 0 then Some (List.rev acc, l)
-    else match l with x :: l -> aux (k - 1) (x :: acc) l | [] -> None
-  in
-  aux k [] l
-
 (* the address as the first one or two terms, the place after it *)
 let address_first ?communes s segs =
   List.find_map
@@ -840,18 +303,14 @@ let address_first ?communes s segs =
       | Some (_, []) | None -> None)
     [ 2; 1 ]
 
-(* the address as the last one or two terms, or in the parentheses ending
-   the place *)
 let address_last ?communes s s' segs =
-  let n = String.length s' in
   let in_parens =
-    match String.rindex_opt s' '(' with
-    | Some i when n > 0 && s'.[n - 1] = ')' ->
-        let inside = String.sub s' (i + 1) (n - i - 2) in
+    match trailing_paren s' with
+    | Some (before, inside) ->
         Option.bind
           (street_of_terms (String.split_on_char ',' inside))
-          (fun info -> with_suburb ?communes s info (String.sub s' 0 i))
-    | Some _ | None -> None
+          (fun info -> with_suburb ?communes s info before)
+    | None -> None
   in
   match in_parens with
   | Some r -> Some r
@@ -878,117 +337,10 @@ let address ?communes s =
     | Some r -> Some r
     | None -> address_last ?communes s s' segs
 
-(* English-speaking countries and their parts: "St" followed by a space is
-   there "Street" (or an official "St Helier"), not to be expanded *)
-let english =
-  [
-    "England";
-    "Angleterre";
-    "Scotland";
-    "Écosse";
-    "Wales";
-    "Pays de Galles";
-    "Northern Ireland";
-    "Irlande du Nord";
-    "Ireland";
-    "Irlande";
-    "Eire";
-    "United Kingdom";
-    "Royaume-Uni";
-    "UK";
-    "Great Britain";
-    "Grande-Bretagne";
-    "Jersey";
-    "Guernsey";
-    "Guernesey";
-    "Isle of Man";
-    "Île de Man";
-    "United States";
-    "United States of America";
-    "États-Unis";
-    "États-Unis d'Amérique";
-    "USA";
-    "US";
-    "Canada";
-    "Australia";
-    "Australie";
-    "New Zealand";
-    "Nouvelle-Zélande";
-    "South Africa";
-    "Afrique du Sud";
-    "Ontario";
-    "British Columbia";
-    "Colombie-Britannique";
-    "Alberta";
-    "Manitoba";
-    "Saskatchewan";
-    "Nova Scotia";
-    "Nouvelle-Écosse";
-    "Newfoundland";
-    "Terre-Neuve";
-    (* United States *)
-    "Alabama";
-    "Alaska";
-    "Arizona";
-    "Arkansas";
-    "California";
-    "Californie";
-    "Colorado";
-    "Connecticut";
-    "Delaware";
-    "Florida";
-    "Floride";
-    "Georgia";
-    "Hawaii";
-    "Idaho";
-    "Illinois";
-    "Indiana";
-    "Iowa";
-    "Kansas";
-    "Kentucky";
-    "Louisiana";
-    "Maine";
-    "Maryland";
-    "Massachusetts";
-    "Michigan";
-    "Minnesota";
-    "Mississippi";
-    "Missouri";
-    "Montana";
-    "Nebraska";
-    "Nevada";
-    "New Hampshire";
-    "New Jersey";
-    "New Mexico";
-    "New York";
-    "North Carolina";
-    "Caroline du Nord";
-    "North Dakota";
-    "Ohio";
-    "Oklahoma";
-    "Oregon";
-    "Pennsylvania";
-    "Pennsylvanie";
-    "Rhode Island";
-    "South Carolina";
-    "Caroline du Sud";
-    "South Dakota";
-    "Tennessee";
-    "Texas";
-    "Utah";
-    "Vermont";
-    "Virginia";
-    "Virginie";
-    "Washington";
-    "West Virginia";
-    "Wisconsin";
-    "Wyoming";
-  ]
+(* ---- Saint ---- *)
 
-(* French-speaking parts of English-speaking countries *)
-let french_parts = [ "Québec"; "Nouveau-Brunswick"; "New Brunswick" ]
-let english_keys = word_keys english
-let french_part_keys = word_keys french_parts
+let english_keys = word_keys D.english
+let french_part_keys = word_keys D.french_parts
 
 (* the place is in an English-speaking country: one of its terms is one of
    them, and none is a French-speaking part *)
@@ -1053,89 +405,13 @@ let saint s =
   let r = expand_saint ~english:(is_english s) s in
   if r = s then None else Some r
 
-(* common words of a suburb, in their right spelling *)
-let suburb_words =
-  [
-    "allée";
-    "ambulance";
-    "abbaye";
-    "abbatiale";
-    "arrondissement";
-    "asile";
-    "avenue";
-    "basilique";
-    "boulevard";
-    "bourg";
-    "canton";
-    "caveau";
-    "cense";
-    "caserne";
-    "cathédrale";
-    "centre";
-    "chapelle";
-    "château";
-    "chœur";
-    "cimetière";
-    "clinique";
-    "collège";
-    "collégiale";
-    "couvent";
-    "crématorium";
-    "diocèse";
-    "domaine";
-    "école";
-    "église";
-    "évêché";
-    "ferme";
-    "fort";
-    "gare";
-    "hameau";
-    "habitation";
-    "hôpital";
-    "hospice";
-    "hôtel";
-    "logis";
-    "maison";
-    "manoir";
-    "manufacture";
-    "monastère";
-    "métairie";
-    "moulin";
-    "nécropole";
-    "oratoire";
-    "orphelinat";
-    "palais";
-    "paroisse";
-    "parc";
-    "pavillon";
-    "pensionnat";
-    "pont";
-    "port";
-    "place";
-    "presbytère";
-    "prieuré";
-    "quai";
-    "quartier";
-    "résidence";
-    "rue";
-    "sanatorium";
-    "section";
-    "séminaire";
-    "sépulture";
-    "synagogue";
-    "temple";
-    "tombe";
-    "université";
-    "usine";
-    "villa";
-    "village";
-  ]
+(* ---- words of a suburb ---- *)
 
 (* the key of a word: lower case, without accents, "œ" read "oe" *)
 let word_key w = Name.lower (Mutil.normalize_utf_8 w)
-let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) suburb_words)
+let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) D.suburb_words)
 
-(* the words of [s] in [suburb_words] written as there, case and accents.
+(* the words of [s] in [PlaceFixData.suburb_words] written as there, case and accents.
    A word joined to another by a dash is part of a name ("Pont-Hébert",
    "Château-Gontier") and is kept. *)
 let fix_words s =
@@ -1185,6 +461,8 @@ let words s =
         if fixed = sub then None
         else Some ("[" ^ fixed ^ String.sub s k (String.length s - k))
 
+(* ---- communes ---- *)
+
 let communes_file = Filename.concat "etc" "communes-fr.tsv"
 
 let load_communes () =
@@ -1215,20 +493,14 @@ let commune_dept r s =
     let sub, rest = Place.split_suburb s' in
     let prefix = if sub = "" then "" else "[" ^ sub ^ "] - " in
     let rest = String.trim rest in
-    let n = String.length rest in
     (* "head (town)" or "head, town" or "town" *)
     let head, town, in_parens =
-      match String.rindex_opt rest '(' with
-      | Some i when n > 0 && rest.[n - 1] = ')' ->
-          ( String.trim (String.sub rest 0 i),
-            String.trim (String.sub rest (i + 1) (n - i - 2)),
-            true )
-      | Some _ | None -> (
-          match String.rindex_opt rest ',' with
-          | Some i ->
-              ( String.trim (String.sub rest 0 i),
-                String.trim (String.sub rest (i + 1) (n - i - 1)),
-                false )
+      match trailing_paren rest with
+      | Some (before, inside) -> (String.trim before, String.trim inside, true)
+      | None -> (
+          match last_comma rest with
+          | Some (before, after) ->
+              (String.trim before, String.trim after, false)
           | None -> ("", rest, false))
     in
     let head_terms =
@@ -1251,446 +523,19 @@ let commune_dept r s =
           in
           if r = s then None else Some r
 
-(* foreign countries, current and former, in French and English: a place
-   ending with one of them is not corrected *)
-let foreign_countries =
-  [
-    "Afghanistan";
-    "Afrique du Sud";
-    "South Africa";
-    "Albanie";
-    "Albania";
-    "Algérie";
-    "Algeria";
-    "Allemagne";
-    "Germany";
-    "Andorre";
-    "Andorra";
-    "Angola";
-    "Arabie saoudite";
-    "Saudi Arabia";
-    "Argentine";
-    "Argentina";
-    "Arménie";
-    "Armenia";
-    "Australie";
-    "Australia";
-    "Autriche";
-    "Austria";
-    "Azerbaïdjan";
-    "Azerbaijan";
-    "Bahamas";
-    "Belgique";
-    "Belgium";
-    "Bénin";
-    "Benin";
-    "Biélorussie";
-    "Belarus";
-    "Bolivie";
-    "Bolivia";
-    "Bosnie-Herzégovine";
-    "Bosnia and Herzegovina";
-    "Brésil";
-    "Brazil";
-    "Bulgarie";
-    "Bulgaria";
-    "Burkina Faso";
-    "Cambodge";
-    "Cambodia";
-    "Cameroun";
-    "Cameroon";
-    "Canada";
-    "Chili";
-    "Chile";
-    "Chine";
-    "China";
-    "Chypre";
-    "Cyprus";
-    "Colombie";
-    "Colombia";
-    "Comores";
-    "Comoros";
-    "Congo";
-    "Corée";
-    "Korea";
-    "Côte d'Ivoire";
-    "Ivory Coast";
-    "Croatie";
-    "Croatia";
-    "Cuba";
-    "Danemark";
-    "Denmark";
-    "Djibouti";
-    "Égypte";
-    "Egypt";
-    "Équateur";
-    "Ecuador";
-    "Espagne";
-    "Spain";
-    "Estonie";
-    "Estonia";
-    "États-Unis";
-    "États-Unis d'Amérique";
-    "United States";
-    "United States of America";
-    "USA";
-    "Éthiopie";
-    "Ethiopia";
-    "Finlande";
-    "Finland";
-    "Gabon";
-    "Géorgie";
-    "Grèce";
-    "Greece";
-    "Guatemala";
-    "Guinée";
-    "Guinea";
-    "Haïti";
-    "Haiti";
-    "Honduras";
-    "Hongrie";
-    "Hungary";
-    "Inde";
-    "India";
-    "Indochine";
-    "Indonésie";
-    "Indonesia";
-    "Irak";
-    "Iraq";
-    "Iran";
-    "Irlande";
-    "Ireland";
-    "Islande";
-    "Iceland";
-    "Israël";
-    "Israel";
-    "Italie";
-    "Italy";
-    "Japon";
-    "Japan";
-    "Jordanie";
-    "Jordan";
-    "Kazakhstan";
-    "Kenya";
-    "Laos";
-    "Lettonie";
-    "Latvia";
-    "Liban";
-    "Lebanon";
-    "Liberia";
-    "Libye";
-    "Libya";
-    "Liechtenstein";
-    "Lituanie";
-    "Lithuania";
-    "Luxembourg";
-    "Madagascar";
-    "Malaisie";
-    "Malaysia";
-    "Mali";
-    "Malte";
-    "Malta";
-    "Maroc";
-    "Morocco";
-    "Maurice";
-    "Mauritius";
-    "Mauritanie";
-    "Mauritania";
-    "Mexique";
-    "Mexico";
-    "Moldavie";
-    "Moldova";
-    "Monaco";
-    "Mongolie";
-    "Mongolia";
-    "Monténégro";
-    "Montenegro";
-    "Mozambique";
-    "Népal";
-    "Nepal";
-    "Nicaragua";
-    "Niger";
-    "Nigeria";
-    "Norvège";
-    "Norway";
-    "Nouvelle-Zélande";
-    "New Zealand";
-    "Pakistan";
-    "Panama";
-    "Paraguay";
-    "Pays-Bas";
-    "Netherlands";
-    "Hollande";
-    "Holland";
-    "Pérou";
-    "Peru";
-    "Philippines";
-    "Pologne";
-    "Poland";
-    "Portugal";
-    "Québec";
-    "Quebec";
-    "République dominicaine";
-    "Dominican Republic";
-    "République tchèque";
-    "Czech Republic";
-    "Tchéquie";
-    "Czechia";
-    "Roumanie";
-    "Romania";
-    "Royaume-Uni";
-    "United Kingdom";
-    "UK";
-    "Grande-Bretagne";
-    "Great Britain";
-    "Angleterre";
-    "England";
-    "Écosse";
-    "Scotland";
-    "Pays de Galles";
-    "Wales";
-    "Irlande du Nord";
-    "Northern Ireland";
-    "Jersey";
-    "Guernesey";
-    "Guernsey";
-    "Russie";
-    "Russia";
-    "Rwanda";
-    "Saint-Marin";
-    "San Marino";
-    "Sénégal";
-    "Senegal";
-    "Serbie";
-    "Serbia";
-    "Singapour";
-    "Singapore";
-    "Slovaquie";
-    "Slovakia";
-    "Slovénie";
-    "Slovenia";
-    "Somalie";
-    "Somalia";
-    "Soudan";
-    "Sudan";
-    "Suède";
-    "Sweden";
-    "Suisse";
-    "Switzerland";
-    "Syrie";
-    "Syria";
-    "Tanzanie";
-    "Tanzania";
-    "Tchad";
-    "Chad";
-    "Thaïlande";
-    "Thailand";
-    "Togo";
-    "Tunisie";
-    "Tunisia";
-    "Turquie";
-    "Turkey";
-    "Ukraine";
-    "Uruguay";
-    "Vatican";
-    "Venezuela";
-    "Viêt Nam";
-    "Vietnam";
-    "Yémen";
-    "Yemen";
-    "Zambie";
-    "Zambia";
-    "Zimbabwe";
-    (* former *)
-    "Autriche-Hongrie";
-    "Austria-Hungary";
-    "Bohême";
-    "Bohemia";
-    "Prusse";
-    "Prussia";
-    "Bavière";
-    "Bavaria";
-    "Saxe";
-    "Saxony";
-    "Empire ottoman";
-    "Ottoman Empire";
-    "URSS";
-    "USSR";
-    "Union soviétique";
-    "Soviet Union";
-    "Yougoslavie";
-    "Yugoslavia";
-    "Tchécoslovaquie";
-    "Czechoslovakia";
-    "Royaume de Sardaigne";
-    "Piémont";
-    "Piedmont";
-    "Royaume de Naples";
-    "États pontificaux";
-    "Pays-Bas autrichiens";
-    "Saint-Empire";
-    "Saint-Domingue";
-    "Nouvelle-France";
-    "Louisiane";
-  ]
+(* ---- foreign countries ---- *)
 
-let foreign_keys = word_keys foreign_countries
-
-(* the last term of a place: after the last comma, or in the parentheses
-   ending it *)
-let last_term s =
-  let s = String.trim s in
-  let n = String.length s in
-  match String.rindex_opt s '(' with
-  | Some i when n > 0 && s.[n - 1] = ')' ->
-      String.trim (String.sub s (i + 1) (n - i - 2))
-  | Some _ | None -> (
-      match String.rindex_opt s ',' with
-      | Some i -> String.trim (String.sub s (i + 1) (n - i - 1))
-      | None -> s)
+let foreign_keys = word_keys D.foreign_countries
 
 let ends_abroad s =
   List.mem (PlaceTerms.cluster_key (last_term s)) (Lazy.force foreign_keys)
 
-(* the apostrophes, dashes and non-breaking spaces of the filters: UTF-8
-   encodings and their ASCII equivalent *)
-let punct =
-  [
-    ("\xE2\x80\x99", "'") (* ’ *);
-    ("\xE2\x80\x98", "'") (* ‘ *);
-    ("\xCA\xBC", "'") (* ʼ *);
-    ("\xCA\xBB", "'") (* ʻ *);
-    ("\xC2\xB4", "'") (* ´ *);
-    ("\xE2\x80\xB2", "'") (* ′ *);
-    ("\xE2\x80\x90", "-") (* ‐ *);
-    ("\xE2\x80\x91", "-") (* non-breaking hyphen *);
-    ("\xE2\x80\x92", "-") (* ‒ *);
-    ("\xE2\x80\x93", "-") (* – *);
-    ("\xE2\x80\x94", "-") (* — *);
-    ("\xE2\x88\x92", "-") (* − *);
-    ("\xC2\xA0", " ") (* no-break space *);
-    ("\xE2\x80\xAF", " ") (* narrow no-break space *);
-  ]
-
-(* the length of the punctuation of [punct] starting at [i] in [s], 0 if
-   none *)
-let punct_at s i =
-  let n = String.length s in
-  match
-    List.find_opt
-      (fun (e, _) ->
-        let l = String.length e in
-        i + l <= n && String.sub s i l = e)
-      punct
-  with
-  | Some (e, _) -> String.length e
-  | None -> 0
-
-(* the same for the punctuation ending at [j] *)
-let punct_before s j =
-  match
-    List.find_opt
-      (fun (e, _) ->
-        let l = String.length e in
-        j - l >= 0 && String.sub s (j - l) l = e)
-      punct
-  with
-  | Some (e, _) -> String.length e
-  | None -> 0
-
-let fold_punct s =
-  let n = String.length s in
-  let b = Buffer.create n in
-  let rec loop i =
-    if i < n then
-      match punct_at s i with
-      | 0 ->
-          Buffer.add_char b s.[i];
-          loop (i + 1)
-      | l ->
-          Buffer.add_string b (List.assoc (String.sub s i l) punct);
-          loop (i + l)
-  in
-  loop 0;
-  Buffer.contents b
-
-(* lowered for the filters: case, accents and punctuation ignored, the
-   apostrophes and dashes of all kinds being separators *)
-let filter_key s = Name.lower (fold_punct s)
-
-(* [a] and [b] are at a Levenshtein distance of [d] at most *)
-let within d a b =
-  if d <= 0 then a = b
-  else
-    let la = String.length a and lb = String.length b in
-    if abs (la - lb) > d then false
-    else
-      let prev = Array.init (lb + 1) Fun.id and cur = Array.make (lb + 1) 0 in
-      let rec rows i =
-        if i > la then prev.(lb) <= d
-        else (
-          cur.(0) <- i;
-          let best = ref cur.(0) in
-          for j = 1 to lb do
-            let cost = if a.[i - 1] = b.[j - 1] then 0 else 1 in
-            cur.(j) <-
-              min (min (prev.(j) + 1) (cur.(j - 1) + 1)) (prev.(j - 1) + cost);
-            if cur.(j) < !best then best := cur.(j)
-          done;
-          Array.blit cur 0 prev 0 (lb + 1);
-          (* no cell of the row is within [d]: the distance is greater *)
-          !best <= d && rows (i + 1))
-      in
-      rows 1
-
-(* the distance allowed for a key: none below 4 letters, at most 1 below 8 *)
-let allowed dist key =
-  let l = String.length key in
-  if l < 4 then 0 else if l < 8 then min dist 1 else min dist 2
-
-let has_word ?(dist = 0) w s =
-  let w = filter_key w in
-  w <> ""
-  &&
-  let d = allowed dist w in
-  if d = 0 then
-    let s = " " ^ filter_key s ^ " " and w = " " ^ w ^ " " in
-    let n = String.length s and l = String.length w in
-    let rec at i = i + l <= n && (String.sub s i l = w || at (i + 1)) in
-    at 0
-  else
-    (* every run of words of [s], as many as in [w] give or take one (a
-       space added or lost is a difference too) *)
-    let words = Array.of_list (String.split_on_char ' ' (filter_key s)) in
-    let k = List.length (String.split_on_char ' ' w) in
-    let n = Array.length words in
-    let run i len = String.concat " " (Array.to_list (Array.sub words i len)) in
-    let rec at i =
-      i < n
-      && (List.exists
-            (fun len -> len >= 1 && i + len <= n && within d (run i len) w)
-            [ k; k - 1; k + 1 ]
-         || at (i + 1))
-    in
-    at 0
-
-let same_name ?(dist = 0) a b =
-  let a = PlaceTerms.cluster_key (fold_punct a)
-  and b = PlaceTerms.cluster_key (fold_punct b) in
-  within (allowed dist b) a b
-
-let town_of s =
-  (* the new place "..., town (D)" or "[x] - town (D)": town *)
-  let s = Place.without_suburb (String.trim s) in
-  let n = String.length s in
-  let s =
-    match String.rindex_opt s '(' with
-    | Some i when n > 0 && s.[n - 1] = ')' -> String.trim (String.sub s 0 i)
-    | Some _ | None -> s
-  in
-  match String.rindex_opt s ',' with
-  | Some i -> String.trim (String.sub s (i + 1) (String.length s - i - 1))
-  | None -> s
+(* the helpers of the filters, used by the pages *)
+let filter_key = filter_key
+let same_name = same_name
+let within = within
+let has_word = has_word
+let town_of = town_of
 
 (* ---- one term edited ---- *)
 
@@ -1715,13 +560,6 @@ let term_edit ?(paren = false) ?(dist = 0) term ~by =
   if key = "" then None
   else
     Some { key; in_parens; by = String.trim by; paren; dist = allowed dist key }
-
-(* a byte of a word: an ASCII letter or digit, or a byte of a non-ASCII
-   character *)
-let word_byte c =
-  match c with
-  | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> true
-  | c -> Char.code c >= 0x80
 
 (* the spans [(pos, len)] of the occurrences of the term in [s]: from the
    start of a word to the end of a word, equal to the term once lowered (case,
