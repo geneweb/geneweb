@@ -3451,8 +3451,6 @@ ru: любой человек в генеалогическом дереве
 sv: en person i ditt träd
 tr: tabandaki herhangi bir kişi
 
-
-
     appears/time/times
 de: erscheint/Mal/Male
 en: appears/time/times
@@ -5254,8 +5252,6 @@ fr: carrousel d’une autre personne
 de: Karussell der besuchten Person
 en: carousel of the visited person
 fr: carrousel de la personne visitée
-
-
 
     caution: these persons are lost when exporting with gwu without the -isolated option
 de: Achtung: diese Personen gehen beim Export mit gwu ohne die Option -isolated verloren
@@ -18820,6 +18816,16 @@ de: zu vervollständigende Orte
 en: places to complete
 fr: lieux à compléter
 
+    places: explore
+de: Orte erkunden
+en: explore the places
+es: explorar los lugares
+fr: explorer les lieux
+it: esplorare i luoghi
+nl: de plaatsen verkennen
+pt: explorar os lugares
+sv: utforska orterna
+
     places: no index
 de: Diese Datenbank hat keinen Index ihrer Wörterbücher, den die Liste der Orte benötigt.
 en: This base has no index of its dictionaries, which the list of the places needs.
@@ -18840,26 +18846,6 @@ nl: Om hem toe te voegen: %s (een database in een oud formaat moet opnieuw worde
 pt: Para o adicionar: %s (uma base num formato antigo deve ser reconstruída: gwu e depois gwc).
 sv: För att lägga till det: %s (en databas i ett gammalt format måste byggas om: gwu och sedan gwc).
 
-    places: overseas
-de: Übersee
-en: overseas
-es: ultramar
-fr: outre-mer
-it: oltremare
-nl: overzee
-pt: ultramar
-sv: utomeuropeiska departement
-
-    places: explore
-de: Orte erkunden
-en: explore the places
-es: explorar los lugares
-fr: explorer les lieux
-it: esplorare i luoghi
-nl: de plaatsen verkennen
-pt: explorar os lugares
-sv: utforska orterna
-
     places: outside the borders
 de: außerhalb der heutigen Grenzen
 en: outside today’s borders
@@ -18869,6 +18855,16 @@ it: fuori dai confini attuali
 nl: buiten de huidige grenzen
 pt: fora das fronteiras atuais
 sv: utanför dagens gränser
+
+    places: overseas
+de: Übersee
+en: overseas
+es: ultramar
+fr: outre-mer
+it: oltremare
+nl: overzee
+pt: ultramar
+sv: utomeuropeiska departement
 
     places: persons and surnames
 de: Personen und Familiennamen nach Ort
@@ -22467,7 +22463,6 @@ pt: ramos patronímicos
 ru: ветвь фамилии
 sv: efternamnsgrenar
 tr: isme göre satırlar
-
 
     table
 co: tavula
