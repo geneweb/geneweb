@@ -79,7 +79,7 @@ a, .pre {
   white-space: unset;
 }
 
-a:has(i), .deslist a, .ind-notes a, .toast-body a, .list-columns a {
+a:has(i), .deslist a, .ind-notes a, .toast-body a, .list-columns a, .book-single a {
   white-space: normal;
 }
 
