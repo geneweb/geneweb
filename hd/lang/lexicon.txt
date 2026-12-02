@@ -13689,6 +13689,16 @@ sl: star manj kot en mesec/stara manj kot en mesec
 sv: mindre än en månad
 tr: bir aydan kısa bir süre eski
 
+    letter/letters
+de: Buchstabe/Buchstaben
+en: letter/letters
+es: letra/letras
+fr: lettre/lettres
+it: lettera/lettere
+nl: letter/letters
+pt: letra/letras
+sv: bokstav/bokstäver
+
     limit
 co: limita
 de: Limit
@@ -22112,6 +22122,16 @@ zh: 从下列选取
 de: zusammenzuführende Schreibweisen
 en: spellings to group
 fr: graphies à regrouper
+
+    spelling tolerance
+de: Schreibtoleranz
+en: spelling tolerance
+es: tolerancia ortográfica
+fr: tolérance d’orthographe
+it: tolleranza ortografica
+nl: spellingtolerantie
+pt: tolerância ortográfica
+sv: stavningstolerans
 
     spellings
 de: Schreibweisen

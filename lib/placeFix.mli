@@ -180,14 +180,21 @@ val filter_key : string -> string
     spaces read as separators: ["l’Église"] and ["L'eglise"] give ["l eglise"],
     ["Saint—Pair"] and ["Saint-Pair"] ["saint pair"]. *)
 
-val same_name : string -> string -> bool
+val same_name : ?dist:int -> string -> string -> bool
 (** The same name, compared by {!PlaceTerms.cluster_key} once the apostrophes,
-    dashes and no-break spaces of {!filter_key} are made ASCII. *)
+    dashes and no-break spaces of {!filter_key} are made ASCII. With [dist],
+    they may differ by that many letters, as in {!has_word}. *)
 
-val has_word : string -> string -> bool
+val within : int -> string -> string -> bool
+(** [within d a b]: [a] and [b] are at a Levenshtein distance of [d] at most
+    (letters inserted, removed or replaced). *)
+
+val has_word : ?dist:int -> string -> string -> bool
 (** [has_word w s]: [s] contains the word, or the words, [w] as whole words,
     compared by {!filter_key}: ["pair"] is in ["Saint-Pair (Manche)"], not in
-    ["Saint-Paire"]. *)
+    ["Saint-Paire"]. With [dist] (default 0), [w] may differ by that many
+    letters, after {!filter_key}: the distance allowed is 0 for a word of less
+    than 4 letters, 1 at most below 8 letters. *)
 
 val town_of : string -> string
 (** The town of a place written ["..., town (D)"] or ["[x] - town (D)"]: the
@@ -196,14 +203,17 @@ val town_of : string -> string
 type term_edit
 (** A term to replace, and its replacement. *)
 
-val term_edit : ?paren:bool -> string -> by:string -> term_edit option
+val term_edit :
+  ?paren:bool -> ?dist:int -> string -> by:string -> term_edit option
 (** [term_edit term ~by]: [term] is one or several words; written ["(term)"], it
     is only looked for as the whole content of parentheses (["(Manche)"] finds
     ["Granville (Manche)"], not ["Manche, France"]). With [paren] (default
     [false]), an occurrence ending the place after a comma is written in
     parentheses: ["Plouha, Côtes-d'Armor"] becomes ["Plouha (Côtes-du-Nord)"];
     an occurrence already in parentheses or followed by other terms is only
-    replaced. [None] when [term] has no word. *)
+    replaced. [None] when [term] has no word. With [dist] (default 0), an
+    occurrence may differ from the term by that many letters, as in {!has_word};
+    the nearest text is the occurrence. *)
 
 val term_spans : term_edit -> string -> (int * int) list
 (** The [(position, length)] in [s] of the occurrences of the term, in order. *)
