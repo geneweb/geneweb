@@ -639,6 +639,48 @@ let fix_address () =
   (* no commune of the department in the terms: as before *)
   okc "12 rue Lecampion, Quartier du Port, Manche"
     "[12, rue Lecampion] - Quartier du Port (Manche)";
+  (* whatever precedes the first commune of France *)
+  let r2 =
+    Geneweb.FrCommunes.of_lines
+      [
+        "D\t50\tManche";
+        "Granville";
+        "Saint-Pair-sur-Mer";
+        "D\t46\tLot";
+        "Le Bourg";
+        "D\t11\tAude";
+        "Montr\xC3\xA9al";
+        "D\t32\tGers";
+        "Montr\xC3\xA9al";
+      ]
+  in
+  let okb s expected =
+    (check (option string)) s (Some expected) (PlaceFix.address ~communes:r2 s)
+  and nob s =
+    (check (option string)) s None (PlaceFix.address ~communes:r2 s)
+  in
+  okb "Le Moulin, Hameau du Bois, Granville, Manche"
+    "[Le Moulin, Hameau du Bois] - Granville (Manche)";
+  okb "Le Moulin, Granville (Manche)" "[Le Moulin] - Granville (Manche)";
+  okb "Le Moulin, Granville, Saint-Pair-sur-Mer, Manche"
+    "[Le Moulin] - Granville, Saint-Pair-sur-Mer (Manche)";
+  okb "Le Bourg, Granville, Manche" "[Le Bourg] - Granville (Manche)";
+  okb "Le Moulin, Hameau, Granville" "[Le Moulin, Hameau] - Granville (Manche)";
+  okb "Le Moulin (Granville)" "[Le Moulin] - Granville (Manche)";
+  (* the first term is the commune: nothing to put in the suburb *)
+  nob "Granville, Manche";
+  nob "Saint-Pair-sur-Mer, Granville, Manche";
+  (* no commune of the department, an ambiguous commune, a commune before *)
+  nob "Le Moulin, Hameau, Manche";
+  nob "Le Moulin, Montr\xC3\xA9al";
+  okb "Le Bourg, Granville" "[Le Bourg] - Granville (Manche)";
+  nob "Saint-Pair-sur-Mer, Granville";
+  (* a department, a region or a country before the commune *)
+  nob "Le Moulin, Normandie, Granville, Manche";
+  nob "Le Moulin, 50, Granville";
+  nob "Le Moulin, France, Granville";
+  (* already a suburb *)
+  nob "[Le Moulin] - Granville (Manche)";
   ()
 
 let fix_saint () =

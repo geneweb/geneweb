@@ -330,7 +330,8 @@ let address_last ?communes s s' segs =
           | Some (_, []) | None -> None)
         [ 2; 1 ]
 
-let address ?communes s =
+(* a street or a church, first or last *)
+let street_address ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] = '[' || s'.[0] = '(' then None
   else
@@ -490,6 +491,63 @@ let only_department r t =
       if List.for_all (fun (c' : FrCommunes.commune) -> c'.dept = c.dept) l then
         Some c.dept
       else None
+
+(* Whatever precedes the first term that is a commune of France goes into the
+   suburb, when that commune is not ambiguous:
+   - with a department at the end, the first commune of that department:
+     "Le Moulin, Hameau, Granville, Manche" gives
+     "[Le Moulin, Hameau] - Granville (Manche)";
+   - without department, a last term that is the name of communes of a single
+     department, the terms before it being no commune of that department
+     ("Le Bourg", a commune of the Lot, is a hamlet of Granville):
+     "Le Moulin, Granville" gives "[Le Moulin] - Granville (Manche)".
+   The terms put into the suburb tell no department nor anything above. *)
+let before_commune r s =
+  let s' = String.trim s in
+  let suburb before =
+    List.for_all (fun t -> t <> "" && not (precise t)) before
+  in
+  let result before rest d =
+    let r =
+      Printf.sprintf "[%s] - %s (%s)"
+        (String.concat ", " before)
+        (String.concat ", " rest) d
+    in
+    if r = s then None else Some r
+  in
+  if s' = "" || s'.[0] = '[' || s'.[0] = '(' then None
+  else
+    match terms_and_dept s' with
+    | Some (terms, d) -> (
+        let rec split before terms =
+          match terms with
+          | t :: rest when not (commune_in (Some r) t d) ->
+              split (t :: before) rest
+          | _ :: _ -> Some (List.rev before, terms)
+          | [] -> None
+        in
+        match split [] terms with
+        | Some ((_ :: _ as before), rest) when suburb before ->
+            result before rest d
+        | Some _ | None -> None)
+    | None -> (
+        match split_terms s' with
+        | Some (before, town) when suburb before && not (precise town) -> (
+            match only_department r town with
+            | Some d
+              when PlaceTerms.cluster_key d <> PlaceTerms.cluster_key town
+                   && not
+                        (List.exists (fun t -> commune_in (Some r) t d) before)
+              ->
+                result before [ town ] d
+            | Some _ | None -> None)
+        | Some _ | None -> None)
+
+(* rule 4: a street, a church, or whatever precedes the first commune *)
+let address ?communes s =
+  match street_address ?communes s with
+  | Some r -> Some r
+  | None -> Option.bind communes (fun r -> before_commune r s)
 
 let commune_dept r s =
   let s' = String.trim s in

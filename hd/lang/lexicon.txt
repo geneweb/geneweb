@@ -25575,7 +25575,7 @@ fr: écritures dans la base
 de: xxx, Ort → xxx, Ort (Departement)
 en: xxx, town → xxx, town (department)
 es: xxx, ciudad → xxx, ciudad (departamento)
-fr: xxx, ville → xxx, ville (département)
+fr: xxx, commune → xxx, commune (département)
 it: xxx, città → xxx, città (dipartimento)
 nl: xxx, plaats → xxx, plaats (departement)
 pt: xxx, cidade → xxx, cidade (departamento)
