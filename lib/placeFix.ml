@@ -1645,9 +1645,15 @@ let town_of s =
 
 (* ---- one term edited ---- *)
 
-type term_edit = { key : string; in_parens : bool; by : string }
+type term_edit = {
+  key : string;
+  in_parens : bool;
+  by : string;
+  paren : bool;
+      (** the replacement of a last term after a comma put in parentheses *)
+}
 
-let term_edit term ~by =
+let term_edit ?(paren = false) term ~by =
   let t = String.trim term in
   let n = String.length t in
   let t, in_parens =
@@ -1656,7 +1662,7 @@ let term_edit term ~by =
     else (t, false)
   in
   let key = filter_key t in
-  if key = "" then None else Some { key; in_parens; by = String.trim by }
+  if key = "" then None else Some { key; in_parens; by = String.trim by; paren }
 
 (* a byte of a word: an ASCII letter or digit, or a byte of a non-ASCII
    character *)
@@ -1714,13 +1720,35 @@ let edit_term e s =
     match term_spans e s with
     | [] -> None
     | spans ->
-        let b = Buffer.create (String.length s + 16) in
+        let n = String.length s in
+        let b = Buffer.create (n + 16) in
+        (* with [paren], ", term" ending [s] becomes " (by)": the comma
+           before the occurrence, and only spaces after it *)
+        let comma_before pos =
+          let rec back i =
+            if i > 0 && s.[i - 1] = ' ' then back (i - 1) else i
+          in
+          let i = back pos in
+          if i > 0 && s.[i - 1] = ',' then Some (back (i - 1)) else None
+        in
+        let at_end j =
+          let rec fwd i = if i < n && s.[i] = ' ' then fwd (i + 1) else i in
+          fwd j = n
+        in
         let last =
           List.fold_left
             (fun k (pos, len) ->
-              Buffer.add_string b (String.sub s k (pos - k));
-              Buffer.add_string b e.by;
-              pos + len)
+              match
+                if e.paren && at_end (pos + len) then comma_before pos else None
+              with
+              | Some c when c >= k ->
+                  Buffer.add_string b (String.sub s k (c - k));
+                  Buffer.add_string b (" (" ^ e.by ^ ")");
+                  n
+              | Some _ | None ->
+                  Buffer.add_string b (String.sub s k (pos - k));
+                  Buffer.add_string b e.by;
+                  pos + len)
             0 spans
         in
         Buffer.add_string b (String.sub s last (String.length s - last));
