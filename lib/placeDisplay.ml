@@ -153,10 +153,10 @@ let sort_rows conf rows =
     rows
 
 let level_url conf lv =
-  Printf.sprintf "%sm=PLACES%s&%s"
+  Printf.sprintf "%sm=PLACES%s%s"
     (commd conf :> string)
     (get_opt conf)
-    (if lv = [] then "go=on" else "lv=" ^ enc (level_key lv))
+    ("&lv=" ^ enc (level_key lv))
 
 let link_icon href title icon =
   Printf.sprintf
@@ -337,31 +337,32 @@ let print_row conf base ~budget ?(text = label) (lv, n, istrs, sub) =
 
 (* the levels above [lv], each a link, and [lv] *)
 let print_breadcrumb conf base ~budget lv total istrs =
-  Output.print_sstring conf
-    "<nav aria-label=\"breadcrumb\"><ol class=\"breadcrumb mb-2\">";
-  let crumb href text =
-    Output.printf conf
-      "<li class=\"breadcrumb-item\"><a href=\"%s\">%s</a></li>" href text
-  in
-  crumb (level_url conf [])
-    (esc (Utf8.capitalize_fst (transl_nth conf "place/places" 1)));
-  let rec loop above = function
-    | [] -> ()
-    | [ t ] ->
-        Output.printf conf
-          "<li class=\"breadcrumb-item active\" aria-current=\"page\">%s"
-          (esc t);
-        let rlm = print_counts conf base ~budget lv total istrs in
-        Output.print_sstring conf (book_link conf lv);
-        Output.print_sstring conf rlm;
-        Output.print_sstring conf "</li>"
-    | t :: l ->
-        let above = t :: above in
-        crumb (level_url conf (List.rev above)) (esc t);
-        loop above l
-  in
-  loop [] lv;
-  Output.print_sstring conf "</ol></nav>\n"
+  if lv <> [] then (
+    Output.print_sstring conf
+      "<nav aria-label=\"breadcrumb\"><ol class=\"breadcrumb mb-2\">";
+    let crumb href text =
+      Output.printf conf
+        "<li class=\"breadcrumb-item\"><a href=\"%s\">%s</a></li>" href text
+    in
+    crumb (level_url conf [])
+      (esc (Utf8.capitalize_fst (transl_nth conf "place/places" 1)));
+    let rec loop above = function
+      | [] -> ()
+      | [ t ] ->
+          Output.printf conf
+            "<li class=\"breadcrumb-item active\" aria-current=\"page\">%s"
+            (esc t);
+          let rlm = print_counts conf base ~budget lv total istrs in
+          Output.print_sstring conf (book_link conf lv);
+          Output.print_sstring conf rlm;
+          Output.print_sstring conf "</li>"
+      | t :: l ->
+          let above = t :: above in
+          crumb (level_url conf (List.rev above)) (esc t);
+          loop above l
+    in
+    loop [] lv;
+    Output.print_sstring conf "</ol></nav>\n")
 
 (* a surname and the list of its persons at the place *)
 let print_surname conf base place (sn, ipl) =
@@ -695,6 +696,9 @@ let print_all_places_surnames conf base =
           eval_var =
             (fun _ _ _ -> function
               | [ "french_divisions" ] -> VVstring (french_divisions conf)
+              | [ "lv_tail" ] ->
+                  VVstring
+                    (if p_getenv conf.env "lv" = Some "" then "&lv=" else "")
               | _ -> raise Not_found);
           eval_transl = (fun _ -> Templ.eval_transl conf);
           eval_predefined_apply = (fun _ -> raise Not_found);
@@ -712,9 +716,9 @@ let print_all_places_surnames conf base =
       | Some _ | None -> None
     in
     let long = p_getenv conf.env "display" = Some "long" in
-    let chosen = k <> None || lv <> [] || p_getenv conf.env "go" = Some "on" in
+    let asked = k <> None || p_getenv conf.env "lv" <> None in
     let has_index = Driver.dict_has base (section conf) in
-    (if chosen && not has_index then (
+    (if asked && not has_index then (
        if conf.wizard then
          Output.printf conf
            "<div class=\"alert alert-warning py-2 mt-2\">%s %s</div>\n"
@@ -722,7 +726,7 @@ let print_all_places_surnames conf base =
            (Printf.sprintf
               (ftransl conf "places: no index, reindex %s")
               ("<kbd>gwc -reindex " ^ esc conf.bname ^ "</kbd>")))
-     else if chosen then
+     else if asked then
        (* the page without [n] and [from] *)
        (* [k] last in the links *)
        let href, tail =
@@ -739,10 +743,10 @@ let print_all_places_surnames conf base =
          h "m" "PLACES";
          List.iter
            (fun n -> if p_getenv conf.env n = Some "on" then h n "on")
-           ("go" :: opt_names);
+           opt_names;
          (let n = Place.max_rlm_nbr conf in
           if n <> Place.max_rlm_nbr_of_base conf then h "rlm" (string_of_int n));
-         if lv <> [] then h "lv" (level_key lv);
+         if p_getenv conf.env "lv" <> None then h "lv" (level_key lv);
          if long then h "display" "long";
          Option.iter (h "k") k
        in
