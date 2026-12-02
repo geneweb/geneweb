@@ -867,6 +867,34 @@ let fix_term () =
   okd 1 "Saint-Pair" "Saint-Pair" "Saint-Paire-sur-Mer" "Saint-Pair-sur-Mer";
   ()
 
+let fix_geo () =
+  let dep t = PlaceFix.departement t in
+  let names n = List.sort compare (PlaceFixData.names_of_number n) in
+  (check (option string)) "Manche" (Some "Manche") (dep "manche");
+  (* the former departments of Geneweb_geo.FrenchDivisions *)
+  (check (option string)) "Golo" (Some "Golo") (dep "Golo");
+  (check (option string))
+    "Basse-Alsace" (Some "Basse-Alsace") (dep "basse alsace");
+  (check (option string)) "Mont-Blanc" (Some "Mont-Blanc") (dep "Mont-Blanc");
+  (check (option string))
+    "Seine-Inferieure" (Some "Seine-Inf\xC3\xA9rieure") (dep "Seine-Inferieure");
+  (* Paris is mostly a town, the departments outside the borders are left out *)
+  (check (option string)) "Paris" None (dep "Paris");
+  (check (option string)) "Dyle" None (dep "Dyle");
+  (* the numbers: the names in force since 1940, the old numbers *)
+  (check (list string)) "49" [ "Maine-et-Loire" ] (names 49);
+  (check (list string))
+    "76"
+    [ "Seine-Inf\xC3\xA9rieure"; "Seine-Maritime" ]
+    (names 76);
+  (check (list string)) "78" [ "Seine-et-Oise"; "Yvelines" ] (names 78);
+  (check (list string)) "2A" [ "Corse-du-Sud" ] (names 201);
+  (check (list string))
+    "20"
+    [ "Corse"; "Corse-du-Sud"; "Haute-Corse" ]
+    (names 20);
+  ()
+
 let v =
   [
     ("place-normalize", [ test_case "Place normalize" `Quick normalize ]);
@@ -899,6 +927,7 @@ let v =
         test_case "PlaceFix commune" `Quick fix_commune;
         test_case "PlaceFix filters" `Quick fix_filters;
         test_case "PlaceFix term" `Quick fix_term;
+        test_case "PlaceFix departments" `Quick fix_geo;
       ] );
     ( "place-search-key",
       [ test_case "Place search key, apostrophes" `Quick search_key ] );
