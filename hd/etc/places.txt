@@ -7,8 +7,6 @@
 %end;
 <form class="mx-1" name="ps" method="get" action="%action;">
   <input type="hidden" name="m" value="PLACES">
-  %( the form lists the places even with an empty field %)
-  <input type="hidden" name="go" value="on">
   %if;(e.lang!="" and e.lang!=default_lang)
     <input type="hidden" name="lang" value="%e.lang;">
   %end;
@@ -37,22 +35,25 @@
         </button>
       </div>
       <a class="btn btn-sm btn-outline-secondary text-nowrap"
-        href="%apply;url_set%with;k/lv/from/go%and;///on%end;">
+        href="%apply;url_set%with;k/lv/from%and;//%end;&lv=">
         <i class="fa fa-earth-europe me-1" aria-hidden="true"></i>[*all the places]</a>
-      %( sort: frequency, alphabetic; the active one is filled %)
+      %( sort: alphabetic (by default) or by frequency; the active one is
+         filled and shows its order, clicked again it reverses it %)
       <div class="btn-group btn-group-sm" role="group">
+        <a class="btn btn-%if;(e.f_sort="on")outline-%end;secondary" data-ps-keep
+          aria-pressed="%if;(e.f_sort="on")false%else;true%end;"
+          href="%apply;url_set%with;a_sort/f_sort/up/from/k%and;%if;(e.f_sort!="on" and e.a_sort!="on")on%end;%end;%lv_tail;%k_tail;"
+          title="[*sort by/branch/alphabetic order]0 [sort by/branch/alphabetic order]2 (%if;(e.f_sort!="on" and e.a_sort="on")Z → A%else;A → Z%end;)">
+          <i class="fas fa-arrow-down-%if;(e.f_sort!="on" and e.a_sort="on")z-a%else;a-z%end;" aria-hidden="true"></i></a>
         <a class="btn btn-%if;(e.f_sort!="on")outline-%end;secondary" data-ps-keep
-          href="%apply;url_set%with;f_sort/up/a_sort/from/k%and;on/%if;(e.up!="on")on%end;%end;%k_tail;"
-          title="[*sort by/branch/alphabetic order]0 [frequency]">
-          <i class="fas fa-arrow-down-%if;(e.up!="on")9-1%else;1-9%end;" aria-hidden="true"></i></a>
-        <a class="btn btn-%if;(e.a_sort!="on")outline-%end;secondary" data-ps-keep
-          href="%apply;url_set%with;a_sort/f_sort/up/from/k%and;%if;(e.a_sort!="on")on%end;%end;%k_tail;"
-          title="[*sort by/branch/alphabetic order]0 [sort by/branch/alphabetic order]2">
-          <i class="fas fa-arrow-down-%if;(e.a_sort!="on")a-z%else;z-a%end;" aria-hidden="true"></i></a>
+          aria-pressed="%if;(e.f_sort="on")true%else;false%end;"
+          href="%apply;url_set%with;f_sort/up/a_sort/from/k%and;on/%if;(e.f_sort="on" and e.up!="on")on%end;%end;%lv_tail;%k_tail;"
+          title="[*sort by/branch/alphabetic order]0 [frequency] (%if;(e.f_sort="on" and e.up="on")1 → 9%else;9 → 1%end;)">
+          <i class="fas fa-arrow-down-%if;(e.f_sort="on" and e.up="on")1-9%else;9-1%end;" aria-hidden="true"></i></a>
       </div>
       %if;(evar.k="")
         <a class="btn btn-sm btn-%if;(e.display!="long")outline-%end;secondary" data-ps-keep
-          href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%k_tail;">
+          href="%apply;url_set%with;display/from/k%and;%if;(e.display!="long")long%end;%end;%lv_tail;%k_tail;">
           <i class="fa fa-list me-1" aria-hidden="true"></i>[*long display]</a>
       %end;
     </div>

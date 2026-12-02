@@ -175,8 +175,9 @@
   of Alsace and Moselle (1871-1918, 1940-1944), with their names over
   time, one under the other: each name searches its places (`k`), as the
   magnifying glass of an unfolded region.
-- `m=PLACES` opens empty, without reading the base: the places are listed
-  once a place (`k`), a level (`lv`) or all of them (`go=on`) is asked.
+- `m=PLACES` opens empty, without reading the index: the places are listed
+  once a place (`k`) or a level (`lv`, empty for the first one, the
+  countries: "all the places") is asked.
 - The events (birth, baptism, marriage, death, burial) are no longer
   chosen in `m=PLACES` but in the list of the persons of a level
   (`m=L&data=place&lv=...`), where each one toggles its filter.
