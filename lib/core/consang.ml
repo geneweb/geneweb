@@ -74,6 +74,46 @@ let check_noloop_for_person_list base error list =
   let tab = Driver.iper_marker (Driver.ipers base) NotVisited in
   List.iter (noloop_aux base error tab) list
 
+let check_noloop_family base error ~parents ~children =
+  let up = Hashtbl.create 1024 in
+  let down = Hashtbl.create 1024 in
+  let qu = Queue.create () in
+  let qd = Queue.create () in
+  let exception Loop of Driver.iper in
+  let visit seen other q i =
+    if not (Hashtbl.mem seen i) then (
+      if Hashtbl.mem other i then raise (Loop i);
+      Hashtbl.add seen i ();
+      Queue.add i q)
+  in
+  let ascend i =
+    match Driver.get_parents (Driver.poi base i) with
+    | Some ifam ->
+        let fam = Driver.foi base ifam in
+        [ Driver.get_father fam; Driver.get_mother fam ]
+    | None -> []
+  in
+  let descend i =
+    Array.fold_right
+      (fun ifam l ->
+        Array.fold_right List.cons
+          (Driver.get_children (Driver.foi base ifam))
+          l)
+      (Driver.get_family (Driver.poi base i))
+      []
+  in
+  let step seen other q next =
+    List.iter (visit seen other q) (next (Queue.pop q))
+  in
+  try
+    List.iter (visit up down qu) parents;
+    List.iter (visit down up qd) children;
+    while not (Queue.is_empty qu || Queue.is_empty qd) do
+      if Queue.length qu <= Queue.length qd then step up down qu ascend
+      else step down up qd descend
+    done
+  with Loop i -> error (OwnAncestor (Driver.poi base i))
+
 exception TopologicalSortError of Geneweb_db.Driver.person
 
 (* Return tab such as: i is an ancestor of j => tab.(i) > tab.(j) *)

@@ -79,3 +79,18 @@ val check_noloop_for_person_list :
   unit
 (** Same as [check_noloop] but scans only specified list of persons and their
     ancestors instead of entire database. *)
+
+val check_noloop_family :
+  Geneweb_db.Driver.base ->
+  (Geneweb_db.Driver.person error -> unit) ->
+  parents:Geneweb_db.Driver.iper list ->
+  children:Geneweb_db.Driver.iper list ->
+  unit
+(** [check_noloop_family base onerror ~parents ~children] calls [onerror] with
+    [OwnAncestor] if a family of [parents] and [children], the rest of the base
+    being without loop, makes a person his own ancestor: if a child is an
+    ancestor of a parent. The ancestors of the parents and the descendants of
+    the children are searched in turn, one person at a time from the side with
+    the fewer persons left to visit, until they meet or one side is exhausted:
+    the cost is bounded by the smaller of both, not by the whole ascendance of
+    the parents. *)

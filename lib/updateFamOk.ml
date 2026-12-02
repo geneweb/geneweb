@@ -968,8 +968,9 @@ let all_checks_family conf base ifam gen_fam cpl des scdo =
   let warning w = wl := w :: !wl in
   let misc m = ml := m :: !ml in
   if need_check_noloop scdo then
-    Consang.check_noloop_for_person_list base error
-      (Array.to_list (Adef.parent_array cpl));
+    Consang.check_noloop_family base error
+      ~parents:(Array.to_list (Adef.parent_array cpl))
+      ~children:(Array.to_list des.children);
   let fam = Driver.family_of_gen_family base (gen_fam, cpl, des) in
   CheckItem.family base warning ifam fam;
   CheckItem.check_other_fields base misc ifam fam;
