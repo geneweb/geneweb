@@ -2,7 +2,13 @@
 
 module Bench = struct
   type 'a diff = { before : 'a; after : 'a }
-  type t = { gc_stat : Gc.stat diff; timeofday : float diff; time : float diff }
+
+  type t = {
+    timeofday : float diff;
+    time : float diff;
+    gc : Gc.stat diff;
+        (** [Gc.quick_stat]: the counters only, without walking the heap *)
+  }
 
   let wrap w f =
     let before = w () in
@@ -11,70 +17,38 @@ module Bench = struct
     ({ before; after }, r)
 
   let bench f =
-    let gc_stat, (time, (timeofday, r)) =
-      wrap Gc.stat @@ fun () ->
+    let gc, (time, (timeofday, r)) =
+      wrap Gc.quick_stat @@ fun () ->
       wrap Sys.time @@ fun () -> wrap Unix.gettimeofday f
     in
-    let b = { gc_stat; timeofday; time } in
-    (b, r)
+    ({ timeofday; time; gc }, r)
 
-  let pint x =
-    let s = string_of_int x in
-    let aux i = String.make 1 @@ String.unsafe_get s i in
-    let rec loop i n acc =
-      if i < 0 then String.concat "" (if x > 0 then "+" :: acc else acc)
-      else
-        let acc =
-          if n > 0 && n mod 3 = 0 && n <> 1 && String.unsafe_get s 0 <> '-' then
-            aux i :: "," :: acc
-          else aux i :: acc
-        in
-        loop (i - 1) (n + 1) acc
+  (* "512 B", "3.4 kB", "12.0 MB", "3.1 GB" *)
+  let pp_bytes ppf x =
+    let rec loop x units =
+      match units with
+      | _ :: (_ :: _ as rest) when x >= 1000. -> loop (x /. 1000.) rest
+      | "B" :: _ -> Fmt.pf ppf "%.0f B" x
+      | u :: _ -> Fmt.pf ppf "%.1f %s" x u
+      | [] -> ()
     in
-    loop (String.length s - 1) 0 []
+    loop x [ "B"; "kB"; "MB"; "GB"; "TB" ]
 
   let pp ppf b =
-    Fmt.pf ppf "%fs (~%fs CPU)\n"
+    let g = b.gc in
+    (* the words allocated: in the minor heap, and directly in the major
+       heap (the promoted words are counted in both) *)
+    let words =
+      g.after.Gc.minor_words -. g.before.Gc.minor_words
+      +. (g.after.major_words -. g.before.major_words)
+      -. (g.after.promoted_words -. g.before.promoted_words)
+    in
+    Fmt.pf ppf "%fs (~%fs CPU), %a allocated, %d major GC"
       (b.timeofday.after -. b.timeofday.before)
-      (b.time.after -. b.time.before);
-    Fmt.pf ppf
-      "\tminor_words : %s\n\
-       \tpromoted_words : %s\n\
-       \tmajor_words : %s\n\
-       \tminor_collections : %s\n\
-       \tmajor_collections : %s\n\
-       \theap_words : %s\n\
-       \theap_chunks : %s\n\
-       \tlive_words : %s\n\
-       \tlive_blocks : %s\n\
-       \tfree_words : %s\n\
-       \tfree_blocks : %s\n\
-       \tlargest_free : %s\n\
-       \tfragments : %s\n\
-       \tcompactions : %s\n\
-       \ttop_heap_words : %s\n\
-       \tstack_size : %s\n"
-      (b.gc_stat.after.Gc.minor_words -. b.gc_stat.before.minor_words
-      |> truncate |> pint)
-      (b.gc_stat.after.promoted_words -. b.gc_stat.before.promoted_words
-      |> truncate |> pint)
-      (b.gc_stat.after.major_words -. b.gc_stat.before.major_words
-      |> truncate |> pint)
-      (b.gc_stat.after.minor_collections - b.gc_stat.before.minor_collections
-      |> pint)
-      (b.gc_stat.after.major_collections - b.gc_stat.before.major_collections
-      |> pint)
-      (b.gc_stat.after.heap_words - b.gc_stat.before.heap_words |> pint)
-      (b.gc_stat.after.heap_chunks - b.gc_stat.before.heap_chunks |> pint)
-      (b.gc_stat.after.live_words - b.gc_stat.before.live_words |> pint)
-      (b.gc_stat.after.live_blocks - b.gc_stat.before.live_blocks |> pint)
-      (b.gc_stat.after.free_words - b.gc_stat.before.free_words |> pint)
-      (b.gc_stat.after.free_blocks - b.gc_stat.before.free_blocks |> pint)
-      (b.gc_stat.after.largest_free - b.gc_stat.before.largest_free |> pint)
-      (b.gc_stat.after.fragments - b.gc_stat.before.fragments |> pint)
-      (b.gc_stat.after.compactions - b.gc_stat.before.compactions |> pint)
-      (b.gc_stat.after.top_heap_words - b.gc_stat.before.top_heap_words |> pint)
-      (b.gc_stat.after.stack_size - b.gc_stat.before.stack_size |> pint)
+      (b.time.after -. b.time.before)
+      pp_bytes
+      (words *. float_of_int (Sys.word_size / 8))
+      (g.after.major_collections - g.before.major_collections)
 end
 
 let verbose = ref true
