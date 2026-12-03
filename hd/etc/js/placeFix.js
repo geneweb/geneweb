@@ -3,7 +3,8 @@
 // Shift+Return skips it; both go on to the next line. The lines applied or
 // skipped are unchecked, so that the submit button leaves them alone. The
 // lines come unchecked, and the submit button asks for a confirmation of the
-// lines checked.
+// lines checked. A line refused (invalid new place) can be corrected again;
+// a refused confirmation comes back to the preview, its refused lines marked.
 (function () {
   'use strict';
   const table = document.querySelector('table.plan-keys');
@@ -46,8 +47,16 @@
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
       .then((html) => {
         row.classList.remove('table-warning');
-        const ok = html.includes('alert-success') && !html.includes('alert-danger');
-        row.classList.add(ok ? 'table-success' : 'table-danger');
+        if (html.includes('alert-success') && !html.includes('alert-danger')) {
+          row.classList.add('table-success');
+        } else {
+          // refused (an invalid new place): the line can be corrected again
+          row.classList.add('table-danger');
+          box(row).disabled = false;
+          field(row).disabled = false;
+          field(row).classList.add('is-invalid');
+          field(row).focus();
+        }
       })
       .catch(() => {
         row.classList.remove('table-warning');
@@ -76,6 +85,9 @@
       focusNext(row);
     });
   });
-  const first = rows.map(field).find((f) => f && !f.disabled);
+  // after a refused confirmation, the first refused line
+  const first =
+    table.querySelector('input.is-invalid') ||
+    rows.map(field).find((f) => f && !f.disabled);
   if (first) first.focus();
 })();

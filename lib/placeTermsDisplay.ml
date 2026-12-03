@@ -538,7 +538,39 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf base u items
     Output.printf conf "<p class=\"text-muted small\">%s</p>\n"
       (esc
          (transl conf "Return: apply this line · Shift+Return: skip to the next"));
-  let checked = if keys then "" else " checked" in
+  (* [rs=1]: the preview printed again after lines refused by the
+     confirmation, with the checkboxes and the texts as they were submitted
+     and the refused lines marked *)
+  let restore = p_getenv conf.env "rs" = Some "1" in
+  let submitted (it : PlaceRename.item) =
+    match p_getenv_notrim conf.env (new_key it) with
+    | Some v when restore && String.trim v <> "" -> v
+    | Some _ | None -> it.new_s
+  in
+  let refused (it : PlaceRename.item) =
+    restore
+    &&
+    let v = Mutil.normalize_utf_8 (PlaceTerms.clean_term (submitted it)) in
+    v <> it.new_s && v <> it.old_s && not (PlaceRename.valid_place v)
+  in
+  let shown = List.filteri (fun i _ -> i < size) items in
+  (match List.filter refused shown with
+  | [] -> ()
+  | l ->
+      Output.printf conf
+        "<div class=\"alert alert-danger\">%s%s %s<br>%s</div>\n"
+        (Utf8.capitalize_fst (transl conf "invalid new term"))
+        (transl conf ":")
+        (terms_html conf (List.map submitted l))
+        (Utf8.capitalize_fst (transl conf "no modification")));
+  let checked = if keys || restore then "" else " checked" in
+  let checked_line (it : PlaceRename.item) =
+    if restore then
+      if p_getenv conf.env (PlaceRename.place_key it.istr) = Some "on" then
+        " checked"
+      else ""
+    else checked
+  in
   Output.printf conf
     "<table class=\"table table-sm%s\"%s>\n\
      <thead><tr><th><input type=\"checkbox\" class=\"form-check-input \
@@ -556,16 +588,19 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf base u items
     (fun i (it : PlaceRename.item) ->
       if i < size then
         Output.printf conf
-          "<tr><td><input type=\"checkbox\" class=\"form-check-input ctx0\" \
+          "<tr%s><td><input type=\"checkbox\" class=\"form-check-input ctx0\" \
            name=\"%s\" value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td \
            class=\"text-end text-muted\">%d</td><td>%s</td></tr>\n"
+          (if refused it then " class=\"table-danger\"" else "")
           (PlaceRename.place_key it.istr)
-          checked (old_html it)
-          (Printf.sprintf
-             "<input type=\"text\" class=\"form-control form-control-sm\" \
+          (checked_line it) (old_html it)
+          (let v = submitted it in
+           Printf.sprintf
+             "<input type=\"text\" class=\"form-control form-control-sm%s\" \
               name=\"%s\" value=\"%s\" size=\"%d\">"
-             (new_key it) (esc it.new_s)
-             (max 20 (min 80 (Utf8.length it.new_s + 2))))
+             (if refused it then " is-invalid" else "")
+             (new_key it) (esc v)
+             (max 20 (min 80 (Utf8.length v + 2))))
           (PlaceRename.uses u it.istr)
           (kind_html conf base it.kind))
     items;
@@ -1322,6 +1357,36 @@ let print_result ?(section = Places) conf (r : PlaceRename.result) =
     Output.printf conf "<p><a href=\"%sm=HIST&k=20\">%s</a></p>\n" (prefix conf)
       (Utf8.capitalize_fst (transl_nth conf "modification/modifications" 1))
 
+(* Nothing applied, some edited lines being refused: back to the preview
+   ([m] without its "_OK"), with every field as submitted ([rs=1], see
+   [print_plan]), for the wizard to correct these lines without losing the
+   others. The form is sent at once; its button is there without JavaScript.
+   A line applied alone (placeFix.js) gets the alert only. *)
+let back_to_preview conf =
+  let m = Option.value ~default:"" (p_getenv conf.env "m") in
+  let m =
+    if String.ends_with ~suffix:"_OK" m then String.sub m 0 (String.length m - 3)
+    else "PLACE_TERMS"
+  in
+  Output.printf conf
+    "<form method=\"post\" action=\"%s\" id=\"back-to-preview\">\n" conf.command;
+  Util.hidden_env conf;
+  Util.hidden_input conf "m" (Adef.encoded m);
+  Util.hidden_input conf "rs" (Adef.encoded "1");
+  (* the bulk corrections compute their list on [go=on] only *)
+  if not (List.mem_assoc "go" conf.env) then
+    Util.hidden_input conf "go" (Adef.encoded "on");
+  List.iter
+    (fun (k, v) ->
+      if k <> "m" && k <> "rs" then
+        Util.hidden_input_s conf k (Mutil.gen_decode false v))
+    conf.env;
+  Output.printf conf
+    "<button type=\"submit\" class=\"btn btn-primary\">%s</button>\n\
+     </form>\n\
+     <script>document.getElementById('back-to-preview').submit();</script>\n"
+    (Utf8.capitalize_fst (transl conf "back to the corrections"))
+
 (* Applies the confirmed [items] and prints the result, or the edited lines
    refused by [valid], nothing being changed then. *)
 let apply_confirmed ?(section = Places) ?(field = PlaceRename.Place) ?valid
@@ -1334,7 +1399,8 @@ let apply_confirmed ?(section = Places) ?(field = PlaceRename.Place) ?valid
         "<div class=\"alert alert-danger\">%s%s %s</div>\n<p>%s</p>\n"
         (Utf8.capitalize_fst (transl conf "invalid new term"))
         (transl conf ":") (terms_html conf l)
-        (Utf8.capitalize_fst (transl conf "no modification"))
+        (Utf8.capitalize_fst (transl conf "no modification"));
+      back_to_preview conf
 
 let print_ok conf base =
   header

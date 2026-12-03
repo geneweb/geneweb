@@ -3783,6 +3783,16 @@ en: back to alphabetic index and to the list of books
 es: volver al índice alfabético y a la lista de diccionarios
 fr: retourner à l’index alphabétique et à la liste des dictionnaires
 
+    back to the corrections
+de: zurück zu den Korrekturen
+en: back to the corrections
+es: volver a las correcciones
+fr: retour aux corrections
+it: torna alle correzioni
+nl: terug naar de correcties
+pt: voltar às correções
+sv: tillbaka till rättelserna
+
     baptism
 af: doop
 bg: кръщение
