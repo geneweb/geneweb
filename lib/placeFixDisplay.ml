@@ -30,11 +30,18 @@ let print_bulk_denied conf =
 (* the filters of the list: [fw] a word of the place, [fv] the town of
    m=PLACE_TERMS&fix=commune; [et] and [eb], the term to edit and its
    replacement of m=PLACE_TERMS&fix=term *)
-let filter_keys = [ "fw"; "fv"; "et"; "eb"; "ep"; "fd" ]
+let filter_keys = [ "fw"; "fv"; "et"; "eb"; "fd" ]
 
+(* the text to edit and its replacement are taken as they are, spaces
+   included *)
 let filter_value conf k =
-  match p_getenv conf.env k with
-  | Some v when String.trim v <> "" -> Some (String.trim v)
+  let v =
+    if k = "et" || k = "eb" then
+      Option.map (Mutil.gen_decode false) (List.assoc_opt k conf.env)
+    else Option.map String.trim (p_getenv conf.env k)
+  in
+  match v with
+  | Some v when String.trim v <> "" -> Some v
   | Some _ | None -> None
 
 let fix_filters conf = (filter_value conf "fw", filter_value conf "fv")
@@ -49,9 +56,7 @@ let filter_dist conf =
 
 let term_of_env conf =
   Option.bind (filter_value conf "et") (fun t ->
-      PlaceFix.term_edit
-        ~paren:(filter_value conf "ep" = Some "on")
-        ~dist:(filter_dist conf) t
+      PlaceFix.term_edit t
         ~by:(Option.value ~default:"" (filter_value conf "eb")))
 
 let filters_query conf =
@@ -200,15 +205,9 @@ let print_fix_filter conf rule ~is_commune all =
   Util.hidden_input_s conf "fix" (PlaceFix.string_of_rule rule);
   Util.hidden_input_s conf "n" (string_of_int (ListBar.page_size ~gwf_key conf));
   if rule = PlaceFix.Term then (
-    field ~required:true "term to correct (\"(term)\": in parentheses only)"
-      "et";
-    field ~cls:"ms-2" "replace by" "eb";
-    Output.printf conf
-      "<span class=\"form-check text-nowrap ms-2\"><input type=\"checkbox\" \
-       class=\"form-check-input\" id=\"ep\" name=\"ep\" value=\"on\"%s><label \
-       class=\"form-check-label\" for=\"ep\">%s</label></span>\n"
-      (if filter_value conf "ep" = Some "on" then " checked" else "")
-      (esc (transl conf "\", xxx\" written \" (xxx)\"")));
+    field ~required:true
+      "text to replace (commas, parentheses and spaces included)" "et";
+    field ~cls:"ms-2" "replace by" "eb");
   field
     ~cls:(if rule = PlaceFix.Term then "ms-3" else "")
     "containing the word" "fw";

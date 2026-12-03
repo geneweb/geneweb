@@ -606,121 +606,71 @@ let town_of = town_of
 
 (* ---- one term edited ---- *)
 
-type term_edit = {
-  key : string;
-  in_parens : bool;
-  by : string;
-  paren : bool;
-      (** the replacement of a last term after a comma put in parentheses *)
-  dist : int;  (** the Levenshtein distance allowed, see [allowed] *)
-}
+type term_edit = { text : string; by : string }
 
-let term_edit ?(paren = false) ?(dist = 0) term ~by =
-  let t = String.trim term in
-  let n = String.length t in
-  let t, in_parens =
-    if n >= 2 && t.[0] = '(' && t.[n - 1] = ')' then
-      (String.trim (String.sub t 1 (n - 2)), true)
-    else (t, false)
-  in
-  let key = filter_key t in
-  if key = "" then None
-  else
-    Some { key; in_parens; by = String.trim by; paren; dist = allowed dist key }
+let term_edit text ~by =
+  if String.trim text = "" then None else Some { text; by }
 
-(* the spans [(pos, len)] of the occurrences of the term in [s]: from the
-   start of a word to the end of a word, equal to the term once lowered (case,
-   accents and punctuation ignored); with [in_parens], the whole content of
-   parentheses *)
+(* a letter of a word at [i] (and just before [j]), an apostrophe or a dash
+   being no letter *)
+let letter_at s i =
+  i >= 0 && i < String.length s && word_byte s.[i] && punct_at s i = 0
+
+let letter_before s j = j > 0 && word_byte s.[j - 1] && punct_before s j = 0
+
+(* the spans [(pos, len)] of the occurrences of the text in [s], byte for
+   byte, not overlapping; a text starting (ending) with a letter does not
+   start (end) inside a word *)
 let term_spans e s =
-  let n = String.length s in
-  (* an apostrophe or a dash of [punct] is no letter *)
-  let letter_at i = word_byte s.[i] && punct_at s i = 0 in
-  let starts_word i =
-    letter_at i && (i = 0 || (not (word_byte s.[i - 1])) || punct_before s i > 0)
-  in
-  let ends_word j =
-    j > 0
-    && word_byte s.[j - 1]
-    && punct_before s j = 0
-    && (j = n || (not (word_byte s.[j])) || punct_at s j > 0)
-  in
-  let in_parens i j =
-    let rec back k = if k > 0 && s.[k - 1] = ' ' then back (k - 1) else k in
-    let rec fwd k = if k < n && s.[k] = ' ' then fwd (k + 1) else k in
-    let b = back i and f = fwd j in
-    b > 0 && s.[b - 1] = '(' && f < n && s.[f] = ')'
-  in
-  let max_len = (4 * String.length e.key) + 16 in
+  let t = e.text in
+  let n = String.length s and m = String.length t in
+  let check_start = letter_at t 0 and check_end = letter_before t m in
   let rec from i acc =
-    if i >= n then List.rev acc
-    else if not (starts_word i) then from (i + 1) acc
-    else
-      (* the end giving the nearest text, the shortest one among equals *)
-      let rec ends j best =
-        if j > n || j - i > max_len then Option.map snd best
-        else if ends_word j && ((not e.in_parens) || in_parens i j) then
-          let t = filter_key (String.sub s i (j - i)) in
-          let d =
-            if t = e.key then Some 0
-            else
-              List.find_opt
-                (fun d -> within d t e.key)
-                (List.init e.dist (fun k -> k + 1))
-          in
-          match (d, best) with
-          | Some 0, _ -> Some j
-          | Some d, Some (bd, _) when d >= bd -> ends (j + 1) best
-          | Some d, (Some _ | None) -> ends (j + 1) (Some (d, j))
-          | None, _ -> ends (j + 1) best
-        else ends (j + 1) best
-      in
-      match ends (i + 1) None with
-      | Some j -> from j ((i, j - i) :: acc)
-      | None -> from (i + 1) acc
+    if i + m > n then List.rev acc
+    else if
+      String.sub s i m = t
+      && ((not check_start) || not (letter_before s i))
+      && ((not check_end) || not (letter_at s (i + m)))
+    then from (i + m) ((i, m) :: acc)
+    else from (i + 1) acc
   in
   from 0 []
 
+(* the marginal corrections after a replacement: no double spaces, no space
+   before a comma *)
+let tidy s =
+  let n = String.length s in
+  let b = Buffer.create n in
+  let rec loop i =
+    if i < n then
+      if s.[i] = ' ' then (
+        let rec fwd j = if j < n && s.[j] = ' ' then fwd (j + 1) else j in
+        let j = fwd i in
+        if j < n && s.[j] = ',' then () else Buffer.add_char b ' ';
+        loop j)
+      else (
+        Buffer.add_char b s.[i];
+        loop (i + 1))
+  in
+  loop 0;
+  Buffer.contents b
+
 let edit_term e s =
-  if e.by = "" || not (has_word ~dist:e.dist e.key s) then None
-  else
-    match term_spans e s with
-    | [] -> None
-    | spans ->
-        let n = String.length s in
-        let b = Buffer.create (n + 16) in
-        (* with [paren], ", term" ending [s] becomes " (by)": the comma
-           before the occurrence, and only spaces after it *)
-        let comma_before pos =
-          let rec back i =
-            if i > 0 && s.[i - 1] = ' ' then back (i - 1) else i
-          in
-          let i = back pos in
-          if i > 0 && s.[i - 1] = ',' then Some (back (i - 1)) else None
-        in
-        let at_end j =
-          let rec fwd i = if i < n && s.[i] = ' ' then fwd (i + 1) else i in
-          fwd j = n
-        in
-        let last =
-          List.fold_left
-            (fun k (pos, len) ->
-              match
-                if e.paren && at_end (pos + len) then comma_before pos else None
-              with
-              | Some c when c >= k ->
-                  Buffer.add_string b (String.sub s k (c - k));
-                  Buffer.add_string b (" (" ^ e.by ^ ")");
-                  n
-              | Some _ | None ->
-                  Buffer.add_string b (String.sub s k (pos - k));
-                  Buffer.add_string b e.by;
-                  pos + len)
-            0 spans
-        in
-        Buffer.add_string b (String.sub s last (String.length s - last));
-        let r = Buffer.contents b in
-        if r = s then None else Some r
+  match term_spans e s with
+  | [] -> None
+  | spans ->
+      let b = Buffer.create (String.length s + 16) in
+      let last =
+        List.fold_left
+          (fun k (pos, len) ->
+            Buffer.add_string b (String.sub s k (pos - k));
+            Buffer.add_string b e.by;
+            pos + len)
+          0 spans
+      in
+      Buffer.add_string b (String.sub s last (String.length s - last));
+      let r = tidy (Buffer.contents b) in
+      if r = s then None else Some r
 
 let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
   match rule with

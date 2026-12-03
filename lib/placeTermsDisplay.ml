@@ -1279,7 +1279,7 @@ let continue_form ~m conf =
        (fun (k, _) ->
          k = "nt" || k = "t" || k = "g" || k = "gt" || k = "gn" || k = "part"
          || k = "fix" || k = "pg" || k = "fw" || k = "fv" || k = "et"
-         || k = "eb" || k = "ep" || k = "fd" || k = "go" || k = "dn"
+         || k = "eb" || k = "fd" || k = "go" || k = "dn"
          || PlaceRename.occurrence_of_key k <> None
          || String.starts_with ~prefix:"np" k
          || String.length k > 1

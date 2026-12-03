@@ -848,65 +848,34 @@ let fix_term () =
   let ok t by s expected =
     (check (option string)) s (Some expected) (edit t by s)
   and no t by s = (check (option string)) s None (edit t by s) in
-  ok "Manche" "Manche" "Granville, manche" "Granville, Manche";
-  ok "St Pair" "Saint-Pair-sur-Mer" "[Le Bourg] - St-Pair (Manche)"
+  ok "St-Pair" "Saint-Pair-sur-Mer" "[Le Bourg] - St-Pair (Manche)"
     "[Le Bourg] - Saint-Pair-sur-Mer (Manche)";
-  ok "eglise" "\xC3\xA9glise" "[Eglise Notre-Dame] - Granville"
-    "[\xC3\xA9glise Notre-Dame] - Granville";
   ok "50" "Manche" "Granville (50)" "Granville (Manche)";
   (* every occurrence *)
   ok "x" "y" "x, a x, x" "y, a y, y";
-  (* in parentheses only *)
-  ok "(Manche)" "Calvados" "Vire (Manche)" "Vire (Calvados)";
-  ok "(Manche)" "Calvados" "Vire ( Manche )" "Vire ( Calvados )";
-  no "(Manche)" "Calvados" "Vire, Manche";
-  no "(Bourg)" "Village" "(Le Bourg) Saint-Pair, Manche";
-  (* whole words only *)
+  (* commas, parentheses and spaces included *)
+  ok ", C\xC3\xB4tes-d'Armor" " (C\xC3\xB4tes-du-Nord)"
+    "Plouha, C\xC3\xB4tes-d'Armor" "Plouha (C\xC3\xB4tes-du-Nord)";
+  ok "(Manche)" "(Calvados)" "Vire (Manche)" "Vire (Calvados)";
+  no "(Manche)" "(Calvados)" "Vire, Manche";
+  ok " (Le Bourg)" ", Le Bourg" "Saint-Pair (Le Bourg), Manche"
+    "Saint-Pair, Le Bourg, Manche";
+  ok ", France" "" "Granville, Manche, France" "Granville, Manche";
+  (* byte for byte: case and accents count *)
+  no "manche" "Manche" "Granville, Manche";
+  no "Eglise" "\xC3\x89glise" "[\xC3\xA9glise] - Caen";
+  (* not inside a word *)
   no "Pair" "Paire" "Saint-Paire (Manche)";
-  no "Manche" "Manche" "Granville (Manche)";
-  no "Manche" "" "Granville (Manche)";
-  no "" "x" "Granville";
-  no "( )" "x" "Granville ( )";
-  (* apostrophes and dashes of all kinds *)
-  ok "l'eglise" "l\xE2\x80\x99\xC3\xA9glise" "[l\xE2\x80\x99Eglise] - Caen"
-    "[l\xE2\x80\x99\xC3\xA9glise] - Caen";
-  ok "eglise" "\xC3\xA9glise" "[chapelle de l\xE2\x80\x99Eglise] - Caen"
-    "[chapelle de l\xE2\x80\x99\xC3\xA9glise] - Caen";
-  ok "eglise" "\xC3\xA9glise" "[l\xCA\xBCEglise] - Caen"
-    "[l\xCA\xBC\xC3\xA9glise] - Caen";
-  ok "saint pair" "Saint-Pair" "Saint\xE2\x80\x94Pair (Manche)"
-    "Saint-Pair (Manche)";
   ok "Pair" "Pair-sur-Mer" "Saint\xE2\x80\x93Pair (Manche)"
     "Saint\xE2\x80\x93Pair-sur-Mer (Manche)";
-  (* ", xxx" written " (xxx)" *)
-  let okp t by s expected =
-    (check (option string))
-      s (Some expected)
-      (Option.bind (PlaceFix.term_edit ~paren:true t ~by) (fun e ->
-           PlaceFix.edit_term e s))
-  in
-  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord" "Plouha, C\xC3\xB4tes-d'Armor"
-    "Plouha (C\xC3\xB4tes-du-Nord)";
-  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord" "Plouha ,  C\xC3\xB4tes-d'Armor "
-    "Plouha (C\xC3\xB4tes-du-Nord)";
-  (* already in parentheses, or not the last term: only replaced *)
-  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord" "Plouha (C\xC3\xB4tes-d'Armor)"
-    "Plouha (C\xC3\xB4tes-du-Nord)";
-  okp "cotes-d'armor" "C\xC3\xB4tes-du-Nord"
-    "Plouha, C\xC3\xB4tes-d'Armor, France"
-    "Plouha, C\xC3\xB4tes-du-Nord, France";
-  (* with a distance *)
-  let okd d t by s expected =
-    (check (option string))
-      s (Some expected)
-      (Option.bind (PlaceFix.term_edit ~dist:d t ~by) (fun e ->
-           PlaceFix.edit_term e s))
-  in
-  okd 1 "Granville" "Granville" "La Haye, Granvile (Manche)"
-    "La Haye, Granville (Manche)";
-  okd 2 "C\xC3\xB4tes-d'Armor" "C\xC3\xB4tes-d'Armor" "Plouha, Cote-d'Armour"
-    "Plouha, C\xC3\xB4tes-d'Armor";
-  okd 1 "Saint-Pair" "Saint-Pair" "Saint-Paire-sur-Mer" "Saint-Pair-sur-Mer";
+  ok "Eglise" "\xC3\xA9glise" "[l\xE2\x80\x99Eglise] - Caen"
+    "[l\xE2\x80\x99\xC3\xA9glise] - Caen";
+  (* the double spaces and the spaces before a comma *)
+  ok "Manche" "Manche" "Granville  ,  Manche" "Granville, Manche";
+  ok "Le Bourg" "" "Le Bourg , Saint-Pair, Manche" ", Saint-Pair, Manche";
+  no "Manche" "Manche" "Granville, Manche";
+  no "  " "x" "Granville";
+  no "" "x" "Granville";
   ()
 
 let fix_geo () =
