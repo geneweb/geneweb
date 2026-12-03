@@ -971,8 +971,8 @@ let print_mod_ok conf base wl pgl ~remains changed p ofn osn oocc =
   let nsn = Driver.p_surname base np in
   let nocc = Driver.get_occ np in
   if
-    pgl <> []
-    && ((not (String.equal ofn nfn && String.equal osn nsn)) || oocc <> nocc)
+    ((not (String.equal ofn nfn && String.equal osn nsn)) || oocc <> nocc)
+    && Lazy.force pgl <> []
   then (
     Output.print_sstring conf
       {|<div class="alert alert-info mx-auto mt-1" role="alert">|};
@@ -1001,7 +1001,7 @@ let print_mod_ok conf base wl pgl ~remains changed p ofn osn oocc =
     Output.printf conf "<span>%s%s</span>"
       (Utf8.capitalize_fst (transl conf "linked pages"))
       (transl conf ":");
-    NotesDisplay.print_linked_list conf base pgl);
+    NotesDisplay.print_linked_list conf base (Lazy.force pgl));
   if Name.lower ofn <> Name.lower nfn || Name.lower osn <> Name.lower nsn then
     NotesDisplay.print_old_name_remains conf base ~old_name:(ofn, osn) remains;
   Hutil.trailer conf
@@ -1105,9 +1105,10 @@ let print_mod ?prerr o_conf base =
   let old_text = Notes.notes_bearing_text_of_person base old_p in
   let conf = Update.update_conf o_conf in
   let pgl =
-    let db = Driver.read_nldb base in
-    let db = Notes.merge_possible_aliases conf db in
-    Notes.links_to_ind conf base db old_key None
+    lazy
+      (let db = Driver.read_nldb base in
+       let db = Notes.merge_possible_aliases conf db in
+       Notes.links_to_ind conf base db old_key None)
   in
   let callback sp =
     let p = effective_mod ?prerr conf base sp in
@@ -1119,7 +1120,7 @@ let print_mod ?prerr o_conf base =
       Driver.patch_person base p.key_index p;
       let remains =
         Notes.on_person_saved conf base ~old_key ~old_text
-          ~pgl:(fun () -> pgl)
+          ~pgl:(fun () -> Lazy.force pgl)
           p
       in
       let wl =
