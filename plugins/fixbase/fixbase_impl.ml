@@ -135,7 +135,8 @@ let fixbase_ok conf base =
       | Fix_ParentDeleted ip
       | Fix_AddedRelatedFromPevent (ip, _)
       | Fix_AddedRelatedFromFevent (ip, _)
-      | Fix_UpdatedOcc (ip, _, _) ->
+      | Fix_UpdatedOcc (ip, _, _)
+      | Fix_Godparents (ip, _) ->
           ipers := ip :: !ipers
       | Fix_RemovedUnion (iper, ifam)
       | Fix_RemovedDuplicateUnion (iper, ifam)
@@ -151,7 +152,8 @@ let fixbase_ok conf base =
           istrs := (ifam, iper, texts) :: !istrs
       | Unfixed_UnknownBurial _ | Unfixed_NotDead _ | Fix_UnidecodeKey _
       | Fix_RenamedFile _ | Unfixed_RenamedFile _ | Fix_NotesLinks _
-      | Unfixed_AmbiguousLinks _ | Unfixed_FoldingCollision _ ->
+      | Unfixed_AmbiguousLinks _ | Unfixed_FoldingCollision _
+      | Unfixed_Godparents _ ->
           ()
     in
     let progress (_ : int) (_ : int) = () in

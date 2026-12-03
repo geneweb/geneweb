@@ -21,6 +21,7 @@ let () =
          Dict_test.v;
          Event_align_test.v;
          French_divisions_test.v;
+         Godparents_test.v;
          Merge_test.v;
          Notes_corpus_test.v;
          Notes_rename_test.v;

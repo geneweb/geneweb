@@ -166,6 +166,14 @@ let string_of_patch base =
   | Unfixed_AmbiguousLinks (ip, kip, n) ->
       Printf.sprintf "links of %d pages to %s or %s, not rewritten" n
         (string_of_p ip) (string_of_p kip)
+  | Fix_Godparents (ip, ips) ->
+      Printf.sprintf "Moved the godparents of %s to the baptism: %s"
+        (string_of_p ip)
+        (String.concat ", " (List.map string_of_p ips))
+  | Unfixed_Godparents (ip, ips, why) ->
+      Printf.sprintf "godparents of %s not moved to the baptism, %s: %s"
+        (string_of_p ip) why
+        (String.concat ", " (List.map string_of_p ips))
 
 let aux ?(detail = fun n -> Console.plural n "fix" "fixes") label
     (fn :
@@ -180,7 +188,7 @@ let aux ?(detail = fun n -> Console.plural n "fix" "fixes") label
     match s with
     | Fixbase.Unfixed_UnknownBurial _ | Unfixed_NotDead _
     | Unfixed_RenamedFile _ | Unfixed_AmbiguousLinks _
-    | Unfixed_FoldingCollision _ ->
+    | Unfixed_FoldingCollision _ | Unfixed_Godparents _ ->
         Console.warning "%s\n" (string_of_patch base s)
     | _ ->
         incr fixes;
@@ -208,6 +216,7 @@ let fix_missing_spouses = aux "Fam spouses" Fixbase.fix_missing_spouses
 let fix_utf8_sequence = aux "UTF-8" Fixbase.fix_utf8_sequence
 let fix_key = aux "Keys" Fixbase.fix_key
 let fix_children_order = aux "Children order" Fixbase.fix_children_order
+let fix_godparents = aux "Godparents" Fixbase.fix_godparents
 
 let fix_unidecode_keys ~apply conf ~v2 base cnt =
   let keys = ref 0 in
@@ -244,7 +253,7 @@ let fix_unidecode_keys ~apply conf ~v2 base cnt =
 let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     ~f_parents ~f_children ~p_parents ~p_families ~p_NBDS ~p_not_dead
     ~pevents_witnesses ~fevents_witnesses ~marriage_divorce ~invalid_utf8 ~key
-    ~children_order =
+    ~children_order ~godparents =
   let v2 = !verbosity >= 2 in
   let fast = !fast in
   let fix = ref 0 in
@@ -266,6 +275,7 @@ let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
   if !invalid_utf8 then fix_utf8_sequence ~v2 base fix;
   if !key then fix_key ~v2 base fix;
   if !children_order then fix_children_order ~v2 base fix;
+  if !godparents then fix_godparents ~v2 base fix;
   let entries =
     if not !apply then 0
     else (
@@ -303,6 +313,7 @@ let marriage_divorce = ref false
 let invalid_utf8 = ref false
 let key = ref false
 let children_order = ref false
+let godparents = ref false
 let index = ref false
 let history = ref false
 let apply = ref false
@@ -359,6 +370,12 @@ let speclist =
       Arg.Set children_order,
       " put dated children in birth order (undated ones are not moved; not \
        included in the default set)" );
+    ( "-godparents",
+      Arg.Set godparents,
+      " move the godparent relations to godparent witnesses of the baptism, \
+       created without date nor place if absent; the relations left unchanged \
+       are listed in the note gwfixbase (done by gwc; not included in the \
+       default set)" );
     ("-dump", Arg.Set dump, " dump list of persons");
     ("-o", Arg.String (fun x -> ofile := x), " dump list of persons in ofile");
     ( "-index",
@@ -413,7 +430,7 @@ let main () =
         !f_spouses || !f_parents || !f_children || !p_parents || !p_families
         || !pevents_witnesses || !fevents_witnesses || !marriage_divorce
         || !p_NBDS || !invalid_utf8 || !key || !index || !children_order
-        || !p_not_dead || !unidecode_keys
+        || !p_not_dead || !unidecode_keys || !godparents
       in
       if fixes || !history then ()
       else (
@@ -443,7 +460,7 @@ let main () =
           check base conf ~apply ~fast ~verbosity ~unidecode_keys ~f_spouses
             ~f_parents ~f_children ~p_NBDS ~p_not_dead ~p_parents ~p_families
             ~pevents_witnesses ~fevents_witnesses ~marriage_divorce
-            ~invalid_utf8 ~key ~children_order
+            ~invalid_utf8 ~key ~children_order ~godparents
         else (0, 0)
       in
       if !history then (

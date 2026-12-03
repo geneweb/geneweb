@@ -7,6 +7,7 @@
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
 
   $ alias gwd-cgi="./gwd-cgi.sh"
