@@ -32,6 +32,26 @@ let only_suburb =
     [without_suburb "boobar (baz)"] is ["boobar (baz)"] *)
 let without_suburb = Geneweb_db.Dict.without_suburb
 
+let of_input ~suburb place =
+  let place = String.trim place and suburb = String.trim suburb in
+  let compose sub main =
+    let sub = String.trim (Name.strip_c (Name.strip_c sub '[') ']') in
+    let main = String.trim main in
+    if sub = "" then main
+    else if main = "" then sub
+    else Printf.sprintf "[%s] - %s" sub main
+  in
+  match Geneweb_db.Dict.suburb place with
+  | Some _ when suburb = "" -> place
+  | Some _ -> compose suburb (without_suburb place)
+  | None -> (
+      match String.index_opt place '|' with
+      | Some i ->
+          compose
+            (if suburb = "" then String.sub place 0 i else suburb)
+            (String.sub place (i + 1) (String.length place - i - 1))
+      | None -> compose suburb place)
+
 let normalize =
   suburb_aux
     (fun s len i j ->
