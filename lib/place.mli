@@ -26,6 +26,14 @@ val without_suburb : string -> string
 (** [without_suburb "[foo-bar] - boobar (baz)"] is ["boobar (baz)"]; a string
     with no suburb is returned unchanged. *)
 
+val of_input : suburb:string -> string -> string
+(** [of_input ~suburb place] is the place recorded from a place field of the
+    update forms and its subplace field [suburb], both trimmed. A non-empty
+    [suburb] replaces the suburb of [place]: [of_input ~suburb:"foo" "bar"] and
+    [of_input ~suburb:"foo" "[baz] - bar"] are ["[foo] - bar"]. Otherwise
+    [place] is kept as typed, except that ["foo|bar"] is ["[foo] - bar"]. The
+    suburb loses its brackets, and a suburb without place is the place. *)
+
 val normalize : string -> string
 (** [normalize s] rewrites a bracketed suburb into a leading comma-separated
     component: ["[foo] - bar"] becomes ["foo, bar"]. Strings with no suburb are

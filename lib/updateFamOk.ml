@@ -82,11 +82,7 @@ let rec reconstitute_events conf ext cnt =
       let efam_date =
         Update.reconstitute_date conf ("e_date" ^ string_of_int cnt)
       in
-      let efam_place =
-        match get_nth conf "e_place" cnt with
-        | Some place -> only_printable place
-        | None -> ""
-      in
+      let efam_place = get_place conf ("e_place" ^ string_of_int cnt) in
       let efam_note =
         match get_nth conf "e_note" cnt with
         | Some note ->
