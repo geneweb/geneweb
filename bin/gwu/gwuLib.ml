@@ -560,9 +560,20 @@ let print_witness opts base gen p =
     (correct_string base (Driver.get_surname p))
     (correct_string base (Driver.get_first_name p))
     (if get_new_occ p = 0 then "" else "." ^ string_of_int (get_new_occ p));
+  (* Le témoin est défini ici s'il ne l'est nulle part ailleurs dans l'export :
+     ni comme parent d'une famille exportée, ni comme enfant d'une famille
+     exportée. Sur un export complet, cela revient à « sans famille ni
+     parents » ; avec -w, les témoins ajoutés dont les familles ne sont pas
+     exportées sont ainsi définis (sinon seule leur clé serait écrite). *)
+  let defined_in_family =
+    Array.exists gen.fam_sel (Driver.get_family p)
+    ||
+    match Driver.get_parents p with
+    | Some ifam -> gen.fam_sel ifam
+    | None -> false
+  in
   if
-    Array.length (Driver.get_family p) = 0
-    && Driver.get_parents p = None
+    (not defined_in_family)
     && not (Collection.Marker.get gen.mark (Driver.get_iper p))
   then (
     Collection.Marker.set gen.mark (Driver.get_iper p) true;
@@ -1140,6 +1151,36 @@ let print_notes opts base gen ml =
       if gen.per_sel (Driver.get_iper p) then
         print_notes_for_person opts base gen p)
     pl
+
+(** Témoins définis (cf. [print_witness]) pendant [print_notes] ou
+    [print_pevents] : ils ont été ajoutés à [gen.notes_pl_p] /
+    [gen.pevents_pl_p] après le parcours de ces listes, leurs notes et
+    événements seraient perdus. [nb_notes] et [nb_pevents] sont les longueurs
+    des listes déjà traitées ; les ajouts se font en tête. On itère jusqu'au
+    point fixe, ces impressions pouvant elles-mêmes définir de nouveaux témoins.
+*)
+let rec print_late_witnesses opts base gen nb_notes nb_pevents =
+  let rec take n = function
+    | x :: l when n > 0 -> x :: take (n - 1) l
+    | _ -> []
+  in
+  let ln = List.length gen.notes_pl_p in
+  let lp = List.length gen.pevents_pl_p in
+  if ln > nb_notes || lp > nb_pevents then (
+    let new_notes = List.rev (take (ln - nb_notes) gen.notes_pl_p) in
+    let new_pevents = List.rev (take (lp - nb_pevents) gen.pevents_pl_p) in
+    List.iter
+      (fun p ->
+        if gen.per_sel (Driver.get_iper p) then
+          print_notes_for_person opts base gen p)
+      new_notes;
+    if not !old_gw then
+      List.iter
+        (fun p ->
+          if gen.per_sel (Driver.get_iper p) then
+            print_pevents_for_person opts base gen p)
+        new_pevents;
+    print_late_witnesses opts base gen ln lp)
 
 let is_isolated p =
   match Driver.get_parents p with
@@ -1754,9 +1795,12 @@ let gwu opts isolated base bpath out_dir src_oc_ht (per_sel, fam_sel) =
           if not !first then Printf.ksprintf oc "\n";
           first := false;
           List.iter (print_family opts base gen) ml;
+          let nb_notes = List.length gen.notes_pl_p in
           print_notes opts base gen ml;
           print_relations opts base gen ml;
-          if not !old_gw then print_pevents opts base gen ml))
+          let nb_pevents = List.length gen.pevents_pl_p in
+          if not !old_gw then print_pevents opts base gen ml;
+          print_late_witnesses opts base gen nb_notes nb_pevents))
     (Geneweb_db.Driver.ifams ~select:gen.fam_sel base);
   (* Ajout des personnes isolée à l'export. On leur ajoute des    *)
   (* parents pour pouvoir utiliser les autres fonctions normales. *)

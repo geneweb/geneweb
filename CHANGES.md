@@ -510,6 +510,14 @@
   older `gwc` accept.
 - `gwb2ged` exports the witness note as a `NOTE` of the witness `ASSO`,
   and `ged2gwb` reads it back.
+- `gwu` and `gwb2ged`: new option `-w`, which also exports the witnesses
+  of the personal and family events of the selected persons (with `-a`,
+  `-d`, `-sn`, `-parentship`…). Only one level is followed: the events of
+  these witnesses do not bring in further witnesses. `-c` applies to
+  them too. In `gwu`, a witness whose families are not exported is now
+  defined (dates, places, notes, events) on its `wit` line, instead of
+  being written by its key alone; the notes and events of a witness first
+  met in a `pevt` block are no longer lost.
 - `gwc` writes the index of the dictionaries of the base (first names,
   surnames, places, sources…) in `base.inx` and `base.dat`: the entries
   of each dictionary in sorted order, with the persons and families
