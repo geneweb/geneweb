@@ -71,6 +71,11 @@ type patch =
   | Unfixed_FoldingCollision of Geneweb_db.Driver.iper * Geneweb_db.Driver.iper
       (** person and person keeping its key, whose keys differ with the folding
           of the names prior to 2026-11; left to [fix_unidecode_keys] *)
+  | Fix_Godparents of Geneweb_db.Driver.iper * Geneweb_db.Driver.iper list
+      (** person, godparents of a godparent relation moved to its baptism *)
+  | Unfixed_Godparents of
+      Geneweb_db.Driver.iper * Geneweb_db.Driver.iper list * string
+      (** person, godparents of a godparent relation left unchanged, reason *)
 
 val check_NBDS :
   ?report:(patch -> unit) ->
@@ -187,6 +192,24 @@ val fix_utf8_sequence :
 (** For every person's and family's string and text date, replace it with its
     NFC normalization, invalid UTF-8 sequences becoming U+FFFD. ASCII strings
     are skipped and only the changed strings are inserted. *)
+
+val fix_godparents :
+  ?report:(patch -> unit) ->
+  (int -> int -> unit) ->
+  Geneweb_db.Driver.base ->
+  unit
+(** For every person, move the godparents of each godparent relation
+    ([GodParent]) to witnesses of kind [Witness_GodParent] of the baptism, then
+    remove the relation; its other relations are kept, in their order. The
+    baptism event is created from the baptism fields (often without date nor
+    place) when the person has none, after the birth event when it comes first,
+    else at the head of the events. A godparent already a godparent witness of
+    the baptism is not added again; the sources of the relation become those of
+    the baptism when it has none. A relation is left unchanged and reported with
+    [Unfixed_Godparents] when the person has several baptism events, is its own
+    godparent, when a godparent is a witness of the baptism of another kind, or
+    when the sources of the relation and of the baptism differ. The godparents
+    stay related to the person ([related]) as witnesses. *)
 
 val fix_unidecode_keys :
   apply:bool ->

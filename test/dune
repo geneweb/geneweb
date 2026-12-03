@@ -33,7 +33,8 @@
   unidecode_test
   book_test
   form_nonce_test
-  p_auth_test)
+  p_auth_test
+  godparents_test)
  (libraries alcotest geneweb geneweb.geo geneweb.oidc fmt unix yojson))
 
 (test

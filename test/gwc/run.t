@@ -52,6 +52,7 @@
   ok    Save           base and indexes                                       <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           bar                                                    <1 s
 
   $ gwc -gwo -bd . ../galichet.gw
@@ -63,6 +64,7 @@
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
 
   $ gwc -gwo -bd . ../galichet.gw
@@ -79,6 +81,7 @@
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
 
   $ gwc -gwo -bd . ../galichet.gw -o foo
@@ -90,6 +93,7 @@
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           foo                                                    <1 s
 
   $ gwc -bd . ../galichet.gwo -f
@@ -100,6 +104,7 @@
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
 
   $ gwc -bd . ../galichet.gw -f && cmp ../galichet.gwo galichet.gwo && rm galichet.gwo
@@ -110,6 +115,7 @@
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
+  ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
   ../galichet.gwo galichet.gwo differ: char 16, line 1
   [1]

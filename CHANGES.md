@@ -48,6 +48,28 @@
 > serves the former keys until it is restarted: restart it after
 > `gwfixbase -unidecode-keys -apply` or `gwc`.
 
+> [!WARNING]
+> **Godparents become witnesses of the baptism.** The godparents of a
+> person are now recorded as witnesses of kind godparent (`godp`) of
+> the baptism, which the person form adds with its "Godparents" button;
+> it no longer creates godparent relations. `gwc` moves the godparent
+> relations of the base it builds: each godparent becomes a godparent
+> witness of the baptism, unless it already is one, and the relation is
+> removed. A person without baptism event gets one, made from its
+> baptism fields, so often without date nor place. The sources of the
+> relation become those of the baptism when it has none.
+> A relation is left unchanged, with a warning, and listed with links in
+> the note `gwfixbase` (`m=NOTES&f=gwfixbase`) when the person has
+> several baptism events or is its own godparent, when a godparent is
+> already a witness of the baptism of another kind, or when the sources
+> of the relation and of the baptism differ: these cases, expected to be
+> rare, are to be settled by hand.
+> A base that is not rebuilt by `gwc`, or built by `ged2gwb`, is moved
+> with `gwfixbase -godparents -apply`. The godparent relation remains in
+> the data model, in the `.gw` files (`godp` relation) and in GEDCOM, so
+> that older files are still read; `gwu` writes the moved godparents as
+> witnesses `#godp`, and `gwb2ged` as `ASSO` with `RELA GODP`.
+
 ## Gwd
 - The names of notes and galleries may contain accented letters and
   other UTF-8 characters (`[[[Séjour_à_Évian]]]`, `m=NOTES&f=Été`).
@@ -497,10 +519,13 @@
   persons renumbered by `gwfixbase -person-key`. `-person-key` no longer
   renumbers a person whose key is shared only with the new folding, and
   reports it instead.
+- `gwfixbase -godparents` moves the godparent relations to godparent
+  witnesses of the baptism, as `gwc` does (see the warning above); not
+  part of the default set of fixes.
 - With `-apply`, `gwfixbase` (and `gwc` after a migration) appends to the
   note `gwfixbase` a dated section listing with links the renumbered
-  persons and the cases to verify (burials, deaths, keys, links and files
-  left unchanged).
+  persons and the cases to verify (burials, deaths, keys, links, files
+  and godparent relations left unchanged).
 - The base cleanup no longer runs `update_nldb` after `gwc`.
 
 ## Gwc, gwu and GEDCOM
@@ -534,6 +559,8 @@
   (`[subplace] - place` gives `place`) in `<base>_places.cache.gz`, and
   the places with a subplace in `<base>_subplaces.cache.gz`, for the
   subplace fields of the forms: rerun it, and restart `rpc_server`.
+- `gwc` moves the godparent relations to godparent witnesses of the
+  baptism in a new step, `Godparents` (see the warning above).
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds

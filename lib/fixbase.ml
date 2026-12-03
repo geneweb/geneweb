@@ -28,6 +28,8 @@ type patch =
   | Fix_NotesLinks of Driver.iper * int
   | Unfixed_AmbiguousLinks of Driver.iper * Driver.iper * int
   | Unfixed_FoldingCollision of Driver.iper * Driver.iper
+  | Fix_Godparents of Driver.iper * Driver.iper list
+  | Unfixed_Godparents of Driver.iper * Driver.iper list * string
 
 let mk_pevent name date place note src =
   {
@@ -907,6 +909,109 @@ let fix_unidecode_keys ~apply conf ?report progress base =
   if apply && former_db then
     Notes.rebuild_links_db base (GWPARAM.bpath conf.Config.bname)
 
+let fix_godparents ?report progress base =
+  let nb_ind = Driver.nb_of_persons base in
+  let report patch = Option.iter (fun fn -> fn patch) report in
+  let godparents r = List.filter_map Fun.id [ r.r_fath; r.r_moth ] in
+  let kind bapt w =
+    Array.find_map
+      (fun (w', k, _) -> if Driver.Iper.equal w w' then Some k else None)
+      bapt.epers_witnesses
+  in
+  Collection.iteri
+    (fun i p ->
+      progress i nb_ind;
+      let rparents = Driver.get_rparents p in
+      if List.exists (fun r -> r.r_type = GodParent) rparents then
+        let ip = Driver.get_iper p in
+        let gp = Driver.gen_person_of_person p in
+        let conflict bapt r ws =
+          if List.exists (Driver.Iper.equal ip) ws then Some "own godparent"
+          else if
+            List.exists
+              (fun w ->
+                match kind bapt w with
+                | Some k -> k <> Witness_GodParent
+                | None -> false)
+              ws
+          then Some "witness of the baptism of another kind"
+          else if
+            Driver.Istr.is_empty r.r_sources
+            || Driver.Istr.is_empty bapt.epers_src
+            || Driver.Istr.equal r.r_sources bapt.epers_src
+          then None
+          else Some "sources differing from the baptism ones"
+        in
+        let move bapt r ws =
+          let add witnesses w =
+            if Array.exists (fun (w', _, _) -> Driver.Iper.equal w w') witnesses
+            then witnesses
+            else
+              Array.append witnesses
+                [| (w, Witness_GodParent, Driver.Istr.empty) |]
+          in
+          {
+            bapt with
+            epers_witnesses = List.fold_left add bapt.epers_witnesses ws;
+            epers_src =
+              (if Driver.Istr.is_empty bapt.epers_src then r.r_sources
+               else bapt.epers_src);
+          }
+        in
+        match
+          List.filter (fun e -> e.epers_name = Epers_Baptism) gp.pevents
+        with
+        | _ :: _ :: _ ->
+            List.iter
+              (fun r ->
+                if r.r_type = GodParent then
+                  report
+                    (Unfixed_Godparents (ip, godparents r, "several baptisms")))
+              rparents
+        | found ->
+            let bapt =
+              match found with
+              | e :: _ -> e
+              | [] ->
+                  mk_pevent Epers_Baptism gp.baptism gp.baptism_place
+                    gp.baptism_note gp.baptism_src
+            in
+            let bapt, kept, moved =
+              List.fold_left
+                (fun (bapt, kept, moved) r ->
+                  if r.r_type <> GodParent then (bapt, r :: kept, moved)
+                  else
+                    let ws = godparents r in
+                    match conflict bapt r ws with
+                    | Some why ->
+                        report (Unfixed_Godparents (ip, ws, why));
+                        (bapt, r :: kept, moved)
+                    | None ->
+                        report (Fix_Godparents (ip, ws));
+                        (move bapt r ws, kept, true))
+                (bapt, [], false) rparents
+            in
+            if moved then
+              let pevents =
+                if found <> [] then
+                  List.map
+                    (fun e -> if e.epers_name = Epers_Baptism then bapt else e)
+                    gp.pevents
+                else
+                  match gp.pevents with
+                  | ({ epers_name = Epers_Birth; _ } as birth) :: l ->
+                      birth :: bapt :: l
+                  | l -> bapt :: l
+              in
+              Driver.patch_person base ip
+                {
+                  gp with
+                  rparents = List.rev kept;
+                  pevents;
+                  baptism_src = bapt.epers_src;
+                })
+    (Driver.persons base)
+
 let note_sections =
   [|
     "Keys renumbered by -unidecode-keys";
@@ -919,6 +1024,7 @@ let note_sections =
     "Duplicate keys renumbered (-person-key, gwc)";
     "Files renamed by -unidecode-keys";
     "Links of notes rewritten by -unidecode-keys";
+    "Godparents not moved to the baptism (-godparents, gwc)";
   |]
 
 let note_entry base patch =
@@ -972,6 +1078,11 @@ let note_entry base patch =
       Some (8, Printf.sprintf "%s to %s" (file o) (file n))
   | Fix_NotesLinks (ip, n) ->
       Some (9, Printf.sprintf "%d pages linking %s" n (link ip))
+  | Unfixed_Godparents (ip, ws, why) ->
+      Some
+        ( 10,
+          Printf.sprintf "%s: %s (%s)" (link ip) why
+            (String.concat ", " (List.map link ws)) )
   | _ -> None
 
 let write_note conf base origin patches =
