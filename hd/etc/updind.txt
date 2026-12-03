@@ -302,14 +302,13 @@
       </div>
     </div>
   %end;
-  %if;("evt_name" = "#buri" or "evt_name" = "#crem" or "evt_name" = "buri_or_crem")
+  %if;("evt_name" = "#buri" or "evt_name" = "#crem")
     <div class="row">
       <label for="buri_selectxcnt" class="col-sm-2 col-form-label"></label>
       <div class="col col-sm-auto">
         <select class="form-select" id="buri_selectxcnt" onchange="change_buri('xcnt')">
-          <option value=""%if;("evt_name" = "") selected %end;>-</option>
-          <option value="#buri"%if;("evt_name" = "#buri") selected %end;>[*buried]2</option>
-          <option value="#crem"%if;("evt_name" = "#crem") selected %end;>[*cremated]2</option>
+          <option value="">-</option>
+          <option value="evt_name">%if;("evt_name" = "#buri")[*buried]2%else;[*cremated]2%end;</option>
         </select>
       </div>
     </div>
@@ -319,21 +318,19 @@
       <td><label for="e_namexcnt">[*event/events]0</label></td>
       <td>
         <input type="text" name="e_namexcnt" size="30" id="e_namexcnt"
-         value="%if;("evt_name" != "buri_or_crem")
-                  %if;("evt_name" != "#deat" or (not not_dead and not dont_know_if_dead))evt_name%end;
-                %end;">
+         value="%if;("evt_name" != "#buri" and "evt_name" != "#crem" and ("evt_name" != "#deat" or (not not_dead and not dont_know_if_dead)))evt_name%end;">
       </td>
     </tr>
   </table>
   <div class="row mt-2">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
     <div class="col-sm-10">
-      %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "buri_or_crem")onfocus='set_buri(xcnt)'%end;%and;%end;
+      %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "#buri" or "evt_name" = "#crem")onfocus='set_buri(xcnt)'%end;%and;%end;
     </div>
   </div>
   %if;("evt_name"="#deat")
     %apply;date([*date/dates]0, "e_datexcnt", "event_date", "onfocus='set_death_focus(xcnt)'")
-  %elseif;("evt_name"="buri_or_crem")
+  %elseif;("evt_name"="#buri" or "evt_name"="#crem")
     %apply;date([*date/dates]0, "e_datexcnt", "event_date", "onfocus='set_buri(xcnt)'")
   %else;
     %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
@@ -341,13 +338,13 @@
   <div class="row mt-2">
     <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
     <div class="col-sm-10">
-       <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;%if;("evt_name" = "buri_or_crem") onfocus='set_buri(xcnt)'%end;></textarea>
+       <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;></textarea>
     </div>
   </div>
   <div class="row mt-1">
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
     <div class="col-sm-10">
-      <input type="text" class="form-control" name="e_srcxcnt" value="" id="e_srcxcnt" placeholder="[*source/sources]0"%if;("evt_name" = "buri_or_crem") onfocus='set_buri(xcnt)'%end;>
+      <input type="text" class="form-control" name="e_srcxcnt" value="" id="e_srcxcnt" placeholder="[*source/sources]0"%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;>
     </div>
   </div>
   %apply;witnesses_open(xcnt, "evt_name")
@@ -752,15 +749,17 @@
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#buri")
         %end;
+      %else;
+        %apply;one_empty_specific_pevent%with;%next_pevent;%and;#buri%end;
+        %incr_next_pevent;
       %end;
+      <hr>
       %if;has_pevent_cremation;
-        %if;has_pevent_burial;<hr>%end;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#crem")
         %end;
-      %end;
-      %if;(not has_pevent_burial and not has_pevent_cremation)
-        %apply;one_empty_specific_pevent%with;%next_pevent;%and;buri_or_crem%end;
+      %else;
+        %apply;one_empty_specific_pevent%with;%next_pevent;%and;#crem%end;
         %incr_next_pevent;
       %end;
     </div>

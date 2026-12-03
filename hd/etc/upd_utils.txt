@@ -261,8 +261,8 @@
 %end;
 
 %( Witness of an event: xcnt: event number; wcnt: witness number (0 in the
-   template tpl_witness); evt_name: event name ("#bapt", "#deat",
-   "buri_or_crem"...) or ""; ww: template variable of the witness (witness,
+   template tpl_witness); evt_name: event name ("#bapt", "#deat", "#buri",
+   "#crem"...) or ""; ww: template variable of the witness (witness,
    fwitness or new_person). %)
 %define;one_witness(xcnt,wcnt,evt_name,ww)
   <div class="mb-3 mt-1" data-witness="wcnt">

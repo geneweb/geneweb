@@ -25,7 +25,7 @@ function change_buri(xcnt) {
 function set_buri(xcnt) {
   const selector = document.getElementById('buri_select' + xcnt);
   if (selector.value === '') {
-    selector.value = '#buri';
+    selector.selectedIndex = selector.options.length - 1;
     change_buri(xcnt);
   }
 }
@@ -34,12 +34,6 @@ function change_death(xcnt) {
   const selector = document.getElementById('death_select' + xcnt);
   const input = document.getElementById('e_name' + xcnt);
   input.value = (selector.value !== 'NotDead' && selector.value !== 'DontKnowIfDead') ? '#deat' : '';
-}
-
-function set_burial_focus(xcnt) {
-  const selector = document.getElementById('buri_select' + xcnt);
-  selector.value = '#buri';
-  change_buri(xcnt);
 }
 
 function set_death_focus(xcnt) {
