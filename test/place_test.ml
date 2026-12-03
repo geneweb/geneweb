@@ -411,13 +411,13 @@ let fix_dept () =
     (check (option string)) s (Some expected) (PlaceFix.dept_suffix s)
   and no s = (check (option string)) s None (PlaceFix.dept_suffix s) in
   (* the three separators *)
-  ok "(Le Bourg) Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg)   Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg), Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg) - Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg)-Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg) Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg)   Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg), Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg) - Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg)-Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
   ok "(Le Bourg) \xE2\x80\x93 Saint-Pair, Manche"
-    "[Le bourg] - Saint-Pair (Manche)";
+    "[Le Bourg] - Saint-Pair (Manche)";
   (* several terms, the department already in parentheses *)
   ok "(La Lande) Saint-Pair, Granville, Manche"
     "[La Lande] - Saint-Pair, Granville (Manche)";
@@ -425,7 +425,7 @@ let fix_dept () =
   (* the department in its official spelling, former departments *)
   ok "(Kerlouan) Brest, finistere" "[Kerlouan] - Brest (Finist\xC3\xA8re)";
   ok "(Le Moulin) Plouha, Cotes du Nord"
-    "[Le moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
+    "[Le Moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
   ok "(x) Saint-Denis, Seine St Denis" "[x] - Saint-Denis (Seine-Saint-Denis)";
   (* not this form *)
   no "Saint-Pair, Manche";
@@ -474,17 +474,17 @@ let fix_dept_info () =
   let ok s expected =
     (check (option string)) s (Some expected) (PlaceFix.dept_info_last s)
   and no s = (check (option string)) s None (PlaceFix.dept_info_last s) in
-  ok "Saint-Pair, Manche, Le Bourg" "[Le bourg] - Saint-Pair (Manche)";
-  ok "Saint-Pair (Manche), Le Bourg" "[Le bourg] - Saint-Pair (Manche)";
-  ok "Saint-Pair (Manche) , Le Bourg" "[Le bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair, Manche, Le Bourg" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair (Manche), Le Bourg" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair (Manche) , Le Bourg" "[Le Bourg] - Saint-Pair (Manche)";
   ok "Saint-Pair, Granville, Manche, La Lande"
     "[La Lande] - Saint-Pair, Granville (Manche)";
   ok "Plouha, Cotes du Nord, Le Moulin"
-    "[Le moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
-  ok "Saint-Pair, Manche (Le Bourg)" "[Le bourg] - Saint-Pair (Manche)";
+    "[Le Moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
+  ok "Saint-Pair, Manche (Le Bourg)" "[Le Bourg] - Saint-Pair (Manche)";
   ok "Saint-Pair, Granville, Manche (La Lande)"
     "[La Lande] - Saint-Pair, Granville (Manche)";
-  ok "Saint-Pair, Manche ( Le Bourg )" "[Le bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair, Manche ( Le Bourg )" "[Le Bourg] - Saint-Pair (Manche)";
   ok "Granville, Manche, Chapelle Saint-Michel"
     "[chapelle Saint-Michel] - Granville (Manche)";
   (check (option string))
@@ -741,7 +741,16 @@ let fix_words () =
   ok "[12, Rue Lecampion] - Granville (Manche)"
     "[12, rue Lecampion] - Granville (Manche)";
   ok "[Chateau de Chantore] - Bacilly" "[ch\xC3\xA2teau de Chantore] - Bacilly";
-  ok "[Choeur de l'Eglise] - Caen" "[ch\xC5\x93ur de l'\xC3\xA9glise] - Caen";
+  ok "[Choeur de l'Eglise] - Caen" "[ch\xC5\x93ur de l'\xC3\x89glise] - Caen";
+  ok "[CHOEUR de l'eglise] - Caen" "[ch\xC5\x93ur de l'\xC3\xA9glise] - Caen";
+  (* after an article, the case of the original is kept (a name, probably),
+     the accents are fixed *)
+  no "[Le Moulin] - Plouha";
+  no "[Le moulin] - Plouha";
+  no "[rue du Moulin] - Granville";
+  ok "[Le Chateau] - Bacilly" "[Le Ch\xC3\xA2teau] - Bacilly";
+  ok "[Rue du Chateau] - Bacilly" "[rue du Ch\xC3\xA2teau] - Bacilly";
+  ok "[la Chapelle, Eglise] - Caen" "[la Chapelle, \xC3\xA9glise] - Caen";
   ok "[Hopital Saint-Louis] \xE2\x80\x93 Paris (Seine)"
     "[h\xC3\xB4pital Saint-Louis] \xE2\x80\x93 Paris (Seine)";
   ok "[Ecole, Prieure] - Chateau-Gontier (Mayenne)"
@@ -756,6 +765,21 @@ let fix_words () =
   no "Chateau-Gontier (Mayenne)";
   no "Eglise Saint-Pierre, Caen";
   no "[\xC3\xA9glise Saint-Pierre] - Caen";
+  ()
+
+let fix_spacing () =
+  let ok s expected = (check string) s expected (PlaceFixText.spacing s) in
+  ok "[ Le Bourg ]  -  Granville ,Manche(50 )"
+    "[Le Bourg] - Granville, Manche (50)";
+  ok "  Granville,Manche  " "Granville, Manche";
+  ok "Granville ( Manche )" "Granville (Manche)";
+  ok "[x] - Granville (Manche)" "[x] - Granville (Manche)";
+  ok "(Le Bourg) Saint-Pair" "(Le Bourg) Saint-Pair";
+  ok "Granville , , Manche" "Granville,, Manche";
+  (* every rule *)
+  (check (option string))
+    "rewrite" (Some "[Le Bourg] - Saint-Pair (Manche)")
+    (PlaceFix.rewrite PlaceFix.Dept_suffix "( Le Bourg ) Saint-Pair ,Manche");
   ()
 
 let fix_commune () =
@@ -960,6 +984,7 @@ let v =
         test_case "PlaceFix commune" `Quick fix_commune;
         test_case "PlaceFix filters" `Quick fix_filters;
         test_case "PlaceFix term" `Quick fix_term;
+        test_case "PlaceFix spacing" `Quick fix_spacing;
         test_case "PlaceFix departments" `Quick fix_geo;
       ] );
     ( "place-search-key",
