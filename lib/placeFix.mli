@@ -72,10 +72,13 @@ val dept_suffix : ?communes:FrCommunes.t -> string -> string option
     ["info, t1, ..., tn (D)"] when [info] is the name of a commune of [D] in
     [communes] (["(Saint-Pair-sur-Mer) Granville, Manche"] becomes
     ["Saint-Pair-sur-Mer, Granville (Manche)"]; "Le Bourg", a commune of the
-    Lot, stays a suburb in the Manche). [None] when [s] has not this form, or is
-    already written so. *)
+    Lot, stays a suburb in the Manche). The words of the suburb are written as
+    by {!words}, but for its terms that are the names of communes of France in
+    [communes]: ["(Eglise Saint-Pierre) Caen, Calvados"] becomes
+    ["[église Saint-Pierre] - Caen (Calvados)"]. [None] when [s] has not this
+    form, or is already written so. *)
 
-val dept_info_last : string -> string option
+val dept_info_last : ?communes:FrCommunes.t -> string -> string option
 (** [dept_info_last s] rewrites [s] when it is ["t1, ..., tn, D, info"] or
     ["t1, ..., tn, D (info)"]:
     - [t1, ..., tn] at least one term, without brackets nor parentheses;
@@ -87,9 +90,9 @@ val dept_info_last : string -> string option
       ("Saint-Pair, Manche, France" or "Saint-Pair, Manche, Normandie" are left
       as they are).
 
-    The result is ["[info] - t1, ..., tn (D)"], [D] in its official spelling.
-    [None] when [s] has not this form (a place with a suburb already, for
-    instance). *)
+    The result is ["[info] - t1, ..., tn (D)"], [D] in its official spelling,
+    the words of the suburb written as by {!dept_suffix}. [None] when [s] has
+    not this form (a place with a suburb already, for instance). *)
 
 val dept_number : exists:(string -> bool) -> string -> string option
 (** [dept_number ~exists s] rewrites a place giving its department by its

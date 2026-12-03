@@ -77,6 +77,64 @@ let commune_in communes t d =
         (FrCommunes.find_communes r t)
   | None -> false
 
+(* ---- words of a suburb ---- *)
+
+(* the key of a word: lower case, without accents, "œ" read "oe" *)
+let word_key w = Name.lower (Mutil.normalize_utf_8 w)
+let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) D.suburb_words)
+
+(* the words of [s] in [PlaceFixData.suburb_words] written as there, case and accents.
+   A word joined to another by a dash is part of a name ("Pont-Hébert",
+   "Château-Gontier") and is kept. *)
+let fix_words s =
+  let n = String.length s in
+  let b = Buffer.create (n + 8) in
+  (* a separator: an ASCII character other than a letter, a digit or a dash,
+     or the right single quotation mark *)
+  let sep_len i =
+    if i + 2 < n && String.sub s i 3 = "\xE2\x80\x99" then 3
+    else
+      match s.[i] with
+      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' -> 0
+      | c when Char.code c >= 0x80 -> 0
+      | _ -> 1
+  in
+  let rec word_end i = if i < n && sep_len i = 0 then word_end (i + 1) else i in
+  let rec loop i =
+    if i < n then
+      match sep_len i with
+      | 0 ->
+          let j = word_end i in
+          let w = String.sub s i (j - i) in
+          (if String.contains w '-' then Buffer.add_string b w
+           else
+             match
+               List.assoc_opt (word_key w) (Lazy.force suburb_word_keys)
+             with
+             | Some right -> Buffer.add_string b right
+             | None -> Buffer.add_string b w);
+          loop j
+      | l ->
+          Buffer.add_string b (String.sub s i l);
+          loop (i + l)
+  in
+  loop 0;
+  Buffer.contents b
+
+(* [info], going into a suburb, with its words written as in
+   [PlaceFixData.suburb_words] (rule 6), but for its terms that are the names
+   of communes of France *)
+let suburb_info ?communes info =
+  let is_commune t =
+    match communes with
+    | Some r -> FrCommunes.find_communes r (String.trim t) <> []
+    | None -> false
+  in
+  String.concat ","
+    (List.map
+       (fun t -> if is_commune t then t else fix_words t)
+       (String.split_on_char ',' info))
+
 let dept_suffix ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] <> '(' then None
@@ -106,7 +164,8 @@ let dept_suffix ?communes s =
                           Printf.sprintf "%s, %s (%s)" info
                             (String.concat ", " terms) d
                         else
-                          Printf.sprintf "[%s] - %s (%s)" info
+                          Printf.sprintf "[%s] - %s (%s)"
+                            (suburb_info ?communes info)
                             (String.concat ", " terms) d
                       in
                       if r = s then None else Some r)))
@@ -115,7 +174,7 @@ let is_higher t =
   List.mem (PlaceTerms.cluster_key t) (Lazy.force higher_keys)
   || departement t <> None
 
-let dept_info_last s =
+let dept_info_last ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] = '(' || s'.[0] = '[' then None
   else
@@ -132,7 +191,8 @@ let dept_info_last s =
               | None -> None
               | Some d ->
                   let r =
-                    Printf.sprintf "[%s] - %s (%s)" info
+                    Printf.sprintf "[%s] - %s (%s)"
+                      (suburb_info ?communes info)
                       (String.concat ", " terms) d
                   in
                   if r = s then None else Some r))
@@ -408,50 +468,6 @@ let saint s =
   let r = expand_saint ~english:(is_english s) s in
   if r = s then None else Some r
 
-(* ---- words of a suburb ---- *)
-
-(* the key of a word: lower case, without accents, "œ" read "oe" *)
-let word_key w = Name.lower (Mutil.normalize_utf_8 w)
-let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) D.suburb_words)
-
-(* the words of [s] in [PlaceFixData.suburb_words] written as there, case and accents.
-   A word joined to another by a dash is part of a name ("Pont-Hébert",
-   "Château-Gontier") and is kept. *)
-let fix_words s =
-  let n = String.length s in
-  let b = Buffer.create (n + 8) in
-  (* a separator: an ASCII character other than a letter, a digit or a dash,
-     or the right single quotation mark *)
-  let sep_len i =
-    if i + 2 < n && String.sub s i 3 = "\xE2\x80\x99" then 3
-    else
-      match s.[i] with
-      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' -> 0
-      | c when Char.code c >= 0x80 -> 0
-      | _ -> 1
-  in
-  let rec word_end i = if i < n && sep_len i = 0 then word_end (i + 1) else i in
-  let rec loop i =
-    if i < n then
-      match sep_len i with
-      | 0 ->
-          let j = word_end i in
-          let w = String.sub s i (j - i) in
-          (if String.contains w '-' then Buffer.add_string b w
-           else
-             match
-               List.assoc_opt (word_key w) (Lazy.force suburb_word_keys)
-             with
-             | Some right -> Buffer.add_string b right
-             | None -> Buffer.add_string b w);
-          loop j
-      | l ->
-          Buffer.add_string b (String.sub s i l);
-          loop (i + l)
-  in
-  loop 0;
-  Buffer.contents b
-
 let words s =
   (* the suburb only: the bracketed part at the start *)
   if String.length s < 2 || s.[0] <> '[' then None
@@ -694,7 +710,7 @@ let edit_term e s =
 let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
   match rule with
   | Dept_suffix -> dept_suffix ?communes s
-  | Dept_info_last -> dept_info_last s
+  | Dept_info_last -> dept_info_last ?communes s
   | Dept_number -> dept_number ~exists s
   | Address -> address ?communes s
   | Saint -> saint s
@@ -706,8 +722,9 @@ let plan ?only ?communes ?term base rule =
   let communes =
     match (communes, rule) with
     | Some r, _ -> Some r
-    | None, (Commune | Dept_suffix | Address) -> load_communes ()
-    | None, (Dept_info_last | Dept_number | Saint | Words | Term) -> None
+    | None, (Commune | Dept_suffix | Dept_info_last | Address) ->
+        load_communes ()
+    | None, (Dept_number | Saint | Words | Term) -> None
   in
   let places = List.map fst (PlaceTerms.place_uses base) in
   (* a string is a place of the base: used by an event *)
