@@ -20585,16 +20585,6 @@ sv: gå till toppen
 tr: başa dön
 zh: 返回顶部
 
-    Return: apply this line · Shift+Return: skip to the next
-de: Eingabe: diese Zeile anwenden · Umschalt+Eingabe: zur nächsten springen
-en: Return: apply this line · Shift+Return: skip to the next
-es: Intro: aplicar esta línea · Mayús+Intro: pasar a la siguiente
-fr: Entrée : appliquer cette ligne · Maj+Entrée : passer à la suivante
-it: Invio: applica questa riga · Maiusc+Invio: passa alla successiva
-nl: Enter: deze regel toepassen · Shift+Enter: naar de volgende
-pt: Enter: aplicar esta linha · Shift+Enter: passar à seguinte
-sv: Retur: tillämpa denna rad · Skift+Retur: hoppa till nästa
-
     revision history
 co: cronolugia di e revisioni
 de: Verlauf der Revisionen
@@ -25810,3 +25800,13 @@ de: vergrößern/verkleinern
 en: zoom/unzoom
 es: acercar/alejar
 fr: zoomer/dézoomer
+
+    ↑ ↓: previous or next line · a line edited is checked
+de: ↑ ↓: vorige oder nächste Zeile · eine geänderte Zeile wird angekreuzt
+en: ↑ ↓: previous or next line · a line edited is checked
+es: ↑ ↓: línea anterior o siguiente · una línea modificada queda marcada
+fr: ↑ ↓ : ligne précédente ou suivante · une ligne modifiée est cochée
+it: ↑ ↓: riga precedente o successiva · una riga modificata viene spuntata
+nl: ↑ ↓: vorige of volgende regel · een gewijzigde regel wordt aangevinkt
+pt: ↑ ↓: linha anterior ou seguinte · uma linha modificada fica marcada
+sv: ↑ ↓: föregående eller nästa rad · en ändrad rad kryssas i

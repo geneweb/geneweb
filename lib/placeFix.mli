@@ -137,7 +137,9 @@ val address : ?communes:FrCommunes.t -> string -> string option
     term that is the name of communes of one department only, no term before it
     being a commune of that department (["Le Moulin, Granville"] becomes
     ["[Le Moulin] - Granville (Manche)"]). The terms put into the suburb tell no
-    department, region nor country. *)
+    department, region nor country. The commune is then written as in [communes]
+    (["Le Moulin, St Pair sur Mer"] becomes
+    ["[Le Moulin] - Saint-Pair-sur-Mer (Manche)"]). *)
 
 val saint : string -> string option
 (** [saint s] replaces in [s] the words ["St"] and ["Ste"] followed by a space
@@ -171,7 +173,9 @@ val commune_dept : FrCommunes.t -> string -> string option
     department.
     - ["ville"], ["xxx, ville"] become ["ville (D)"], ["xxx, ville (D)"];
     - ["xxx (ville)"] becomes ["xxx, ville (D)"];
-    - a suburb ["[x] - "] is kept, the town is kept as written.
+    - a suburb ["[x] - "] is kept;
+    - the town is written as in [r]: ["Corny sur Moselle"] becomes
+      ["Corny-sur-Moselle (Moselle)"].
 
     [None] when a term already tells the department, a region or the country
     (["Granville, Manche"], ["Granville (50)"], ["Granville, Normandie"],

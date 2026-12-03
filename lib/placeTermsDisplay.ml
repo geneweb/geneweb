@@ -531,13 +531,13 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf base u items
   in
   Output.printf conf "<p>%s%d %s</p>\n" head all
     (transl_nth conf "full place/full places" (if all > 1 then 1 else 0));
-  (* [keys]: Return applies the line being edited at once, Shift+Return
-     skips it; the lines are unchecked, and the submit button asks for a
+  (* [keys]: the lines are unchecked, Up and Down move between their fields,
+     a line edited gets checked, and the submit button asks for a
      confirmation of the lines checked (placeFix.js, table.plan-keys) *)
   if keys then
     Output.printf conf "<p class=\"text-muted small\">%s</p>\n"
       (esc
-         (transl conf "Return: apply this line · Shift+Return: skip to the next"));
+         (transl conf "↑ ↓: previous or next line · a line edited is checked"));
   (* [rs=1]: the preview printed again after lines refused by the
      confirmation, with the checkboxes and the texts as they were submitted
      and the refused lines marked *)
@@ -1360,8 +1360,7 @@ let print_result ?(section = Places) conf (r : PlaceRename.result) =
 (* Nothing applied, some edited lines being refused: back to the preview
    ([m] without its "_OK"), with every field as submitted ([rs=1], see
    [print_plan]), for the wizard to correct these lines without losing the
-   others. The form is sent at once; its button is there without JavaScript.
-   A line applied alone (placeFix.js) gets the alert only. *)
+   others. The form is sent at once; its button is there without JavaScript. *)
 let back_to_preview conf =
   let m = Option.value ~default:"" (p_getenv conf.env "m") in
   let m =
