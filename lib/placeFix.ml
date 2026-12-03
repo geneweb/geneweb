@@ -484,6 +484,21 @@ let precise t =
        D.not_departments
 
 (* the department of the commune [t] when there is only one *)
+(* the spelling of the reference of the commune [t] of the department [d]
+   ("Corny sur Moselle" is "Corny-sur-Moselle"), [t] itself when it is not
+   one commune of [d] *)
+let official r t d =
+  let key = PlaceTerms.cluster_key d in
+  match
+    List.sort_uniq compare
+      (List.filter_map
+         (fun (c : FrCommunes.commune) ->
+           if PlaceTerms.cluster_key c.dept = key then Some c.name else None)
+         (FrCommunes.find_communes r t))
+  with
+  | [ name ] -> name
+  | _ -> t
+
 let only_department r t =
   match FrCommunes.find_communes r t with
   | [] -> None
@@ -527,8 +542,8 @@ let before_commune r s =
           | [] -> None
         in
         match split [] terms with
-        | Some ((_ :: _ as before), rest) when suburb before ->
-            result before rest d
+        | Some ((_ :: _ as before), town :: rest) when suburb before ->
+            result before (official r town d :: rest) d
         | Some _ | None -> None)
     | None -> (
         match split_terms s' with
@@ -539,7 +554,7 @@ let before_commune r s =
                    && not
                         (List.exists (fun t -> commune_in (Some r) t d) before)
               ->
-                result before [ town ] d
+                result before [ official r town d ] d
             | Some _ | None -> None)
         | Some _ | None -> None)
 
@@ -584,9 +599,13 @@ let commune_dept r s =
       | Some d when PlaceTerms.cluster_key d = PlaceTerms.cluster_key town ->
           None
       | Some d ->
+          (* the town spelled as in the reference *)
+          let town' = official r town d in
           let r =
-            if in_parens then Printf.sprintf "%s%s, %s (%s)" prefix head town d
-            else Printf.sprintf "%s%s (%s)" prefix rest d
+            if in_parens then Printf.sprintf "%s%s, %s (%s)" prefix head town' d
+            else if town' = town then Printf.sprintf "%s%s (%s)" prefix rest d
+            else if head = "" then Printf.sprintf "%s%s (%s)" prefix town' d
+            else Printf.sprintf "%s%s, %s (%s)" prefix head town' d
           in
           if r = s then None else Some r
 

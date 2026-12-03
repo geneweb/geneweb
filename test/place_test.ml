@@ -667,6 +667,10 @@ let fix_address () =
   okb "Le Bourg, Granville, Manche" "[Le Bourg] - Granville (Manche)";
   okb "Le Moulin, Hameau, Granville" "[Le Moulin, Hameau] - Granville (Manche)";
   okb "Le Moulin (Granville)" "[Le Moulin] - Granville (Manche)";
+  (* the commune written as in the reference *)
+  okb "Le Moulin, St Pair sur Mer, Manche"
+    "[Le Moulin] - Saint-Pair-sur-Mer (Manche)";
+  okb "Le Moulin, granville" "[Le Moulin] - Granville (Manche)";
   (* the first term is the commune: nothing to put in the suburb *)
   nob "Granville, Manche";
   nob "Saint-Pair-sur-Mer, Granville, Manche";
@@ -768,8 +772,12 @@ let fix_commune () =
   ok "[Le Bourg] - Granville" "[Le Bourg] - Granville (Manche)";
   ok "[Le Bourg] - La Haye (Granville)"
     "[Le Bourg] - La Haye, Granville (Manche)";
-  ok "St Malo" "St Malo (Ille-et-Vilaine)";
-  ok "brehal" "brehal (Manche)";
+  (* the town written as in the reference *)
+  ok "St Malo" "Saint-Malo (Ille-et-Vilaine)";
+  ok "brehal" "Br\xC3\xA9hal (Manche)";
+  ok "La Haye, saint pair sur mer" "La Haye, Saint-Pair-sur-Mer (Manche)";
+  ok "La Haye (St Pair sur Mer)" "La Haye, Saint-Pair-sur-Mer (Manche)";
+  ok "[Le Bourg] - granville" "[Le Bourg] - Granville (Manche)";
   (* the department, a region or the country is already there *)
   no "Granville (Manche)";
   no "Granville, Manche";
