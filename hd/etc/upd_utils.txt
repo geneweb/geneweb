@@ -3,6 +3,7 @@
 %let;datalist_fnames;%apply;attr("fnames","fn")%in;
 %let;datalist_snames;%apply;attr("snames","sn")%in;
 %let;datalist_places;%apply;attr("places","place")%in;
+%let;datalist_subplaces;%if;(b.datalist_places=1 or b.rpc_datalist=1) list="datalist_subplaces"%end;%in;
 %let;datalist_occupations;%apply;attr("occupations","occu")%in;
 %let;datalist_sources;%apply;attr("sources","src")%in;
 %let;datalist_aliases;%apply;attr("aliases","alias")%in;
@@ -165,6 +166,22 @@
   </div>
 %end;
 
+%( Place field xname, as stored ("[subplace] - place") or typed
+   ("subplace|place"), its subplace field xname_sub, composed with it by
+   Place.of_input, and the place recorded while it differs (place_input.js).
+   xattr: attributes of both fields; xval: the place. %)
+%define;place_input(xname,xattr,xval)
+  <div class="row g-1">
+    <div class="col-sm-6">
+      <input type="text" class="form-control" name="xname" id="xname" value="xval" maxlength="200" placeholder="[*place/places]0"%datalist_places; xattr>
+    </div>
+    <div class="col-sm-6">
+      <input type="text" class="form-control" name="xname_sub" id="xname_sub" maxlength="200" placeholder="[*subplace]" aria-label="[*subplace]" data-place="xname"%datalist_subplaces; xattr>
+    </div>
+  </div>
+  <div class="form-text" id="xname_view" hidden></div>
+%end;
+
 %define;small_date(kind,xvar,xx)
   %let;day_input;pattern="(?:0?[1-9]|1[0-9]|2[0-9]|3[0-1])" size="2" maxlength="2" placeholder=" "%in;
   %let;month_input;pattern="(?:0?[1-9]|1[0-2]|VD|BR|FM|NI|PL|VT|GE|FL|PR|ME|TH|FT|JC|vd|br|fm|ni|pl|vt|ge|fl|pr|me|th|ft|jc)" size="1" maxlength="2" placeholder=" " %frmonths;%in;
@@ -181,7 +198,7 @@
     </div>
     <div class="col">
       <label for="xvar_pl" class="visually-hidden">[place/places]0</label>
-      <input type="text" class="form-control" name="xvar_pl" id="xvar_pl" value="%xx.create.kind_place;" placeholder="[*place/places]0"%datalist_places;>
+      %apply;place_input%with;xvar_pl%and;%and;%xx.create.kind_place;%end;
     </div>
   </div>
 %end;
