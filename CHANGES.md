@@ -636,6 +636,8 @@
   person form are added, moved up and removed in place in the same way.
 - The children of the family form are added, moved up and removed in
   place in the same way.
+- A button of the baptism adds a godfather and a godmother as witnesses
+  of kind godparent; godparent relations can no longer be created.
 - The burial card of the person form offers a burial and a cremation,
   no longer one or the other: cremation and burial of the ashes, often
   in different places, are recorded as two events.
