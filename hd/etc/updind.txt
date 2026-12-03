@@ -777,24 +777,9 @@
     </div>
   </div>
 
-%define;insert_relation(xx)
-  <div class="row">
-    <label for="add_relationxx_n" class="col-form-label col-2">[*insert]</label>
-    <div class="btn-group col-auto">
-      <div class="input-group">
-        <select class="form-select bg-light border-primary border-end-0" id="add_relationxx_n" name="add_relationxx_n">
-          %for;i;0;11;<option>%i;</option> %end;
-        </select>
-        <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[relation/relations]1</span>
-        <button type="submit" class="btn btn-outline-primary" title="[*insert::relation/relations]1">OK</button>
-      </div>
-    </div>
-  </div>
-%end;
-
 %define;relation_type(xx)
   <div class="row">
-    <h5 class="col-sm-2 col-form-label"><label for="rxx_type" class="mb-0">[*relation/relations]0 xx</label></h5>
+    <h5 class="col-sm-2 col-form-label"><label for="rxx_type" class="mb-0">[*relation/relations]0 <span data-relation-num>xx</span></label></h5>
     <div class="col-sm-auto">
       <select class="form-select" name="rxx_type" id="rxx_type">
         <option value="Undef"%if;relation.rt_empty; selected%end;>-</option>
@@ -805,6 +790,18 @@
         <option value="FosterParent"%if;relation.rt_foster_parent;%sp;selected%end;>[*foster father/foster mother/foster parents]2</option>
       </select>
     </div>
+    %apply;row_tools("relation")
+  </div>
+%end;
+
+%( Relation xcnt: its type and its father and mother (r<xcnt>_*). %)
+%define;one_rparents(xcnt)
+  <div data-relation="xcnt">
+    <hr>
+    %apply;relation_type(xcnt)
+    %apply;one_relation(xcnt,"fath","r_father",[M/F]0)
+    %apply;one_relation(xcnt,"moth","r_mother",[M/F]1)
+    %apply;row_add("relation","relation/relations")
   </div>
 %end;
 
@@ -853,43 +850,21 @@
   <div class="card">
     %apply;card_header("relations","relation/relations")
     <div class="card-body">
-      %apply;insert_relation("0")
-      %if;has_relations;
-        %foreach;relation;
-          <hr>
-          %apply;relation_type(cnt)
-          %apply;one_relation(cnt,"fath","r_father",[M/F]0)
-          %apply;one_relation(cnt,"moth","r_mother",[M/F]1)
-          <hr>
-          %apply;insert_relation(cnt)
+      <div data-relations>
+        %apply;row_add("relation","relation/relations")
+        %if;has_relations;
+          %foreach;relation;
+            %apply;one_rparents(cnt)
+          %end;
+        %else;
+          %apply;one_rparents("1")
         %end;
-      %else;
-        <hr>
-        %apply;relation_type("1")
-        %apply;one_relation("1","fath","r_father",[M/F]0)
-        %apply;one_relation("1","moth","r_mother",[M/F]1)
-        <hr>
-        %apply;insert_relation("1")
-      %end;
-    </div>
-  </div>
-
-%define;insert_title(xcnt)
-  <div class="row">
-    <label for="ins_titlexcnt_n" class="col-form-label col-2">[*insert]</label>
-    <div class="btn-group col-auto">
-      <div class="input-group">
-        <select class="form-select bg-light border-primary border-end-0" id="ins_titlexcnt_n" name="ins_titlexcnt_n">
-          %for;i;0;11;<option>%i;</option> %end;
-        </select>
-        <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[title/titles]2</span>
-        <button type="submit" class="btn btn-outline-primary" title="[*insert::title/titles]2">OK</button>
       </div>
     </div>
   </div>
-%end;
 
 %define;one_title(xcnt)
+  <div data-title="xcnt">
   <hr>
   <div class="mb-3">
     <div class="row">
@@ -898,9 +873,10 @@
         <input type="text" class="form-control" name="t_identxcnt" value="%title.t_ident;" id="t_identxcnt" placeholder="[*title/titles]0"%datalist_titles;>
       </div>
       <label for="t_placexcnt" class="col-form-label col-sm-2">[*estate]0</label>
-      <div class="col-sm-4">
+      <div class="col-sm-3">
         <input type="text" class="form-control" name="t_placexcnt" value="%title.t_estate;" id="t_placexcnt" placeholder="[*estate]0"%datalist_estates;>
       </div>
+      %apply;row_tools("title")
     </div>
     <div class="row">
       <label for="t_namexcnt" class="col-form-label col-sm-2">[*name]0</label>
@@ -912,30 +888,30 @@
         <input type="text" class="form-control" name="t_nthxcnt" size="3" value="%title.t_nth;" id="t_nthxcnt" placeholder="#">
       </div>
       <div class="form-check form-check-inline col-auto mt-2 ms-md-4">
-        <input class="form-check-input" id="maintitle" type="checkbox" name="t_main_titlexcnt" value="on"%if;title.t_main; checked%end;>
-        <label class="form-check-label" for="maintitle">[*main title]0</label>
+        <input class="form-check-input" id="t_main_titlexcnt" type="checkbox" name="t_main_titlexcnt" value="on"%if;title.t_main; checked%end;>
+        <label class="form-check-label" for="t_main_titlexcnt">[*main title]0</label>
       </div>
     </div>
   </div>
   %apply;date([*begin]0, "t_date_startxcnt", "title_date_start", "")
   %apply;date([*end]0, "t_date_endxcnt", "title_date_end", "")
+  %apply;row_add("title","title/titles")
+  </div>
 %end;
 
   <div class="card">
     %apply;card_header("titles","title/titles")
     <div class="card-body">
-      %apply;insert_title("0")
-      %if;has_titles;
-        %foreach;title;
-          %apply;one_title(cnt)
-          <hr>
-          %apply;insert_title(cnt)
+      <div data-titles>
+        %apply;row_add("title","title/titles")
+        %if;has_titles;
+          %foreach;title;
+            %apply;one_title(cnt)
+          %end;
+        %else;
+          %apply;one_title("1")
         %end;
-      %else;
-        %apply;one_title("1")
-        <hr>
-        %apply;insert_title("1")
-      %end;
+      </div>
     </div>
   </div>
 
@@ -960,6 +936,8 @@
   </div>
 %apply;witness_template()
 <template id="tpl_event">%apply;one_pevent("99999")</template>
+<template id="tpl_title">%apply;one_title("99999")</template>
+<template id="tpl_relation">%apply;one_rparents("99999")</template>
 </form>
 %include;trl
 %include;copyr
