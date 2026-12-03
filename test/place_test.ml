@@ -411,13 +411,13 @@ let fix_dept () =
     (check (option string)) s (Some expected) (PlaceFix.dept_suffix s)
   and no s = (check (option string)) s None (PlaceFix.dept_suffix s) in
   (* the three separators *)
-  ok "(Le Bourg) Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg)   Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg), Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg) - Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
-  ok "(Le Bourg)-Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg) Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg)   Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg), Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg) - Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
+  ok "(Le Bourg)-Saint-Pair, Manche" "[Le bourg] - Saint-Pair (Manche)";
   ok "(Le Bourg) \xE2\x80\x93 Saint-Pair, Manche"
-    "[Le Bourg] - Saint-Pair (Manche)";
+    "[Le bourg] - Saint-Pair (Manche)";
   (* several terms, the department already in parentheses *)
   ok "(La Lande) Saint-Pair, Granville, Manche"
     "[La Lande] - Saint-Pair, Granville (Manche)";
@@ -425,7 +425,7 @@ let fix_dept () =
   (* the department in its official spelling, former departments *)
   ok "(Kerlouan) Brest, finistere" "[Kerlouan] - Brest (Finist\xC3\xA8re)";
   ok "(Le Moulin) Plouha, Cotes du Nord"
-    "[Le Moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
+    "[Le moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
   ok "(x) Saint-Denis, Seine St Denis" "[x] - Saint-Denis (Seine-Saint-Denis)";
   (* not this form *)
   no "Saint-Pair, Manche";
@@ -461,23 +461,37 @@ let fix_dept () =
   (* a commune of another department stays a suburb *)
   okc "(Le Bourg) Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
   okc "(Le Bourg) Figeac, Lot" "Le Bourg, Figeac (Lot)";
+  (* the words of the suburb written as by rule 6, but for the names of
+     communes of France *)
+  okc "(Eglise Saint-Pierre) Granville, Manche"
+    "[\xC3\xA9glise Saint-Pierre] - Granville (Manche)";
+  okc "(Le Bourg) Saint-Pair, Manche" "[Le Bourg] - Saint-Pair (Manche)";
+  okc "(Chateau du Bois, Le Bourg) Saint-Pair, Manche"
+    "[ch\xC3\xA2teau du Bois, Le Bourg] - Saint-Pair (Manche)";
   ()
 
 let fix_dept_info () =
   let ok s expected =
     (check (option string)) s (Some expected) (PlaceFix.dept_info_last s)
   and no s = (check (option string)) s None (PlaceFix.dept_info_last s) in
-  ok "Saint-Pair, Manche, Le Bourg" "[Le Bourg] - Saint-Pair (Manche)";
-  ok "Saint-Pair (Manche), Le Bourg" "[Le Bourg] - Saint-Pair (Manche)";
-  ok "Saint-Pair (Manche) , Le Bourg" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair, Manche, Le Bourg" "[Le bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair (Manche), Le Bourg" "[Le bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair (Manche) , Le Bourg" "[Le bourg] - Saint-Pair (Manche)";
   ok "Saint-Pair, Granville, Manche, La Lande"
     "[La Lande] - Saint-Pair, Granville (Manche)";
   ok "Plouha, Cotes du Nord, Le Moulin"
-    "[Le Moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
-  ok "Saint-Pair, Manche (Le Bourg)" "[Le Bourg] - Saint-Pair (Manche)";
+    "[Le moulin] - Plouha (C\xC3\xB4tes-du-Nord)";
+  ok "Saint-Pair, Manche (Le Bourg)" "[Le bourg] - Saint-Pair (Manche)";
   ok "Saint-Pair, Granville, Manche (La Lande)"
     "[La Lande] - Saint-Pair, Granville (Manche)";
-  ok "Saint-Pair, Manche ( Le Bourg )" "[Le Bourg] - Saint-Pair (Manche)";
+  ok "Saint-Pair, Manche ( Le Bourg )" "[Le bourg] - Saint-Pair (Manche)";
+  ok "Granville, Manche, Chapelle Saint-Michel"
+    "[chapelle Saint-Michel] - Granville (Manche)";
+  (check (option string))
+    "a commune kept" (Some "[Le Bourg] - Saint-Pair (Manche)")
+    (PlaceFix.dept_info_last
+       ~communes:(Geneweb.FrCommunes.of_lines [ "D\t46\tLot"; "Le Bourg" ])
+       "Saint-Pair, Manche, Le Bourg");
   (* the last term is no information on the place *)
   no "Saint-Pair, Manche, France";
   no "Saint-Pair, Manche (France)";
