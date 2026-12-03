@@ -303,6 +303,9 @@ and eval_simple_var conf base env (fam, cpl, des) = function
   | [ "review" ] -> eval_string_env "review" env
   | [ "snapshot" ] -> eval_string_env "snapshot" env
   | [ "wcnt" ] -> eval_int_env "wcnt" env
+  | "new_person" :: sl ->
+      eval_key conf base ("", "", 0, Update.Create (Neuter, None), "") sl
+  | [ "new_person_kind" ] | [ "new_person_note" ] -> str_val ""
   | "witness" :: sl -> eval_witness conf base env fam sl
   | [ "has_fevents" ] -> bool_val (fam.fevents <> [])
   | "event" :: sl ->

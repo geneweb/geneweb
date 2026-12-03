@@ -154,8 +154,8 @@ function initInsertScroll(redisplay) {
 }
 
 /** Toggle visibilité des champs create/link pour témoins/relations */
-function initSelectToggle() {
-  document.querySelectorAll('[id$="_selct"]').forEach(select => {
+function initSelectToggle(root = document) {
+  root.querySelectorAll('[id$="_selct"]').forEach(select => {
     select.addEventListener('change', function() {
       const pre = this.id;
       const isLink = this.value === 'link';

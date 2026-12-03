@@ -80,6 +80,7 @@
     </script>
     %if;(upd_form=1)
       <script src="%etc_prefix;js/place_input.js?hash=%apply;hash%with;%etc_prefix;js/place_input.js%end;"></script>
+      <script src="%etc_prefix;js/upd_form.js?hash=%apply;hash%with;%etc_prefix;js/upd_form.js%end;"></script>
     %end;
     <script src="%etc_prefix;js/autocomplete.js?hash=%apply;hash%with;%etc_prefix;js/autocomplete.js%end;"
       %if;(b.rpc_datalist=1)data-rpc="%if;("/" in rpc_addr)%rpc_addr;%elseif;(":" in rpc_addr)%rpc_addr;/search%else;%rpc_addr;:8080/search%end;"

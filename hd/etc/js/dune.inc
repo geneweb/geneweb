@@ -262,6 +262,15 @@
 
 (rule
   (package geneweb)
+  (targets upd_form.js.gz upd_form.js.br)
+  (deps (:input upd_form.js))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
   (targets updateConflict.js.gz updateConflict.js.br)
   (deps (:input updateConflict.js))
   (action

@@ -213,8 +213,8 @@
         run(false);
     }
 
-    function autoBindGroups() {
-        document.querySelectorAll('select[id$="_p_selct"]').forEach(gate => {
+    function autoBindGroups(root = document) {
+        root.querySelectorAll('select[id$="_p_selct"]').forEach(gate => {
             const pre = gate.id.slice(0, -'_p_selct'.length);
             bindGroup({
                 fn: document.getElementById(pre + '_fn'),
@@ -258,11 +258,12 @@
     }
 
     window.PersonPicker = {
-        open, url, lookup, checkExact, wikiKey, parseGeneWebKey, bindGroup
+        open, url, lookup, checkExact, wikiKey, parseGeneWebKey, bindGroup,
+        bindGroups: autoBindGroups
     };
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', autoBindGroups);
+        document.addEventListener('DOMContentLoaded', () => autoBindGroups());
     } else {
         autoBindGroups();
     }
