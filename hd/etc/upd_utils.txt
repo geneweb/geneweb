@@ -254,10 +254,19 @@
 %end;
 
 %( Opens the witness list of event xcnt (evt_name: see one_witness), read
-   by upd_form.js; the caller lists its witnesses, then closes the div. %)
+   by upd_form.js, with a button adding a godfather and a godmother on a
+   baptism; the caller lists its witnesses, then closes the div. %)
 %define;witnesses_open(xcnt,evt_name)
   <div data-witnesses="xcnt" data-evt="evt_name">
-    %apply;row_add("witness","witness/witness/witnesses")
+    <div class="mt-2">
+      <button type="button" class="btn btn-outline-primary btn-sm" data-witness-add>%nn;
+        <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*insert::witness/witness/witnesses]0</button>
+      %if;("evt_name"="#bapt")
+        <button type="button" class="btn btn-outline-primary btn-sm ms-1" data-witness-godp
+          data-godfather="[godfather/godmother/godparents]0" data-godmother="[godfather/godmother/godparents]1">%nn;
+          <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*godfather/godmother/godparents]2</button>
+      %end;
+    </div>
 %end;
 
 %( Witness of an event: xcnt: event number; wcnt: witness number (0 in the
@@ -268,7 +277,13 @@
   <div class="mb-3 mt-1" data-witness="wcnt">
     <hr>
     <div class="row">
-      <h5 class="col-form-label col-2">[*witness/witness/witnesses]0 <span data-witness-num>wcnt</span></h5>
+      <h5 class="col-form-label col-2">[*witness/witness/witnesses]0 <span data-witness-num>wcnt</span>%nn;
+        <small class="d-block fw-normal text-body-secondary" data-witness-role>%nn;
+          %if;(ww_kind="godp")
+            %if;(ww.sex=0 or ww.create.sex="male")[godfather/godmother/godparents]0%nn;
+            %elseif;(ww.sex=1 or ww.create.sex="female")[godfather/godmother/godparents]1%nn;
+            %else;[godparent]%end;
+          %end;</small></h5>
       <div class="col-2">
         <div class="input-group flex-nowrap">
           <select class="form-select" name="excnt_witnwcnt_p" id="excnt_witnwcnt_p_selct"%if;(ww.index!="-1") data-pnoc-checked="%ww.first_name;|%ww.surname;|%if;(ww.occ!="" and ww.occ!="0")%ww.occ;%else;0%end;"%end;>

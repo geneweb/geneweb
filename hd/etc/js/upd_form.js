@@ -28,9 +28,7 @@
         const e = list.dataset.witnesses;
         const evt = list.dataset.evt;
         if (evt === '#bapt') {
-          const godp = row.querySelector('option[value="godp"]');
-          godp.classList.remove('d-none');
-          godp.selected = true;
+          row.querySelector('option[value="godp"]').classList.remove('d-none');
         } else if (evt === '#deat' && !document.getElementById('e_name' + e)?.value) {
           window.set_death_focus?.(e);
         } else if (evt === '#buri' || evt === '#crem') {
@@ -118,6 +116,20 @@
     k.added?.(list, row);
     bind(row);
     (k.focus ? k.focus(row) : row.querySelector('input[type="text"]'))?.focus();
+    return row;
+  }
+
+  /** Adds a godmother and a godfather at the head of a baptism's witnesses,
+   * their witness kind locked to godp and their role under their number. */
+  function godparents(btn) {
+    ['F', 'M'].forEach(sex => {
+      const row = add('witness', btn);
+      row.querySelectorAll('select[name$="_kind"] option:not([value="godp"])')
+        .forEach(option => option.remove());
+      row.querySelector(`input[type="radio"][value="${sex}"]`).checked = true;
+      row.querySelector('[data-witness-role]').textContent =
+        btn.dataset[sex === 'F' ? 'godmother' : 'godfather'];
+    });
   }
 
   function act(kind, action, btn) {
@@ -142,6 +154,8 @@
   }
 
   document.addEventListener('click', ev => {
+    const godp = ev.target.closest('[data-witness-godp]');
+    if (godp) return godparents(godp);
     for (const kind in KINDS) {
       for (const action of ACTIONS) {
         const btn = ev.target.closest(`[data-${kind}-${action}]`);
