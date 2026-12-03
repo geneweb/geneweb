@@ -632,6 +632,9 @@
   removed in place in the same way, with their witnesses; the events
   are renumbered in page order on submit, the birth, baptism, death and
   burial ones of the person form included.
+- The burial card of the person form offers a burial and a cremation,
+  no longer one or the other: cremation and burial of the ashes, often
+  in different places, are recorded as two events.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

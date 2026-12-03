@@ -29,7 +29,7 @@
           godp.selected = true;
         } else if (evt === '#deat' && !document.getElementById('e_name' + e)?.value) {
           window.set_death_focus?.(e);
-        } else if (evt === 'buri_or_crem') {
+        } else if (evt === '#buri' || evt === '#crem') {
           window.set_buri?.(e);
         }
       }
