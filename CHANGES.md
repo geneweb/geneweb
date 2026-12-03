@@ -522,6 +522,10 @@
   base again, and upgrades a base of format `GnWb0025`.
 - `cache_files` takes the strings of the datalists from this index
   instead of reading every person and family.
+- `cache_files -pl` writes the places without their subplace
+  (`[subplace] - place` gives `place`) in `<base>_places.cache.gz`, and
+  the places with a subplace in `<base>_subplaces.cache.gz`, for the
+  subplace fields of the forms: rerun it, and restart `rpc_server`.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds
@@ -602,6 +606,16 @@
   (image slider and documents module), with a file icon and a link. The
   new `carrousel_doc` variable of the `img_in_carrousel` loops tells a
   document from an image.
+- The place fields of the person and family forms, and of the persons
+  they create, come with a subplace field: `Metz` and `paroisse
+  Saint-Eucaire` are recorded as `[paroisse Saint-Eucaire] - Metz`, also
+  typed `paroisse Saint-Eucaire|Metz` in the place field. A place typed
+  with its subplace (`[…] – …`) is kept as is, unless the subplace field
+  replaces its subplace. While it differs from the place field, the
+  place recorded is shown below them. The place field suggests the
+  places without their subplace and completes the place after a
+  subplace; the subplace field suggests the subplaces recorded with the
+  place typed, or with any place when none is, and fills an empty place.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

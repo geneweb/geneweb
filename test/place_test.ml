@@ -39,6 +39,27 @@ let without_suburb () =
   (check string) "" "boobar (baz)" (Place.without_suburb "boobar (baz)");
   ()
 
+let of_input () =
+  let t msg expected suburb place =
+    (check string) msg expected (Place.of_input ~suburb place)
+  in
+  t "place alone" "Metz" "" " Metz ";
+  t "subplace field" "[paroisse Saint-Eucaire] - Metz"
+    " paroisse Saint-Eucaire " "Metz";
+  t "pipe" "[paroisse Saint-Eucaire] - Metz" "" "paroisse Saint-Eucaire | Metz";
+  t "typed syntax kept" "[paroisse Saint-Eucaire] – Metz" ""
+    "[paroisse Saint-Eucaire] – Metz";
+  t "subplace field replaces" "[rue du Pont] - Metz" "rue du Pont"
+    "[paroisse Saint-Eucaire] – Metz";
+  t "subplace field over pipe" "[rue du Pont] - Metz" "rue du Pont"
+    "paroisse Saint-Eucaire|Metz";
+  t "brackets dropped" "[rue du Pont] - Metz" "[rue du Pont]" "Metz";
+  t "subplace alone" "rue du Pont" "rue du Pont" "";
+  t "pipe without place" "rue du Pont" "" "rue du Pont|";
+  t "pipe without subplace" "Metz" "" "|Metz";
+  t "empty" "" "" "";
+  ()
+
 let compare_places () =
   (check int) "" 0 (Place.compare_places "boobar (baz)" "boobar (baz)");
   (check int) "" (-1) (Place.compare_places "baz (boobar)" "boobar (baz)");
@@ -949,6 +970,7 @@ let v =
     ("place-only-suburb", [ test_case "Place only suburb" `Quick only_suburb ]);
     ( "place-without-suburb",
       [ test_case "Place without suburb" `Quick without_suburb ] );
+    ("place-of-input", [ test_case "Place of_input" `Quick of_input ]);
     ("place-compare", [ test_case "Place compare" `Quick compare_places ]);
     ( "place-components",
       [ test_case "Place components spans" `Quick components ] );

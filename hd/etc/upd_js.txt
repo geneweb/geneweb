@@ -4,6 +4,7 @@
 %apply;dl("fnames")
 %apply;dl("snames")
 %apply;dl("places")
+%if;(b.datalist_places=1)<datalist id="datalist_subplaces"></datalist>%end;
 %apply;dl("occupations")
 %apply;dl("sources")
 %if;is_upd_ind;
