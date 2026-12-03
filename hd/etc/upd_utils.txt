@@ -231,31 +231,44 @@
     <i class="fa fa-user-plus" aria-hidden="true"></i></button>
 %end;
 
-%( Witness of an event: xcnt: event number; wcnt: witness number (0 before
-   the first); evt_name: event name ("#bapt", "#deat", "buri_or_crem"...) or
-   ""; ww: template variable of the witness (fwitness or witness). %)
-%define;insert_witness(xcnt,wcnt,evt_name)
-  <div class="row mt-3 mb-1">
-    <label for="excnt_ins_witnwcnt_n" class="col-form-label col-2">[*insert]</label>
-    <div class="btn-group col-auto">
-      <div class="input-group">
-        <select class="form-select bg-light border-primary border-end-0" id="excnt_ins_witnwcnt_n" name="excnt_ins_witnwcnt_n"
-          %if;("evt_name" = "#deat")onchange="if (this.value > 0 && !document.getElementById('e_namexcnt').value) set_death_focus(xcnt)"
-          %elseif;("evt_name" = "buri_or_crem")onchange="if (this.value > 0) set_buri(xcnt)"%end;>
-          %for;i;0;11;<option>%i;</option>%nl;%end;
-        </select>
-        <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[witness/witness/witnesses]3</span>
-        <button type="submit" class="btn btn-outline-primary" title="[*insert::witness/witness/witnesses]3">OK</button>
-      </div>
-    </div>
+%( Buttons of the rows added in place by upd_form.js, xkind being their
+   kind (witness...) and xlabel its lexicon entry: row_add adds a row after
+   the one it ends, or at the head of the list; row_tools moves the row up
+   or removes it. %)
+%define;row_add(xkind,xlabel)
+  <div class="mt-2">
+    <button type="button" class="btn btn-outline-primary btn-sm" data-xkind-add>%nn;
+      <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*insert::xlabel]0</button>
   </div>
 %end;
 
+%define;row_tools(xkind)
+  <div class="col-auto ms-auto">
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-xkind-up
+      title="[*move up/down]0" aria-label="[*move up/down]0">%nn;
+      <i class="fa fa-arrow-up fa-fw" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-outline-danger btn-sm" data-xkind-del
+      title="[*delete]" aria-label="[*delete]">%nn;
+      <i class="fa fa-trash-can fa-fw" aria-hidden="true"></i></button>
+  </div>
+%end;
+
+%( Opens the witness list of event xcnt (evt_name: see one_witness), read
+   by upd_form.js; the caller lists its witnesses, then closes the div. %)
+%define;witnesses_open(xcnt,evt_name)
+  <div data-witnesses="xcnt" data-evt="evt_name">
+    %apply;row_add("witness","witness/witness/witnesses")
+%end;
+
+%( Witness of an event: xcnt: event number; wcnt: witness number (0 in the
+   template tpl_witness); evt_name: event name ("#bapt", "#deat",
+   "buri_or_crem"...) or ""; ww: template variable of the witness (witness,
+   fwitness or new_person). %)
 %define;one_witness(xcnt,wcnt,evt_name,ww)
-  <hr>
-  <div class="mb-3 mt-1">
+  <div class="mb-3 mt-1" data-witness="wcnt">
+    <hr>
     <div class="row">
-      <h5 class="col-form-label col-2">[*witness/witness/witnesses]0 wcnt</h5>
+      <h5 class="col-form-label col-2">[*witness/witness/witnesses]0 <span data-witness-num>wcnt</span></h5>
       <div class="col-2">
         <div class="input-group flex-nowrap">
           <select class="form-select" name="excnt_witnwcnt_p" id="excnt_witnwcnt_p_selct"%if;(ww.index!="-1") data-pnoc-checked="%ww.first_name;|%ww.surname;|%if;(ww.occ!="" and ww.occ!="0")%ww.occ;%else;0%end;"%end;>
@@ -278,16 +291,7 @@
           <option value="othe"%if;(ww_kind="othe") selected%end;>[*other/other/other]2</option>
         </select>
       </div>
-      %if;(wcnt!=1)
-        <div class="d-inline-flex align-items-center col-2 ms-auto">
-          <button type="submit" class="btn btn-outline-secondary btn-sm" name="excnt_inv_witnwcnt" value="on"
-            title="[*invert] [witness/witness/witnesses]2 %expr(wcnt-1) [and] wcnt">%nn;
-            <i class="far fa-user"></i> %expr(wcnt-1)%nn;
-            <i class="fa fa-right-left fa-rotate-90 mx-2"></i>%nn;
-            wcnt <i class="far fa-user"></i>%nn;
-          </button>
-        </div>
-      %end;
+      %apply;row_tools("witness")
     </div>
     <div class="row mt-2">
       <label for="excnt_witnwcnt_fn" class="col-sm-2 col-form-label">[*first name/first names]0</label>
@@ -349,5 +353,11 @@
           placeholder="[*note/notes]0 ([witness/witness/witnesses]0)">%ww_note;</textarea>
       </div>
     </div>
+    %apply;row_add("witness","witness/witness/witnesses")
   </div>
+%end;
+
+%( Witness cloned by upd_form.js, its fields named e0_witn0*. %)
+%define;witness_template()
+  <template id="tpl_witness">%apply;one_witness("0", "0", "", "new_person")</template>
 %end;

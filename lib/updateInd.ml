@@ -286,6 +286,9 @@ and eval_simple_var conf base env p = function
           | Some e -> bool_val (e.epers_witnesses <> [||])
           | None -> raise Not_found)
       | _ -> raise Not_found)
+  | "new_person" :: sl ->
+      eval_person_var conf base ("", "", 0, Update.Create (Neuter, None), "") sl
+  | [ "new_person_kind" ] | [ "new_person_note" ] -> str_val ""
   | "witness" :: sl -> (
       match get_env "cnt" env with
       | Vint i -> (

@@ -208,15 +208,9 @@
       %end;
     </div>
   </div>
-  <div class="row">
-    <div class="col-12">
-      %apply;insert_witness(xcnt, "0", "")
-    </div>
+  %apply;witnesses_open(xcnt, "")
     %foreach;fwitness;
-      <div class="col-12">
-        %apply;one_witness(xcnt, wcnt, "", "fwitness")
-        %apply;insert_witness(xcnt, wcnt, "")
-      </div>
+      %apply;one_witness(xcnt, wcnt, "", "fwitness")
     %end;
   </div>
   <hr class="w-100">
@@ -477,6 +471,7 @@
       </div>
     </div>
   </div>
+%apply;witness_template()
 </form>
 %include;trl
 %include;copyr

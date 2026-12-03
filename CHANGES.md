@@ -624,6 +624,10 @@
   places without their subplace and completes the place after a
   subplace; the subplace field suggests the subplaces recorded with the
   place typed, or with any place when none is, and fills an empty place.
+- The witnesses of the events of the person and family forms are added,
+  moved up and removed in place, without reloading the form: a button
+  adds one at the head of the list or after each witness, and the
+  witnesses are renumbered in page order on submit (`upd_form.js`).
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt
