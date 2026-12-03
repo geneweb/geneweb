@@ -30,6 +30,12 @@ let get conf key =
 
 let get_nth conf key cnt = p_getenv conf.env (key ^ string_of_int cnt)
 
+let get_place conf key =
+  let field k =
+    only_printable (Option.value ~default:"" (p_getenv conf.env k))
+  in
+  Place.of_input ~suburb:(field (key ^ "_sub")) (field key)
+
 let insert_blanks conf var blank (l, ext) =
   match p_getint conf.env (var ^ "_n") with
   | Some n when n > 0 -> (List.rev_append (List.init n (fun _ -> blank)) l, true)
@@ -93,10 +99,10 @@ let reconstitute_create_info conf var =
   in
   {
     ci_birth_date = date "b";
-    ci_birth_place = only_printable (opt "b_pl");
+    ci_birth_place = get_place conf (var ^ "b_pl");
     ci_death = death;
     ci_death_date = date "d";
-    ci_death_place = only_printable (opt "d_pl");
+    ci_death_place = get_place conf (var ^ "d_pl");
     ci_occupation = only_printable (opt "_occu");
     ci_public = opt "b_yyyy" = "p";
     (* legacy Roglo convention: birth year "p" = no date, but public *)
