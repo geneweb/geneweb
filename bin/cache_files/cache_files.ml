@@ -194,15 +194,17 @@ let gen_checkdata_cache bname fname collect_fn =
     (List.length entries) fname duration;
   (entries, duration)
 
-let gen_datalist_from_entries bname fname entries =
-  let data, duration =
-    with_timer @@ fun () -> List.map snd entries |> List.sort String.compare
-  in
+let gen_datalist bname fname compute =
+  let data, duration = with_timer compute in
   write_cache_file bname fname data;
   let path = text_file bname fname in
   Format.printf "@[<h>%-*s@ %8d@ %-14s@ %6.2f s@]@." !width path
     (List.length data) fname duration;
   duration
+
+let gen_datalist_from_entries bname fname entries =
+  gen_datalist bname fname (fun () ->
+      List.map snd entries |> List.sort String.compare)
 
 let gen_datalist_merged bname fname fetch_main fetch_alias =
   let data, duration =
@@ -244,6 +246,25 @@ let gen_cache bname fname collect_fn =
   | false, true -> gen_checkdata_only bname fname collect_fn
   | true, false -> gen_datalist_only bname fname collect_fn
   | false, false -> assert false
+
+(* The place fields of the forms suggest the places without their subplace,
+   their subplace fields the places with one. *)
+let gen_places bname base =
+  let collect = collect_checkdata_places base in
+  let entries, duration =
+    if should_gen_checkdata () then gen_checkdata_cache bname "places" collect
+    else
+      with_timer @@ fun () ->
+      ProgrBar.with_bar ~disabled:(not !prog) Format.std_formatter collect
+  in
+  if not (should_gen_datalist ()) then duration
+  else
+    let places = List.map snd entries in
+    duration
+    +. gen_datalist bname "places" (fun () ->
+        List.sort_uniq String.compare (List.rev_map Dict.without_suburb places))
+    +. gen_datalist bname "subplaces" (fun () ->
+        List.filter (fun s -> Option.is_some (Dict.suburb s)) places)
 
 (* Corpus of person/family/event notes searched by m=NOTES_SEARCH, written
    atomically so that a running gwd keeps reading the previous one meanwhile.
@@ -294,7 +315,7 @@ let speclist =
     ("-al", Arg.Set aliases, " aliases");
     ("-pu", Arg.Set pub_names, " public names");
     ("-qu", Arg.Set qualifiers, " qualifiers");
-    ("-pl", Arg.Set places, " places");
+    ("-pl", Arg.Set places, " places without their subplace, and subplaces");
     ("-oc", Arg.Set occupations, " occupations");
     ("-ti", Arg.Set titles, " titles");
     ("-es", Arg.Set estates, " estates");
@@ -355,8 +376,7 @@ let () =
 
   let total = ref 0. in
 
-  if !all || !places then
-    total := !total +. gen_cache bname "places" (collect_checkdata_places base);
+  if !all || !places then total := !total +. gen_places bname base;
 
   let fields = [] in
   let fields = if !all || !sources then `Sources :: fields else fields in
