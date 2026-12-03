@@ -153,32 +153,19 @@
   </select>
 %end;
 
-%define;insert_fevent(xcnt)
-  <div class="row mt-2">
-    <label for="ins_eventxcnt_n" class="col-form-label col-2">[*insert]</label>
-    <div class="btn-group col-auto">
-      <div class="input-group">
-        <select class="form-select bg-light border-primary border-end-0" id="ins_eventxcnt_n" name="ins_eventxcnt_n">
-          %for;i;0;11;<option>%i;</option> %end;
-        </select>
-          <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[event/events]2</span>
-          <button type="submit" class="btn btn-outline-primary" title="[*insert::event/events]0/[event/events]1">OK</button>
-      </div>
-    </div>
-  </div>
-%end;
-
-%define;one_fevent(xcnt, has_fevents)
+%define;one_fevent(xcnt)
+  <div data-event="xcnt">
   <div class="row">
-    <h5 class="col-form-label col-sm-2 mb-1 text-uppercase"><label for="fevent_selectxcnt" class="mb-0">[*event/events]0 xcnt</label></h5>
+    <h5 class="col-form-label col-sm-2 mb-1 text-uppercase"><label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label></h5>
     <div class="col-sm-3">
       %apply;selector_fevent(xcnt)
     </div>
-    <div class="col-sm-7">
+    <div class="col-sm">
       <div id="fevent_label_selectorxcnt" class="other_evts w-100 d-none">
-        <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%if;(event.e_name="" and not has_fevents)#marr%else;%event.e_name;%end;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
+        <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%if;(event.e_name="" and not has_fevents and xcnt=1)#marr%else;%event.e_name;%end;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
       </div>
     </div>
+    %apply;row_tools("event")
   </div>
   <div class="row mb-2">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
@@ -213,7 +200,9 @@
       %apply;one_witness(xcnt, wcnt, "", "fwitness")
     %end;
   </div>
+  %apply;row_add("event","event/events")
   <hr class="w-100">
+  </div>
 %end;
 
 <h1%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") class="mt-5"%end;>%apply;page_title()</h1>
@@ -292,17 +281,16 @@
   <div class="card">
     %apply;card_header("events","event/events")
     <div class="card-body">
-      %if;has_fevents;
-        %foreach;fevent;
-          %apply;one_fevent(cnt, has_fevents)
-          %if;is_last;
-            %apply;insert_fevent(cnt)
+      <div data-events>
+        %apply;row_add("event","event/events")
+        %if;has_fevents;
+          %foreach;fevent;
+            %apply;one_fevent(cnt)
           %end;
+        %else;
+          %apply;one_fevent("1")
         %end;
-      %else;
-        %apply;one_fevent("1", has_fevents)
-        %apply;insert_fevent("1")
-      %end;
+      </div>
     </div>
   </div>
 
@@ -472,6 +460,7 @@
     </div>
   </div>
 %apply;witness_template()
+<template id="tpl_event">%apply;one_fevent("99999")</template>
 </form>
 %include;trl
 %include;copyr

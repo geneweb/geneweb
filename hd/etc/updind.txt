@@ -117,23 +117,9 @@
   </select>
 %end;
 
-%define;insert_pevent(xcnt)
-  <div class="row">
-    <label for="ins_eventxcnt_n" class="col-form-label col-2">[*insert]</label>
-    <div class="btn-group col-auto border-primary">
-      <div class="input-group">
-        <select class="form-select bg-light border-primary border-end-0" id="ins_eventxcnt_n" name="ins_eventxcnt_n">
-          %for;i;0;11;<option>%i;</option>%nl;%end;
-        </select>
-        <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[event/events]2</span>
-        <button type="submit" class="btn btn-outline-primary" title="[*insert::event/events]2">OK</button>
-      </div>
-    </div>
-  </div>
-%end;
-
 %define;one_pevent(xcnt)
   %if;(event.e_name != "#birt" and event.e_name != "#bapt" and event.e_name != "#deat" and event.e_name != "#buri" and event.e_name != "#crem")
+    <div data-event="xcnt">
     <div class="row">
       <h5 class="col-2 col-form-label"><label for="pevent_selectxcnt" class="mb-0">[*event/events]0 %(xcnt needs a count fonction%)</label></h5>
       <div class="col-4">
@@ -144,6 +130,7 @@
           <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%event.e_name;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
         </div>
       </div>
+      %apply;row_tools("event")
     </div>
     <div class="row">
       <label for="e_placexcnt" class="col-2 col-form-label">[*place/places]0</label>
@@ -174,12 +161,15 @@
       %apply;one_witness(xcnt, wcnt, "", "witness")
     %end;
     </div>
+    %apply;row_add("event","event/events")
     <hr>
+    </div>
   %end;
 %end;
 
 %define;one_specific_pevent(xcnt, evt_name)
   %if;(event.e_name = "evt_name")
+    <div data-event="xcnt">
     %if;("evt_name" = "#deat")
       <div class="row">
         <label for="death_selectxcnt" class="col-sm-2 col-form-label">Type</label>
@@ -267,10 +257,12 @@
       %apply;one_witness(xcnt, wcnt, "evt_name", "witness")
     %end;
     </div>
+    </div>
   %end;
 %end;
 
 %define;one_empty_specific_pevent(xcnt, evt_name)
+  <div data-event="xcnt">
   %if;("evt_name" = "#deat")
     <div class="row">
       <label for="death_selectxcnt" class="col-sm-2 col-form-label"></label>
@@ -359,6 +351,7 @@
     </div>
   </div>
   %apply;witnesses_open(xcnt, "evt_name")
+  </div>
   </div>
 %end;
 
@@ -776,16 +769,12 @@
   <div class="card">
     %apply;card_header("events","event/events")
     <div class="card-body">
-      %if;has_secondary_pevents;
+      <div data-events>
+        %apply;row_add("event","event/events")
         %foreach;pevent;
           %apply;one_pevent(cnt)
         %end;
-        %apply;insert_pevent%with;%next_pevent;%end;
-        %incr_next_pevent;
-      %else;
-        %apply;insert_pevent%with;%next_pevent;%end;
-        %incr_next_pevent;
-      %end;
+      </div>
     </div>
   </div>
 
@@ -971,6 +960,7 @@
     </div>
   </div>
 %apply;witness_template()
+<template id="tpl_event">%apply;one_pevent("99999")</template>
 </form>
 %include;trl
 %include;copyr
