@@ -68,6 +68,10 @@
       base: 0,
       keep: true,
       tpl: list => list.dataset.items
+    },
+    child: {
+      list: 'children',
+      field: /^(ch)(\d+)(?!\d)/
     }
   };
   const ACTIONS = ['add', 'up', 'del'];

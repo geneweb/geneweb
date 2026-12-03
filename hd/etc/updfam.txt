@@ -115,21 +115,6 @@
   </details>
 %end;
 
-%define;insert_parent(xcnt)
-  <div class="row my-2">
-    <label for="ins_paxcnt_n" class="col-form-label col-2">[*insert]</label>
-    <div class="btn-group col-auto">
-      <div class="input-group">
-        <select class="form-select bg-light" id="ins_paxcnt_n" name="ins_paxcnt_n">
-          %for;i;0;6;<option>%i;</option> %end;
-        </select>
-          <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[parents]0</span>
-          <button type="submit" class="btn btn-outline-primary" title="[*insert::event/events]0/[event/events]1">OK</button>
-      </div>
-    </div>
-  </div>
-%end;
-
 %define;selector_fevent(xcnt)
   <select class="form-select fw-bold sortable-select" id="fevent_selectxcnt"
     onchange="show_fevent_label(document.getElementById('e_namexcnt')?.defaultValue || '', 'xcnt')">
@@ -294,65 +279,43 @@
     </div>
   </div>
 
-%define;insert_child(xcnt)
-  <label for="ins_chxcnt_n" class="col-form-label col-2">[*insert]</label>
-  <div class="btn-group col-auto">
-    <div class="input-group">
-      <select class="form-select bg-light border-primary border-end-0" id="ins_chxcnt_n" name="ins_chxcnt_n">
-        %for;i;0;11;<option>%i;</option>%end;
-      </select>
-        <span class="input-group-text bg-transparent border-primary border-start-0 text-primary">[child/children]2</span>
-        <button type="submit" class="btn btn-outline-primary" title="[*insert::child/children]2">OK</button>
-      </div>
-    </div>
-%end;
-
-%define;invert_children(xcnt)
-  <div class="d-inline-flex align-items-center col-2 ms-auto">
-    <button type="submit" class="btn btn-outline-secondary btn-sm" name="inv_chxcnt" value="on"
-      title="[*invert] [child/children]1 %expr(xcnt-1) [and] xcnt">%nn;
-      <i class="far fa-user"></i> %expr(xcnt-1)%nn;
-      <i class="fa fa-right-left fa-rotate-90 mx-2"></i>%nn;
-       xcnt <i class="far fa-user"></i>%nn;
-    </button>
-  </div>
-%end;
-
-%define;child(xcnt)
+%define;child(xcnt,xx)
+  <div data-child="xcnt">
   <div class="row">
     <hr class="w-100">
-    <h5 class="col-form-label col-sm-2 text-uppercase">%apply;nth%with;[nth]%and;%cnt;%end; [*child/children]0</h5>
+    <h5 class="col-form-label col-sm-2 text-uppercase">[*child/children]0 <span data-child-num>xcnt</span></h5>
     <div class="col-sm-2">
       <div class="input-group flex-nowrap">
-        <select class="form-select" name="chxcnt_p" id="chxcnt_p_selct"%if;(child.index!="-1") data-pnoc-checked="%child.first_name;|%child.surname;|%if;(child.occ!="" and child.occ!="0")%child.occ;%else;0%end;"%end;>
-          <option value="link"%if;(child.create="link") selected%end;>[*link]0</option>
-          <option value="create"%if;(child.create="create") selected%end;>[*create]0</option>
+        <select class="form-select" name="chxcnt_p" id="chxcnt_p_selct"%if;(xx.index!="-1") data-pnoc-checked="%xx.first_name;|%xx.surname;|%if;(xx.occ!="" and xx.occ!="0")%xx.occ;%else;0%end;"%end;>
+          <option value="link"%if;(xx.create="link") selected%end;>[*link]0</option>
+          <option value="create"%if;(xx.create="create") selected%end;>[*create]0</option>
         </select>
         %apply;pick_button("chxcnt")
       </div>
     </div>
+    %apply;row_tools("child")
   </div>
   <div class="row">
     <label for="chxcnt_fn" class="col-sm-2 col-form-label">[*first name/first names]0</label>
     <div class="col-sm-6">
-        <input class="form-control" type="text" name="chxcnt_fn" value="%child.first_name;" id="chxcnt_fn" placeholder="[*first name/first names]0"%datalist_fnames;>
+        <input class="form-control" type="text" name="chxcnt_fn" value="%xx.first_name;" id="chxcnt_fn" placeholder="[*first name/first names]0"%datalist_fnames;>
     </div>
     <label for="chxcnt_occ" class="col-sm-2 col-form-label">[*number]</label>
     <div class="col-sm-2">
-      <input class="form-control" type="number" name="chxcnt_occ" min="0" value="%if;(child.occ="")0%else;%child.occ;%end;" id="chxcnt_occ">
+      <input class="form-control" type="number" name="chxcnt_occ" min="0" value="%if;(xx.occ="")0%else;%xx.occ;%end;" id="chxcnt_occ">
     </div>
   </div>
   <div class="row">
     <label for="chxcnt_sn" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
     <div class="col-sm-6">
-      <input class="form-control" type="text" name="chxcnt_sn" value="%child.surname;" id="chxcnt_sn" placeholder="%father.surname;"%datalist_snames;>
+      <input class="form-control" type="text" name="chxcnt_sn" value="%xx.surname;" id="chxcnt_sn" placeholder="%father.surname;"%datalist_snames;>
     </div>
     <div id="chxcnt_p_selct_mod" class="col-auto col-form-label">
-      %if;(child.index!="-1")
-        <a href="%prefix_base_password;m=MOD_IND&%child.access;" title="[*modify::person/persons]0
-          %child.first_name;%if;(child.occ!="").%child.occ%end; %child.surname;"
-          aria-hidden="true" aria-label="%apply;nth_c%with;[M/F]0[M/F]1N%and;%child.sex;%end;">
-          <i class="fa fa-user-pen fa-fw %if;(child.sex=1)fe%end;male ms-2 me-1"></i>
+      %if;(xx.index!="-1")
+        <a href="%prefix_base_password;m=MOD_IND&%xx.access;" title="[*modify::person/persons]0
+          %xx.first_name;%if;(xx.occ!="").%xx.occ%end; %xx.surname;"
+          aria-hidden="true" aria-label="%apply;nth_c%with;[M/F]0[M/F]1N%and;%xx.sex;%end;">
+          <i class="fa fa-user-pen fa-fw %if;(xx.sex=1)fe%end;male ms-2 me-1"></i>
           [*modify] %apply;nth%with;[nth]%and;%cnt;%end; [child/children]0</a>
       %end;
     </div>
@@ -363,42 +326,37 @@
           <div class="form-check form-check-inline">
             <label class="form-check-label">
               <input class="form-check-input" type="radio" name="chxcnt_sex"
-                value="M"%if;(child.create.sex="male") checked%end;>[M/F]0
+                value="M"%if;(xx.create.sex="male") checked%end;>[M/F]0
             </label>
           </div>
           <div class="form-check form-check-inline">
             <label class="form-check-label">
               <input class="form-check-input" type="radio" name="chxcnt_sex"
-                value="N"%if;(child.create.sex="neuter") checked%end;>?
+                value="N"%if;(xx.create.sex="neuter") checked%end;>?
             </label>
           </div>
           <div class="form-check form-check-inline">
             <label class="form-check-label">
               <input class="form-check-input" type="radio" name="chxcnt_sex"
-                value="F"%if;(child.create.sex="female") checked%end;>[M/F]1
+                value="F"%if;(xx.create.sex="female") checked%end;>[M/F]1
             </label>
           </div>
         </div>
       </div>
     </div>
   </div>
-  %apply;create_data("chxcnt","child")
+  %apply;create_data("chxcnt","xx")
+  %apply;row_add("child","child/children")
+  </div>
 %end;
 
   <div class="card">
     %apply;card_header("children","child/children")
     <div class="card-body">
-      <div class="row">
-        %apply;insert_child("0")
+      <div data-children>
+        %apply;row_add("child","child/children")
         %foreach;child;
-          %if;(cnt!=1)
-            %apply;invert_children(cnt)
-          %end;
-          </div>
-          %apply;child(cnt)
-          <div class="row mt-2">
-            <hr class="w-100">
-            %apply;insert_child(cnt)
+          %apply;child(cnt,"child")
         %end;
       </div>
     </div>
@@ -461,6 +419,7 @@
   </div>
 %apply;witness_template()
 <template id="tpl_event">%apply;one_fevent("99999")</template>
+<template id="tpl_child">%apply;child("99999","new_person")</template>
 </form>
 %include;trl
 %include;copyr
