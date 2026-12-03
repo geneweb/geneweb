@@ -451,9 +451,11 @@ val find_string : base -> string -> istr option
 (** [find_string base s] is the id of [s] if it exists in [base] (pending
     patches included), without inserting it. *)
 
-val commit_patches : base -> unit
-(** Commit blocked modifications (patches) and update database files in order to
-    apply modifications on the disk. *)
+val commit_patches : ?write_to_disk:bool -> base -> unit
+(** Commit blocked modifications (patches) and, unless [write_to_disk] is
+    [false] (default [true]), update the "patches" and "nb_persons" files on
+    disk. Use [~write_to_disk:false] only when [sync] follows, since [sync]
+    rewrites the whole base and removes the "patches" file. *)
 
 val commit_notes : base -> string -> string -> unit
 (** [commit_notes fname s] Update content of the notes/extended page file

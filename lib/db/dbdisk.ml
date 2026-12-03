@@ -73,7 +73,7 @@ type base_func = {
   insert_string : string -> int;
   replace_string : string -> string -> int;
   find_string : string -> int option;
-  commit_patches : unit -> unit;
+  commit_patches : ?write_to_disk:bool -> unit -> unit;
   commit_notes : string -> string -> unit;
   commit_wiznotes : string -> string -> unit;
   nb_of_real_persons : unit -> int;
