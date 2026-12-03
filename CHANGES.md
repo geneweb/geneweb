@@ -522,6 +522,10 @@
   base again, and upgrades a base of format `GnWb0025`.
 - `cache_files` takes the strings of the datalists from this index
   instead of reading every person and family.
+- `cache_files -pl` writes the places without their subplace
+  (`[subplace] - place` gives `place`) in `<base>_places.cache.gz`, and
+  the places with a subplace in `<base>_subplaces.cache.gz`, for the
+  subplace fields of the forms: rerun it, and restart `rpc_server`.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds
