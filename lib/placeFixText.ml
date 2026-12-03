@@ -378,3 +378,35 @@ let word_byte c =
   match c with
   | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> true
   | c -> Char.code c >= 0x80
+
+let spacing s =
+  let n = String.length s in
+  let b = Buffer.create (n + 8) in
+  let last () =
+    let k = Buffer.length b in
+    if k = 0 then None else Some (Buffer.nth b (k - 1))
+  in
+  (* [pending]: a space to write before the next character, if it allows
+     one *)
+  let rec loop i pending =
+    if i < n then
+      match s.[i] with
+      | ' ' -> loop (i + 1) true
+      | (',' | ')' | ']') as c ->
+          Buffer.add_char b c;
+          loop (i + 1) (c = ',')
+      | '(' ->
+          (match last () with
+          | None | Some ('(' | '[' | ' ') -> ()
+          | Some _ -> Buffer.add_char b ' ');
+          Buffer.add_char b '(';
+          loop (i + 1) false
+      | c ->
+          (match last () with
+          | Some ('(' | '[') | None -> ()
+          | Some _ -> if pending then Buffer.add_char b ' ');
+          Buffer.add_char b c;
+          loop (i + 1) false
+  in
+  loop 0 false;
+  Buffer.contents b

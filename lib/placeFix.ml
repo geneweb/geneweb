@@ -82,6 +82,7 @@ let commune_in communes t d =
 (* the key of a word: lower case, without accents, "œ" read "oe" *)
 let word_key w = Name.lower (Mutil.normalize_utf_8 w)
 let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) D.suburb_words)
+let articles = [ "le"; "la"; "les"; "l"; "du"; "des"; "au"; "aux" ]
 
 (* the words of [s] in [PlaceFixData.suburb_words] written as there, case and accents.
    A word joined to another by a dash is part of a name ("Pont-Hébert",
@@ -100,7 +101,14 @@ let fix_words s =
       | _ -> 1
   in
   let rec word_end i = if i < n && sep_len i = 0 then word_end (i + 1) else i in
-  let rec loop i =
+  (* after an article, a word with a capital is probably a name ("Le
+     Moulin", "l'Eglise", "rue du Moulin"): its case is kept, its accents
+     fixed ("Le Château") *)
+  let capital w =
+    let c = Utf8.sub w 0 1 in
+    Utf8.uppercase c = c && word_key c <> c
+  in
+  let rec loop i after_article =
     if i < n then
       match sep_len i with
       | 0 ->
@@ -111,14 +119,18 @@ let fix_words s =
              match
                List.assoc_opt (word_key w) (Lazy.force suburb_word_keys)
              with
+             | Some right when after_article && capital w ->
+                 Buffer.add_string b (Utf8.capitalize_fst right)
              | Some right -> Buffer.add_string b right
              | None -> Buffer.add_string b w);
-          loop j
+          loop j (List.mem (word_key w) articles)
       | l ->
           Buffer.add_string b (String.sub s i l);
-          loop (i + l)
+          (* an article and its word are separated by a space or an
+             apostrophe only *)
+          loop (i + l) (after_article && (l = 3 || s.[i] = ' ' || s.[i] = '\''))
   in
-  loop 0;
+  loop 0 false;
   Buffer.contents b
 
 (* [info], going into a suburb, with its words written as in
@@ -671,25 +683,6 @@ let term_spans e s =
   in
   from 0 []
 
-(* the marginal corrections after a replacement: no double spaces, no space
-   before a comma *)
-let tidy s =
-  let n = String.length s in
-  let b = Buffer.create n in
-  let rec loop i =
-    if i < n then
-      if s.[i] = ' ' then (
-        let rec fwd j = if j < n && s.[j] = ' ' then fwd (j + 1) else j in
-        let j = fwd i in
-        if j < n && s.[j] = ',' then () else Buffer.add_char b ' ';
-        loop j)
-      else (
-        Buffer.add_char b s.[i];
-        loop (i + 1))
-  in
-  loop 0;
-  Buffer.contents b
-
 let edit_term e s =
   match term_spans e s with
   | [] -> None
@@ -704,10 +697,10 @@ let edit_term e s =
           0 spans
       in
       Buffer.add_string b (String.sub s last (String.length s - last));
-      let r = tidy (Buffer.contents b) in
+      let r = spacing (Buffer.contents b) in
       if r = s then None else Some r
 
-let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
+let rewrite_rule ~exists ?communes ?term rule s =
   match rule with
   | Dept_suffix -> dept_suffix ?communes s
   | Dept_info_last -> dept_info_last ?communes s
@@ -717,6 +710,12 @@ let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
   | Words -> words s
   | Commune -> Option.bind communes (fun r -> commune_dept r s)
   | Term -> Option.bind term (fun e -> edit_term e s)
+
+let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
+  (* the spaces of every correction made regular *)
+  Option.bind
+    (Option.map spacing (rewrite_rule ~exists ?communes ?term rule s))
+    (fun r -> if r = s then None else Some r)
 
 let plan ?only ?communes ?term base rule =
   let communes =

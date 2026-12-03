@@ -108,3 +108,10 @@ val has_word : ?dist:int -> string -> string -> bool
 val same_name : ?dist:int -> string -> string -> bool
 (** The same name, compared by {!PlaceTerms.cluster_key} once the punctuation of
     {!filter_key} is made ASCII; with [dist], as in {!has_word}. *)
+
+val spacing : string -> string
+(** The spaces of [s] made regular: no space at the ends, nor two in a row, nor
+    before a comma, a closing parenthesis or bracket, nor after an opening one;
+    one space after a comma and before an opening parenthesis:
+    ["[ Le Bourg ]  -  Granville ,Manche(50 )"] becomes
+    ["[Le Bourg] - Granville, Manche (50)"]. *)

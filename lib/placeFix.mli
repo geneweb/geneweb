@@ -158,11 +158,14 @@ val words : string -> string option
     common words of a suburb (allée, abbaye, château, chœur, église, école,
     hôpital, moulin, rue...) being written as in that list, in lower case with
     their accents: ["[Eglise Saint-Pierre] - Caen"] becomes
-    ["[église Saint-Pierre] - Caen"], ["[Choeur de l'Eglise] - Caen"]
+    ["[église Saint-Pierre] - Caen"], ["[Choeur de l'eglise] - Caen"]
     ["[chœur de l'église] - Caen"]. They are compared ignoring case and accents,
     as whole words: a word joined to another by a dash is part of a name and
-    kept (["[Pont-Hébert] - ..."]). The rest of the place is not changed. [None]
-    when nothing is changed. *)
+    kept (["[Pont-Hébert] - ..."]). After an article (le, la, les, l', du, des,
+    au, aux), a word with a capital is probably a name: its case is kept, its
+    accents fixed (["[Le Moulin]"] is kept, ["[Le Chateau]"] becomes
+    ["[Le Château]"]). The rest of the place is not changed. [None] when nothing
+    is changed. *)
 
 val load_communes : unit -> FrCommunes.t option
 (** The communes of France of [etc/communes-fr.tsv] (Code officiel géographique
@@ -234,8 +237,8 @@ val term_spans : term_edit -> string -> (int * int) list
 
 val edit_term : term_edit -> string -> string option
 (** [edit_term e s] replaces in [s] every occurrence of the text of [e] by its
-    replacement, then removes the double spaces and the spaces before a comma.
-    An empty replacement removes the text. [None] when the text is not in [s] or
+    replacement, then makes its spaces regular ({!PlaceFixText.spacing}). An
+    empty replacement removes the text. [None] when the text is not in [s] or
     [s] is unchanged. *)
 
 val rewrite :
@@ -245,7 +248,8 @@ val rewrite :
   rule ->
   string ->
   string option
-(** The rewriting of a place by a rule; [exists] (none by default) is used by
+(** The rewriting of a place by a rule, its spaces then made regular
+    ({!PlaceFixText.spacing}); [exists] (none by default) is used by
     {!Dept_number}, [communes] by {!Dept_suffix}, {!Address} and {!Commune}
     (none by default: {!Commune} rewrites nothing). *)
 
