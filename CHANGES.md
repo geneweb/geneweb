@@ -634,6 +634,8 @@
   burial ones of the person form included.
 - The titles, the relations, the qualifiers and the aliases of the
   person form are added, moved up and removed in place in the same way.
+- The children of the family form are added, moved up and removed in
+  place in the same way.
 - The burial card of the person form offers a burial and a cremation,
   no longer one or the other: cremation and burial of the ashes, often
   in different places, are recorded as two events.
