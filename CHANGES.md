@@ -614,6 +614,16 @@
   (image slider and documents module), with a file icon and a link. The
   new `carrousel_doc` variable of the `img_in_carrousel` loops tells a
   document from an image.
+- The place fields of the person and family forms, and of the persons
+  they create, come with a subplace field: `Metz` and `paroisse
+  Saint-Eucaire` are recorded as `[paroisse Saint-Eucaire] - Metz`, also
+  typed `paroisse Saint-Eucaire|Metz` in the place field. A place typed
+  with its subplace (`[…] – …`) is kept as is, unless the subplace field
+  replaces its subplace. While it differs from the place field, the
+  place recorded is shown below them. The place field suggests the
+  places without their subplace and completes the place after a
+  subplace; the subplace field suggests the subplaces recorded with the
+  place typed, or with any place when none is, and fills an empty place.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

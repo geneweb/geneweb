@@ -78,6 +78,9 @@
       results: "[result/results]1"
     };
     </script>
+    %if;(upd_form=1)
+      <script src="%etc_prefix;js/place_input.js?hash=%apply;hash%with;%etc_prefix;js/place_input.js%end;"></script>
+    %end;
     <script src="%etc_prefix;js/autocomplete.js?hash=%apply;hash%with;%etc_prefix;js/autocomplete.js%end;"
       %if;(b.rpc_datalist=1)data-rpc="%if;("/" in rpc_addr)%rpc_addr;%elseif;(":" in rpc_addr)%rpc_addr;/search%else;%rpc_addr;:8080/search%end;"
       data-base="%base.name;" data-debug="%if;(b.rpc_debug="yes")1%end;"%end;></script>
@@ -575,6 +578,7 @@ const HASHES = {
   %apply;gz("fnames")
   %if;(upd_form=1)
     %apply;gz("places")
+    %if;(b.datalist_places=1)subplaces: '%apply;hash%with;%base.name;/cache/%base.name;_subplaces.cache.gz%end;',%end;
     %apply;gz("occupations")
     %apply;gz("sources")
   %end;
