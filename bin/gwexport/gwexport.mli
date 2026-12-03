@@ -27,6 +27,9 @@ type gwexport_opts = {
   verbose : bool; (* Used in gwus module *)
   test : bool;
       (* Used in gwu to print detailed etst data (use it only on small results) *)
+  witnesses : bool;
+      (* Export also the witnesses of the events of the selected persons and
+         families (one level) *)
 }
 
 val default_opts : gwexport_opts

@@ -48,6 +48,10 @@ witnesses are pairs; they are read with an empty note.
   pevt Durand Pierre
   #birt 1840
   end pevt
+  
+  pevt Bernard Louis
+  #birt 1820
+  end pevt
 
 Recompiling the export writes the current format, with the same content.
 

@@ -28,6 +28,7 @@ type gwexport_opts = {
   surnames : string list;
   verbose : bool;
   test : bool;
+  witnesses : bool;
 }
 
 let resolve_out_file opts =
@@ -56,6 +57,7 @@ let default_opts =
     surnames = [];
     verbose = false;
     test = false;
+    witnesses = false;
   }
 
 let errmsg = "Usage: " ^ Sys.argv.(0) ^ " <BASE> [OPT]"
@@ -141,6 +143,11 @@ let speclist c =
        sources." );
     ("-v", Arg.Unit (fun () -> c := { !c with verbose = true }), " verbose");
     ("-t", Arg.Unit (fun () -> c := { !c with test = true }), " test mode");
+    ( "-w",
+      Arg.Unit (fun () -> c := { !c with witnesses = true }),
+      " also export the witnesses of the personal and family events of the \
+       selected persons (one level only: the witnesses' own events are not \
+       followed)." );
   ]
   |> List.sort (fun (a, _, _) (b, _, _) -> String.compare a b)
   |> Arg.align
@@ -695,6 +702,43 @@ let apply_censorship_on_subset base opts ipers_opt ifams_opt =
         (* Cas incohérent : ne devrait pas arriver *)
         assert false
 
+(** [add_witnesses base ~per ~fam ipers ifams] ajoute à [ipers] les témoins des
+    événements personnels des personnes de [ipers] retenues par [per] et des
+    événements familiaux des familles de [ifams] retenues par [fam] (y compris
+    les témoins de mariage historiques [get_witnesses]).
+
+    Un seul niveau : les événements des témoins ajoutés ne sont pas parcourus.
+*)
+let add_witnesses base ~per ~fam ipers ifams =
+  let add_wits acc wits =
+    Array.fold_left (fun acc (ip, _, _) -> IPS.add ip acc) acc wits
+  in
+  let acc =
+    IPS.fold
+      (fun ip acc ->
+        if per ip then
+          List.fold_left
+            (fun acc e -> add_wits acc e.Def.epers_witnesses)
+            acc
+            (Driver.get_pevents (Driver.poi base ip))
+        else acc)
+      ipers ipers
+  in
+  IFS.fold
+    (fun ifam acc ->
+      if fam ifam then
+        let f = Driver.foi base ifam in
+        let acc =
+          List.fold_left
+            (fun acc e -> add_wits acc e.Def.efam_witnesses)
+            acc (Driver.get_fevents f)
+        in
+        Array.fold_left
+          (fun acc ip -> IPS.add ip acc)
+          acc (Driver.get_witnesses f)
+      else acc)
+    ifams acc
+
 (** [select base opts ips] Return filters for [iper] and [ifam] to be used when
     exporting a (portion of a) base.
 
@@ -766,6 +810,40 @@ let select base opts ips =
           (* -aws sur toute la base n'a pas de sens, on ignore *)
           sets_opt
     else sets_opt
+  in
+
+  (* Étape 2c: Si -w, ajouter les témoins des événements des personnes et
+     familles sélectionnées. Pour -sn, la sélection n'est connue que par
+     prédicats : on matérialise les ensembles. Sur toute la base (SelectAll),
+     tous les témoins sont déjà exportés : rien à faire. *)
+  let sets_opt =
+    if not opts.witnesses then sets_opt
+    else
+      let sets_opt =
+        match (sets_opt, strategy) with
+        | None, SelectSurnames _ ->
+            let ipers =
+              Collection.fold
+                (fun acc i -> if sel_per i then IPS.add i acc else acc)
+                IPS.empty (Driver.ipers base)
+            in
+            let ifams =
+              Collection.fold
+                (fun acc i -> if sel_fam i then IFS.add i acc else acc)
+                IFS.empty (Driver.ifams base)
+            in
+            Some (ipers, ifams)
+        | _ -> sets_opt
+      in
+      match sets_opt with
+      | Some (ipers, ifams) ->
+          (* Ne pas suivre les événements de personnes ou familles qui seront
+             censurées (-c) : elles ne seront pas exportées. *)
+          let per, fam =
+            apply_censorship_on_subset base opts (Some ipers) (Some ifams)
+          in
+          Some (add_witnesses base ~per ~fam ipers ifams, ifams)
+      | None -> None
   in
 
   (* Reconstruire les prédicats si les ensembles ont changé *)
