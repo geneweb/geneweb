@@ -1326,6 +1326,9 @@ let print_add_parents o_conf base =
                   Driver.patch_descend base ifam sdes;
                   Driver.patch_ascend base child
                     { parents = Some ifam; consang = Adef.fix (-1) };
+                  Consang.check_noloop_family base
+                    (Update.def_error conf base)
+                    ~parents:[ fath; moth ] ~children:[ child ];
                   let ipl, hrl, wl =
                     effective_add_grandparents conf base
                       (reconstitute_grandparents conf)
