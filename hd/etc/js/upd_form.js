@@ -2,24 +2,28 @@
  * upd_form.js — rows added, moved and removed in place in the update forms
  * (updind.txt, updfam.txt), without a round trip to the server.
  *
- * A row kind (witness, event) has lists [data-<list>] of rows [data-<kind>]
- * (their number) and the buttons [data-<kind>-add], [data-<kind>-up] and
- * [data-<kind>-del] of the row_add and row_tools macros (upd_utils.txt). A
- * new row is cloned from <template id="tpl_<kind>">, its fields renamed
- * after its number. On submit, the rows are renumbered 1…n in page order,
- * as the server reads them up to the first missing number.
+ * A row kind (witness, event, title...) has lists [data-<list>] of rows
+ * [data-<kind>] (their number) and the buttons [data-<kind>-add],
+ * [data-<kind>-up] and [data-<kind>-del] of the row_add and row_tools macros
+ * (upd_utils.txt).
+ * A new row is cloned from <template id="tpl_<kind>">, its fields renamed
+ * after its number. On submit, the rows are renumbered in page order, from
+ * the base the server reads them from up to the first missing number.
  */
 ;(function () {
   'use strict';
+
+  // Number of the rows in the templates, but those of witnesses.
+  const TOKEN = /(?<!\d)99999(?!\d)/g;
+  const byToken = (v, list, n) => v.replace(TOKEN, n);
 
   const KINDS = {
     // Witnesses of event <list number>: fields e0_witn0* in the template.
     witness: {
       list: 'witnesses',
-      number: list => next(rows(list, 'witness'), 'witness'),
+      listKey: list => list.dataset.witnesses,
       rename: (v, list, n) =>
         v.replace(/e0_witn0(?!\d)/g, `e${list.dataset.witnesses}_witn${n}`),
-      focus: row => row.querySelector('input[type="text"]'),
       added(list, row) {
         const e = list.dataset.witnesses;
         const evt = list.dataset.evt;
@@ -34,26 +38,34 @@
         }
       }
     },
-    // Events: fields e_name99999, e_date99999*… in the template; numbered in
-    // the whole form, the fixed events of updind (birth…) included.
+    // Events, numbered in the whole form, the fixed ones of updind included.
     event: {
       list: 'events',
+      field: /^(e_name|e_date|e_place|e_note|e_src)(\d+)(?!\d)/,
+      all: true,
       number: list => next(list.closest('form').querySelectorAll('[data-event]'), 'event'),
-      rename: (v, list, n) => v.replace(/(?<!\d)99999(?!\d)/g, n),
       focus: row => row.querySelector('select'),
       added(list, row) {
         window.sortSelectOptions?.(row);
         row.querySelector('option[data-insert]').selected = true;
       }
+    },
+    title: {
+      list: 'titles',
+      field: /^(t_ident|t_place|t_name|t_nth|t_main_title|t_date_start|t_date_end)(\d+)(?!\d)/
+    },
+    relation: {
+      list: 'relations',
+      field: /^(r)(\d+)(?=_)/
     }
   };
   const ACTIONS = ['add', 'up', 'del'];
   const WITNESS_FIELD = /^e(\d+)_witn(\d+)(?!\d)/;
-  const EVENT_FIELD = /^(e_name|e_date|e_place|e_note|e_src)(\d+)(?!\d)/;
 
   const rows = (list, kind) => list.querySelectorAll(`:scope > [data-${kind}]`);
   const next = (els, kind) =>
     1 + Math.max(0, ...Array.from(els, el => +el.getAttribute('data-' + kind)));
+  const listOf = (k, btn) => btn.closest(`[data-${k.list}]`);
 
   function relabel(list, kind) {
     rows(list, kind).forEach((row, i) => {
@@ -74,13 +86,14 @@
 
   function add(kind, btn) {
     const k = KINDS[kind];
-    const list = btn.closest(`[data-${k.list}]`);
-    const n = k.number(list);
-    const row = document.getElementById('tpl_' + kind)
+    const list = listOf(k, btn);
+    const n = k.number ? k.number(list) : next(rows(list, kind), kind);
+    const rename = k.rename || byToken;
+    const row = document.getElementById('tpl_' + (k.tpl ? k.tpl(list) : kind))
       .content.firstElementChild.cloneNode(true);
     [row, ...row.querySelectorAll('*')].forEach(el => {
       for (const a of el.attributes) {
-        const v = k.rename(a.value, list, n);
+        const v = rename(a.value, list, n);
         if (v !== a.value) a.value = v;
       }
     });
@@ -89,12 +102,12 @@
     relabel(list, kind);
     k.added?.(list, row);
     bind(row);
-    k.focus(row)?.focus();
+    (k.focus ? k.focus(row) : row.querySelector('input[type="text"]'))?.focus();
   }
 
   function act(kind, action, btn) {
     if (action === 'add') return add(kind, btn);
-    const list = btn.closest(`[data-${KINDS[kind].list}]`);
+    const list = listOf(KINDS[kind], btn);
     const row = btn.closest(`[data-${kind}]`);
     if (action === 'up') {
       const prev = row.previousElementSibling;
@@ -106,7 +119,7 @@
         || list.querySelector(`[data-${kind}-add]`);
       row.remove();
       relabel(list, kind);
-      target.focus();
+      target?.focus();
     }
   }
 
@@ -119,33 +132,52 @@
     }
   });
 
-  /** Name of field k once events and witnesses are renumbered. */
-  function renumber(k, events, witnesses) {
-    let m = WITNESS_FIELD.exec(k);
-    if (m) {
-      const e = events.get(m[1]) ?? m[1];
-      const w = witnesses.get(m[1] + ':' + m[2]) ?? m[2];
-      return `e${e}_witn${w}${k.slice(m[0].length)}`;
+  /** Kind → map from "<list key>:<number>" to the number in page order. */
+  function orders(form) {
+    const maps = {};
+    for (const [kind, k] of Object.entries(KINDS)) {
+      const map = maps[kind] = new Map();
+      const base = k.base ?? 1;
+      if (k.all) {
+        form.querySelectorAll(`[data-${kind}]`).forEach((row, i) =>
+          map.set(':' + row.getAttribute('data-' + kind), i + base));
+      } else {
+        form.querySelectorAll(`[data-${k.list}]`).forEach(list => {
+          const key = k.listKey ? k.listKey(list) : '';
+          rows(list, kind).forEach((row, i) =>
+            map.set(key + ':' + row.getAttribute('data-' + kind), i + base));
+        });
+      }
     }
-    m = EVENT_FIELD.exec(k);
-    return m ? m[1] + (events.get(m[2]) ?? m[2]) + k.slice(m[0].length) : k;
+    return maps;
+  }
+
+  /** Name of field name once the rows are renumbered. */
+  function renumber(name, maps) {
+    let m = WITNESS_FIELD.exec(name);
+    if (m) {
+      const e = maps.event.get(':' + m[1]) ?? m[1];
+      const w = maps.witness.get(m[1] + ':' + m[2]) ?? m[2];
+      return `e${e}_witn${w}${name.slice(m[0].length)}`;
+    }
+    for (const [kind, k] of Object.entries(KINDS)) {
+      m = k.field?.exec(name);
+      if (m) {
+        const n = maps[kind].get((k.key ? k.key(m) : '') + ':' + m[2]);
+        return n === undefined ? name : m[1] + n + name.slice(m[0].length);
+      }
+    }
+    return name;
   }
 
   // formdata does not bubble: listen in the capture phase
   document.addEventListener('formdata', ev => {
-    const form = ev.target;
-    const events = new Map();
-    const witnesses = new Map();
-    form.querySelectorAll('[data-event]').forEach((el, i) =>
-      events.set(el.dataset.event, i + 1));
-    form.querySelectorAll('[data-witnesses]').forEach(list =>
-      rows(list, 'witness').forEach((row, i) =>
-        witnesses.set(list.dataset.witnesses + ':' + row.dataset.witness, i + 1)));
-    if (!events.size && !witnesses.size) return;
+    const maps = orders(ev.target);
+    if (Object.values(maps).every(map => !map.size)) return;
     const fd = ev.formData;
     const entries = Array.from(fd.entries());
-    entries.forEach(([k]) => fd.delete(k));
-    entries.forEach(([k, v]) => fd.append(renumber(k, events, witnesses), v));
+    entries.forEach(([name]) => fd.delete(name));
+    entries.forEach(([name, v]) => fd.append(renumber(name, maps), v));
   }, true);
 
   const init = () => Object.entries(KINDS).forEach(([kind, k]) =>
