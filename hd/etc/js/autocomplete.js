@@ -29,6 +29,15 @@
  * The texts are in English; window.AC_TRANSLATIONS (labels, hints,
  * result, results), set by the page, translates them in every mode.
  *
+ * Adapters, by datalist id, change what a field searches (window.AC_ADAPTERS,
+ * or the adapters option of init):
+ *   term(input)         the part of the value searched and completed
+ *   context(input)      words added to the search, e.g. from another field;
+ *                       the field then searches from its first letter,
+ *                       and with an empty term searches them alone
+ *   below(input)        element the dropdown opens under (default: input)
+ *   pick(input, value)  set the value chosen (default: replaces the value)
+ *
  * Fallback hook for when the server is unreachable or goes away:
  *
  *   GenewebAutocomplete.onUnavailable(() => populateDatalists());
@@ -52,6 +61,8 @@
     base: '',
     // Explicit datalist id → index name; takes precedence over `base`
     indexMap: {},
+    // Datalist id → adapter of the fields using it (see above)
+    adapters: {},
     // Local mode, instead of the RPC server: index name → Promise of string[]
     load: null,
     inputSelector: 'input[list]',
@@ -75,7 +86,8 @@
   // Column definitions: order matters, the first test that passes wins.
   // Tests receive folded (lower-case, diacritic-free) strings.
   const COLUMNS = [
-    { key: 'prefix',   test: (entry, q) => entry.startsWith(q) },
+    // A place with a subplace starts with it: "[rue du Port] - Granville"
+    { key: 'prefix',   test: (entry, q) => entry.startsWith(q) || entry.startsWith('[' + q) },
     { key: 'internal', test: (entry, q) => entry.includes(q) },
     { key: 'fuzzy',    test: () => true }
   ];
@@ -84,7 +96,7 @@
   const LIST_MAX = 350;   // preferred list height (px)
   const LIST_MIN = 120;   // never shrink lists below this
   const EDGE = 8;         // gap kept from the window edges
-  const MIN_WIDTH = 500;
+  const COL_WIDTH = 280;  // minimum width of a column (px)
 
   // ==========================================================================
   // Utilities
@@ -320,17 +332,18 @@
     disconnect() {}
     info() { return Promise.resolve([]); }
 
-    /** Entries starting with the query, then entries containing it. */
+    /** Entries starting with the query, then entries containing its words. */
     async lookup(index, query, size) {
       if (!this.lists.has(index)) {
         this.lists.set(index, Promise.resolve(this.load(index))
           .then(values => values.map(value => ({ value, folded: fold(value) }))));
       }
       const q = fold(query);
+      const words = q.split(/\s+/);
       const prefix = [], internal = [];
       for (const e of await this.lists.get(index)) {
         if (e.folded.startsWith(q)) { if (prefix.length < size) prefix.push(e.value); }
-        else if (internal.length < size && e.folded.includes(q)) internal.push(e.value);
+        else if (internal.length < size && words.every(w => e.folded.includes(w))) internal.push(e.value);
       }
       return prefix.concat(internal);
     }
@@ -351,6 +364,7 @@
       this.el.hidden = true;
       // Local mode has no approximate matches: its column is hidden
       this.el.classList.toggle('gw-ac-local', !!opts.load);
+      this.minWidth = COL_WIDTH * (COLUMNS.length - (opts.load ? 1 : 0));
 
       const grid = el('div', 'gw-ac-grid');
       COLUMNS.forEach(c => {
@@ -474,6 +488,8 @@
       const input = this.field && this.field.input;
       if (!input) return;
       const r = input.getBoundingClientRect();
+      const adapter = this.field.adapter;
+      const b = adapter.below ? adapter.below(input).getBoundingClientRect() : r;
       const vw = document.documentElement.clientWidth;
       const vh = document.documentElement.clientHeight;
 
@@ -483,7 +499,7 @@
       }
 
       const s = this.el.style;
-      const width = Math.min(Math.max(r.width, MIN_WIDTH), vw - 2 * EDGE);
+      const width = Math.min(Math.max(r.width, this.minWidth), vw - 2 * EDGE);
       s.width = width + 'px';
       s.left = Math.max(EDGE, Math.min(r.left, vw - width - EDGE)) + 'px';
 
@@ -492,7 +508,7 @@
       const listH = Math.max(...this.cols.map(c => c.list.offsetHeight));
       const chrome = this.el.offsetHeight - listH;   // headers, footer, borders
 
-      const below = vh - r.bottom - EDGE;
+      const below = vh - b.bottom - EDGE;
       const above = r.top - EDGE;
       const up = below < listH + chrome && above > below;
       const cap = Math.max(LIST_MIN, Math.min(LIST_MAX, (up ? above : below) - chrome));
@@ -504,7 +520,7 @@
         s.bottom = (vh - r.top) + 'px';
       } else {
         s.bottom = 'auto';
-        s.top = r.bottom + 'px';
+        s.top = b.bottom + 'px';
       }
     }
 
@@ -572,6 +588,7 @@
       this.indexName = indexName;
       this.mgr = mgr;
       this.datalistId = input.getAttribute('list');
+      this.adapter = mgr.opts.adapters[this.datalistId] || {};
       this.cols = COLUMNS.map(() => []);
       this.query = '';
       this.seq = 0;
@@ -604,11 +621,25 @@
       return this.cols.some(c => c.length > 0);
     }
 
+    /** The text searched: the value, or the part of it the adapter names. */
+    _term() {
+      return (this.adapter.term ? this.adapter.term(this.input) : this.input.value).trim();
+    }
+
+    _context() {
+      return this.adapter.context ? this.adapter.context(this.input).trim() : '';
+    }
+
+    _searchable(term) {
+      return term.length >= this.mgr.opts.minChars || this._context() !== '';
+    }
+
     async search(query) {
       const seq = ++this.seq;
+      const context = this._context();
       let values;
       try {
-        values = await this.mgr.lookup(this.indexName, query);
+        values = await this.mgr.lookup(this.indexName, context ? `${query} ${context}`.trim() : query);
       } catch (err) {
         if (seq === this.seq && this.mgr.state !== 'unavailable') {
           console.warn('[GW-AC] search failed for', this.indexName, '-', err.message);
@@ -616,7 +647,7 @@
         return;
       }
       // Ignore replies to an older query, or for text that has changed since
-      if (seq !== this.seq || this.input.value.trim() !== query) return;
+      if (seq !== this.seq || this._term() !== query) return;
 
       this.cols = classify(values, query);
       this.query = query;
@@ -629,7 +660,8 @@
     select(value) {
       clearTimeout(this.timer);
       this.seq++;                                   // drop any reply still in flight
-      this.input.value = value;
+      if (this.adapter.pick) this.adapter.pick(this.input, value);
+      else this.input.value = value;
       this.cols = COLUMNS.map(() => []);
       if (this.mgr.dropdown) this.mgr.dropdown.hide();
 
@@ -662,9 +694,9 @@
 
     _onInput() {
       if (this.selecting) return;
-      const q = this.input.value.trim();
+      const q = this._term();
       clearTimeout(this.timer);
-      if (q.length < this.mgr.opts.minChars) {
+      if (!this._searchable(q)) {
         this.seq++;
         this.cols = COLUMNS.map(() => []);
         const dd = this.mgr.dropdown;
@@ -676,7 +708,11 @@
 
     _onFocus() {
       const dd = this.mgr.dropdown;
-      if (dd && this.hasResults() && this.input.value.trim() === this.query) {
+      const q = this._term();
+      // the context may have changed meanwhile
+      if (this.adapter.context) {
+        if (this._searchable(q)) this.search(q);
+      } else if (dd && this.hasResults() && q === this.query) {
         dd.show(this, this.cols, this.query);
       }
     }
@@ -686,8 +722,8 @@
       if (!dd) return;
 
       if (!dd.isFor(this)) {
-        const q = this.input.value.trim();
-        if (e.key === 'ArrowDown' && q.length >= this.mgr.opts.minChars) {
+        const q = this._term();
+        if (e.key === 'ArrowDown' && this._searchable(q)) {
           e.preventDefault();
           if (this.hasResults() && q === this.query) dd.show(this, this.cols, q);
           else this.search(q);
@@ -826,7 +862,8 @@
       const o = this.opts = Object.assign({}, DEFAULTS, tr, userOpts, {
         labels: Object.assign({}, DEFAULTS.labels, tr.labels, userOpts.labels),
         hints: Object.assign({}, DEFAULTS.hints, tr.hints, userOpts.hints),
-        indexMap: Object.assign({}, userOpts.indexMap)
+        indexMap: Object.assign({}, userOpts.indexMap),
+        adapters: Object.assign({}, root.AC_ADAPTERS, userOpts.adapters)
       });
       this.log = makeLog(o.debug, '[GW-AC]');
       this.log('init', o);
