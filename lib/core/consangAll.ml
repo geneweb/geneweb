@@ -141,5 +141,5 @@ let compute ?(verbosity = 2) base from_scratch =
      Printf.eprintf "\n";
      flush stderr;
      ());
-  if !patched then Driver.commit_patches base;
+  if !patched then Driver.commit_patches ~write_to_disk:false base;
   !patched

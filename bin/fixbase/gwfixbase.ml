@@ -270,7 +270,7 @@ let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     if not !apply then 0
     else (
       Console.step "Save";
-      if !fix <> 0 then Driver.commit_patches base;
+      if !fix <> 0 then Driver.commit_patches ~write_to_disk:false base;
       let n =
         Fixbase.write_note conf base "gwfixbase" (List.rev !note_entries)
       in

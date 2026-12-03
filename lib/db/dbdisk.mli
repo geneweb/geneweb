@@ -161,9 +161,9 @@ type base_func = {
   replace_string : string -> string -> int;
   (* Id of an existing string, pending patches included. *)
   find_string : string -> int option;
-  (* Commit pending patches and write a patches' new state inside "patches"
-     file. "nb_persons" is also updated. *)
-  commit_patches : unit -> unit;
+  (* Commit pending patches and, unless [write_to_disk] is [false], write a
+     patches' new state inside "patches" file and update "nb_persons". *)
+  commit_patches : ?write_to_disk:bool -> unit -> unit;
   (* Update content (second arg) of the notes' file (first arg) if exists. *)
   commit_notes : string -> string -> unit;
   (* Update content (second arg) of the notes' file (first arg) if exists. *)

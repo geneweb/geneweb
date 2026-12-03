@@ -1302,27 +1302,26 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
       Secure.with_open_in_bin nbp_fname input_value
     else npb_init ()
   in
-  let commit_patches =
-    if perm = RDONLY then fun () -> raise (forbidden __LOC__)
-    else fun () ->
-      let tm = Unix.time () |> Unix.gmtime |> Mutil.sprintf_date in
+  let commit_patches ?(write_to_disk = true) () =
+    if perm = RDONLY then raise (forbidden __LOC__)
+    else
       (* read real person number (considering pending patches) *)
       let nbp =
-        Hashtbl.fold
-          (fun ip p acc ->
-            try
-              match try Some (persons.get_nopending ip) with _ -> None with
-              | Some old ->
-                  if is_empty_name old && not (is_empty_name p) then acc + 1
-                  else if (not (is_empty_name old)) && is_empty_name p then
-                    acc - 1
-                  else acc
-              | None -> if not (is_empty_name p) then acc + 1 else acc
-            with _ -> if not (is_empty_name p) then acc + 1 else acc)
-          (snd pending.h_person) (nbp_read ())
+        if not write_to_disk then 0
+        else
+          Hashtbl.fold
+            (fun ip p acc ->
+              try
+                match try Some (persons.get_nopending ip) with _ -> None with
+                | Some old ->
+                    if is_empty_name old && not (is_empty_name p) then acc + 1
+                    else if (not (is_empty_name old)) && is_empty_name p then
+                      acc - 1
+                    else acc
+                | None -> if not (is_empty_name p) then acc + 1 else acc
+              with _ -> if not (is_empty_name p) then acc + 1 else acc)
+            (snd pending.h_person) (nbp_read ())
       in
-      let tmp_nbp_fname = nbp_fname ^ "_tmp" in
-      Secure.with_open_out_bin tmp_nbp_fname (fun oc -> output_value oc nbp);
       let aux (n, ht) (n', ht') =
         n := !n';
         Hashtbl.iter (Hashtbl.replace ht) ht';
@@ -1336,18 +1335,22 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
       aux patches.h_couple pending.h_couple;
       aux patches.h_descend pending.h_descend;
       aux patches.h_string pending.h_string;
-      (* update "patches" file *)
-      let tmp_fname = bpath // "1patches" in
-      let fname = bpath // "patches" in
-      Secure.with_open_out_bin tm_fname (fun oc ->
-          output_string oc (tm : Adef.safe_string :> string));
-      Secure.with_open_out_bin tmp_fname (fun oc ->
-          output_string oc magic_patch;
-          Dutil.output_value_no_sharing oc (patches : patches_ht));
-      move_with_backup tmp_nbp_fname nbp_fname;
-      move_with_backup tmp_fname fname;
-      commit_synchro ();
-      Sys.remove tm_fname
+      if write_to_disk then (
+        let tm = Unix.time () |> Unix.gmtime |> Mutil.sprintf_date in
+        let tmp_nbp_fname = nbp_fname ^ "_tmp" in
+        Secure.with_open_out_bin tmp_nbp_fname (fun oc -> output_value oc nbp);
+        (* update "patches" file *)
+        let tmp_fname = bpath // "1patches" in
+        let fname = bpath // "patches" in
+        Secure.with_open_out_bin tm_fname (fun oc ->
+            output_string oc (tm : Adef.safe_string :> string));
+        Secure.with_open_out_bin tmp_fname (fun oc ->
+            output_string oc magic_patch;
+            Dutil.output_value_no_sharing oc (patches : patches_ht));
+        move_with_backup tmp_nbp_fname nbp_fname;
+        move_with_backup tmp_fname fname;
+        commit_synchro ();
+        Sys.remove tm_fname)
   in
   let patch_person i p =
     assert (i <> -1);
@@ -1533,8 +1536,8 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
       patches_stamp;
     }
   @@ fun dict_index reset_dict_index ->
-  let commit_patches () =
-    commit_patches ();
+  let commit_patches ?write_to_disk () =
+    commit_patches ?write_to_disk ();
     reset_dict_index ()
   in
   let base_func =
@@ -1656,7 +1659,7 @@ let make bpath particles ((persons, families, strings, bnotes) as _arrays) k =
       insert_string = (fun _ -> assert false);
       replace_string = (fun _ -> assert false);
       find_string = (fun _ -> assert false);
-      commit_patches = (fun _ -> assert false);
+      commit_patches = (fun ?write_to_disk:_ _ -> assert false);
       commit_notes = (fun _ -> assert false);
       commit_wiznotes = (fun _ -> assert false);
       nb_of_real_persons = (fun _ -> assert false);
