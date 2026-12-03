@@ -54,8 +54,8 @@ function set_death_focus(xcnt) {
  * data-insert="N" sur le séparateur = point d'insertion du groupe N
  * data-sort="N" sur les options = appartenance au groupe N
  */
-function sortSelectOptions() {
-  document.querySelectorAll('select.sortable-select').forEach(select => {
+function sortSelectOptions(root = document) {
+  root.querySelectorAll('select.sortable-select').forEach(select => {
     select.querySelectorAll('option[data-insert]').forEach(insertPoint => {
       const group = insertPoint.dataset.insert;
       const sortables = Array.from(select.querySelectorAll(`option[data-sort="${group}"]`));

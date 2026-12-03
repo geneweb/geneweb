@@ -628,6 +628,10 @@
   moved up and removed in place, without reloading the form: a button
   adds one at the head of the list or after each witness, and the
   witnesses are renumbered in page order on submit (`upd_form.js`).
+- The events of the person and family forms are added, moved up and
+  removed in place in the same way, with their witnesses; the events
+  are renumbered in page order on submit, the birth, baptism, death and
+  burial ones of the person form included.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt
