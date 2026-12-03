@@ -183,7 +183,7 @@
   <div class="row mb-2">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
     <div class="col-sm-10">
-      <input class="form-control" type="text" name="e_placexcnt" value="%event.e_place;" id="e_placexcnt" placeholder="[*place/places]0"%datalist_places;>
+      %apply;place_input%with;e_placexcnt%and;%and;%event.e_place;%end;
     </div>
   </div>
   %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")

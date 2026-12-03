@@ -1907,6 +1907,7 @@ let datalist_enabled fname =
             String.sub stem (String.length prefix)
               (String.length stem - String.length prefix)
           in
+          let t = if t = "subplaces" then "places" else t in
           Mutil.good_name bname
           && List.assoc_opt ("datalist_" ^ t)
                (Util.read_base_env

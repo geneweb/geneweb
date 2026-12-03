@@ -148,7 +148,7 @@
     <div class="row">
       <label for="e_placexcnt" class="col-2 col-form-label">[*place/places]0</label>
       <div class="col-10">
-        <input type="text" class="form-control" name="e_placexcnt" maxlength="200" value="%event.e_place;" id="e_placexcnt"%if;("evt_name" = "#deat") onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "buri_or_crem") onfocus='set_burial_focus(xcnt)'%end; placeholder="[*place/places]0"%datalist_places;>
+        %apply;place_input%with;e_placexcnt%and;%and;%event.e_place;%end;
         <a class="astuce" onmouseover="show_explain('updind','place',event)" onmouseout="hide_explain('updind',event)"></a>
       </div>
     </div>
@@ -242,7 +242,7 @@
     <div class="row mt-2">
       <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
       <div class="col-sm-10">
-        <input type="text" class="form-control" name="e_placexcnt" maxlength="200" value="%event.e_place;"%sp; id="e_placexcnt" %if;("evt_name" = "#deat") onfocus='set_death_focus(xcnt)'%end; placeholder="[*place/places]0"%datalist_places;>
+        %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%end;%and;%event.e_place;%end;
       </div>
     </div>
     %apply;date%with;[*date/dates]0%and;e_datexcnt%and;event_date%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%end;%end;
@@ -336,8 +336,7 @@
   <div class="row mt-2">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
     <div class="col-sm-10">
-      <input type="text" class="form-control" name="e_placexcnt" id="e_placexcnt" value="" placeholder="[*place/places]0"%datalist_places;
-        maxlength="200"%if;("evt_name" = "#deat") onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "buri_or_crem") onfocus='set_buri(xcnt)'%end;>
+      %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "buri_or_crem")onfocus='set_buri(xcnt)'%end;%and;%end;
     </div>
   </div>
   %if;("evt_name"="#deat")

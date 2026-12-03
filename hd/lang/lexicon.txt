@@ -22395,6 +22395,13 @@ ru: раздел
 sv: ort
 tr: banliyö
 
+    subplace
+co: sottulocu
+de: Ortsteil
+en: subplace
+es: sublugar
+fr: sous-lieu
+
     subplace help
 co: fate casu, a sintassa di i sottulochi hè « sottulocu – locu » cù una lineetta chì pò esse n (–) o M (—).
 de: Seien Sie vorsichtig, die Syntax von Ortsteilen ist „[Ortsteil] – Ort“ mit einem Gedanken- oder Bindestrich.
