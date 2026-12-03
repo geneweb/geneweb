@@ -71,6 +71,19 @@ let year_matches conf base y p =
          | Some (Adef.Dtext _) | None -> false)
        [ birth; death ]
 
+(* The particle of [s], lowered and without its trailing space or apostrophe:
+   "de ", "De " -> "de"; "d'", "d’" -> "d". *)
+let particle_key particles s =
+  let p =
+    String.lowercase_ascii (String.trim (Mutil.get_particle particles s))
+  in
+  let drop suffix p =
+    if String.ends_with ~suffix p then
+      String.sub p 0 (String.length p - String.length suffix)
+    else p
+  in
+  drop "'" (drop "\xE2\x80\x99" p)
+
 let search conf base ~limit q =
   let q, year = split_year (String.trim q) in
   let sn, fn =
@@ -81,10 +94,26 @@ let search conf base ~limit q =
     | None -> (String.trim q, "")
   in
   let ws = words fn in
+  let particles = Driver.base_particles base in
   let d, prefix =
     if Driver.dict_has base Dict.Surname_search then
-      (Dict.Surname_search, Dict.search_key (Driver.base_particles base) sn)
+      (Dict.Surname_search, Dict.search_key particles sn)
     else (Dict.Surname, sn)
+  in
+  (* The search key leaves the particle out: "de Xxxx" also finds "Xxxx" and
+     "du Xxxx". The surnames with the particle typed come first, each group
+     keeping the order of the index. *)
+  let entries () =
+    let entries = Driver.dict_entries base d prefix in
+    match (d, particle_key particles sn) with
+    | Dict.Surname_search, p when p <> "" ->
+        let first, rest =
+          List.partition
+            (fun istr -> particle_key particles (Driver.sou base istr) = p)
+            entries
+        in
+        first @ rest
+    | _ -> entries
   in
   let pick ip =
     match Util.pget_opt conf base ip with
@@ -113,8 +142,7 @@ let search conf base ~limit q =
         else if scanned > max_scanned then (List.rev acc, l <> [])
         else loop scanned n acc l
   in
-  if String.length prefix < 2 then ([], false)
-  else loop 0 0 [] (Driver.dict_entries base d prefix)
+  if String.length prefix < 2 then ([], false) else loop 0 0 [] (entries ())
 
 let person_json ?(rest = []) conf base p =
   let fn = Driver.p_first_name base p in
