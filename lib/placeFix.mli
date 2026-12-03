@@ -213,28 +213,23 @@ val town_of : string -> string
 type term_edit
 (** A term to replace, and its replacement. *)
 
-val term_edit :
-  ?paren:bool -> ?dist:int -> string -> by:string -> term_edit option
-(** [term_edit term ~by]: [term] is one or several words; written ["(term)"], it
-    is only looked for as the whole content of parentheses (["(Manche)"] finds
-    ["Granville (Manche)"], not ["Manche, France"]). With [paren] (default
-    [false]), an occurrence ending the place after a comma is written in
-    parentheses: ["Plouha, Côtes-d'Armor"] becomes ["Plouha (Côtes-du-Nord)"];
-    an occurrence already in parentheses or followed by other terms is only
-    replaced. [None] when [term] has no word. With [dist] (default 0), an
-    occurrence may differ from the term by that many letters, as in {!has_word};
-    the nearest text is the occurrence. *)
+val term_edit : string -> by:string -> term_edit option
+(** [term_edit text ~by]: [text] replaced by [by], both taken as they are,
+    commas, parentheses and spaces included: ["Plouha, Côtes-d'Armor"] with
+    [", Côtes-d'Armor"] replaced by [" (Côtes-du-Nord)"] becomes
+    ["Plouha (Côtes-du-Nord)"]. [None] when [text] is only spaces. *)
 
 val term_spans : term_edit -> string -> (int * int) list
-(** The [(position, length)] in [s] of the occurrences of the term, in order. *)
+(** The [(position, length)] in [s] of the occurrences of the text, byte for
+    byte (case and accents count), in order and not overlapping. A text starting
+    with a letter is not found in the middle of a word, nor one ending with a
+    letter: ["Pair"] is in ["Saint-Pair"], not in ["Saint-Paire"]. *)
 
 val edit_term : term_edit -> string -> string option
-(** [edit_term e s] replaces in [s] every occurrence of the term of [e] by its
-    replacement, the rest of [s] kept byte for byte. An occurrence goes from the
-    start of a word to the end of a word, an apostrophe or a dash of any kind
-    ending a word, and equals the term by {!filter_key}: ["saint pair"] finds
-    ["Saint-Pair"] in ["Saint-Pair (Manche)"], not in ["Saint-Paire"]. [None]
-    when the replacement is empty or [s] is unchanged. *)
+(** [edit_term e s] replaces in [s] every occurrence of the text of [e] by its
+    replacement, then removes the double spaces and the spaces before a comma.
+    An empty replacement removes the text. [None] when the text is not in [s] or
+    [s] is unchanged. *)
 
 val rewrite :
   ?exists:(string -> bool) ->
