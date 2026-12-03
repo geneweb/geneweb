@@ -61,6 +61,24 @@
   </div>
 %end;
 
+%( Row xnum of the string list xname (qualifier, alias, first_name_alias,
+   surname_alias), read from xname<n>, n counted from 0: xlabel is its
+   lexicon entry, xdl its datalist attributes and xval its value. %)
+%define;string_item(xname,xnum,xlabel,xdl,xval)
+  <div class="row" data-item="xnum">
+    <label for="xnamexnum" class="col-sm-2 col-form-label">[*xlabel]0</label>
+    <div class="col-sm-6">
+      <input type="text" class="form-control" name="xnamexnum" value="xval" id="xnamexnum" placeholder="[*xlabel]0"xdl>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-outline-primary btn-sm" data-item-add
+        title="[*insert::xlabel]0" aria-label="[*insert::xlabel]0">%nn;
+        <i class="fa fa-plus fa-fw" aria-hidden="true"></i></button>
+    </div>
+    %apply;row_tools("item")
+  </div>
+%end;
+
 %define;selector_pevent(xcnt)
   <select class="form-select fw-bold sortable-select" id="pevent_selectxcnt" onchange="show_pevent_label(document.getElementById('e_namexcnt')?.defaultValue || '', 'xcnt')">
     <option value="" id="deletexcnt">[*select/delete an event]1</option>
@@ -490,106 +508,42 @@
         </div>
       </div>
       <div class="mb-3">
-        %if;has_qualifiers;
-          %foreach;qualifier;
-            <div class="row">
-              <label for="qualifier%cnt;" class="col-sm-2 col-form-label">[*qualifier]0</label>
-              <div class="col-sm-6">
-                <input type="text" class="form-control" name="qualifier%cnt;" value="%qualifier;" id="qualifier%cnt;" placeholder="[*qualifier]0"%datalist_qualifiers;>
-              </div>
-              <div class="form-check col-sm-auto mt-2 ms-3">
-                <input class="form-check-input"  type="checkbox" name="add_qualifier%cnt;" value="on" id="add_qualifier%cnt;">
-                <label for="add_qualifier%cnt;" class="form-check-label">[*insert::qualifier]</label>
-              </div>
-            </div>
+        <div data-items="qualifier">
+          %if;has_qualifiers;
+            %foreach;qualifier;
+              %apply;string_item%with;qualifier%and;%cnt;%and;qualifier%and;%datalist_qualifiers;%and;%qualifier;%end;
+            %end;
+          %elseif;(b.propose_qualifier!="no")
+            %apply;string_item%with;qualifier%and;0%and;qualifier%and;%datalist_qualifiers;%and;%end;
           %end;
-        %elseif;(b.propose_qualifier!="no")
-          <div class="row">
-            <label for="qualifier0" class="col-sm-2 col-form-label">[*qualifier]0</label>
-            <div class="col-sm-6">
-              <input type="text" class="form-control" name="qualifier0" value="" id="qualifier0" placeholder="[*qualifier]0"%datalist_qualifiers;>
-            </div>
-            <div class="form-check col-sm-auto mt-2 ms-3">
-              <input class="form-check-input" type="checkbox" name="add_qualifier0" value="on" id="add_qualifier0">
-              <label for="add_qualifier0" class="form-check-label">[*insert::qualifier]</label>
-            </div>
-          </div>
-        %end;
-        %if;has_aliases;
-          %foreach;alias;
-            <div class="row">
-              <label for="alias%cnt;" class="col-sm-2 col-form-label">[*alias]0</label>
-              <div class="col-sm-6">
-                <input type="text" class="form-control" name="alias%cnt;" value="%alias;" id="alias%cnt;" placeholder="[*alias]0"%datalist_aliases;>
-              </div>
-              <div class="form-check col-sm-auto mt-2 ms-3">
-                <input class="form-check-input" type="checkbox" name="add_alias%cnt;" value="on" id="add_alias%cnt;">
-                <label for="add_alias%cnt;" class="form-check-label">[*insert::alias]</label>
-              </div>
-            </div>
+        </div>
+        <div data-items="alias">
+          %if;has_aliases;
+            %foreach;alias;
+              %apply;string_item%with;alias%and;%cnt;%and;alias%and;%datalist_aliases;%and;%alias;%end;
+            %end;
+          %elseif;(b.propose_alias!="no")
+            %apply;string_item%with;alias%and;0%and;alias%and;%datalist_aliases;%and;%end;
           %end;
-        %elseif;(b.propose_alias!="no")
-          <div class="row">
-            <label for="alias0" class="col-sm-2 col-form-label">[*alias]0</label>
-            <div class="col-sm-6">
-              <input type="text" class="form-control" name="alias0" value="" id="alias0" placeholder="[*alias]0"%datalist_aliases;>
-            </div>
-            <div class="form-check col-sm-auto mt-2 ms-3">
-              <input class="form-check-input" type="checkbox" name="add_alias0" value="on" id="add_alias0">
-              <label for="add_alias0" class="form-check-label">[*insert::alias]</label>
-            </div>
-          </div>
-        %end;
-        %if;has_first_names_aliases;
-          %foreach;first_name_alias;
-            <div class="row">
-              <label for="first_name_alias%cnt;" class="col-sm-2 col-form-label">[*first name alias]0</label>
-              <div class="col-sm-6">
-                <input type="text" class="form-control" name="first_name_alias%cnt;" value="%first_name_alias;" id="first_name_alias%cnt;" placeholder="[*first name alias]0"%datalist_fnames;>
-              </div>
-              <div class="form-check col-sm-auto mt-2 ms-3">
-                <input class="form-check-input" type="checkbox" name="add_first_name_alias%cnt;" value="on" id="add_first_name_alias%cnt;">
-                <label for="add_first_name_alias%cnt;" class="form-check-label">[*insert::first name alias]0</label>
-              </div>
-            </div>
+        </div>
+        <div data-items="first_name_alias">
+          %if;has_first_names_aliases;
+            %foreach;first_name_alias;
+              %apply;string_item%with;first_name_alias%and;%cnt;%and;first name alias%and;%datalist_fnames;%and;%first_name_alias;%end;
+            %end;
+          %else;
+            %apply;string_item%with;first_name_alias%and;0%and;first name alias%and;%datalist_fnames;%and;%end;
           %end;
-        %else;
-          <div class="row">
-            <label for="first_name_alias0" class="col-sm-2 col-form-label">[*first name alias]0</label>
-            <div class="col-sm-6">
-              <input type="text" class="form-control" name="first_name_alias0" value="" id="first_name_alias0" placeholder="[*first name alias]0"%datalist_fnames;>
-            </div>
-            <div class="form-check col-sm-auto mt-2 ms-3">
-              <input class="form-check-input" type="checkbox" name="add_first_name_alias0" value="on" id="add_first_name_alias0">
-              <label for="add_first_name_alias0" class="form-check-label">[*insert::first name alias]0</label>
-            </div>
-          </div>
-        %end;
-        %if;has_surnames_aliases;
-          %foreach;surname_alias;
-            <div class="row">
-              <label for="surname_alias%cnt;" class="col-sm-2 col-form-label">[*surname alias]0</label>
-              <div class="col-sm-6">
-                <input type="text" class="form-control" name="surname_alias%cnt;" value="%surname_alias;" id="surname_alias%cnt;" placeholder="[*surname alias]0"%datalist_snames;>
-              </div>
-              <div class="form-check col-sm-auto mt-2 ms-3">
-                <input class="form-check-input"  type="checkbox" name="add_surname_alias%cnt;" value="on" id="add_surname_alias%cnt;">
-                <label for="add_surname_alias%cnt;" class="form-check-label">[*insert::surname alias]0</label>
-              </div>
-            </div>
+        </div>
+        <div data-items="surname_alias">
+          %if;has_surnames_aliases;
+            %foreach;surname_alias;
+              %apply;string_item%with;surname_alias%and;%cnt;%and;surname alias%and;%datalist_snames;%and;%surname_alias;%end;
+            %end;
+          %else;
+            %apply;string_item%with;surname_alias%and;0%and;surname alias%and;%datalist_snames;%and;%end;
           %end;
-        %else;
-          <div class="row">
-            <label for="surname_alias0" class="col-sm-2 col-form-label">[*surname alias]0</label>
-            <div class="col-sm-6">
-              <input type="text" class="form-control" name="surname_alias0" value="" id="surname_alias0" placeholder="[*surname alias]0"%datalist_snames;>
-            </div>
-            <div class="form-check col-sm-auto mt-2 ms-3">
-              <input class="form-check-input" type="checkbox" name="add_surname_alias0" value="on" id="add_surname_alias0">
-              <label for="add_surname_alias0" class="form-check-label">[*insert::surname alias]0</label>
-            </div>
-          </div>
-        %end;
+        </div>
       </div>
       <div class="mb-3 row">
         <label for="occu" class="col-sm-2 col-form-label">[*occupation/occupations]1</label>
@@ -938,6 +892,10 @@
 <template id="tpl_event">%apply;one_pevent("99999")</template>
 <template id="tpl_title">%apply;one_title("99999")</template>
 <template id="tpl_relation">%apply;one_rparents("99999")</template>
+<template id="tpl_qualifier">%apply;string_item%with;qualifier%and;99999%and;qualifier%and;%datalist_qualifiers;%and;%end;</template>
+<template id="tpl_alias">%apply;string_item%with;alias%and;99999%and;alias%and;%datalist_aliases;%and;%end;</template>
+<template id="tpl_first_name_alias">%apply;string_item%with;first_name_alias%and;99999%and;first name alias%and;%datalist_fnames;%and;%end;</template>
+<template id="tpl_surname_alias">%apply;string_item%with;surname_alias%and;99999%and;surname alias%and;%datalist_snames;%and;%end;</template>
 </form>
 %include;trl
 %include;copyr

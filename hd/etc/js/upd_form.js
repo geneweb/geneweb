@@ -57,6 +57,17 @@
     relation: {
       list: 'relations',
       field: /^(r)(\d+)(?=_)/
+    },
+    // Strings of the lists qualifier, alias..., numbered from 0; the last
+    // row of a list is emptied, not removed.
+    item: {
+      list: 'items',
+      field: /^(qualifier|alias|first_name_alias|surname_alias)(\d+)$/,
+      key: m => m[1],
+      listKey: list => list.dataset.items,
+      base: 0,
+      keep: true,
+      tpl: list => list.dataset.items
     }
   };
   const ACTIONS = ['add', 'up', 'del'];
@@ -114,6 +125,9 @@
       if (prev?.hasAttribute('data-' + kind)) prev.before(row);
       relabel(list, kind);
       btn.focus();
+    } else if (KINDS[kind].keep && rows(list, kind).length === 1) {
+      row.querySelectorAll('input').forEach(input => { input.value = ''; });
+      row.querySelector('input')?.focus();
     } else {
       const target = row.nextElementSibling?.querySelector(`[data-${kind}-del]`)
         || list.querySelector(`[data-${kind}-add]`);
