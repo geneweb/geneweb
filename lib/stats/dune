@@ -1,0 +1,5 @@
+(library
+ (name geneweb_stats)
+ (public_name geneweb.stats)
+ (wrapped false)
+ (libraries unix geneweb.def geneweb.util))

@@ -581,7 +581,40 @@ let relation_kind_label = function
   | 10 -> "residence"
   | _ -> "unknown"
 
-let emit_json ?start buf base a =
+(* Measures of the growth of the base, the progression over a week and a
+   month: "growth":{"points":[["2024-05",123],...],"week":n,"month":n} *)
+let emit_growth buf (points, week, month) =
+  Buffer.add_string buf {|,"growth":{"points":[|};
+  List.iteri
+    (fun i p ->
+      if i > 0 then Buffer.add_char buf ',';
+      Buffer.add_char buf '[';
+      add_str buf (StatsGrowth.date_string p);
+      Printf.bprintf buf ",%d]" p.StatsGrowth.count)
+    points;
+  Buffer.add_char buf ']';
+  let rate key r =
+    Printf.bprintf buf {|,"%s":|} key;
+    match r with
+    | Some n -> add_int buf n
+    | None -> Buffer.add_string buf "null"
+  in
+  rate "week" week;
+  rate "month" month;
+  Buffer.add_char buf '}'
+
+let growth conf a =
+  let today = conf.today and count = a.n_total in
+  let points =
+    StatsGrowth.update
+      ~dir:(GWPARAM.base_config_dir conf.bname)
+      ~seed:(List.assoc_opt "stats_growth" conf.base_env)
+      ~today ~count
+  in
+  let rate days = StatsGrowth.rate ~days ~today ~count points in
+  (points, rate 7, rate 30)
+
+let emit_json ?start buf base a growth =
   let ml, mv, m_left_out =
     match
       decades ?start ~before:a.marriages_before_min [ a.marriages_by_year ]
@@ -609,6 +642,7 @@ let emit_json ?start buf base a =
   Printf.bprintf buf {|"noname":%d,"isolated":%d,|} a.n_noname a.n_isolated;
   Printf.bprintf buf {|"families":%d,"divorces":%d,"separations":%d}|}
     a.n_families a.n_divorces a.n_separations;
+  emit_growth buf growth;
   Buffer.add_string buf {|,"averages":{|};
   Buffer.add_string buf {|"life_men":|};
   add_float buf (avg a.cnt_life_men a.sum_life_men);
@@ -807,7 +841,7 @@ let print_json conf base =
   portrait_pass conf a;
   family_pass conf a by_cache auth_cache base;
   let buf = Buffer.create 16384 in
-  emit_json ?start:(stats_year_min conf) buf base a;
+  emit_json ?start:(stats_year_min conf) buf base a (growth conf a);
   Output.header conf "Content-type: application/json; charset=utf-8";
   Output.header conf "Connection: close";
   Output.print_sstring conf (Buffer.contents buf);
