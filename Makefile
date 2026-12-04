@@ -77,7 +77,7 @@ uninstall: ## Remove geneweb from the current opam switch
 	@printf "Done.\n"
 
 distrib: ## Build the project and copy what is necessary for distribution
-	dune build --release @bin/all @lib/all
+	dune build --release @install @bin/all @lib/all
 	@printf "Done.\n"
 	@rm -rf $(DISTRIB_DIR)
 	@printf "\n\033[1;1mCreating distribution directory\033[0m\n"
