@@ -17,6 +17,7 @@ bin/gwu/dune
 bin/setup/dune
 bin/update_nldb/dune
 bin/gwdb_dump/dune
+bin/gwdb_fixtures/dune
 bin/init-search-indexes/dune
 bin/index-dumper/dune
 lib/util/dune

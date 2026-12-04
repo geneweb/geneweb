@@ -66,6 +66,7 @@ GENERATED_FILES_DEP = \
 	bin/setup/dune \
 	bin/update_nldb/dune \
 	bin/gwdb_dump/dune \
+	bin/gwdb_fixtures/dune \
 	bin/init-search-indexes/dune \
 	bin/index-dumper/dune
 
@@ -123,6 +124,7 @@ distrib:
 	cp $(BUILD_DISTRIB_DIR)setup/setup.exe $(DISTRIB_DIR)/gw/gwsetup;
 	cp $(BUILD_DISTRIB_DIR)update_nldb/update_nldb.exe $(DISTRIB_DIR)/gw/update_nldb;
 	cp $(BUILD_DISTRIB_DIR)gwdb_dump/gwdb_dump.exe $(DISTRIB_DIR)/gw/gwdb_dump;
+	cp $(BUILD_DISTRIB_DIR)gwdb_fixtures/gwdb_fixtures.exe $(DISTRIB_DIR)/gw/gwdb_fixtures;
 	cp $(BUILD_DISTRIB_DIR)init-search-indexes/init_search_indexes.exe $(DISTRIB_DIR)/gw/init-search-indexes;
 	cp $(BUILD_DISTRIB_DIR)index-dumper/index_dumper.exe $(DISTRIB_DIR)/gw/index-dumper;
 	mkdir $(DISTRIB_DIR)/gw/setup
