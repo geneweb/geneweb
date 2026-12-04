@@ -10,6 +10,9 @@
     geneweb
     alcotest
     geneweb.test_utils
+    geneweb.gwdb_dump_lib
+    geneweb.gwdb_check_lib
+    geneweb.gwdb_fixtures_lib
     )
   (modules
     test
@@ -22,6 +25,9 @@
     ports_test
     merge_ind_test
     notes_test
+    gwdb_dump_test
+    gwdb_check_test
+    gwdb_fixtures_test
   )
   (deps assets/royal92.ged assets/abc.ged)
 )
