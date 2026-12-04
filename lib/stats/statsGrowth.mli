@@ -37,8 +37,8 @@ val record : today:Adef.dmy -> count:int -> string list -> string list option
 val rate : days:int -> today:Adef.dmy -> count:int -> point list -> int option
 (** [rate ~days ~today ~count points] is the progression of [count] over a
     period of [days] days ending [today], brought back to [days] days. It is
-    measured from the point whose age is the closest to [days], between half
-    and twice [days]; [None] without such a point. *)
+    measured from the point whose age is the closest to [days], between half and
+    twice [days]; [None] without such a point. *)
 
 val update :
   dir:string -> seed:string option -> today:Adef.dmy -> count:int -> point list

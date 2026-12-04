@@ -36,7 +36,15 @@
   p_auth_test
   godparents_test
   stats_growth_test)
- (libraries alcotest geneweb geneweb.geo geneweb.stats geneweb.oidc fmt unix yojson))
+ (libraries
+  alcotest
+  geneweb
+  geneweb.geo
+  geneweb.stats
+  geneweb.oidc
+  fmt
+  unix
+  yojson))
 
 (test
  (package geneweb)

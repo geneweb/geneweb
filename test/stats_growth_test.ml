@@ -44,14 +44,15 @@ let test_update () =
   (try Sys.remove (Filename.concat dir StatsGrowth.file_name)
    with Sys_error _ -> ());
   let update count day seed =
-    strings
-      (StatsGrowth.update ~dir ~seed ~today:(dmy 2026 12 day) ~count)
+    strings (StatsGrowth.update ~dir ~seed ~today:(dmy 2026 12 day) ~count)
   in
   (check (list string))
-    "seeded" [ "2018:100"; "2020:500"; "2026-12-04:1010" ]
+    "seeded"
+    [ "2018:100"; "2020:500"; "2026-12-04:1010" ]
     (update 1010 4 (Some "2020:500 2018:100"));
   (check (list string))
-    "same day" [ "2018:100"; "2020:500"; "2026-12-04:1012" ]
+    "same day"
+    [ "2018:100"; "2020:500"; "2026-12-04:1012" ]
     (update 1012 4 (Some "2030:1"));
   (check (list string))
     "next day"
