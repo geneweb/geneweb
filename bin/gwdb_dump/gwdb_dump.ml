@@ -7,15 +7,11 @@ type command =
   | Dump_notes_links of { path : string }
   | Dump_keys of { path : string; max : int option }
   | Dump_search_index of { path : string }
-  | Diff of { path1 : string; path2 : string }
-  | Nldb_diff of { path1 : string; path2 : string }
-  | Verify_access_diff of { path_gnt : string; path_new : string }
 
 type cli_error =
   | Help
   | Missing_args
   | Missing_path
-  | Missing_second_path of { cmd : string }
   | Unknown_cmd of string
   | Generic_error of string
 
@@ -28,24 +24,16 @@ let print_usage prog =
   Printf.eprintf
     "Usage: %s <command> [options]\n\n\
      Commands:\n\
-    \  dump <path>                              Dump complete database \
-     structures and indexes\n\
-    \  dump_stats <path>                        Dump database summary statistics\n\
-    \  dump_person <path> [iper]                Dump single person via \
-     random-access seek (default iper=0)\n\
-    \  dump_family <path> [ifam]                Dump single family via \
-     random-access seek (default ifam=0)\n\
-    \  dump_patches <path>                      Dump synchro and regular patch \
-     files\n\
-    \  dump_notes_links <path>                  Dump note links (NLDB)\n\
-    \  dump_keys <path>                         Dump person dot-keys for all \
-     named persons\n\
-    \  dump_search_index <path>                 Dump search index files\n\
-    \  diff <path1> <path2>                     Structurally compare two \
-     databases\n\
-    \  nldb_diff <path1> <path2>                Logically compare note links \
-     in NLDB\n\
-    \  verify_access_diff <path_gnt> <path_new> Verify access rights differences\n"
+    \  dump <path>               Dump complete database structures and indexes\n\
+    \  dump_stats <path>         Dump database summary statistics\n\
+    \  dump_person <path> [iper] Dump single person via random-access seek \
+     (default iper=0)\n\
+    \  dump_family <path> [ifam] Dump single family via random-access seek \
+     (default ifam=0)\n\
+    \  dump_patches <path>       Dump synchro and regular patch files\n\
+    \  dump_notes_links <path>   Dump note links (NLDB)\n\
+    \  dump_keys <path>          Dump person dot-keys for all named persons\n\
+    \  dump_search_index <path>  Dump search index files\n"
     prog
 
 let parse argv =
@@ -73,15 +61,6 @@ let parse argv =
           in
           Ok (Dump_keys { path; max })
       | "dump_search_index" -> Ok (Dump_search_index { path })
-      | "diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Diff { path1 = path; path2 = argv.(3) })
-      | "nldb_diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Nldb_diff { path1 = path; path2 = argv.(3) })
-      | "verify_access_diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Verify_access_diff { path_gnt = path; path_new = argv.(3) })
       | other -> Error (Unknown_cmd other)
 
 let dispatch = function
@@ -103,22 +82,6 @@ let dispatch = function
   | Dump_notes_links { path } -> Gwdb_dump_lib.Base_dump.dump_notes_links path
   | Dump_keys { path; max } -> Gwdb_dump_lib.Base_dump.dump_keys ?max path
   | Dump_search_index { path } -> Gwdb_dump_lib.Base_dump.dump_search_index path
-  | Diff { path1; path2 } ->
-      let res = Gwdb_dump_lib.Diff.compare_bases path1 path2 in
-      if not (Gwdb_dump_lib.Diff.is_equivalent res) then exit 1
-  | Nldb_diff { path1; path2 } -> (
-      match Gwdb_dump_lib.Diff.compare_nldb path1 path2 with
-      | Ok () ->
-          Printf.printf "NLDB diff: note links are logically identical.\n"
-      | Error err ->
-          Printf.eprintf "NLDB diff failed: %s\n" err;
-          exit 1)
-  | Verify_access_diff { path_gnt; path_new } -> (
-      match Gwdb_dump_lib.Base_dump.verify_access_diff path_gnt path_new with
-      | Ok () -> ()
-      | Error err ->
-          Printf.eprintf "Verification failed: %s\n" err;
-          exit 1)
 
 let run argv =
   match parse argv with
@@ -131,12 +94,6 @@ let run argv =
   | Error Missing_path ->
       Printf.eprintf "Error: Missing required database path.\n\n";
       print_usage argv.(0);
-      exit 1
-  | Error (Missing_second_path { cmd }) ->
-      Printf.eprintf
-        "Error: Missing second database path for diff/verification.\n\
-         Usage: %s %s <path1> <path2>\n"
-        argv.(0) cmd;
       exit 1
   | Error (Unknown_cmd cmd) ->
       Printf.eprintf "Unknown command: %s\n\n" cmd;

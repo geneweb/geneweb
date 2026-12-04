@@ -61,40 +61,4 @@ module Base_dump : sig
 
   val dump_search_index : string -> unit
   (** [dump_search_index bdir] dumps search indexes in [bdir]. *)
-
-  val verify_access_diff : string -> string -> (unit, string) result
-  (** [verify_access_diff bdir1 bdir2] verifies that access rights between
-      [bdir1] and [bdir2] are strictly identical across all persons.
-      Returns [Ok ()] if identical, or [Error msg] if any differences exist. *)
-end
-
-module Diff : sig
-  (** Result of comparing two databases structurally. *)
-  type diff_result =
-    | Equivalent
-        (** Databases are structurally and semantically identical across all entities. *)
-    | Count_mismatch of {
-        persons1 : int;
-        persons2 : int;
-        families1 : int;
-        families2 : int;
-      }
-        (** Databases differ in total person count ([persons1] vs [persons2]) or
-            total family count ([families1] vs [families2]). *)
-    | Content_mismatch of { person_diffs : int; family_diffs : int }
-        (** Databases have equal entity counts but differ in person attributes
-            ([person_diffs]) or family attributes ([family_diffs]). *)
-
-  val is_equivalent : diff_result -> bool
-  (** [is_equivalent res] returns [true] iff [res = Equivalent]. *)
-
-  val compare_bases : string -> string -> diff_result
-  (** [compare_bases bdir1 bdir2] structurally compares two databases across
-      persons and families. Access rights, events, relationships, and attributes
-      must be strictly identical across all entities. *)
-
-  val compare_nldb : string -> string -> (unit, string) result
-  (** [compare_nldb bdir1 bdir2] compares note links in NLDB logically
-      between [bdir1] and [bdir2], ignoring file-level page ordering differences.
-      Returns [Ok ()] if logically equivalent, or [Error msg] on mismatch. *)
 end
