@@ -11,6 +11,7 @@ end = struct
   let with_base bdir f =
     Secure.set_base_dir (Filename.dirname bdir);
     let base = Gwdb.open_base bdir in
+    Gwdb.set_fpoi_cache base false;
     Fun.protect ~finally:(fun () -> Gwdb.close_base base) (fun () -> f base)
 end
 
