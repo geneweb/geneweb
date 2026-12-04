@@ -1,10 +1,7 @@
 type point = { year : int; month : int; day : int; count : int }
 
 let file_name = "stats.txt"
-
-let digits s =
-  s <> "" && String.for_all (fun c -> c >= '0' && c <= '9') s
-
+let digits s = s <> "" && String.for_all (fun c -> c >= '0' && c <= '9') s
 let int_of_digits s = if digits s then int_of_string_opt s else None
 
 let days_in_month year month =
@@ -50,9 +47,8 @@ let strip_comment line =
 let parse_line line =
   strip_comment line
   |> String.map (fun c ->
-         match c with ',' | ';' | '\t' | '\r' -> ' ' | c -> c)
-  |> String.split_on_char ' '
-  |> List.filter_map parse_item
+      match c with ',' | ';' | '\t' | '\r' -> ' ' | c -> c)
+  |> String.split_on_char ' ' |> List.filter_map parse_item
 
 let parse text = List.concat_map parse_line (String.split_on_char '\n' text)
 
@@ -65,7 +61,8 @@ let to_string p = Printf.sprintf "%s:%d" (date_string p) p.count
 
 let sdn p =
   let month, day =
-    if p.month = 0 then (7, 1) else if p.day = 0 then (p.month, 15)
+    if p.month = 0 then (7, 1)
+    else if p.day = 0 then (p.month, 15)
     else (p.month, p.day)
   in
   Date.to_sdn ~from:Adef.Dgregorian
@@ -160,9 +157,9 @@ let update ~dir ~seed ~today ~count =
     | None ->
         List.rev_append (List.rev header)
         @@ List.map to_string
-            (List.stable_sort
-               (fun a b -> compare (sdn a) (sdn b))
-               (parse (Option.value ~default:"" seed)))
+             (List.stable_sort
+                (fun a b -> compare (sdn a) (sdn b))
+                (parse (Option.value ~default:"" seed)))
   in
   let lines =
     if today.Adef.year <= 0 then lines
