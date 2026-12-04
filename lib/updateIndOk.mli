@@ -57,10 +57,6 @@ val print_del : Config.config -> Gwdb.base -> unit
 (** Tries to remove a person from the base and displays a success HTML page if
     successful *)
 
-val print_change_event_order : Config.config -> Gwdb.base -> unit
-(** Tries to change the order of events for a person and displays a success HTML
-    page if successful *)
-
 (* Ajout pour l'API *)
 val effective_add :
   Config.config ->

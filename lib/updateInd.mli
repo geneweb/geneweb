@@ -21,6 +21,3 @@ val print_del : Config.config -> Gwdb.base -> unit
 
 val print_mod : Config.config -> Gwdb.base -> unit
 (** Displays a form for updating a person *)
-
-val print_change_event_order : Config.config -> Gwdb.base -> unit
-(** Displays the form for changing the order of events for a person *)

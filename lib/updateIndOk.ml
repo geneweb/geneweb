@@ -1149,17 +1149,6 @@ let print_del_ok conf =
   Hutil.print_link_to_welcome conf false;
   Hutil.trailer conf
 
-let print_change_event_order_ok conf base wl p =
-  Hutil.header conf @@ print_title conf "person modified";
-  Hutil.print_link_to_welcome conf true;
-  Update.print_warnings conf base wl;
-  Output.print_sstring conf "\n";
-  Output.print_string conf
-    (NameDisplay.referenced_person_text conf base
-       (Gwdb.poi base p.Def.key_index));
-  Output.print_sstring conf "\n";
-  Hutil.trailer conf
-
 let print_add o_conf base =
   (* Attention ! On pense à remettre les compteurs à *)
   (* zéro pour la détection des caractères interdits *)
@@ -1275,48 +1264,3 @@ let print_mod ?prerr o_conf base =
     print_mod_ok conf base wl pgl p ofn osn oocc
   in
   print_mod_aux conf base callback
-
-let print_change_event_order conf base =
-  match Util.p_getenv conf.Config.env "i" with
-  | None -> Hutil.incorrect_request conf
-  | Some s ->
-      let p = Gwdb.poi base (Gwdb.iper_of_string s) in
-      let o_p = Gwdb.gen_person_of_person p in
-      (* TODO_EVENT use Event.sorted_event *)
-      let ht = Hashtbl.create 50 in
-      let _ =
-        List.fold_left
-          (fun id evt ->
-            Hashtbl.add ht id evt;
-            succ id)
-          1 (Gwdb.get_pevents p)
-      in
-      let sorted_pevents =
-        List.sort
-          (fun (_, pos1) (_, pos2) -> compare pos1 pos2)
-          (Update_util.reconstitute_sorted_events conf 1)
-      in
-      let pevents =
-        List.fold_right
-          (fun (id, _) accu ->
-            match Hashtbl.find_opt ht id with
-            | Some event -> Gwdb.gen_pevent_of_pers_event event :: accu
-            | None -> failwith "Sorting event")
-          sorted_pevents []
-      in
-      let p = Gwdb.gen_person_of_person p in
-      let p = { p with pevents } in
-      Gwdb.patch_person base p.key_index p;
-      let wl =
-        let a = Gwdb.poi base p.key_index in
-        let a =
-          { Def.parents = Gwdb.get_parents a; consang = Gwdb.get_consang a }
-        in
-        let u = Gwdb.poi base p.key_index in
-        let u = { Def.family = Gwdb.get_family u } in
-        all_checks_person base p a u
-      in
-      Util.commit_patches conf base;
-      let changed = Def.U_Modify_person (o_p, p) in
-      History.record conf base changed "mp";
-      print_change_event_order_ok conf base wl p

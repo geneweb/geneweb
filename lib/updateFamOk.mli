@@ -81,14 +81,8 @@ val print_mod_aux :
 
 val print_mod : Config.config -> Gwdb.base -> unit
 
-val print_inv : Config.config -> Gwdb.base -> unit
-(** Reverses families *)
-
 val print_change_order_ok : Config.config -> Gwdb.base -> unit
 (** Changes the family order for a person *)
-
-val print_change_event_order : Config.config -> Gwdb.base -> unit
-(** Changes the evenements order for a family *)
 
 val check_family :
   Config.config ->
