@@ -33,16 +33,17 @@
 <!-- KPI cards -->
 <div class="row mb-3" id="kpi-row"></div>
 
-%if;(bvar.stats_growth != "")
-<!-- Growth of the database, milestones from bvar stats_growth -->
-<div class="row mb-3">
+<!-- Growth of the database, measures of config/stats.txt -->
+<div class="row mb-3 d-none" id="growth-row">
   <div class="col-12"><div class="card"><div class="card-body">
     <h2 class="h6 card-title text-body-secondary">[*growth of the database]</h2>
-    <canvas id="ch-growth" height="70"></canvas>
+    <div class="position-relative">
+      <canvas id="ch-growth" height="70"></canvas>
+      <div id="growth-slope" class="position-absolute top-50 start-50 translate-middle text-center bg-body bg-opacity-75 rounded px-3 py-1 pe-none d-none"
+        data-pe="[person/persons]1" data-week="[day/week/month]1" data-month="[day/week/month]2"></div>
+    </div>
   </div></div></div>
 </div>
-<script type="text/plain" id="growth-data">%bvar.stats_growth;</script>
-%end;
 
 <!-- Demographics -->
 <div class="row mb-3">
@@ -289,13 +290,12 @@ function mfBar(id, d) {
   });
 }
 
-/* Growth of the database. bvar stats_growth lists milestones "date:count"
-   separated by spaces or commas; date is YYYY, YYYY-MM or YYYY-MM-DD.
-   The current total is appended as today's point. */
-function growthChart(total) {
-  var src = document.getElementById("growth-data");
-  if (!src) return;
-  var re = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?:(\d+)$/;
+/* Growth of the database. g.points lists the measures [date, count] of
+   config/stats.txt, today's included; date is YYYY, YYYY-MM or YYYY-MM-DD.
+   g.week and g.month: progression over the last week and month. */
+function growthChart(g) {
+  if (!g || g.points.length < 2) return;
+  var re = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/;
   var lang = document.documentElement.lang || undefined;
   function dec(y, m, d) {
     if (!m) return y + 0.5;
@@ -308,35 +308,57 @@ function growthChart(total) {
     if (!d) return GW.mo%[m - 1%] + " " + y;
     return new Date(y, m - 1, d).toLocaleDateString(lang);
   }
-  var pts = %[%], items = src.textContent.trim().split(/%[\s,;%]+/);
-  for (var i = 0; i < items.length; i++) {
-    var r = re.exec(items%[i%]);
+  var pts = %[%];
+  for (var i = 0; i < g.points.length; i++) {
+    var r = re.exec(g.points%[i%]%[0%]);
     if (!r) continue;
     var y = +r%[1%], m = r%[2%] ? +r%[2%] : 0, d = r%[3%] ? +r%[3%] : 0;
-    pts.push({x:dec(y, m, d), y:+r%[4%], l:lbl(y, m, d)});
+    pts.push({x:dec(y, m, d), y:g.points%[i%]%[1%], l:lbl(y, m, d)});
   }
-  if (!pts.length) return;
-  var now = new Date();
-  var xn = dec(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  pts.sort(function(a, b) { return a.x - b.x; });
-  if (total != null && pts%[pts.length - 1%].x < xn)
-    pts.push({x:xn, y:total, l:now.toLocaleDateString(lang)});
+  if (pts.length < 2) return;
+  document.getElementById("growth-row").classList.remove("d-none");
+  /* under a year and a half, a tick per month */
+  var span = pts%[pts.length - 1%].x - pts%[0%].x, monthly = span < 1.5;
   new Chart(document.getElementById("ch-growth"), {
     type:"line",
     data:{datasets:%[{data:pts, borderColor:C.mB, backgroundColor:C.m,
-      pointRadius:3, fill:false, tension:0}%]},
+      pointRadius:pts.length > 60 ? 0 : 3, pointHitRadius:4, fill:false, tension:0}%]},
     options:{
       plugins:{legend:{display:false},
         tooltip:{callbacks:{
           title:function(it) { return it%[0%].raw.l; },
           label:function(it) { return fmt(it.raw.y) + " " + GW.L.pe; }}}},
       scales:{
-        x:{type:"linear", ticks:{stepSize:1, precision:0,
-          callback:function(v) { return Number.isInteger(v) ? String(v) : ""; }}},
-        y:{beginAtZero:true, ticks:{callback:function(v) { return fmt(v); }}}
+        x:{type:"linear", ticks:{stepSize:monthly ? 1 / 12 : 1,
+          callback:function(v) {
+            if (!monthly) return Number.isInteger(v) ? String(v) : "";
+            var y = Math.floor(v + 1e-6), m = Math.round((v - y) * 12) %% 12;
+            return GW.mo%[m%] + (m === 0 ? " " + y : "");
+          }}},
+        y:{beginAtZero:!monthly, ticks:{callback:function(v) { return fmt(v); }}}
       }
     }
   });
+  growthSlope(g);
+}
+
+/* Progression over the last week and month, at the center of the chart */
+function growthSlope(g) {
+  var box = document.getElementById("growth-slope");
+  function signed(n) {
+    return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + fmt(Math.abs(n));
+  }
+  function line(n, unit, big) {
+    var div = document.createElement("div"), b = document.createElement("span");
+    b.className = big ? "fs-4 fw-bold" : "fw-bold";
+    b.textContent = signed(n);
+    div.appendChild(b);
+    div.appendChild(document.createTextNode(" " + box.dataset.pe + " / " + unit));
+    box.appendChild(div);
+  }
+  if (g.week != null) line(g.week, box.dataset.week, true);
+  if (g.month != null) line(g.month, box.dataset.month, g.week == null);
+  if (box.firstChild) box.classList.remove("d-none");
 }
 
 fetch(GW.url).then(function(r) {
@@ -356,7 +378,7 @@ fetch(GW.url).then(function(r) {
   kpi(row, "\u2640 "+L.le, years(a.life_women, 1), C.fB);
   kpi(row, L.md, years(a.median_life, 0), C.pB);
   kpi(row, L.so, q.sources + L.pc, C.oB);
-  growthChart(c.total);
+  growthChart(D.growth);
 
   new Chart(document.getElementById("ch-sex"), {
     type:"doughnut",

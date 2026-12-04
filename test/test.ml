@@ -33,6 +33,7 @@ let () =
          Place_test.v;
          Sosa_test.v;
          Source_test.v;
+         Stats_growth_test.v;
          Surname_index_test.v;
          Templ_test.v;
          Update_conflict_test.v;

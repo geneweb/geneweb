@@ -23,6 +23,7 @@
   geneweb_geo
   geneweb_sosa
   geneweb_util
+  geneweb_stats
   geneweb_templ
   yojson
   base64

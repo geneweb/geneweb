@@ -415,9 +415,13 @@
   saving a form pair the events before and after a change by their
   content rather than by their position: an inserted, removed or moved
   event no longer shows as a change of every event after it.
-- The statistics page (`m=STATS`) can show the growth of the base: the
-  milestones are given by `stats_growth=date:count …` in the `.gwf`
-  file (date `YYYY`, `YYYY-MM` or `YYYY-MM-DD`), today's total is added.
+- The statistics page (`m=STATS`) shows the growth of the base from
+  the file `<base>.gwb/config/stats.txt`, one `date:count` per line
+  (date `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, `#` for comments). Each
+  computation of the statistics records there the number of persons of
+  the day, and the progression over the last week and month is shown
+  at the center of the chart. The file is created from the former
+  milestones `stats_growth=…` of the `.gwf` file, when they exist.
 - The periodic statistics (`stats_period`) record the countries of the
   connected users when an IP-to-country file is installed as
   `etc/ip_country.csv` in the bases directory (DB-IP "IP to Country
