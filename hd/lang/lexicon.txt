@@ -5765,6 +5765,58 @@ no: til omskjæringen
 pl: obrzezania
 ru: обрезания
 
+    civil baptism
+en: civil baptism
+es: bautizo civil
+fr: baptême civil
+it: battesimo civile
+pt: batismo civil
+
+    civil baptism (at)
+en: at the civil baptism
+es: en el bautizo civil
+fr: au baptême civil
+it: al battesimo civile
+pt: no batismo civil
+
+    civil baptism (of)
+en: of the civil baptism
+es: del bautizo civil
+fr: du baptême civil
+it: del battesimo civile
+pt: do batismo civil
+
+    civil marriage
+ca: matrimoni civil
+de: standesamtliche Heirat
+en: civil marriage
+es: matrimonio civil
+fr: mariage civil
+it: matrimonio civile
+nl: burgerlijk huwelijk
+no: borgerlig vielse
+pl: ślub cywilny
+pt: casamento civil
+sv: borgerlig vigsel
+
+    civil marriage (at)
+de: bei der standesamtlichen Heirat
+en: at the civil marriage
+es: en el matrimonio civil
+fr: au mariage civil
+it: al matrimonio civile
+pl: na ślubie cywilnym
+pt: no casamento civil
+
+    civil marriage (of)
+de: der standesamtlichen Heirat
+en: of the civil marriage
+es: del matrimonio civil
+fr: du mariage civil
+it: del matrimonio civile
+pl: ślubu cywilnego
+pt: do casamento civil
+
     civil registrar/civil registrar/civil registrar
 de: Standesbeamter/Standesbeamter/Standesbeamter
 en: civil registrar/civil registrar/civil registrar
@@ -19288,6 +19340,37 @@ sk: súkromé
 sl: zasebno
 sv: privat
 tr: özel
+
+    private baptism
+da: nøddåb
+de: Nottaufe
+en: private baptism
+es: bautismo de socorro
+fr: ondoiement
+it: battesimo di necessità
+nl: nooddoop
+no: nøddåp
+pl: chrzest z wody
+pt: batismo de emergência
+sv: nöddop
+
+    private baptism (at)
+de: bei der Nottaufe
+en: at the private baptism
+es: en el bautismo de socorro
+fr: à l’ondoiement
+it: al battesimo di necessità
+pl: przy chrzcie z wody
+pt: no batismo de emergência
+
+    private baptism (of)
+de: der Nottaufe
+en: of the private baptism
+es: del bautismo de socorro
+fr: de l’ondoiement
+it: del battesimo di necessità
+pl: chrztu z wody
+pt: do batismo de emergência
 
     property
 co: pruprietà

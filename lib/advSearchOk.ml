@@ -254,7 +254,7 @@ let advanced_search conf base max_answers =
   in
   let match_baptism_date p empty_default_value =
     match_date p bapt_date_field_name
-      (fun () -> Date.od_of_cdate (Driver.get_baptism p))
+      (fun () -> Date.od_of_cdate (fst (Event.any_baptism p)))
       empty_default_value
   in
   let match_birth_date p empty_default_value =
@@ -278,7 +278,8 @@ let advanced_search conf base max_answers =
   in
   let cmp_place = if "on" = gets "exact_place" then ( = ) else string_incl in
   let match_baptism_place p empty_default_value =
-    apply_to_field_values p bapt_place_field_name Driver.get_baptism_place
+    apply_to_field_values p bapt_place_field_name
+      (fun p -> snd (Event.any_baptism p))
       cmp_place empty_default_value
   in
   let match_birth_place p empty_default_value =

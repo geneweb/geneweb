@@ -13,6 +13,9 @@
 ;(function () {
   'use strict';
 
+  // Events whose witnesses may be godparents.
+  const GODP = ['#bapt', '#ondo', '#cbap'];
+
   // Number of the rows in the templates, but those of witnesses.
   const TOKEN = /(?<!\d)99999(?!\d)/g;
   const byToken = (v, list, n) => v.replace(TOKEN, n);
@@ -27,7 +30,7 @@
       added(list, row) {
         const e = list.dataset.witnesses;
         const evt = list.dataset.evt;
-        if (evt === '#bapt') {
+        if (GODP.includes(evt)) {
           row.querySelector('option[value="godp"]').classList.remove('d-none');
         } else if (evt === '#deat' && !document.getElementById('e_name' + e)?.value) {
           window.set_death_focus?.(e);
@@ -132,6 +135,19 @@
     });
   }
 
+  /** Gives the witness list of an event row the event chosen by its type
+   * selector, showing the godparents button and the godp kind on the events
+   * whose witnesses may be godparents. */
+  function setEvt(select) {
+    const list = select.closest('[data-event]')?.querySelector('[data-witnesses]');
+    if (!list) return;
+    const godp = GODP.includes(select.value);
+    list.dataset.evt = select.value;
+    list.querySelector('[data-witness-godp]').hidden = !godp;
+    list.querySelectorAll('option[value="godp"]').forEach(option =>
+      option.classList.toggle('d-none', !godp));
+  }
+
   function act(kind, action, btn) {
     if (action === 'add') return add(kind, btn);
     const list = listOf(KINDS[kind], btn);
@@ -162,6 +178,12 @@
         if (btn) return act(kind, action, btn);
       }
     }
+  });
+
+  // Type selector of a personal event of updind.txt (selector_pevent).
+  const PEVENT_TYPE = 'select[id^="pevent_select"]';
+  document.addEventListener('change', ev => {
+    if (ev.target.matches(PEVENT_TYPE)) setEvt(ev.target);
   });
 
   /** Kind → map from "<list key>:<number>" to the number in page order. */
@@ -212,8 +234,11 @@
     entries.forEach(([name, v]) => fd.append(renumber(name, maps), v));
   }, true);
 
-  const init = () => Object.entries(KINDS).forEach(([kind, k]) =>
-    document.querySelectorAll(`[data-${k.list}]`).forEach(list => relabel(list, kind)));
+  function init() {
+    Object.entries(KINDS).forEach(([kind, k]) =>
+      document.querySelectorAll(`[data-${k.list}]`).forEach(list => relabel(list, kind)));
+    document.querySelectorAll(PEVENT_TYPE).forEach(setEvt);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

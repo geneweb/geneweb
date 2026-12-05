@@ -752,7 +752,7 @@ let fevent_name_unique_string gen = function
   | ( Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
     | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-      ) as evt ->
+    | Efam_CivilMarriage ) as evt ->
       evt
   | Efam_Name n -> Efam_Name (unique_string gen n)
 
@@ -770,7 +770,7 @@ let update_family_with_fevents _gen fam =
     match evt.efam_name with
     | Efam_Marriage | Efam_NoMarriage | Efam_Engage | Efam_NoMention
     | Efam_MarriageBann | Efam_MarriageContract | Efam_MarriageLicense
-    | Efam_PACS | Efam_Residence ->
+    | Efam_PACS | Efam_Residence | Efam_CivilMarriage ->
         true
     | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_Name _ -> false
   in
@@ -1047,7 +1047,8 @@ let pevent_name_unique_string gen = function
     | Epers_MobilisationMilitaire | Epers_Naturalisation | Epers_Occupation
     | Epers_Ordination | Epers_Property | Epers_Recensement | Epers_Residence
     | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentParentLDS
-    | Epers_ScellentSpouseLDS | Epers_VenteBien | Epers_Will ) as evt ->
+    | Epers_ScellentSpouseLDS | Epers_VenteBien | Epers_Will
+    | Epers_PrivateBaptism | Epers_CivilBaptism ) as evt ->
       evt
   | Epers_Name n -> Epers_Name (unique_string gen n)
 

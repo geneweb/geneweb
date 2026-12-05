@@ -254,18 +254,17 @@
 %end;
 
 %( Opens the witness list of event xcnt (evt_name: see one_witness), read
-   by upd_form.js, with a button adding a godfather and a godmother on a
-   baptism; the caller lists its witnesses, then closes the div. %)
+   by upd_form.js, with a button adding a godfather and a godmother, shown
+   on a baptism, and by upd_form.js on a private or civil baptism; the
+   caller lists its witnesses, then closes the div. %)
 %define;witnesses_open(xcnt,evt_name)
   <div data-witnesses="xcnt" data-evt="evt_name">
     <div class="mt-2">
       <button type="button" class="btn btn-outline-primary btn-sm" data-witness-add>%nn;
         <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*insert::witness/witness/witnesses]0</button>
-      %if;("evt_name"="#bapt")
-        <button type="button" class="btn btn-outline-primary btn-sm ms-1" data-witness-godp
-          data-godfather="[godfather/godmother/godparents]0" data-godmother="[godfather/godmother/godparents]1">%nn;
-          <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*godfather/godmother/godparents]2</button>
-      %end;
+      <button type="button" class="btn btn-outline-primary btn-sm ms-1" data-witness-godp
+        data-godfather="[godfather/godmother/godparents]0" data-godmother="[godfather/godmother/godparents]1"%if;("evt_name"!="#bapt") hidden%end;>%nn;
+        <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*godfather/godmother/godparents]2</button>
     </div>
 %end;
 

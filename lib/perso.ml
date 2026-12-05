@@ -2865,6 +2865,13 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
   | "baptism_place" :: sl ->
       let pl = Driver.get_baptism_place p |> Driver.sou base in
       if p_auth then eval_place_field conf pl sl else null_val
+  | "any_baptism_date" :: sl -> (
+      match Date.od_of_cdate (fst (Event.any_baptism p)) with
+      | Some d when p_auth -> eval_date_field_var conf d sl
+      | Some _ | None -> null_val)
+  | "any_baptism_place" :: sl ->
+      let pl = snd (Event.any_baptism p) |> Driver.sou base in
+      if p_auth then eval_place_field conf pl sl else null_val
   | "birth_date" :: sl -> (
       match Date.od_of_cdate (Driver.get_birth p) with
       | Some d when p_auth -> eval_date_field_var conf d sl
@@ -3527,6 +3534,10 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "has_aliases" ->
       if hide_person conf base p then false else Driver.get_aliases p <> []
   | "has_baptism_date" -> p_auth && Driver.get_baptism p <> Date.cdate_None
+  | "has_any_baptism_date" ->
+      p_auth && fst (Event.any_baptism p) <> Date.cdate_None
+  | "has_any_baptism_place" ->
+      p_auth && not (Driver.Istr.is_empty (snd (Event.any_baptism p)))
   | "has_baptism_place" ->
       p_auth && Driver.sou base (Driver.get_baptism_place p) <> ""
   | "has_baptism_source" ->
@@ -3862,6 +3873,8 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       else null_val
   | "baptism_place_norm" ->
       place_norm conf base p p_auth Driver.get_baptism_place
+  | "any_baptism_place_norm" ->
+      place_norm conf base p p_auth (fun p -> snd (Event.any_baptism p))
   | "baptism_note" -> Driver.get_baptism_note p |> get_note conf base ~p p_auth
   | "baptism_source" ->
       Driver.get_baptism_src p
@@ -4195,6 +4208,12 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "slash_baptism_date" ->
       if p_auth then
         match Date.od_of_cdate (Driver.get_baptism p) with
+        | Some d -> DateDisplay.string_slash_of_date conf d |> safe_val
+        | None -> null_val
+      else null_val
+  | "slash_any_baptism_date" ->
+      if p_auth then
+        match Date.od_of_cdate (fst (Event.any_baptism p)) with
         | Some d -> DateDisplay.string_slash_of_date conf d |> safe_val
         | None -> null_val
       else null_val

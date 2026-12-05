@@ -787,6 +787,8 @@ let pevent_names =
     ("ScellentSpouseLDS", Epers_ScellentSpouseLDS);
     ("VenteBien", Epers_VenteBien);
     ("Will", Epers_Will);
+    ("PrivateBaptism", Epers_PrivateBaptism);
+    ("CivilBaptism", Epers_CivilBaptism);
   ]
 
 let fevent_names =
@@ -803,6 +805,7 @@ let fevent_names =
     ("MarriageLicense", Efam_MarriageLicense);
     ("PACS", Efam_PACS);
     ("Residence", Efam_Residence);
+    ("CivilMarriage", Efam_CivilMarriage);
   ]
 
 let event_to_json names e =
@@ -827,7 +830,7 @@ let pevent_to_json (e : pevent) =
   | Epers_Occupation | Epers_Ordination | Epers_Property | Epers_Recensement
   | Epers_Residence | Epers_Retired | Epers_ScellentChildLDS
   | Epers_ScellentParentLDS | Epers_ScellentSpouseLDS | Epers_VenteBien
-  | Epers_Will ->
+  | Epers_Will | Epers_PrivateBaptism | Epers_CivilBaptism ->
       event_to_json pevent_names e
 
 let fevent_to_json (e : fevent) =
@@ -835,7 +838,8 @@ let fevent_to_json (e : fevent) =
   | Efam_Name s -> `List [ `String s ]
   | Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
   | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
-  | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence ->
+  | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
+  | Efam_CivilMarriage ->
       event_to_json fevent_names e
 
 let event_of_json names custom (j : Yojson.Safe.t) =

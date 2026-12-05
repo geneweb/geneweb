@@ -14,9 +14,10 @@ val reconstitute_from_fevents :
     and strings ([empty] being the empty string):
 
     - the main union event as (relation, date, place, note, source): the
-      earliest marriage, otherwise the latest other union event, [NoMention] and
-      [Residence] coming last; union events dated before an annulation are
-      ignored; without any, [NoMention] with no date and [empty] strings;
+      earliest marriage or civil marriage, otherwise the latest other union
+      event, [NoMention] and [Residence] coming last; union events dated before
+      an annulation are ignored; without any, [NoMention] with no date and
+      [empty] strings;
     - the divorce: the latest divorce or separation, [NotDivorced] without any;
     - the witnesses of the main union event.
 

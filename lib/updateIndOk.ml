@@ -145,6 +145,8 @@ let rec reconstitute_pevents conf ext cnt =
         | "#slgs" -> Epers_ScellentSpouseLDS
         | "#vteb" -> Epers_VenteBien
         | "#will" -> Epers_Will
+        | "#ondo" -> Epers_PrivateBaptism
+        | "#cbap" -> Epers_CivilBaptism
         | n -> Epers_Name (only_printable n)
       in
       let epers_date =

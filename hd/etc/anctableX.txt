@@ -61,13 +61,13 @@
   </td>
 %end;
 
-%( Birth (or baptism) and death (or burial) date and place %)
+%( Birth (or baptism, private or civil baptism) and death (or burial) date and place %)
 %define;dates_cell(xx)
-  %let;bd;%if;(xx.birth_date.year!="")%xx.slash_birth_date;%elseif;(xx.baptism_date.year!="")%xx.slash_baptism_date;%end;%in;
-  %let;bp;%if;xx.has_birth_place;%xx.birth_place;%elseif;xx.has_baptism_place;%xx.baptism_place;%end;%in;
+  %let;bd;%if;(xx.birth_date.year!="")%xx.slash_birth_date;%elseif;(xx.any_baptism_date.year!="")%xx.slash_any_baptism_date;%end;%in;
+  %let;bp;%if;xx.has_birth_place;%xx.birth_place;%elseif;xx.has_any_baptism_place;%xx.any_baptism_place;%end;%in;
   %let;bi;%if;(e.hl=1 and (bd="" or bp=""
     or (xx.has_birth_date and (xx.birth_date.prec!="" or xx.birth_date.day="" or xx.birth_date.month=""))
-    or (not xx.has_birth_date and (xx.baptism_date.prec!="" or xx.baptism_date.day="" or xx.baptism_date.month=""))))1%end;%in;
+    or (not xx.has_birth_date and (xx.any_baptism_date.prec!="" or xx.any_baptism_date.day="" or xx.any_baptism_date.month=""))))1%end;%in;
   %let;dd;%if;(xx.death_date.year!="")%xx.slash_death_date;%elseif;(xx.burial_date.year!="")%xx.slash_burial_date;%end;%in;
   %let;dp;%if;xx.has_death_place;%xx.death_place;%elseif;xx.has_burial_place;%xx.burial_place;%end;%in;
   %let;di;%if;(e.hl=1 and (dd="" or dp=""

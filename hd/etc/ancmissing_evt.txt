@@ -3,10 +3,10 @@
 %let;mid;class="align-middle"%in;
 
 %define;has_missing_birth_date(xx)
-  %if;(xx.has_birth_date or xx.has_baptism_date)
+  %if;(xx.has_birth_date or xx.has_any_baptism_date)
     %if;(e.date="on")
       %if;(xx.has_birth_date and (xx.birth_date.prec="" and xx.birth_date.day!=""))
-      %elseif;(xx.has_baptism_date and (xx.baptism_date.prec="" and xx.baptism_date.day!=""))
+      %elseif;(xx.has_any_baptism_date and (xx.any_baptism_date.prec="" and xx.any_baptism_date.day!=""))
       %else;
         %incr_count;
       %end;
@@ -21,12 +21,12 @@
     %if;not xx.has_birth_place;
       %incr_count;
     %end;
-  %elseif;(xx.has_baptism_date)
-    %if;not xx.has_baptism_place;
+  %elseif;(xx.has_any_baptism_date)
+    %if;not xx.has_any_baptism_place;
       %incr_count;
     %end;
   %else;
-    %if;(not (xx.has_birth_place or xx.has_baptism_place))
+    %if;(not (xx.has_birth_place or xx.has_any_baptism_place))
       %incr_count;
     %end;
   %end;
@@ -177,8 +177,8 @@
         %if;(count>0)
           %apply;display_edit_ind_btn("birth")
         %end;
-      %elseif;xx.has_baptism_date;
-        %xx.slash_baptism_date;
+      %elseif;xx.has_any_baptism_date;
+        %xx.slash_any_baptism_date;
         %if;(count>0)
           %apply;display_edit_ind_btn("birth")
         %end;
@@ -196,16 +196,16 @@
         %if;(count>0)
           %apply;display_edit_ind_btn("birth")
         %end;
-      %elseif;xx.has_baptism_date;
-        %xx.baptism_place;
+      %elseif;xx.has_any_baptism_date;
+        %xx.any_baptism_place;
         %if;(count>0)
           %apply;display_edit_ind_btn("birth")
         %end;
       %else;
         %if;xx.has_birth_place;
           %xx.birth_place;
-        %elseif;xx.has_baptism_place;
-          %xx.baptism_place;
+        %elseif;xx.has_any_baptism_place;
+          %xx.any_baptism_place;
         %else;
           %apply;display_edit_ind_btn("birth")
         %end;

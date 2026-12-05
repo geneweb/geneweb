@@ -738,6 +738,8 @@ let get_pevent_name str l =
   | "#slgs" :: l' -> (Epers_ScellentSpouseLDS, l')
   | "#vteb" :: l' -> (Epers_VenteBien, l')
   | "#will" :: l' -> (Epers_Will, l')
+  | "#ondo" :: l' -> (Epers_PrivateBaptism, l')
+  | "#cbap" :: l' -> (Epers_CivilBaptism, l')
   | s :: l' ->
       if s.[0] = '#' then (Epers_Name (String.sub s 1 (String.length s - 1)), l')
       else failwith str
@@ -758,6 +760,7 @@ let get_fevent_name str l =
   | "#marl" :: l' -> (Efam_MarriageLicense, l')
   | "#pacs" :: l' -> (Efam_PACS, l')
   | "#resi" :: l' -> (Efam_Residence, l')
+  | "#cmar" :: l' -> (Efam_CivilMarriage, l')
   | s :: l' ->
       if s.[0] = '#' then (Efam_Name (String.sub s 1 (String.length s - 1)), l')
       else failwith str
