@@ -544,39 +544,37 @@ let reconstitute_person conf =
     if has_pevent_in_env conf "#birt" then None
     else Update.reconstitute_date conf "birth"
   in
-  let birth_place = only_printable (get conf "birth_place") in
+  let legacy key = Option.value ~default:"" (p_getenv conf.env key) in
+  let birth_place = only_printable (legacy "birth_place") in
   let birth_note =
-    only_printable_or_nl
-      (Mutil.strip_all_trailing_spaces (get conf "birth_note"))
+    only_printable_or_nl (Mutil.strip_all_trailing_spaces (legacy "birth_note"))
   in
-  let birth_src = only_printable (get conf "birth_src") in
+  let birth_src = only_printable (legacy "birth_src") in
   let bapt =
     if has_pevent_in_env conf "#bapt" then None
     else Update.reconstitute_date conf "bapt"
   in
-  let bapt_place = only_printable (get conf "bapt_place") in
+  let bapt_place = only_printable (legacy "bapt_place") in
   let bapt_note =
-    only_printable_or_nl
-      (Mutil.strip_all_trailing_spaces (get conf "bapt_note"))
+    only_printable_or_nl (Mutil.strip_all_trailing_spaces (legacy "bapt_note"))
   in
-  let bapt_src = only_printable (get conf "bapt_src") in
-  let burial_place = only_printable (get conf "burial_place") in
+  let bapt_src = only_printable (legacy "bapt_src") in
+  let burial_place = only_printable (legacy "burial_place") in
   let burial_note =
     only_printable_or_nl
-      (Mutil.strip_all_trailing_spaces (get conf "burial_note"))
+      (Mutil.strip_all_trailing_spaces (legacy "burial_note"))
   in
-  let burial_src = only_printable (get conf "burial_src") in
+  let burial_src = only_printable (legacy "burial_src") in
   let burial =
     if has_pevent_in_env conf "#buri" || has_pevent_in_env conf "#crem" then
       reconstitute_burial_from None conf burial_place
     else reconstitute_burial conf burial_place
   in
-  let death_place = only_printable (get conf "death_place") in
+  let death_place = only_printable (legacy "death_place") in
   let death_note =
-    only_printable_or_nl
-      (Mutil.strip_all_trailing_spaces (get conf "death_note"))
+    only_printable_or_nl (Mutil.strip_all_trailing_spaces (legacy "death_note"))
   in
-  let death_src = only_printable (get conf "death_src") in
+  let death_src = only_printable (legacy "death_src") in
   let death =
     if has_pevent_in_env conf "#deat" then
       reconstitute_death_from None conf birth bapt death_place burial

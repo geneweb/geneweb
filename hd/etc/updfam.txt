@@ -16,10 +16,10 @@
   %elseif;(evar.m="ADD_PAR" or evar.m="ADD_PAR_OK")
     [*add::parents] %foreach;child;%child.first_name;%if;(child.occ!="").%child.occ;%end; %child.surname;%end;
   %elseif;(evar.m="MOD_FAM" or evar.m="MOD_FAM_OK")
-    [*modify::family/families]0 %apply;family_id()
+    [*modify::family/families]0[:] %apply;family_id()
   %elseif;(evar.m="MRG_DUP_FAM_Y_N" or evar.m="MRG_FAM" or
            evar.m="MRG_FAM_OK" or evar.m="MRG_MOD_FAM_OK")
-    [*merge::family/families]1 %apply;family_id()
+    [*merge::family/families]1[:] %apply;family_id()
   %end;
 %end;
   <title>%apply;page_title()</title>
@@ -35,64 +35,33 @@
 %include;upd_utils
 %define;nav()
   <div class="container fixed-top">
-    <nav class="navbar navbar-light justify-content-center mx-2" id="banner">
+    <nav class="navbar d-grid gap-2 px-2" id="banner">
+      <button type="button" class="btn btn-sm link-secondary" data-sections
+        title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
+        <i class="fa fa-compress fa-fw" aria-hidden="true"></i></button>
       <nav class="nav nav-pills nav-fill gap-3">
         %apply;nav_item("family","person","person-dress","md",[*spouse/spouses]1)
         %apply;nav_item("events","graduation-cap","","md",[*event/events]1)
         %apply;nav_item("children","child","","md",[*child/children]1)
         %apply;nav_item("sources","star","","lg",[*source/sources]1)
-        %apply;nav_item("comments","file-lines","","lg",[*comment]1)
+        %apply;nav_item("comments","file-lines","","lg",[*note/notes]1)
       </nav>
+      <button type="submit" class="btn btn-sm btn-primary fw-bold" title="[*validate/delete]0">%nn;
+        OK<i class="fa fa-share fa-rotate-180 fa-fw ms-1" aria-hidden="true"></i></button>
     </nav>
   </div>
 %end;
 
-%define;source(xvar,xx)
-  <div class="row">
-    <label for="xvar_src" class="col-sm-1 col-form-label">[*source/sources]0</label>
-    <div class="col-sm-11">
-      <textarea class="form-control" name="xvar_src" id="xvar_src" rows="1">%xx_src;</textarea>
-    </div>
-  </div>
-%end;
-
-%define;note(xvar,xx)
-  <div class="row">
-    <label for="xvar_note" class="col-sm-1 col-form-label">[*note/notes]0</label>
-    <div class="col-sm-11">
-      <textarea class="form-control" name="xvar_note" id="xvar_note" rows="1">%xx_note;</textarea>
-    </div>
-  </div>
-%end;
-
 %define;parent(xcnt,xx,psex)
-  <div class="row%if;(xcnt>1) mt-3%end;">
-   <label for="paxcnt_fn" class="col-sm-2 col-form-label">%nn;
-     [*first name/first names]0 <span class="fw-bold text-uppercase">
-     (%if;(xcnt>2)%if;(xcnt%2=1)[father/mother]0%else;[father/mother]1%end;
-      %elseif;(xx.create="link")%apply;nth_c%with;[M/F]0[M/F]1N%and;psex%end;
-      %elseif;(xcnt=1)[M/F]0%else;[M/F]1%end;)</span></label>
-    <div class="col-sm-8">
-      <input class="form-control" type="text" name="paxcnt_fn" value="%xx.first_name;" id="paxcnt_fn" placeholder="[*first name/first names]0"%datalist_fnames;%if;(evar.m="ADD_FAM" and xcnt<3 and xx.first_name="") autofocus%end;>
-    </div>
-    <label for="paxcnt_occ" class="col-auto col-form-label visually-hidden">[*number]</label>
-    <div class="col-sm-2">
-       <input class="form-control" type="number" name="paxcnt_occ" min="0" value="%if;(xx.occ="")0%else;%xx.occ;%end;" id="paxcnt_occ" title="[*number] (occurence)">
-    </div>
-  </div>
-  <div class="row mt-1">
-    <label for="paxcnt_sn" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
-    <div class="col-sm-8">
-      <input class="form-control" type="text" name="paxcnt_sn" value="%xx.surname" id="paxcnt_sn" placeholder="%if;(xcnt>2 and xcnt%2=1 and parent.surname!="")%parent.surname;%else;[*surname/surnames]0%end;"%datalist_snames;>
-    </div>
-    <div class="col-sm-2">
-      <div class="input-group flex-nowrap">
-        <select class="form-select" id="paxcnt_p_selct" name="paxcnt_p"%if;(xx.index!="-1") data-pnoc-checked="%xx.first_name;|%xx.surname;|%if;(xx.occ!="" and xx.occ!="0")%xx.occ;%else;0%end;"%end;>
-          <option value="create"%if;(xx.create="create") selected%end;>[*create]0</option>
-          <option value="link"%if;(xx.create="link") selected%end;>[*link]0</option>
-        </select>
-        %apply;pick_button("paxcnt")
-      </div>
+  <div class="row align-items-center%if;(xcnt>1) mt-2%end;">
+    <label for="paxcnt_fn" class="col-sm-2 col-form-label fw-bold">%nn;
+      %apply;person_link%with;paxcnt%and;xx%and;[*modify::person/persons]0%and;%nn;
+        %if;(xcnt>2)%if;(xcnt%2=1)[*father/mother]0%else;[*father/mother]1%end;%nn;
+        %elseif;((xx.create="link" and psex=1) or (xx.create!="link" and xcnt=2))[*him/her]1%nn;
+        %else;[*him/her]0%end;%end;</label>
+    <div class="col-sm-10">
+      %apply;person_row%with;paxcnt%and;xx%and;fixed%and;%nn;
+        %if;(xcnt>2 and xcnt%2=1 and parent.surname!="")%parent.surname;%else;[*surname/surnames]0%end;%and;%and;%end;
     </div>
   </div>
   %apply;create_data("paxcnt","xx")
@@ -116,13 +85,12 @@
 %end;
 
 %define;selector_fevent(xcnt)
-  <select class="form-select fw-bold sortable-select" id="fevent_selectxcnt"
-    onchange="show_fevent_label(document.getElementById('e_namexcnt')?.defaultValue || '', 'xcnt')">
+  <select class="form-select fw-bold sortable-select" id="fevent_selectxcnt">
     <option value="" id="deletexcnt">[*select/delete an event]1</option>
     <option disabled>───────────────</option>
     <option value=""%if;(event.e_name!="" and (not ("#" in event.e_name) or "&#" in event.e_name)) selected%end;%if;roglo; disabled%end; id="customxcnt">[*custom event]</option>
     <option disabled>───────────────</option>
-    <option data-insert="1" value=""%if;(event.e_name="" and has_fevents) selected%end; disabled><i>[*select/delete an event]0</i></option>
+    <option data-insert="1" value=""%if;(event.e_name="" and has_fevents) selected%end; disabled>[*select/delete an event]0</option>
     <option value="#marr" data-sort="1" %if;(event.e_name="#marr" or (event.e_name="" and not has_fevents)) selected%end;>[*marriage event]</option>
     <option value="#cmar" data-sort="1" %if;(event.e_name="#cmar") selected%end;>[*civil marriage]</option>
     <option value="#nmar" data-sort="1" %if;(event.e_name="#nmar") selected%end;>[*no marriage event]</option>
@@ -141,9 +109,9 @@
 
 %define;one_fevent(xcnt)
   <div data-event="xcnt">
-  <div class="row">
-    <h5 class="col-form-label col-sm-2 mb-1 text-uppercase"><label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label></h5>
-    <div class="col-sm-3">
+  <div class="row g-2 align-items-center">
+    <h5 class="col-form-label col-sm-2 mb-0 d-flex align-items-center gap-2"><label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label>%apply;row_down("event")%apply;row_up("event")</h5>
+    <div class="col-auto">
       %apply;selector_fevent(xcnt)
     </div>
     <div class="col-sm">
@@ -151,9 +119,8 @@
         <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%if;(event.e_name="" and not has_fevents and xcnt=1)#marr%else;%event.e_name;%end;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
       </div>
     </div>
-    %apply;row_tools("event")
   </div>
-  <div class="row mb-2">
+  <div class="row">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
     <div class="col-sm-10">
       %apply;place_input%with;e_placexcnt%and;%and;%event.e_place;%end;
@@ -162,10 +129,10 @@
   %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
   <div class="row mt-2">
     <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
-    <div class="col-sm-10 d-inline-flex align-items-start">
+    <div class="col-sm-10 d-flex gap-1">
       %if;(event.e_name="#marr" and event.e_note="" and comment!="" and not ("ADD" in e.m))
-        <a type="button" class="btn btn-warning transfer-btn col-form-label fw-bold font-monospace me-1"
-          title="[*move union comments to notes]">┎></a>
+        <button type="button" class="btn btn-warning btn-sm transfer-btn d-flex align-items-center py-0 lh-1 fw-bold font-monospace"
+          title="[*move union comments to notes]">┎></button>
       %end;
       <textarea class="form-control" name="e_notexcnt" rows="1" id="e_notexcnt"
         %if;(event.e_name="#marr") data-marr%end; placeholder="[*note/notes]1">%event.e_note;</textarea>
@@ -173,12 +140,13 @@
   </div>
   <div class="row mt-1">
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
-    <div class="col-sm-10">
+    <div class="col d-flex align-items-center gap-1">
       %if;(event.e_src!="")
         <textarea class="form-control" name="e_srcxcnt" rows="1" id="e_srcxcnt" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
       %else;
         <input type="text" class="form-control" name="e_srcxcnt" maxlength="1000" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
       %end;
+      %apply;witness_add("")
     </div>
   </div>
   %apply;witnesses_open(xcnt, "")
@@ -186,13 +154,11 @@
       %apply;one_witness(xcnt, wcnt, "", "fwitness")
     %end;
   </div>
-  %apply;row_add("event","event/events")
-  <hr class="w-100">
   </div>
 %end;
 
-<h1%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") class="mt-5"%end;>%apply;page_title()</h1>
-%let;l_on1s;onkeydown="if (event.keyCode == 13) if (!event.shiftKey) javascript:document.upd.submit()"%in;
+<h2%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") class="mt-5"%end;>%apply;page_title()</h2>
+%let;l_on1s;data-enter-submit%in;
 %define;ev(vv,xx)%e.ins_vvxx_n;%end;
 <form method="post" action="%action;" id="updfam"
   data-insert="%for;j;1;100;
@@ -202,7 +168,7 @@
                %for;j;1;100;
                  %let;test_ch;%apply;ev("ch",j-1)%in;
                  %if;(test_ch!="" and test_ch!="0")ch%j;_fn/%end;
-               %end;">
+               %end;"%if;("_OK" in evar_m) data-redisplay%end;>
   <div class="row">
     %apply;nav()
   </div>
@@ -237,9 +203,9 @@
     %end;
   </p>
 
-  <div class="card">
-    %apply;card_header("spouses","spouse/spouses")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header("spouses",[*spouse/spouses]1)
+    <div class="card-body py-1 m-2">
       <div class="row">
           %foreach;parent;
             %let;os;%parent.sexes;%in;
@@ -250,25 +216,54 @@
               %end;
             </div>
             %if;(cnt=2)
-              <div class="form-check mt-3 ms-3">
-                <input type="checkbox" class="form-check-input" name="nsck" id="nsck" value="on"%if;(os=3) checked%end;>
-                <label for="nsck" class="form-check-label">[*no sexes check]</label>
+              <div class="col-12 mt-2">
+                <div class="form-check ms-3">
+                  <input type="checkbox" class="form-check-input" name="nsck" id="nsck" value="on"%if;(os=3) checked%end;>
+                  <label for="nsck" class="form-check-label">[*no sexes check]</label>
+                </div>
               </div>
             %end;
           %end;
-          <button type="submit" class="btn btn-outline-primary col-3 ms-auto mt-3 me-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
-            <span class="fw-bold text-uppercase visually-hidden">[*validate/delete]0</span>
-            OK <i class="fa fa-share fa-rotate-180 fa-fw ms-1" aria-hidden="true"></i>
-          </button>
       </div>
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("events","event/events")
-    <div class="card-body">
+%define;child(xcnt,xx)
+  <div data-child="xcnt">
+    <div class="row align-items-center">
+      <div class="col-sm-2 pe-0 d-flex align-items-center gap-1">
+        <h5 class="col-form-label mb-0"><span class="visually-hidden">[*child/children]0 </span>%nn;
+          %apply;person_link%with;chxcnt%and;xx%and;[*modify::person/persons]0%and;<span data-child-num>xcnt</span>%end;</h5>
+        %apply;row_down("child")%apply;row_up("child")
+        %apply;sex_occ_of("chxcnt","xx")
+      </div>
+      <div class="col-sm-10">
+        %apply;person_row%with;chxcnt%and;xx%and;%and;%father.surname;%and;%and;%apply;row_del("child")%end;
+      </div>
+    </div>
+    %apply;create_data("chxcnt","xx")
+  </div>
+%end;
+
+  <div class="card mt-1 children sn-hidden">
+    %apply;card_header_add%with;children%and;[*child/children]1%and;child%and;child/children%and;
+      <button type="button" class="btn btn-sm link-secondary" data-sn-toggle aria-pressed="false"
+        title="[*show or hide the surnames]" aria-label="[*show or hide the surnames]">%nn;
+        <i class="fa fa-eye fa-fw" aria-hidden="true"></i></button>
+    %end;
+    <div class="card-body py-1 m-2">
+      <div data-children>
+        %foreach;child;
+          %apply;child(cnt,"child")
+        %end;
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-1">
+    %apply;card_header_add("events",[*event/events]1,"event","event/events","")
+    <div class="card-body py-1 m-2">
       <div data-events>
-        %apply;row_add("event","event/events")
         %if;has_fevents;
           %foreach;fevent;
             %apply;one_fevent(cnt)
@@ -280,98 +275,14 @@
     </div>
   </div>
 
-%define;child(xcnt,xx)
-  <div data-child="xcnt">
-  <div class="row">
-    <hr class="w-100">
-    <h5 class="col-form-label col-sm-2 text-uppercase">[*child/children]0 <span data-child-num>xcnt</span></h5>
-    <div class="col-sm-2">
-      <div class="input-group flex-nowrap">
-        <select class="form-select" name="chxcnt_p" id="chxcnt_p_selct"%if;(xx.index!="-1") data-pnoc-checked="%xx.first_name;|%xx.surname;|%if;(xx.occ!="" and xx.occ!="0")%xx.occ;%else;0%end;"%end;>
-          <option value="link"%if;(xx.create="link") selected%end;>[*link]0</option>
-          <option value="create"%if;(xx.create="create") selected%end;>[*create]0</option>
-        </select>
-        %apply;pick_button("chxcnt")
-      </div>
-    </div>
-    %apply;row_tools("child")
-  </div>
-  <div class="row">
-    <label for="chxcnt_fn" class="col-sm-2 col-form-label">[*first name/first names]0</label>
-    <div class="col-sm-6">
-        <input class="form-control" type="text" name="chxcnt_fn" value="%xx.first_name;" id="chxcnt_fn" placeholder="[*first name/first names]0"%datalist_fnames;>
-    </div>
-    <label for="chxcnt_occ" class="col-sm-2 col-form-label">[*number]</label>
-    <div class="col-sm-2">
-      <input class="form-control" type="number" name="chxcnt_occ" min="0" value="%if;(xx.occ="")0%else;%xx.occ;%end;" id="chxcnt_occ">
-    </div>
-  </div>
-  <div class="row">
-    <label for="chxcnt_sn" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
-    <div class="col-sm-6">
-      <input class="form-control" type="text" name="chxcnt_sn" value="%xx.surname;" id="chxcnt_sn" placeholder="%father.surname;"%datalist_snames;>
-    </div>
-    <div id="chxcnt_p_selct_mod" class="col-auto col-form-label">
-      %if;(xx.index!="-1")
-        <a href="%prefix_base_password;m=MOD_IND&%xx.access;" title="[*modify::person/persons]0
-          %xx.first_name;%if;(xx.occ!="").%xx.occ%end; %xx.surname;"
-          aria-hidden="true" aria-label="%apply;nth_c%with;[M/F]0[M/F]1N%and;%xx.sex;%end;">
-          <i class="fa fa-user-pen fa-fw %if;(xx.sex=1)fe%end;male ms-2 me-1"></i>
-          [*modify] %apply;nth%with;[nth]%and;%cnt;%end; [child/children]0</a>
-      %end;
-    </div>
-    <div id="chxcnt_p_selct_sex" class="col-sm-4">
-      <div class="row">
-        <span class="col-6 col-form-label">[*sex]</span>
-        <div class="col-6 mt-2">
-          <div class="form-check form-check-inline">
-            <label class="form-check-label">
-              <input class="form-check-input" type="radio" name="chxcnt_sex"
-                value="M"%if;(xx.create.sex="male") checked%end;>[M/F]0
-            </label>
-          </div>
-          <div class="form-check form-check-inline">
-            <label class="form-check-label">
-              <input class="form-check-input" type="radio" name="chxcnt_sex"
-                value="N"%if;(xx.create.sex="neuter") checked%end;>?
-            </label>
-          </div>
-          <div class="form-check form-check-inline">
-            <label class="form-check-label">
-              <input class="form-check-input" type="radio" name="chxcnt_sex"
-                value="F"%if;(xx.create.sex="female") checked%end;>[M/F]1
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  %apply;create_data("chxcnt","xx")
-  %apply;row_add("child","child/children")
-  </div>
-%end;
-
-  <div class="card">
-    %apply;card_header("children","child/children")
-    <div class="card-body">
-      <div data-children>
-        %apply;row_add("child","child/children")
-        %foreach;child;
-          %apply;child(cnt,"child")
-        %end;
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    %apply;card_header("sources","source/sources")
+  <div class="card mt-1">
+    %apply;card_header("sources",[*source/sources]1)
     <input type="hidden" name="dsrc" id="dsrc" value="">
-    <div class="card-body">
+    <div class="card-body py-1 m-2">
       <div class="row">
-        <label for="psrc" class="col-sm-2 col-form-label">[[*person/persons]1]</label>
+        <label for="psrc" class="col-sm-2 col-form-label">[[*person/persons]]1</label>
         <div class="col-sm-10">
-          <textarea class="form-control" rows="1" name="psrc" id="psrc" placeholder="[*source/sources]1 [person/persons]1" %datalist_sources;>
-          </textarea>
+          <textarea class="form-control" rows="1" name="psrc" id="psrc" placeholder="[*source/sources]1 [person/persons]1" %datalist_sources;></textarea>
         </div>
       </div>
       <div class="row">
@@ -384,10 +295,11 @@
           %end;
         </div>
         %if;(not roglo)
-          <div class="col-sm-1">
-            <label class="form-check-label">
-              <input type="checkbox" name="rdsrc" value="on" %if;(evar_rdsrc="on")checked%end;>
-            </label>
+          <div class="col-sm-1 d-flex align-items-center">
+            <div class="form-check mb-0" data-bs-toggle="tooltip" title="[*keep as default source]">
+              <input type="checkbox" class="form-check-input" name="rdsrc" id="rdsrc" value="on"%if;(evar_rdsrc="on") checked%end;>
+              <label for="rdsrc" class="form-check-label visually-hidden">[*keep as default source]</label>
+            </div>
           </div>
         %end;
       </div>
@@ -399,25 +311,7 @@
     <input type="text" name="origin_file" size="50" maxlength="200" value="%origin_file;">
   %end;
 
-  <div class="card">
-    %apply;card_header("comments","comment")
-    <div class="d-inline-flex flex-column">
-      <div class="col py-1">
-        %include;toolbar
-      </div>
-      <div class="row">
-        <div class="d-flex flex-column col-9">
-          <textarea class="form-control insert-character-target no-clear-button ms-2" id="notes_comments" name="comment" rows="21">%comment;</textarea>%sq;
-          <button type="submit" class="btn btn-outline-primary btn-lg mx-auto py-3 px-5 my-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
-            <span class="fw-bold text-uppercase">[*validate/delete]0</span><i class="fa fa-share fa-rotate-180 fa-fw ms-2" aria-hidden="true"></i>
-          </button>
-        </div>
-        <div class="col mx-2 ps-0 pe-3 py-0">
-          %include;characters
-        </div>
-      </div>
-    </div>
-  </div>
+  %apply;notes_card%with;comments%and;[*family notes]%and;comment%end;
 %apply;witness_template()
 <template id="tpl_event">%apply;one_fevent("99999")</template>
 <template id="tpl_child">%apply;child("99999","new_person")</template>
@@ -425,7 +319,7 @@
 %include;trl
 %include;copyr
 </div>
-%include;upd_js
+%apply;upd_data()
 %include;js
 %query_time;
 </body>

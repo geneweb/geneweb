@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ta = document.getElementById('notes_comments');
   if (!btn || !ta) return;
   const col = ta.parentElement;
-  const side = ta.closest('.row').lastElementChild;
+  const side = [...col.parentElement.children].find(el => el !== col);
   const fit = () => {
     if (btn.getAttribute('aria-pressed') !== 'true') return;
     const gap = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -374,7 +374,6 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.classList.toggle('text-danger', on);
     col.classList.toggle('col-9', !on);
     side.classList.toggle('d-none', on);
-    ta.classList.toggle('ms-2', !on);
     if (on) fit();
     else ta.style.width = ta.style.marginLeft = '';
   });
@@ -812,13 +811,24 @@ document.addEventListener('shown.bs.modal', function(event) {
 %if;(e.m!="MOD_DATA" and not ((e.m="D" and e.t="D")
        or (e.m="A" and e.t="H") or "HIST" in e.m))
 <script>
-%( Floating placeholders for textual inputs. %)
-function setupFloatingPlaceholders() {
-  const inputs = document.querySelectorAll('input[type="text"][placeholder], input[type="number"][placeholder], input[type="search"][placeholder], textarea[placeholder]');
+%( Floating placeholders for the textual inputs of root, once per input:
+   upd_form.js calls it on the rows it adds. A placeholder repeating the
+   visible label of its input is shown only floating, as the label with its
+   number (upd_form.js keeps it). %)
+function setupFloatingPlaceholders(root = document) {
+  const inputs = root.querySelectorAll('input[type="text"][placeholder], input[type="number"][placeholder], input[type="search"][placeholder], textarea[placeholder]');
 
   inputs.forEach(input => {
-    %( Skip placeholders made of non-breaking spaces only. %)
-    if (input.placeholder.trim() === '') return;
+    %( Skip placeholders made of non-breaking spaces only, the inline date
+       fields and the number and sex fields (upd_utils.txt), too small. %)
+    if (input.placeholder.trim() === '' || input.dataset.floating
+        || input.matches('.form-control-inline, [data-sex-occ], .person-occ')) return;
+    input.dataset.floating = '1';
+    const label = input.labels?.[0];
+    if (label && !label.classList.contains('visually-hidden')
+        && label.textContent.trim().startsWith(input.placeholder.trim())) {
+      input.classList.add('placeholder-label');
+    }
 
     let wrapper = input.parentNode;
     if (wrapper.classList.contains('clear-button-wrapper')) {
@@ -836,7 +846,8 @@ function setupFloatingPlaceholders() {
 
     const placeholder = document.createElement('span');
     placeholder.className = 'floating-placeholder';
-    placeholder.textContent = input.placeholder;
+    placeholder.textContent = input.classList.contains('placeholder-label')
+      ? label.textContent.trim() : input.placeholder;
     wrapper.appendChild(placeholder);
 
     input.addEventListener('focus', () => placeholder.classList.add('active'));
@@ -847,7 +858,7 @@ function setupFloatingPlaceholders() {
     }
   });
 }
-document.addEventListener('DOMContentLoaded', setupFloatingPlaceholders);
+document.addEventListener('DOMContentLoaded', () => setupFloatingPlaceholders());
 </script>
 %end;
 %if;(e.m="NOTES" or e.m="WIZNOTES")

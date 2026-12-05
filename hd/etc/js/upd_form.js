@@ -1,41 +1,57 @@
 /**
- * upd_form.js — rows added, moved and removed in place in the update forms
- * (updind.txt, updfam.txt), without a round trip to the server.
+ * upd_form.js — behaviour of the update forms updind.txt and updfam.txt.
  *
- * A row kind (witness, event, title...) has lists [data-<list>] of rows
- * [data-<kind>] (their number) and the buttons [data-<kind>-add],
- * [data-<kind>-up] and [data-<kind>-del] of the row_add and row_tools macros
- * (upd_utils.txt).
- * A new row is cloned from <template id="tpl_<kind>">, its fields renamed
- * after its number. On submit, the rows are renumbered in page order, from
- * the base the server reads them from up to the first missing number.
+ * Rows: a row kind (witness, event, title...) has lists [data-<list>] of
+ * rows [data-<kind>] (their number) and the buttons [data-<kind>-add],
+ * [data-<kind>-up], [data-<kind>-down] and [data-<kind>-del] of the row_*
+ * macros (upd_utils.txt). An add button inserts after its row, else at the
+ * head of the list holding it, else of the list of its event or section. A
+ * new row is cloned from <template id="tpl_<kind>">, its fields renamed after
+ * its number. On submit, the rows are renumbered in page order, from the base
+ * the server reads them from up to the first missing number.
+ *
+ * Sections (card_header) collapse to a one-line summary, remembered per form
+ * in the browser. Fields: number and sex of a person (sex_occ), link or
+ * create mode (person_row), event types, death and burial types, dates and
+ * their calendars, Enter submitting from a one-line field (data-enter-submit).
  */
 ;(function () {
   'use strict';
 
+  const FORM = 'form#updind, form#updfam';
   // Events whose witnesses may be godparents.
   const GODP = ['#bapt', '#ondo', '#cbap'];
+  // Death statuses of a living or unknown person, then of an unset one.
+  const ALIVE = ['NotDead', 'DontKnowIfDead'];
+  const UNSET_DEATH = [...ALIVE, 'Auto'];
+  const PEVENT_TYPE = 'select[id^="pevent_select"]';
+  const EVENT_TYPE = `${PEVENT_TYPE}, select[id^="fevent_select"]`;
+  const PERSON_MODE = 'select[id$="_p_selct"]';
+  const SEX_SELECT = '.sex-occ > select';
+  const DATE_FIELD = /^(.+)_(dd|mm|yyyy|orday|ormonth|oryear)$/;
+  const FRENCH_MONTHS = { VD: 1, BR: 2, FM: 3, NI: 4, PL: 5, VT: 6, GE: 7, FL: 8, PR: 9, ME: 10, TH: 11, FT: 12, JC: 13 };
+  const COLLAPSED = 'upd_form.collapsed';
+  const INSERT_POINT = 'upd_insert_point';
 
   // Number of the rows in the templates, but those of witnesses.
   const TOKEN = /(?<!\d)99999(?!\d)/g;
   const byToken = (v, list, n) => v.replace(TOKEN, n);
 
   const KINDS = {
-    // Witnesses of event <list number>: fields e0_witn0* in the template.
+    // Witnesses of event <list number>: fields e0_witn0* in the template;
+    // the source line adds at their head, the first one hides its own add.
     witness: {
       list: 'witnesses',
+      head: true,
       listKey: list => list.dataset.witnesses,
       rename: (v, list, n) =>
         v.replace(/e0_witn0(?!\d)/g, `e${list.dataset.witnesses}_witn${n}`),
       added(list, row) {
-        const e = list.dataset.witnesses;
-        const evt = list.dataset.evt;
-        if (GODP.includes(evt)) {
-          row.querySelector('option[value="godp"]').classList.remove('d-none');
-        } else if (evt === '#deat' && !document.getElementById('e_name' + e)?.value) {
-          window.set_death_focus?.(e);
-        } else if (evt === '#buri' || evt === '#crem') {
-          window.set_buri?.(e);
+        skipTab(row);
+        if (GODP.includes(list.dataset.evt)) {
+          row.querySelector('option[value="godp"]')?.classList.remove('d-none');
+        } else {
+          evtTyped(list);
         }
       }
     },
@@ -47,8 +63,9 @@
       number: list => next(list.closest('form').querySelectorAll('[data-event]'), 'event'),
       focus: row => row.querySelector('select'),
       added(list, row) {
-        window.sortSelectOptions?.(row);
-        row.querySelector('option[data-insert]').selected = true;
+        sortSelectOptions(row);
+        const insert = row.querySelector('option[data-insert]');
+        if (insert) insert.selected = true;
       }
     },
     title: {
@@ -59,54 +76,90 @@
       list: 'relations',
       field: /^(r)(\d+)(?=_)/
     },
-    // Strings of the lists qualifier, alias..., numbered from 0; the last
-    // row of a list is emptied, not removed.
+    // Strings of the lists qualifier, alias..., numbered from 0.
     item: {
       list: 'items',
       field: /^(qualifier|alias|first_name_alias|surname_alias)(\d+)$/,
       key: m => m[1],
       listKey: list => list.dataset.items,
       base: 0,
-      keep: true,
       tpl: list => list.dataset.items
     },
+    // Children, added at the end of their list.
     child: {
       list: 'children',
-      field: /^(ch)(\d+)(?!\d)/
+      tail: true,
+      field: /^(ch)(\d+)(?!\d)/,
+      added: (list, row) => skipTab(row)
     }
   };
-  const ACTIONS = ['add', 'up', 'del'];
+  const ACTIONS = ['add', 'up', 'down', 'del'];
+  const ACTION_BUTTON = Object.keys(KINDS)
+    .flatMap(kind => ACTIONS.map(action => `[data-${kind}-${action}]`)).join(', ');
   const WITNESS_FIELD = /^e(\d+)_witn(\d+)(?!\d)/;
 
   const rows = (list, kind) => list.querySelectorAll(`:scope > [data-${kind}]`);
   const next = (els, kind) =>
-    1 + Math.max(0, ...Array.from(els, el => +el.getAttribute('data-' + kind)));
-  const listOf = (k, btn) => btn.closest(`[data-${k.list}]`);
+    1 + Math.max(0, ...Array.from(els, el => +el.getAttribute('data-' + kind) || 0));
+  const listOf = (k, btn) => btn.closest(`[data-${k.list}]`)
+    || btn.closest('[data-event], .card')?.querySelector(`[data-${k.list}]`);
 
+  /* ---- Rows ---- */
+
+  /** Takes the delete and link buttons after the names of a witness or a
+   * child just added out of the tab order, which goes on to its data. */
+  function skipTab(row) {
+    row.querySelectorAll('.person-sn ~ :is(button, select), .person-sn ~ * :is(button, select)')
+      .forEach(el => { el.tabIndex = -1; });
+  }
+
+  /** Numbers the rows of a list, in their labels, the floating placeholders
+   * repeating them and, from 2, the header of their section; the up and
+   * down buttons of the first and last rows keep their place, invisible. */
   function relabel(list, kind) {
-    rows(list, kind).forEach((row, i) => {
+    const all = rows(list, kind);
+    all.forEach((row, i) => {
       const num = row.querySelector(`[data-${kind}-num]`);
-      if (num) num.textContent = i + 1;
-      row.querySelector(`[data-${kind}-up]`).hidden = i === 0;
+      if (num) {
+        num.textContent = i + 1;
+        const label = num.closest('label');
+        if (label?.control?.classList.contains('placeholder-label')) {
+          label.control.parentElement.querySelector('.floating-placeholder')
+            ?.replaceChildren(label.textContent.trim());
+        }
+      }
+      row.querySelector(`[data-${kind}-up]`)?.classList.toggle('invisible', i === 0);
+      row.querySelector(`[data-${kind}-down]`)?.classList.toggle('invisible', i === all.length - 1);
+      const ins = KINDS[kind].head && row.querySelector(`[data-${kind}-add]`);
+      if (ins) ins.hidden = i === 0;
     });
+    const count = list.closest('.card')
+      ?.querySelector(`:scope > .card-header:has([data-${kind}-add]) [data-section-count]`);
+    if (count) count.textContent = all.length > 1 ? ` (${all.length})` : '';
   }
 
   /** Field behaviours bound at page load, for a row added later. */
   function bind(row) {
-    window.initSelectToggle?.(row);
+    row.querySelectorAll(PERSON_MODE).forEach(personMode);
+    row.querySelectorAll(SEX_SELECT).forEach(sexPlaceholder);
     window.PersonPicker?.bindGroups(row);
     row.querySelectorAll('input[list]').forEach(input =>
       window.GenewebAutocomplete?.enhance(input));
     window.autosize?.(row.querySelectorAll('textarea'));
+    window.setupFloatingPlaceholders?.(row);
+    row.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el =>
+      window.bootstrap?.Tooltip.getOrCreateInstance(el, { container: 'body', trigger: 'hover' }));
   }
 
-  function add(kind, btn) {
+  /** Adds a row of a kind from its add button, expanding its section. */
+  function add(kind, btn, focus = true) {
     const k = KINDS[kind];
     const list = listOf(k, btn);
+    const tpl = document.getElementById('tpl_' + (k.tpl ? k.tpl(list) : kind));
+    if (!list || !tpl) return null;
     const n = k.number ? k.number(list) : next(rows(list, kind), kind);
     const rename = k.rename || byToken;
-    const row = document.getElementById('tpl_' + (k.tpl ? k.tpl(list) : kind))
-      .content.firstElementChild.cloneNode(true);
+    const row = tpl.content.firstElementChild.cloneNode(true);
     [row, ...row.querySelectorAll('*')].forEach(el => {
       for (const a of el.attributes) {
         const v = rename(a.value, list, n);
@@ -114,77 +167,335 @@
       }
     });
     row.setAttribute('data-' + kind, n);
-    (btn.closest(`[data-${kind}]`) || btn.parentElement).after(row);
+    const toggle = list.closest('.card')?.querySelector(':scope > .card-header [data-section]');
+    if (toggle?.getAttribute('aria-expanded') === 'false') setSection(toggle, false);
+    const at = btn.closest(`[data-${kind}]`);
+    if (at) at.after(row);
+    else if (list.contains(btn)) btn.parentElement.after(row);
+    else if (k.tail) list.append(row);
+    else list.prepend(row);
     relabel(list, kind);
     k.added?.(list, row);
     bind(row);
-    (k.focus ? k.focus(row) : row.querySelector('input[type="text"]'))?.focus();
+    if (focus) (k.focus ? k.focus(row) : row.querySelector('input[type="text"]'))?.focus();
     return row;
   }
 
+  /** Moves a row up or down, or removes it, keeping the focus nearby. */
+  function act(kind, action, btn) {
+    if (action === 'add') return add(kind, btn);
+    const list = listOf(KINDS[kind], btn);
+    const row = btn.closest(`[data-${kind}]`);
+    if (!list || !row) return;
+    if (action === 'del') {
+      const target = row.nextElementSibling?.querySelector(`[data-${kind}-del]`)
+        || list.parentElement.querySelector(`[data-${kind}-add]`);
+      row.remove();
+      relabel(list, kind);
+      target?.focus();
+      return;
+    }
+    const other = action === 'up' ? row.previousElementSibling : row.nextElementSibling;
+    if (other?.hasAttribute('data-' + kind)) {
+      if (action === 'up') other.before(row);
+      else other.after(row);
+    }
+    relabel(list, kind);
+    (btn.classList.contains('invisible')
+      ? row.querySelector(`[data-${kind}-${action === 'up' ? 'down' : 'up'}]`) : btn)?.focus();
+  }
+
   /** Adds a godmother and a godfather at the head of a baptism's witnesses,
-   * their witness kind locked to godp and their role under their number. */
+   * their witness kind locked to godp and their sex set. */
   function godparents(btn) {
     ['F', 'M'].forEach(sex => {
       const row = add('witness', btn);
+      if (!row) return;
       row.querySelectorAll('select[name$="_kind"] option:not([value="godp"])')
         .forEach(option => option.remove());
-      row.querySelector(`input[type="radio"][value="${sex}"]`).checked = true;
-      row.querySelector('[data-witness-role]').textContent =
-        btn.dataset[sex === 'F' ? 'godmother' : 'godfather'];
+      const select = row.querySelector(SEX_SELECT);
+      if (select) {
+        select.value = sex;
+        sexPlaceholder(select);
+      }
     });
   }
+
+  /* ---- Events ---- */
 
   /** Gives the witness list of an event row the event chosen by its type
    * selector, showing the godparents button and the godp kind on the events
    * whose witnesses may be godparents. */
   function setEvt(select) {
-    const list = select.closest('[data-event]')?.querySelector('[data-witnesses]');
+    const row = select.closest('[data-event]');
+    const list = row?.querySelector('[data-witnesses]');
     if (!list) return;
     const godp = GODP.includes(select.value);
     list.dataset.evt = select.value;
-    list.querySelector('[data-witness-godp]').hidden = !godp;
+    const btn = row.querySelector('[data-witness-godp]');
+    if (btn) btn.hidden = !godp;
     list.querySelectorAll('option[value="godp"]').forEach(option =>
       option.classList.toggle('d-none', !godp));
   }
 
-  function act(kind, action, btn) {
-    if (action === 'add') return add(kind, btn);
-    const list = listOf(KINDS[kind], btn);
-    const row = btn.closest(`[data-${kind}]`);
-    if (action === 'up') {
-      const prev = row.previousElementSibling;
-      if (prev?.hasAttribute('data-' + kind)) prev.before(row);
-      relabel(list, kind);
-      btn.focus();
-    } else if (KINDS[kind].keep && rows(list, kind).length === 1) {
-      row.querySelectorAll('input').forEach(input => { input.value = ''; });
-      row.querySelector('input')?.focus();
-    } else {
-      const target = row.nextElementSibling?.querySelector(`[data-${kind}-del]`)
-        || list.querySelector(`[data-${kind}-add]`);
-      row.remove();
-      relabel(list, kind);
-      target?.focus();
+  /** Custom name field of an event (selector_pevent, selector_fevent): shown
+   * for a custom event, else set to the type chosen, emptied by "delete". */
+  function showEventLabel(sel) {
+    const wrapper = sel.closest('[data-event]')?.querySelector('.other_evts');
+    const input = wrapper?.querySelector('input');
+    if (!input) return;
+    const id = sel.selectedOptions[0]?.id ?? '';
+    const custom = id.startsWith('custom');
+    input.value = id.startsWith('delete') ? ''
+      : custom ? (input.defaultValue.startsWith('#') ? '' : input.defaultValue)
+      : sel.value;
+    wrapper.classList.toggle('d-none', !custom);
+    if (custom && document.activeElement === sel) input.focus();
+  }
+
+  // Death and burial events of updind.txt (death_type, burial_type): their
+  // type selector gives the event name, the event being sent only for a dead
+  // person; a value typed in a field of the event while its type is unset
+  // sets "died" or "buried".
+  function evtName(sel) {
+    const name = sel.closest('[data-event]')?.querySelector('input[name^="e_name"]');
+    if (name) name.value = sel.name !== 'death' ? sel.value : ALIVE.includes(sel.value) ? '' : '#deat';
+  }
+
+  function evtTyped(field) {
+    const sel = field.closest?.('[data-event]')?.querySelector('[data-evt-select]');
+    if (!sel || sel === field || field.value === ''
+        || (sel.name === 'death' ? !UNSET_DEATH.includes(sel.value) : sel.value)) return;
+    sel.value = sel.name === 'death' ? 'Death' : '#buri';
+    evtName(sel);
+  }
+
+  /** Sorts the options of a select.sortable-select by group: an option
+   * [data-insert="N"] starts the group N of the options [data-sort="N"]. */
+  function sortSelectOptions(root = document) {
+    root.querySelectorAll('select.sortable-select option[data-insert]').forEach(start => {
+      const group = [...start.parentElement.querySelectorAll(
+        `option[data-sort="${CSS.escape(start.dataset.insert)}"]`)];
+      group.sort((a, b) => a.textContent.localeCompare(b.textContent, undefined, { sensitivity: 'base' }));
+      start.after(...group);
+    });
+  }
+
+  /* ---- Persons ---- */
+
+  /** Link or create mode of a person (person_row): the fields of a person to
+   * create show in create mode; in link mode, the label of a person known
+   * to the base (person_link) links to its modification. */
+  function personMode(sel) {
+    const link = sel.value === 'link';
+    const data = document.getElementById(sel.id + '_data');
+    if (data) data.hidden = link;
+    const label = document.getElementById(sel.id + '_mod');
+    if (!label?.dataset.href) return;
+    if (link) label.href = label.dataset.href;
+    else label.removeAttribute('href');
+  }
+
+  /** Placeholder of the number field of a sex_occ group: the sex letters
+   * while the sex is unknown, then the default number. */
+  function sexPlaceholder(select) {
+    const input = select.parentElement.querySelector('[data-sex-occ]');
+    if (input) input.placeholder = select.value === 'N'
+      ? `${input.dataset.male}/${input.dataset.female}` : '0';
+  }
+
+  /** Sex of a letter typed in a sex_occ field: its localized letters, then
+   * ? or n, m or h, f or w. */
+  function sexOf(input, letter) {
+    const l = letter.trim().toLowerCase();
+    return l === input.dataset.male.toLowerCase() ? 'M'
+      : l === input.dataset.female.toLowerCase() ? 'F'
+      : { '?': 'N', n: 'N', m: 'M', h: 'M', f: 'F', w: 'F' }[l];
+  }
+
+  /** Shows or hides the surnames of the children, from the button of their
+   * card header. */
+  function showSurnames(btn, show) {
+    btn.closest('.children')?.classList.toggle('sn-hidden', !show);
+    btn.setAttribute('aria-pressed', show);
+    const icon = btn.querySelector('i');
+    icon?.classList.toggle('fa-eye', !show);
+    icon?.classList.toggle('fa-eye-slash', show);
+  }
+
+  /* ---- Dates ---- */
+
+  let months = null;
+
+  /** Month fields of a date for the calendar of its selector <date>_cal: a
+   * select of the month names (upd_data), the Gregorian ones for a calendar
+   * without names of its own. */
+  function changeCalendar(sel) {
+    if (!months) {
+      try {
+        months = JSON.parse(document.getElementById('upd_months')?.textContent || '{}');
+      } catch {
+        months = {};
+      }
+    }
+    const names = months[sel.value] || months.G;
+    if (!names) return;
+    const date = sel.id.slice(0, -'_cal'.length);
+    for (const name of [date + '_mm', date + '_ormonth']) {
+      const span = document.getElementById(name + '_sel');
+      const field = span?.querySelector(`[name="${CSS.escape(name)}"]`);
+      if (!field) continue;
+      const v = field.value.toUpperCase();
+      const mv = sel.value === 'F' && FRENCH_MONTHS[v] || v;
+      const select = document.createElement('select');
+      select.name = name;
+      select.className = ['form-select', 'form-control-inline', 'd-inline-block', 'w-auto',
+        'ps-sm-1', 'pe-lg-0', 'px-xl-2', ...[...field.classList].filter(c => c.startsWith('ms-'))].join(' ');
+      names.forEach((m, i) => select.add(new Option(m, i || '', false, mv === '' ? !i : +mv === i)));
+      span.replaceChildren(select);
     }
   }
 
-  document.addEventListener('click', ev => {
-    const godp = ev.target.closest('[data-witness-godp]');
-    if (godp) return godparents(godp);
-    for (const kind in KINDS) {
-      for (const action of ACTIONS) {
-        const btn = ev.target.closest(`[data-${kind}-${action}]`);
-        if (btn) return act(kind, action, btn);
-      }
-    }
-  });
+  // A full day or month goes on to the next date field, a four-digit year
+  // ending a date of a person to create (small_date) to its place; a Tab
+  // right after such a move is ignored, so that dates typed with Tab land in
+  // the right fields, and Backspace in an empty field goes back.
+  let dateAutoFocus = null;
 
-  // Type selector of a personal event of updind.txt (selector_pevent).
-  const PEVENT_TYPE = 'select[id^="pevent_select"]';
-  document.addEventListener('change', ev => {
-    if (ev.target.matches(PEVENT_TYPE)) setEvt(ev.target);
-  });
+  function dateSibling(el, step) {
+    if (!el.form || !DATE_FIELD.test(el.name)) return null;
+    const group = el.name.replace(DATE_FIELD, '$1');
+    const fields = [...el.form.elements].filter(f =>
+      DATE_FIELD.test(f.name) && f.name.replace(DATE_FIELD, '$1') === group);
+    const i = fields.indexOf(el) + step;
+    return i < 0 ? null : fields[i] ?? null;
+  }
+
+  function dateNext(ev) {
+    const el = ev.target;
+    if (!ev.inputType?.startsWith('insert') || !DATE_FIELD.test(el.name)) return;
+    const next = el.maxLength === 2 && el.value.length === 2 ? dateSibling(el, 1)
+      : /_yyyy$/.test(el.name) && /^\d{4}$/.test(el.value) && !dateSibling(el, 1)
+        ? el.form?.elements.namedItem(el.name.replace(DATE_FIELD, '$1_pl')) : null;
+    if (!next?.focus) return;
+    next.focus();
+    next.select?.();
+    dateAutoFocus = next;
+  }
+
+  /* ---- Sections ---- */
+
+  function collapsed() {
+    try {
+      const keys = JSON.parse(localStorage.getItem(COLLAPSED));
+      return Array.isArray(keys) ? keys : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Key of the section of a card_header toggle: form id and section id. */
+  const sectionKey = btn => `${btn.closest('form')?.id}:${btn.closest('.card-header').id}`;
+
+  const PERSON_PART = /^(.*?)_?(fn|first_name|sn|surname|occ)$/;
+  const DATE_PART = /^(.+)_(dd|mm|yyyy)$/;
+
+  /** One-line summary of a section: the filled values of its fields, bold
+   * when changed since the form opened. An event starts with its type, a
+   * person reads "first name surname (number)", without the surname of its
+   * placeholder (the father's), and a date reads day/month/year. */
+  function summary(card) {
+    const parts = [];
+    const persons = {};
+    let date = null;
+    card.querySelectorAll(`input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea, ${EVENT_TYPE}`)
+      .forEach(field => {
+        if (field.closest('.d-none')) return;
+        const opt = field.tagName === 'SELECT' && field.selectedOptions[0];
+        const v = (opt ? (opt.value && opt.text) || '' : field.value).trim().replace(/\s+/g, ' ');
+        const changed = opt ? !opt.defaultSelected : field.value !== field.defaultValue;
+        const person = field.name?.match(PERSON_PART);
+        const day = field.name?.match(DATE_PART);
+        if (!day) date = null;
+        if (v === '' || v === '0' || (person?.[2] === 'sn' && v === field.placeholder)) return;
+        if (person) {
+          const key = { first_name: 'fn', surname: 'sn' }[person[2]] ?? person[2];
+          const p = persons[person[1]] ??= parts[parts.push({ fn: '', sn: '', occ: '' }) - 1];
+          p[key] = v;
+          p.changed ||= changed;
+        } else if (day && date?.key === day[1]) {
+          date.text += '/' + v;
+          date.changed ||= changed;
+        } else {
+          const part = { text: v, changed };
+          parts.push(part);
+          if (day) date = Object.assign(part, { key: day[1] });
+        }
+      });
+    return parts.flatMap((p, i) => {
+      const text = p.text ?? `${p.fn} ${p.sn}`.trim() + (p.occ && ` (${p.occ})`);
+      const node = p.changed ? Object.assign(document.createElement('b'), { textContent: text }) : text;
+      return i ? [' · ', node] : [node];
+    });
+  }
+
+  /** Collapses or expands the section of a card_header toggle, saving the
+   * state unless restoring it. */
+  function setSection(btn, collapse, save = true) {
+    const header = btn.closest('.card-header');
+    const card = header.parentElement;
+    [...card.children].forEach(el => { if (el !== header) el.hidden = collapse; });
+    btn.setAttribute('aria-expanded', String(!collapse));
+    btn.querySelector('i')?.classList.toggle('fa-rotate-270', collapse);
+    header.querySelector('[data-section-summary]')?.replaceChildren(...(collapse ? summary(card) : []));
+    if (!save) return;
+    const key = sectionKey(btn);
+    const keys = collapsed().filter(k => k !== key);
+    if (collapse) keys.push(key);
+    try {
+      localStorage.setItem(COLLAPSED, JSON.stringify(keys));
+    } catch { /* storage unavailable */ }
+  }
+
+  /** Expands the section of a link target (navigation bar). */
+  function expandTarget() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const btn = id ? document.getElementById(id)?.querySelector('[data-section]') : null;
+    if (btn?.getAttribute('aria-expanded') === 'false') setSection(btn, false);
+  }
+
+  /* ---- Form ---- */
+
+  /** Focus at load: the insertion point asked by the server (data-insert),
+   * else in the family form the first empty place or first name. */
+  function initFormFocus(form) {
+    const id = form.dataset.insert?.split('/')[0]
+      || (form.id === 'updfam' && [...form.querySelectorAll('input[type="text"]')]
+        .find(el => el.offsetParent && (el.id.startsWith('e_place') || el.id.endsWith('_fn'))
+          && el.value === '')?.id);
+    if (id) document.getElementById(id)?.focus();
+  }
+
+  /** On a redisplay of the form (data-redisplay), scrolls back to the
+   * insertion or swap point submitted. */
+  function initInsertScroll(form) {
+    try {
+      const name = sessionStorage.getItem(INSERT_POINT);
+      sessionStorage.removeItem(INSERT_POINT);
+      if ('redisplay' in form.dataset && name) {
+        const el = form.elements.namedItem(name);
+        (el instanceof Element ? el : el?.[0])?.scrollIntoView({ block: 'center' });
+      }
+    } catch { /* storage unavailable */ }
+    form.addEventListener('submit', ev => {
+      const el = [...form.elements].find(el => /^(e\d+_)?(ins|inv|add)_/.test(el.name)
+        && (el.checked || el === ev.submitter || (el.tagName === 'SELECT' && +el.value > 0)));
+      try {
+        if (el) sessionStorage.setItem(INSERT_POINT, el.name);
+        else sessionStorage.removeItem(INSERT_POINT);
+      } catch { /* storage unavailable */ }
+    });
+  }
 
   /** Kind → map from "<list key>:<number>" to the number in page order. */
   function orders(form) {
@@ -224,21 +535,144 @@
     return name;
   }
 
+  /* ---- Listeners ---- */
+
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    const section = t.closest('[data-section]');
+    if (section) return setSection(section, section.getAttribute('aria-expanded') === 'true');
+    // the button of the navigation bar collapses all the sections, else expands them
+    if (t.closest('[data-sections]')) {
+      const all = [...document.querySelectorAll('[data-section]')];
+      const collapse = all.some(btn => btn.getAttribute('aria-expanded') === 'true');
+      return all.forEach(btn => setSection(btn, collapse));
+    }
+    // the union note moves to the marriage note (transfer button of updfam)
+    const transfer = t.closest('.transfer-btn');
+    if (transfer) {
+      const notes = document.getElementById('notes_comments');
+      const target = document.querySelector('[data-marr]');
+      if (!notes || !target) return;
+      target.value = notes.value;
+      notes.value = '';
+      window.autosize?.update(target);
+      transfer.classList.add('d-none');
+      return;
+    }
+    const sn = t.closest('[data-sn-toggle]');
+    if (sn) return showSurnames(sn, sn.getAttribute('aria-pressed') !== 'true');
+    const godp = t.closest('[data-witness-godp]');
+    if (godp) return godparents(godp);
+    const btn = t.closest(ACTION_BUTTON);
+    if (!btn) return;
+    for (const kind in KINDS) {
+      const action = ACTIONS.find(a => btn.hasAttribute(`data-${kind}-${a}`));
+      if (action) return act(kind, action, btn);
+    }
+  });
+
+  document.addEventListener('change', ev => {
+    const el = ev.target;
+    if (el.matches(PEVENT_TYPE)) setEvt(el);
+    if (el.matches(EVENT_TYPE)) showEventLabel(el);
+    if (el.matches('[data-evt-select]')) evtName(el);
+    if (el.matches(PERSON_MODE)) personMode(el);
+    if (el.matches(SEX_SELECT)) sexPlaceholder(el);
+    if (el.matches('select[id$="_cal"]')) changeCalendar(el);
+  });
+
+  document.addEventListener('input', ev => {
+    evtTyped(ev.target);
+    dateNext(ev);
+  });
+
+  // A sex letter sets the sex selector and goes on to the next field; the
+  // number field keeps only digits.
+  document.addEventListener('beforeinput', ev => {
+    const input = ev.target;
+    if (!input.matches?.('[data-sex-occ]') || !ev.data || /^\d+$/.test(ev.data)) return;
+    ev.preventDefault();
+    const sex = sexOf(input, ev.data);
+    const select = input.parentElement.querySelector('select');
+    if (!sex || !select) return;
+    select.value = sex;
+    sexPlaceholder(select);
+    document.getElementById(input.dataset.sexOcc)?.focus();
+  });
+
+  document.addEventListener('keydown', ev => {
+    const el = ev.target;
+    const auto = el === dateAutoFocus;
+    dateAutoFocus = null;
+    if (ev.key === 'Tab' && auto && !ev.shiftKey) {
+      ev.preventDefault();
+    } else if (ev.key === 'Backspace' && el.tagName === 'INPUT' && el.value === '') {
+      const prev = dateSibling(el, -1);
+      if (!prev) return;
+      ev.preventDefault();
+      prev.focus();
+      prev.setSelectionRange?.(prev.value.length, prev.value.length);
+    } else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing
+        && el.matches?.('[data-enter-submit]')) {
+      ev.preventDefault();
+      el.form?.requestSubmit();
+    }
+  });
+
   // formdata does not bubble: listen in the capture phase
   document.addEventListener('formdata', ev => {
+    if (!ev.target.matches(FORM)) return;
     const maps = orders(ev.target);
     if (Object.values(maps).every(map => !map.size)) return;
     const fd = ev.formData;
-    const entries = Array.from(fd.entries());
+    const entries = [...fd.entries()];
     entries.forEach(([name]) => fd.delete(name));
     entries.forEach(([name, v]) => fd.append(renumber(name, maps), v));
   }, true);
 
+  // The navigation bar marks the page scrolled under it.
+  const bannerState = () =>
+    document.getElementById('banner')?.classList.toggle('scrolled', window.scrollY > 35);
+  document.addEventListener('scroll', bannerState, { passive: true });
+  window.addEventListener('hashchange', expandTarget);
+
   function init() {
+    const form = document.querySelector(FORM);
+    if (!form) return;
+    window.addClearButtonToInputs?.();
+    sortSelectOptions();
+    document.querySelectorAll('.other_evts').forEach(evt => {
+      const input = evt.querySelector('input');
+      evt.classList.toggle('d-none', !(input?.value && !input.value.startsWith('#')));
+    });
+    document.querySelectorAll(PERSON_MODE).forEach(personMode);
+    document.querySelectorAll(SEX_SELECT).forEach(sexPlaceholder);
+    document.querySelectorAll('select[id$="_cal"]').forEach(sel => {
+      if (sel.value === 'F' || sel.value === 'H') changeCalendar(sel);
+    });
     Object.entries(KINDS).forEach(([kind, k]) =>
       document.querySelectorAll(`[data-${k.list}]`).forEach(list => relabel(list, kind)));
     document.querySelectorAll(PEVENT_TYPE).forEach(setEvt);
+    // the surnames of the children show when one differs from the father's
+    document.querySelectorAll('[data-sn-toggle]').forEach(btn => showSurnames(btn,
+      [...(btn.closest('.children')?.querySelectorAll('.person-sn input') ?? [])]
+        .some(input => input.value && input.value !== input.placeholder)));
+    // an empty event invites to type one, the header button adding the next
+    document.querySelectorAll('.card-header [data-event-add]').forEach(btn => {
+      const list = listOf(KINDS.event, btn);
+      if (list && !rows(list, 'event').length) add('event', btn, false);
+    });
+    const keys = collapsed();
+    document.querySelectorAll('[data-section]').forEach(btn => {
+      if (keys.includes(sectionKey(btn))) setSection(btn, true, false);
+    });
+    expandTarget();
+    initFormFocus(form);
+    initInsertScroll(form);
+    bannerState();
+    if (window.bootstrap) bootstrap.ScrollSpy.getOrCreateInstance(document.body, { target: '#banner' });
   }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

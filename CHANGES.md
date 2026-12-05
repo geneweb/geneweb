@@ -676,25 +676,83 @@
   subplace; the subplace field suggests the subplaces recorded with the
   place typed, or with any place when none is, and fills an empty place.
 - The witnesses of the events of the person and family forms are added,
-  moved up and removed in place, without reloading the form: a button
-  adds one at the head of the list or after each witness, and the
-  witnesses are renumbered in page order on submit (`upd_form.js`).
-- The events of the person and family forms are added, moved up and
-  removed in place in the same way, with their witnesses; the events
-  are renumbered in page order on submit, the birth, baptism, death and
-  burial ones of the person form included.
-- The titles, the relations, the qualifiers and the aliases of the
-  person form are added, moved up and removed in place in the same way.
-- The children of the family form are added, moved up and removed in
-  place in the same way.
-- A button of the baptism adds a godfather and a godmother as witnesses
-  of kind godparent; godparent relations can no longer be created.
+  moved up and removed in place, without reloading the form: a button at
+  the end of the source line of an event adds one at the head of its
+  witnesses, the buttons of a witness add one after it, move it up or
+  remove it, and the witnesses are renumbered in page order on submit
+  (`upd_form.js`).
+- The events of the person and family forms are added in place, from a
+  button of the header of their section, which counts them from 2, and
+  moved up or down with their witnesses from buttons after their
+  number; an event is still removed by choosing "delete" in its
+  selector. The person form opens with an empty event when it has none.
+  The events are renumbered in page order on submit, the birth,
+  baptism, death and burial ones of the person form included.
+- The titles and the relations of the person form are added and moved
+  in place in the same way, an emptied one being ignored; its
+  qualifiers and aliases are numbered and added from a button beside
+  each, an empty one being ignored.
+- The children of the family form are added at the end of their list
+  from the header of their section, moved up or down and removed in
+  place; their surnames show only when one differs from the father's, or
+  from a button of the header of their section.
+- The person and family forms keep Bootstrap's xl width on wider
+  screens, and are denser with a mouse (`pointer: fine`), keeping the
+  larger targets of touch screens. A rule separates the consecutive
+  events, witnesses, titles, relations and children only, and the
+  buttons of the rows lose their frame, keeping a visible hover and
+  focus. Each section collapses to a one-line summary of its values
+  from its whole header, the values changed since the form opened in
+  bold, the browser remembering the collapsed sections of each form;
+  the navigation bar, as wide as the form, expands the section it leads
+  to, the collapse button at its start, the submit button at its end,
+  replacing the submit buttons of the first sections. The person form
+  no longer sends the hidden legacy fields of the birth, baptism, death
+  and burial, always given by their events. The person form loses its
+  line of other actions (picture, merge, delete), in its menu bar; its
+  title leaves its first section, which collapses as "Person". The
+  submit button of both forms follows the notes, as high as the special
+  characters beside them, the sections "individual notes" and "family
+  notes" replacing "notes" and "comment". The family form lists the
+  children before the events, and its box keeping the family source as
+  the default source gets a label and a tooltip.
+- A witness takes one line instead of four, as a child: the line of a
+  person shared by the witnesses, children, spouses, their parents and
+  related persons. After its label, or the number, down and up buttons
+  and the sex and number of a witness or a child, this line has the
+  kind of a witness, the first name and surname of equal widths, the
+  number of a fixed sex (spouse, parent, related person) or the delete
+  button of a witness or a child, and the link or create selector
+  ending every line; the button adding a witness after another ends its
+  note. The label of a person of the base (him, her, father, mother,
+  witness or child number) is a link to its modification, opened in a
+  new tab; the father and the mother of a relation are labeled "him"
+  and "her", with a colored border. A child or a witness to create gets
+  its fields under its line, a child under a rule, the tab going from
+  the names of a witness or a child just added to them.
+- The number field shows the sex letters until the sex is known, then 0.
+  As in templm, a sex letter typed in the number field sets the sex
+  selector before it and goes on to the first name, the selector colored
+  after the sex, a tooltip on hover explaining it; the person picker
+  fills the number, 0 included, and the sex. The person form groups its
+  sex and number the same way, the sex radios removed.
+- The dates of birth and death of a person to create show the expected
+  digits (`JJ/MM/AAAA`) instead of unit labels, kept for screen readers,
+  so that the place and subplace get more room; the tooltip of the year
+  lists its precision prefixes (`~`, `?`, `<`, `>`), and a four-digit
+  year goes on to the place.
+- The placeholder of a field repeating its visible label is shown only
+  on focus, floating, and the fields added in place get theirs too.
+- The checkboxes and radio buttons get a contrasted border, and the
+  tooltips align their text at the start.
+- The scripts of the forms leave the markup (inline handlers) and
+  upd_js.txt for upd_form.js, so that they also apply to the rows added
+  in place; Enter in a one-line note submits the family form too, its
+  rows renumbered. A death or burial event gets "died" or "buried" when
+  a value is typed in it, no longer when a field is only focused.
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.
-- The burial card of the person form offers a burial and a cremation,
-  no longer one or the other: cremation and burial of the ashes, often
-  in different places, are recorded as two events.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt
