@@ -77,6 +77,76 @@ let commune_in communes t d =
         (FrCommunes.find_communes r t)
   | None -> false
 
+(* ---- words of a suburb ---- *)
+
+(* the key of a word: lower case, without accents, "œ" read "oe" *)
+let word_key w = Name.lower (Mutil.normalize_utf_8 w)
+let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) D.suburb_words)
+let articles = [ "le"; "la"; "les"; "l"; "du"; "des"; "au"; "aux" ]
+
+(* the words of [s] in [PlaceFixData.suburb_words] written as there, case and accents.
+   A word joined to another by a dash is part of a name ("Pont-Hébert",
+   "Château-Gontier") and is kept. *)
+let fix_words s =
+  let n = String.length s in
+  let b = Buffer.create (n + 8) in
+  (* a separator: an ASCII character other than a letter, a digit or a dash,
+     or the right single quotation mark *)
+  let sep_len i =
+    if i + 2 < n && String.sub s i 3 = "\xE2\x80\x99" then 3
+    else
+      match s.[i] with
+      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' -> 0
+      | c when Char.code c >= 0x80 -> 0
+      | _ -> 1
+  in
+  let rec word_end i = if i < n && sep_len i = 0 then word_end (i + 1) else i in
+  (* after an article, a word with a capital is probably a name ("Le
+     Moulin", "l'Eglise", "rue du Moulin"): its case is kept, its accents
+     fixed ("Le Château") *)
+  let capital w =
+    let c = Utf8.sub w 0 1 in
+    Utf8.uppercase c = c && word_key c <> c
+  in
+  let rec loop i after_article =
+    if i < n then
+      match sep_len i with
+      | 0 ->
+          let j = word_end i in
+          let w = String.sub s i (j - i) in
+          (if String.contains w '-' then Buffer.add_string b w
+           else
+             match
+               List.assoc_opt (word_key w) (Lazy.force suburb_word_keys)
+             with
+             | Some right when after_article && capital w ->
+                 Buffer.add_string b (Utf8.capitalize_fst right)
+             | Some right -> Buffer.add_string b right
+             | None -> Buffer.add_string b w);
+          loop j (List.mem (word_key w) articles)
+      | l ->
+          Buffer.add_string b (String.sub s i l);
+          (* an article and its word are separated by a space or an
+             apostrophe only *)
+          loop (i + l) (after_article && (l = 3 || s.[i] = ' ' || s.[i] = '\''))
+  in
+  loop 0 false;
+  Buffer.contents b
+
+(* [info], going into a suburb, with its words written as in
+   [PlaceFixData.suburb_words] (rule 6), but for its terms that are the names
+   of communes of France *)
+let suburb_info ?communes info =
+  let is_commune t =
+    match communes with
+    | Some r -> FrCommunes.find_communes r (String.trim t) <> []
+    | None -> false
+  in
+  String.concat ","
+    (List.map
+       (fun t -> if is_commune t then t else fix_words t)
+       (String.split_on_char ',' info))
+
 let dept_suffix ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] <> '(' then None
@@ -106,7 +176,8 @@ let dept_suffix ?communes s =
                           Printf.sprintf "%s, %s (%s)" info
                             (String.concat ", " terms) d
                         else
-                          Printf.sprintf "[%s] - %s (%s)" info
+                          Printf.sprintf "[%s] - %s (%s)"
+                            (suburb_info ?communes info)
                             (String.concat ", " terms) d
                       in
                       if r = s then None else Some r)))
@@ -115,7 +186,7 @@ let is_higher t =
   List.mem (PlaceTerms.cluster_key t) (Lazy.force higher_keys)
   || departement t <> None
 
-let dept_info_last s =
+let dept_info_last ?communes s =
   let s' = String.trim s in
   if s' = "" || s'.[0] = '(' || s'.[0] = '[' then None
   else
@@ -132,7 +203,8 @@ let dept_info_last s =
               | None -> None
               | Some d ->
                   let r =
-                    Printf.sprintf "[%s] - %s (%s)" info
+                    Printf.sprintf "[%s] - %s (%s)"
+                      (suburb_info ?communes info)
                       (String.concat ", " terms) d
                   in
                   if r = s then None else Some r))
@@ -408,50 +480,6 @@ let saint s =
   let r = expand_saint ~english:(is_english s) s in
   if r = s then None else Some r
 
-(* ---- words of a suburb ---- *)
-
-(* the key of a word: lower case, without accents, "œ" read "oe" *)
-let word_key w = Name.lower (Mutil.normalize_utf_8 w)
-let suburb_word_keys = lazy (List.map (fun w -> (word_key w, w)) D.suburb_words)
-
-(* the words of [s] in [PlaceFixData.suburb_words] written as there, case and accents.
-   A word joined to another by a dash is part of a name ("Pont-Hébert",
-   "Château-Gontier") and is kept. *)
-let fix_words s =
-  let n = String.length s in
-  let b = Buffer.create (n + 8) in
-  (* a separator: an ASCII character other than a letter, a digit or a dash,
-     or the right single quotation mark *)
-  let sep_len i =
-    if i + 2 < n && String.sub s i 3 = "\xE2\x80\x99" then 3
-    else
-      match s.[i] with
-      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' -> 0
-      | c when Char.code c >= 0x80 -> 0
-      | _ -> 1
-  in
-  let rec word_end i = if i < n && sep_len i = 0 then word_end (i + 1) else i in
-  let rec loop i =
-    if i < n then
-      match sep_len i with
-      | 0 ->
-          let j = word_end i in
-          let w = String.sub s i (j - i) in
-          (if String.contains w '-' then Buffer.add_string b w
-           else
-             match
-               List.assoc_opt (word_key w) (Lazy.force suburb_word_keys)
-             with
-             | Some right -> Buffer.add_string b right
-             | None -> Buffer.add_string b w);
-          loop j
-      | l ->
-          Buffer.add_string b (String.sub s i l);
-          loop (i + l)
-  in
-  loop 0;
-  Buffer.contents b
-
 let words s =
   (* the suburb only: the bracketed part at the start *)
   if String.length s < 2 || s.[0] <> '[' then None
@@ -484,6 +512,21 @@ let precise t =
        D.not_departments
 
 (* the department of the commune [t] when there is only one *)
+(* the spelling of the reference of the commune [t] of the department [d]
+   ("Corny sur Moselle" is "Corny-sur-Moselle"), [t] itself when it is not
+   one commune of [d] *)
+let official r t d =
+  let key = PlaceTerms.cluster_key d in
+  match
+    List.sort_uniq compare
+      (List.filter_map
+         (fun (c : FrCommunes.commune) ->
+           if PlaceTerms.cluster_key c.dept = key then Some c.name else None)
+         (FrCommunes.find_communes r t))
+  with
+  | [ name ] -> name
+  | _ -> t
+
 let only_department r t =
   match FrCommunes.find_communes r t with
   | [] -> None
@@ -527,8 +570,8 @@ let before_commune r s =
           | [] -> None
         in
         match split [] terms with
-        | Some ((_ :: _ as before), rest) when suburb before ->
-            result before rest d
+        | Some ((_ :: _ as before), town :: rest) when suburb before ->
+            result before (official r town d :: rest) d
         | Some _ | None -> None)
     | None -> (
         match split_terms s' with
@@ -539,7 +582,7 @@ let before_commune r s =
                    && not
                         (List.exists (fun t -> commune_in (Some r) t d) before)
               ->
-                result before [ town ] d
+                result before [ official r town d ] d
             | Some _ | None -> None)
         | Some _ | None -> None)
 
@@ -584,9 +627,13 @@ let commune_dept r s =
       | Some d when PlaceTerms.cluster_key d = PlaceTerms.cluster_key town ->
           None
       | Some d ->
+          (* the town spelled as in the reference *)
+          let town' = official r town d in
           let r =
-            if in_parens then Printf.sprintf "%s%s, %s (%s)" prefix head town d
-            else Printf.sprintf "%s%s (%s)" prefix rest d
+            if in_parens then Printf.sprintf "%s%s, %s (%s)" prefix head town' d
+            else if town' = town then Printf.sprintf "%s%s (%s)" prefix rest d
+            else if head = "" then Printf.sprintf "%s%s (%s)" prefix town' d
+            else Printf.sprintf "%s%s, %s (%s)" prefix head town' d
           in
           if r = s then None else Some r
 
@@ -606,126 +653,57 @@ let town_of = town_of
 
 (* ---- one term edited ---- *)
 
-type term_edit = {
-  key : string;
-  in_parens : bool;
-  by : string;
-  paren : bool;
-      (** the replacement of a last term after a comma put in parentheses *)
-  dist : int;  (** the Levenshtein distance allowed, see [allowed] *)
-}
+type term_edit = { text : string; by : string }
 
-let term_edit ?(paren = false) ?(dist = 0) term ~by =
-  let t = String.trim term in
-  let n = String.length t in
-  let t, in_parens =
-    if n >= 2 && t.[0] = '(' && t.[n - 1] = ')' then
-      (String.trim (String.sub t 1 (n - 2)), true)
-    else (t, false)
-  in
-  let key = filter_key t in
-  if key = "" then None
-  else
-    Some { key; in_parens; by = String.trim by; paren; dist = allowed dist key }
+let term_edit text ~by =
+  if String.trim text = "" then None else Some { text; by }
 
-(* the spans [(pos, len)] of the occurrences of the term in [s]: from the
-   start of a word to the end of a word, equal to the term once lowered (case,
-   accents and punctuation ignored); with [in_parens], the whole content of
-   parentheses *)
+(* a letter of a word at [i] (and just before [j]), an apostrophe or a dash
+   being no letter *)
+let letter_at s i =
+  i >= 0 && i < String.length s && word_byte s.[i] && punct_at s i = 0
+
+let letter_before s j = j > 0 && word_byte s.[j - 1] && punct_before s j = 0
+
+(* the spans [(pos, len)] of the occurrences of the text in [s], byte for
+   byte, not overlapping; a text starting (ending) with a letter does not
+   start (end) inside a word *)
 let term_spans e s =
-  let n = String.length s in
-  (* an apostrophe or a dash of [punct] is no letter *)
-  let letter_at i = word_byte s.[i] && punct_at s i = 0 in
-  let starts_word i =
-    letter_at i && (i = 0 || (not (word_byte s.[i - 1])) || punct_before s i > 0)
-  in
-  let ends_word j =
-    j > 0
-    && word_byte s.[j - 1]
-    && punct_before s j = 0
-    && (j = n || (not (word_byte s.[j])) || punct_at s j > 0)
-  in
-  let in_parens i j =
-    let rec back k = if k > 0 && s.[k - 1] = ' ' then back (k - 1) else k in
-    let rec fwd k = if k < n && s.[k] = ' ' then fwd (k + 1) else k in
-    let b = back i and f = fwd j in
-    b > 0 && s.[b - 1] = '(' && f < n && s.[f] = ')'
-  in
-  let max_len = (4 * String.length e.key) + 16 in
+  let t = e.text in
+  let n = String.length s and m = String.length t in
+  let check_start = letter_at t 0 and check_end = letter_before t m in
   let rec from i acc =
-    if i >= n then List.rev acc
-    else if not (starts_word i) then from (i + 1) acc
-    else
-      (* the end giving the nearest text, the shortest one among equals *)
-      let rec ends j best =
-        if j > n || j - i > max_len then Option.map snd best
-        else if ends_word j && ((not e.in_parens) || in_parens i j) then
-          let t = filter_key (String.sub s i (j - i)) in
-          let d =
-            if t = e.key then Some 0
-            else
-              List.find_opt
-                (fun d -> within d t e.key)
-                (List.init e.dist (fun k -> k + 1))
-          in
-          match (d, best) with
-          | Some 0, _ -> Some j
-          | Some d, Some (bd, _) when d >= bd -> ends (j + 1) best
-          | Some d, (Some _ | None) -> ends (j + 1) (Some (d, j))
-          | None, _ -> ends (j + 1) best
-        else ends (j + 1) best
-      in
-      match ends (i + 1) None with
-      | Some j -> from j ((i, j - i) :: acc)
-      | None -> from (i + 1) acc
+    if i + m > n then List.rev acc
+    else if
+      String.sub s i m = t
+      && ((not check_start) || not (letter_before s i))
+      && ((not check_end) || not (letter_at s (i + m)))
+    then from (i + m) ((i, m) :: acc)
+    else from (i + 1) acc
   in
   from 0 []
 
 let edit_term e s =
-  if e.by = "" || not (has_word ~dist:e.dist e.key s) then None
-  else
-    match term_spans e s with
-    | [] -> None
-    | spans ->
-        let n = String.length s in
-        let b = Buffer.create (n + 16) in
-        (* with [paren], ", term" ending [s] becomes " (by)": the comma
-           before the occurrence, and only spaces after it *)
-        let comma_before pos =
-          let rec back i =
-            if i > 0 && s.[i - 1] = ' ' then back (i - 1) else i
-          in
-          let i = back pos in
-          if i > 0 && s.[i - 1] = ',' then Some (back (i - 1)) else None
-        in
-        let at_end j =
-          let rec fwd i = if i < n && s.[i] = ' ' then fwd (i + 1) else i in
-          fwd j = n
-        in
-        let last =
-          List.fold_left
-            (fun k (pos, len) ->
-              match
-                if e.paren && at_end (pos + len) then comma_before pos else None
-              with
-              | Some c when c >= k ->
-                  Buffer.add_string b (String.sub s k (c - k));
-                  Buffer.add_string b (" (" ^ e.by ^ ")");
-                  n
-              | Some _ | None ->
-                  Buffer.add_string b (String.sub s k (pos - k));
-                  Buffer.add_string b e.by;
-                  pos + len)
-            0 spans
-        in
-        Buffer.add_string b (String.sub s last (String.length s - last));
-        let r = Buffer.contents b in
-        if r = s then None else Some r
+  match term_spans e s with
+  | [] -> None
+  | spans ->
+      let b = Buffer.create (String.length s + 16) in
+      let last =
+        List.fold_left
+          (fun k (pos, len) ->
+            Buffer.add_string b (String.sub s k (pos - k));
+            Buffer.add_string b e.by;
+            pos + len)
+          0 spans
+      in
+      Buffer.add_string b (String.sub s last (String.length s - last));
+      let r = spacing (Buffer.contents b) in
+      if r = s then None else Some r
 
-let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
+let rewrite_rule ~exists ?communes ?term rule s =
   match rule with
   | Dept_suffix -> dept_suffix ?communes s
-  | Dept_info_last -> dept_info_last s
+  | Dept_info_last -> dept_info_last ?communes s
   | Dept_number -> dept_number ~exists s
   | Address -> address ?communes s
   | Saint -> saint s
@@ -733,12 +711,19 @@ let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
   | Commune -> Option.bind communes (fun r -> commune_dept r s)
   | Term -> Option.bind term (fun e -> edit_term e s)
 
+let rewrite ?(exists = fun _ -> false) ?communes ?term rule s =
+  (* the spaces of every correction made regular *)
+  Option.bind
+    (Option.map spacing (rewrite_rule ~exists ?communes ?term rule s))
+    (fun r -> if r = s then None else Some r)
+
 let plan ?only ?communes ?term base rule =
   let communes =
     match (communes, rule) with
     | Some r, _ -> Some r
-    | None, (Commune | Dept_suffix | Address) -> load_communes ()
-    | None, (Dept_info_last | Dept_number | Saint | Words | Term) -> None
+    | None, (Commune | Dept_suffix | Dept_info_last | Address) ->
+        load_communes ()
+    | None, (Dept_number | Saint | Words | Term) -> None
   in
   let places = List.map fst (PlaceTerms.place_uses base) in
   (* a string is a place of the base: used by an event *)

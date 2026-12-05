@@ -72,10 +72,13 @@ val dept_suffix : ?communes:FrCommunes.t -> string -> string option
     ["info, t1, ..., tn (D)"] when [info] is the name of a commune of [D] in
     [communes] (["(Saint-Pair-sur-Mer) Granville, Manche"] becomes
     ["Saint-Pair-sur-Mer, Granville (Manche)"]; "Le Bourg", a commune of the
-    Lot, stays a suburb in the Manche). [None] when [s] has not this form, or is
-    already written so. *)
+    Lot, stays a suburb in the Manche). The words of the suburb are written as
+    by {!words}, but for its terms that are the names of communes of France in
+    [communes]: ["(Eglise Saint-Pierre) Caen, Calvados"] becomes
+    ["[église Saint-Pierre] - Caen (Calvados)"]. [None] when [s] has not this
+    form, or is already written so. *)
 
-val dept_info_last : string -> string option
+val dept_info_last : ?communes:FrCommunes.t -> string -> string option
 (** [dept_info_last s] rewrites [s] when it is ["t1, ..., tn, D, info"] or
     ["t1, ..., tn, D (info)"]:
     - [t1, ..., tn] at least one term, without brackets nor parentheses;
@@ -87,9 +90,9 @@ val dept_info_last : string -> string option
       ("Saint-Pair, Manche, France" or "Saint-Pair, Manche, Normandie" are left
       as they are).
 
-    The result is ["[info] - t1, ..., tn (D)"], [D] in its official spelling.
-    [None] when [s] has not this form (a place with a suburb already, for
-    instance). *)
+    The result is ["[info] - t1, ..., tn (D)"], [D] in its official spelling,
+    the words of the suburb written as by {!dept_suffix}. [None] when [s] has
+    not this form (a place with a suburb already, for instance). *)
 
 val dept_number : exists:(string -> bool) -> string -> string option
 (** [dept_number ~exists s] rewrites a place giving its department by its
@@ -137,7 +140,9 @@ val address : ?communes:FrCommunes.t -> string -> string option
     term that is the name of communes of one department only, no term before it
     being a commune of that department (["Le Moulin, Granville"] becomes
     ["[Le Moulin] - Granville (Manche)"]). The terms put into the suburb tell no
-    department, region nor country. *)
+    department, region nor country. The commune is then written as in [communes]
+    (["Le Moulin, St Pair sur Mer"] becomes
+    ["[Le Moulin] - Saint-Pair-sur-Mer (Manche)"]). *)
 
 val saint : string -> string option
 (** [saint s] replaces in [s] the words ["St"] and ["Ste"] followed by a space
@@ -153,11 +158,14 @@ val words : string -> string option
     common words of a suburb (allée, abbaye, château, chœur, église, école,
     hôpital, moulin, rue...) being written as in that list, in lower case with
     their accents: ["[Eglise Saint-Pierre] - Caen"] becomes
-    ["[église Saint-Pierre] - Caen"], ["[Choeur de l'Eglise] - Caen"]
+    ["[église Saint-Pierre] - Caen"], ["[Choeur de l'eglise] - Caen"]
     ["[chœur de l'église] - Caen"]. They are compared ignoring case and accents,
     as whole words: a word joined to another by a dash is part of a name and
-    kept (["[Pont-Hébert] - ..."]). The rest of the place is not changed. [None]
-    when nothing is changed. *)
+    kept (["[Pont-Hébert] - ..."]). After an article (le, la, les, l', du, des,
+    au, aux), a word with a capital is probably a name: its case is kept, its
+    accents fixed (["[Le Moulin]"] is kept, ["[Le Chateau]"] becomes
+    ["[Le Château]"]). The rest of the place is not changed. [None] when nothing
+    is changed. *)
 
 val load_communes : unit -> FrCommunes.t option
 (** The communes of France of [etc/communes-fr.tsv] (Code officiel géographique
@@ -171,7 +179,9 @@ val commune_dept : FrCommunes.t -> string -> string option
     department.
     - ["ville"], ["xxx, ville"] become ["ville (D)"], ["xxx, ville (D)"];
     - ["xxx (ville)"] becomes ["xxx, ville (D)"];
-    - a suburb ["[x] - "] is kept, the town is kept as written.
+    - a suburb ["[x] - "] is kept;
+    - the town is written as in [r]: ["Corny sur Moselle"] becomes
+      ["Corny-sur-Moselle (Moselle)"].
 
     [None] when a term already tells the department, a region or the country
     (["Granville, Manche"], ["Granville (50)"], ["Granville, Normandie"],
@@ -213,28 +223,23 @@ val town_of : string -> string
 type term_edit
 (** A term to replace, and its replacement. *)
 
-val term_edit :
-  ?paren:bool -> ?dist:int -> string -> by:string -> term_edit option
-(** [term_edit term ~by]: [term] is one or several words; written ["(term)"], it
-    is only looked for as the whole content of parentheses (["(Manche)"] finds
-    ["Granville (Manche)"], not ["Manche, France"]). With [paren] (default
-    [false]), an occurrence ending the place after a comma is written in
-    parentheses: ["Plouha, Côtes-d'Armor"] becomes ["Plouha (Côtes-du-Nord)"];
-    an occurrence already in parentheses or followed by other terms is only
-    replaced. [None] when [term] has no word. With [dist] (default 0), an
-    occurrence may differ from the term by that many letters, as in {!has_word};
-    the nearest text is the occurrence. *)
+val term_edit : string -> by:string -> term_edit option
+(** [term_edit text ~by]: [text] replaced by [by], both taken as they are,
+    commas, parentheses and spaces included: ["Plouha, Côtes-d'Armor"] with
+    [", Côtes-d'Armor"] replaced by [" (Côtes-du-Nord)"] becomes
+    ["Plouha (Côtes-du-Nord)"]. [None] when [text] is only spaces. *)
 
 val term_spans : term_edit -> string -> (int * int) list
-(** The [(position, length)] in [s] of the occurrences of the term, in order. *)
+(** The [(position, length)] in [s] of the occurrences of the text, byte for
+    byte (case and accents count), in order and not overlapping. A text starting
+    with a letter is not found in the middle of a word, nor one ending with a
+    letter: ["Pair"] is in ["Saint-Pair"], not in ["Saint-Paire"]. *)
 
 val edit_term : term_edit -> string -> string option
-(** [edit_term e s] replaces in [s] every occurrence of the term of [e] by its
-    replacement, the rest of [s] kept byte for byte. An occurrence goes from the
-    start of a word to the end of a word, an apostrophe or a dash of any kind
-    ending a word, and equals the term by {!filter_key}: ["saint pair"] finds
-    ["Saint-Pair"] in ["Saint-Pair (Manche)"], not in ["Saint-Paire"]. [None]
-    when the replacement is empty or [s] is unchanged. *)
+(** [edit_term e s] replaces in [s] every occurrence of the text of [e] by its
+    replacement, then makes its spaces regular ({!PlaceFixText.spacing}). An
+    empty replacement removes the text. [None] when the text is not in [s] or
+    [s] is unchanged. *)
 
 val rewrite :
   ?exists:(string -> bool) ->
@@ -243,7 +248,8 @@ val rewrite :
   rule ->
   string ->
   string option
-(** The rewriting of a place by a rule; [exists] (none by default) is used by
+(** The rewriting of a place by a rule, its spaces then made regular
+    ({!PlaceFixText.spacing}); [exists] (none by default) is used by
     {!Dept_number}, [communes] by {!Dept_suffix}, {!Address} and {!Commune}
     (none by default: {!Commune} rewrites nothing). *)
 
