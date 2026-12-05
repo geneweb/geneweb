@@ -164,6 +164,7 @@ let person_json ?(rest = []) conf base p =
     (("fn", `String fn)
     :: ("sn", `String sn)
     :: ("oc", `Int oc)
+    :: ("sex", `Int (Util.index_of_sex (Driver.get_sex p)))
     :: ("key", `String key)
     :: ("label", `String label)
     :: ("has_keydir", `Bool has_keydir)

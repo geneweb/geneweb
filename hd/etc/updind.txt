@@ -26,10 +26,13 @@
 %include;upd_utils
 
 %define;nav()
-  <div class="container fixed-top">
-    <nav class="navbar navbar-light justify-content-center mx-1" id="banner">
+  <div class="container fixed-top ps-lg-0 pe-lg-3">
+    <nav class="navbar d-grid gap-2 px-2" id="banner">
+      <button type="button" class="btn btn-sm link-secondary" data-sections
+        title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
+        <i class="fa fa-compress fa-fw" aria-hidden="true"></i></button>
       <nav class="nav nav-pills nav-fill gap-3">
-        %apply;nav_item("person","user","","lg",[*person/persons]0)
+        %apply;nav_item("identity","user","","lg",[*person/persons]0)
         %apply;nav_item("birth","cake-candles","","md",[*birth])
         %apply;nav_item("baptism","dove","","md",[*baptism])
         %apply;nav_item("death","cross","","md",[*death])
@@ -39,25 +42,9 @@
         %apply;nav_item("titles","award","","lg",[*title/titles]1)
         %apply;nav_item("notes","file-lines","","lg",[*note/notes]1)
       </nav>
+      <button type="submit" class="btn btn-sm btn-primary fw-bold" title="[*validate/delete]0">%nn;
+        OK<i class="fa fa-share fa-rotate-180 fa-fw ms-1" aria-hidden="true"></i></button>
     </nav>
-  </div>
-%end;
-
-%define;note(xx)
-  <div class="row">
-    <label for="xx_note" class="col-2 col-form-label">[*note/notes]1</label>
-    <div class="col-10">
-       <textarea class="form-control" name="xx_note" id="xx_note" rows="1" %l_on1s;>%xx_note;</textarea>
-    </div>
-  </div>
-%end;
-
-%define;source(xx)
-  <div class="row">
-    <label for="xx_src" class="col-2 col-form-label">[*source/sources]0</label>
-    <div class="col-10">
-      <textarea class="form-control" name="xx_src" id="xx_src" rows="1" placeholder="[*source/sources]0" %l_on1s;>%xx_src;</textarea>
-    </div>
   </div>
 %end;
 
@@ -66,21 +53,18 @@
    lexicon entry, xdl its datalist attributes and xval its value. %)
 %define;string_item(xname,xnum,xlabel,xdl,xval)
   <div class="row" data-item="xnum">
-    <label for="xnamexnum" class="col-sm-2 col-form-label">[*xlabel]0</label>
-    <div class="col-sm-6">
+    <label for="xnamexnum" class="col-sm-2 col-form-label">[*xlabel]0 <span data-item-num></span></label>
+    <div class="col-sm-6 d-flex align-items-center gap-1">
       <input type="text" class="form-control" name="xnamexnum" value="xval" id="xnamexnum" placeholder="[*xlabel]0"xdl>
-    </div>
-    <div class="col-auto">
-      <button type="button" class="btn btn-outline-primary btn-sm" data-item-add
+      <button type="button" class="btn btn-sm link-primary px-1" data-item-add
         title="[*insert::xlabel]0" aria-label="[*insert::xlabel]0">%nn;
         <i class="fa fa-plus fa-fw" aria-hidden="true"></i></button>
     </div>
-    %apply;row_tools("item")
   </div>
 %end;
 
 %define;selector_pevent(xcnt)
-  <select class="form-select fw-bold sortable-select" id="pevent_selectxcnt" onchange="show_pevent_label(document.getElementById('e_namexcnt')?.defaultValue || '', 'xcnt')">
+  <select class="form-select fw-bold sortable-select" id="pevent_selectxcnt">
     <option value="" id="deletexcnt">[*select/delete an event]1</option>
     <option disabled>──────────────────</option>
     <option value=""%if;(event.e_name!="" and (not ("#" in event.e_name) or "&#" in event.e_name)) selected%end;%if;roglo; disabled%end; id="customxcnt">[*custom event]</option>
@@ -137,12 +121,45 @@
   </select>
 %end;
 
+%( Place, date, note and source of the personal event xcnt, specific
+   (birth, baptism, death, burial: evt_name) or not (evt_name empty), empty
+   for a new event (xnew not empty), then the opening of its witness list,
+   closed by the caller. %)
+%define;pevent_fields(xcnt,evt_name,xnew)
+  %let;evsrc;%if;("xnew"="")%event.e_src;%end;%in;
+  <div class="row%if;("evt_name"!="") mt-2%end;">
+    <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
+    <div class="col-sm-10">
+      %apply;place_input%with;e_placexcnt%and;%and;%if;("xnew"="")%event.e_place;%end;%end;
+    </div>
+  </div>
+  %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
+  <div class="row mt-2">
+    <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
+    <div class="col-sm-10">
+      <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;>%if;("xnew"="")%event.e_note;%end;</textarea>
+    </div>
+  </div>
+  <div class="row mt-1">
+    <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
+    <div class="col d-flex align-items-center gap-1">
+      %if;(evsrc!="")
+        <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;>%evsrc;</textarea>
+      %else;
+        <input type="text" class="form-control" name="e_srcxcnt" id="e_srcxcnt" placeholder="[*source/sources]0"%datalist_sources;>
+      %end;
+      %apply;witness_add("evt_name")
+    </div>
+  </div>
+  %apply;witnesses_open(xcnt, "evt_name")
+%end;
+
 %define;one_pevent(xcnt)
   %if;(event.e_name != "#birt" and event.e_name != "#bapt" and event.e_name != "#deat" and event.e_name != "#buri" and event.e_name != "#crem")
     <div data-event="xcnt">
-    <div class="row">
-      <h5 class="col-2 col-form-label"><label for="pevent_selectxcnt" class="mb-0">[*event/events]0 %(xcnt needs a count fonction%)</label></h5>
-      <div class="col-4">
+    <div class="row g-2 align-items-center">
+      <h5 class="col-sm-2 col-form-label mb-0 d-flex align-items-center gap-2"><label for="pevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label>%apply;row_down("event")%apply;row_up("event")</h5>
+      <div class="col-auto">
         %apply;selector_pevent(xcnt)
       </div>
       <div class="col">
@@ -150,129 +167,81 @@
           <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%event.e_name;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
         </div>
       </div>
-      %apply;row_tools("event")
     </div>
-    <div class="row">
-      <label for="e_placexcnt" class="col-2 col-form-label">[*place/places]0</label>
-      <div class="col-10">
-        %apply;place_input%with;e_placexcnt%and;%and;%event.e_place;%end;
-        <a class="astuce" onmouseover="show_explain('updind','place',event)" onmouseout="hide_explain('updind',event)"></a>
-      </div>
-    </div>
-    %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
-    <div class="row mt-2">
-      <label for="e_notexcnt" class="col-2 col-form-label">[*note/notes]1</label>
-      <div class="col-10">
-         <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;>%event.e_note;</textarea>
-      </div>
-    </div>
-    <div class="row mt-1">
-      <label for="e_srcxcnt" class="col-2 col-form-label">[*source/sources]0</label>
-      <div class="col-10">
-        %if;(event.e_src!="")
-          <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
-        %else;
-          <input class="form-control" name="e_srcxcnt" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
-        %end;
-      </div>
-    </div>
-    %apply;witnesses_open(xcnt, "")
+    %apply;pevent_fields(xcnt, "", "")
     %foreach;witness;
       %apply;one_witness(xcnt, wcnt, "", "witness")
     %end;
     </div>
-    %apply;row_add("event","event/events")
-    <hr>
     </div>
   %end;
+%end;
+
+%( Type of the death event xcnt: death status and reason, the event being
+   sent only for a dead person; typing in a field of the event while alive
+   or unknown sets "died" (upd_form.js, evtName). %)
+%define;death_type(xcnt)
+  <div class="row">
+    <label for="death_selectxcnt" class="col-sm-2 col-form-label">[*type]</label>
+    <div class="col-auto">
+      <select class="form-select" name="death" id="death_selectxcnt" data-evt-select>
+        %if;(not has_birth_date and dont_know_if_dead)
+          <option value="Auto" selected>-</option>
+        %end;
+        <option value="NotDead" %if;not_dead; selected%end;>[*alive]2</option>
+        <option value="DontKnowIfDead" %if;(dont_know_if_dead and has_birth_date)%sp;selected%end;>[*don't know]0%nl;</option>
+        <option value="Death" %if;(death.year != "" or death.text != "" or dead_dont_know_when) selected%end;>[*died]2</option>
+        <option value="DeadYoung" %if;died_young; selected%end;>[*died young]2</option>
+        <option value="OfCourseDead" %if;of_course_dead; selected%end;>[*of course dead]</option>
+      </select>
+    </div>
+    <div class="col mt-2">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="death_reason" value="Killed" id="Killed"%if;dr_killed; checked%end;>
+        <label class="form-check-label" for="Killed">[*killed (in action)]2</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="death_reason" value="Murdered" id="Murdered"%if;dr_murdered; checked%end;>
+        <label class="form-check-label" for="Murdered">[*murdered]2</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="death_reason" value="Executed" id="Executed"%if;dr_executed; checked%end;>
+        <label class="form-check-label" for="Executed">[*executed (legally killed)]2</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="death_reason" value="Disappeared" id="Disappeared"%if;dr_disappeared; checked%end;>
+        <label class="form-check-label" for="Disappeared">[*disappeared]2</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="death_reason" value="Unspecified" id="Unspecified"%if;dr_unspecified; checked%end;>
+        <label class="form-check-label" for="Unspecified">[*unspecified]2</label>
+      </div>
+    </div>
+  </div>
+%end;
+
+%( Type of the burial event xcnt, a burial or a cremation; typing in a field
+   of the event while unset sets "buried" (upd_form.js, evtName). %)
+%define;burial_type(xcnt,evt_name)
+  <div class="row">
+    <label for="buri_selectxcnt" class="col-sm-2 col-form-label">[*type]</label>
+    <div class="col-sm-auto">
+      <select class="form-select" id="buri_selectxcnt" data-evt-select>
+        <option value="" %if;("evt_name" = "") selected %end;>-</option>
+        <option value="#buri" %if;("evt_name" = "#buri") selected %end;>[*buried]2</option>
+        <option value="#crem" %if;("evt_name" = "#crem") selected %end;>[*cremated]2</option>
+      </select>
+    </div>
+  </div>
 %end;
 
 %define;one_specific_pevent(xcnt, evt_name)
   %if;(event.e_name = "evt_name")
     <div data-event="xcnt">
-    %if;("evt_name" = "#deat")
-      <div class="row">
-        <label for="death_selectxcnt" class="col-sm-2 col-form-label">Type</label>
-        <div class="col-auto">
-          <select class="form-select" name="death" id="death_selectxcnt" onchange="change_death('xcnt')">
-            %if;(not has_birth_date and dont_know_if_dead)
-              <option value="Auto" selected>-</option>
-            %end;
-            <option value="NotDead" %if;not_dead; selected%end;>[*alive]2</option>
-            <option value="DontKnowIfDead" %if;(dont_know_if_dead and has_birth_date)%sp;selected%end;>[*don't know]0%nl;</option>
-            <option value="Death" %if;(death.year != "" or death.text != "" or dead_dont_know_when) selected%end;>[*died]2</option>
-            <option value="DeadYoung" %if;died_young; selected%end;>[*died young]2</option>
-            <option value="OfCourseDead" %if;of_course_dead; selected%end;>[*of course dead]</option>
-          </select>
-        </div>
-        <div class="col mt-2">
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="death_reason" value="Killed" id="Killed"%if;dr_killed; checked%end; onclick='set_death_focus(xcnt)'>
-            <label class="form-check-label" for="Killed">[*killed (in action)]2</label>
-          </div>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="death_reason" value="Murdered" id="Murdered"%if;dr_murdered; checked%end; onclick='set_death_focus(xcnt)'>
-            <label class="form-check-label" for="Murdered">[*murdered]2</label>
-          </div>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="death_reason" value="Executed" id="Executed"%if;dr_executed; checked%end; onclick='set_death_focus(xcnt)'>
-            <label class="form-check-label" for="Executed">[*executed (legally killed)]2</label>
-          </div>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="death_reason" value="Disappeared" id="Disappeared"%if;dr_disappeared; checked%end; onclick='set_death_focus(xcnt)'>
-            <label class="form-check-label" for="Disappeared">[*disappeared]2</label>
-          </div>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="death_reason" value="Unspecified" id="Unspecified"%if;dr_unspecified; checked%end; onclick='set_death_focus(xcnt)'>
-            <label class="form-check-label" for="Unspecified">[*unspecified]2</label>
-          </div>
-        </div>
-      </div>
-    %end;
-    %if;("evt_name" = "#buri" or "evt_name" = "#crem")
-      <div class="row">
-        <label for="buri_selectxcnt" class="col-sm-2 col-form-label">Type</label>
-        <div class="col-sm-auto">
-          <select class="form-select" id="buri_selectxcnt" onchange="change_buri('xcnt')">
-            <option value="" %if;("evt_name" = "") selected %end;>-</option>
-            <option value="#buri" %if;("evt_name" = "#buri") selected %end;>[*buried]2</option>
-            <option value="#crem" %if;("evt_name" = "#crem") selected %end;>[*cremated]2</option>
-          </select>
-        </div>
-      </div>
-    %end;
-    <table style="border-width:1px;display:none;width:700px">
-      <tr>
-        <td><label for="e_namexcnt">[*event/events]0</label></td>
-        <td>
-          <input type="text" name="e_namexcnt" size="30" value="%event.e_name;" id="e_namexcnt">
-        </td>
-      </tr>
-    </table>
-    <div class="row mt-2">
-      <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
-      <div class="col-sm-10">
-        %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%end;%and;%event.e_place;%end;
-      </div>
-    </div>
-    %apply;date%with;[*date/dates]0%and;e_datexcnt%and;event_date%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%end;%end;
-    <div class="row mt-2">
-      <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
-      <div class="col-sm-10">
-         <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;>%event.e_note;</textarea>
-      </div>
-    </div>
-    <div class="row mt-1">
-      <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
-      <div class="col-sm-10">
-        %if;(event.e_src!="")
-          <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
-        %else;
-          <input class="form-control" name="e_srcxcnt" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
-        %end;
-      </div>
-    </div>
-    %apply;witnesses_open(xcnt, "evt_name")
+    %if;("evt_name" = "#deat")%apply;death_type(xcnt)%end;
+    %if;("evt_name" = "#buri" or "evt_name" = "#crem")%apply;burial_type(xcnt,"evt_name")%end;
+    <input type="hidden" name="e_namexcnt" value="%event.e_name;" id="e_namexcnt">
+    %apply;pevent_fields(xcnt, "evt_name", "")
     %foreach;witness;
       %apply;one_witness(xcnt, wcnt, "evt_name", "witness")
     %end;
@@ -283,91 +252,11 @@
 
 %define;one_empty_specific_pevent(xcnt, evt_name)
   <div data-event="xcnt">
-  %if;("evt_name" = "#deat")
-    <div class="row">
-      <label for="death_selectxcnt" class="col-sm-2 col-form-label"></label>
-      <div class="col col-sm-auto">
-        <select class="form-select pe-0" name="death" id="death_selectxcnt" onchange="change_death('xcnt')">
-          %if;(not has_birth_date and dont_know_if_dead)
-            <option value="Auto" selected>-</option>
-          %end;
-          <option value="NotDead"%if;not_dead; selected%end;>[*alive]2</option>
-          <option value="DontKnowIfDead"%if;(dont_know_if_dead and has_birth_date) selected%end;>[*don't know]0%nl;</option>
-          <option value="Death"%if;(death.year != "" or death.text != "" or dead_dont_know_when) selected%end;>[*died]2</option>
-          <option value="DeadYoung"%if;died_young; selected%end;>[*died young]2</option>
-          <option value="OfCourseDead"%if;of_course_dead; selected%end;>[*of course dead]</option>
-        </select>
-      </div>
-      <div class="col mt-2">
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" name="death_reason" value="Killed" id="Killed"%if;dr_killed; checked%end; onclick='set_death_focus(xcnt)'>
-          <label class="form-check-label" for="Killed">[*killed (in action)]2</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" name="death_reason" value="Murdered" id="Murdered"%if;dr_murdered; checked%end; onclick='set_death_focus(xcnt)'>
-          <label class="form-check-label" for="Murdered">[*murdered]2</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" name="death_reason" value="Executed" id="Executed"%if;dr_executed; checked%end; onclick='set_death_focus(xcnt)'>
-          <label class="form-check-label" for="Executed">[*executed (legally killed)]2</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" name="death_reason" value="Disappeared" id="Disappeared"%if;dr_disappeared; checked%end; onclick='set_death_focus(xcnt)'>
-          <label class="form-check-label" for="Disappeared">[*disappeared]2</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" name="death_reason" value="Unspecified" id="Unspecified"%if;dr_unspecified; checked%end; onclick='set_death_focus(xcnt)'>
-          <label class="form-check-label" for="Unspecified">[*unspecified]2</label>
-        </div>
-      </div>
-    </div>
-  %end;
-  %if;("evt_name" = "#buri" or "evt_name" = "#crem")
-    <div class="row">
-      <label for="buri_selectxcnt" class="col-sm-2 col-form-label"></label>
-      <div class="col col-sm-auto">
-        <select class="form-select" id="buri_selectxcnt" onchange="change_buri('xcnt')">
-          <option value="">-</option>
-          <option value="evt_name">%if;("evt_name" = "#buri")[*buried]2%else;[*cremated]2%end;</option>
-        </select>
-      </div>
-    </div>
-  %end;
-  <table style="border-width:1px;display:none;width:700px">
-    <tr>
-      <td><label for="e_namexcnt">[*event/events]0</label></td>
-      <td>
-        <input type="text" name="e_namexcnt" size="30" id="e_namexcnt"
-         value="%if;("evt_name" != "#buri" and "evt_name" != "#crem" and ("evt_name" != "#deat" or (not not_dead and not dont_know_if_dead)))evt_name%end;">
-      </td>
-    </tr>
-  </table>
-  <div class="row mt-2">
-    <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
-    <div class="col-sm-10">
-      %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "#buri" or "evt_name" = "#crem")onfocus='set_buri(xcnt)'%end;%and;%end;
-    </div>
-  </div>
-  %if;("evt_name"="#deat")
-    %apply;date([*date/dates]0, "e_datexcnt", "event_date", "onfocus='set_death_focus(xcnt)'")
-  %elseif;("evt_name"="#buri" or "evt_name"="#crem")
-    %apply;date([*date/dates]0, "e_datexcnt", "event_date", "onfocus='set_buri(xcnt)'")
-  %else;
-    %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
-  %end;
-  <div class="row mt-2">
-    <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
-    <div class="col-sm-10">
-       <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;></textarea>
-    </div>
-  </div>
-  <div class="row mt-1">
-    <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
-    <div class="col-sm-10">
-      <input type="text" class="form-control" name="e_srcxcnt" value="" id="e_srcxcnt" placeholder="[*source/sources]0"%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;>
-    </div>
-  </div>
-  %apply;witnesses_open(xcnt, "evt_name")
+  %if;("evt_name" = "#deat")%apply;death_type(xcnt)%end;
+  %if;("evt_name" = "buri_or_crem")%apply;burial_type(xcnt,"evt_name")%end;
+  <input type="hidden" name="e_namexcnt" id="e_namexcnt"
+    value="%if;("evt_name" != "buri_or_crem" and ("evt_name" != "#deat" or (not not_dead and not dont_know_if_dead)))evt_name%end;">
+  %apply;pevent_fields(xcnt, "evt_name", "1")
   </div>
   </div>
 %end;
@@ -391,9 +280,9 @@
   %end;
 %end;
 
-%let;l_on1s;onkeydown="if (event.keyCode == 13) if (!event.shiftKey) javascript:document.upd.submit()"%in;
+%let;l_on1s;data-enter-submit%in;
 <form name="upd" method="post" action="%action;" id="updind"
-  data-insert="%foreach;pevent;%if;(event.e_name="")pevent_select%cnt;/%end;%end;">
+  data-insert="%foreach;pevent;%if;(event.e_name="")pevent_select%cnt;/%end;%end;"%if;("_OK" in evar_m) data-redisplay%end;>
   <div class="row">
     %apply;nav()
   </div>
@@ -429,83 +318,60 @@
     %end;
   </div>
 
-  <div class="card">
-    <h2 class="card-header%if;(mrg=1) mt-5%end;">%nn;
-      %if;(mrg=1)[*merge::person/persons]1%nn;
-      %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
-    </h2>
-    <div class="card-body">
-      <h5 class="card-title"><b>[*other action][:] </b>
-        %if;(first_name!="?" and surname!="?")
-          <a href="%prefix;m=MEDIA&%access;">%if;has_image;[*modify::]/[delete::]/[add picture]%else;[*add picture]%end;</a>%nn;
-        %end; | <a href="%prefix;m=MRG&%access;">[*merge::]</a> | <a href="%prefix;m=DEL_IND&%access;">[*delete::]</a>
-      </h5>
-      <div class="mb-3 mt-4">
-        <div class="row">
-          <label for="first_name" class="col-sm-2 col-form-label">[*first name/first names]0</label>
-          <div class="col-sm-6">
-            <input type="text" class="form-control" name="first_name" maxlength="200" value="%first_name;" id="first_name" placeholder="[*first name/first names]0"%datalist_fnames;>
-          </div>
-          <label for="occ" class="col col-form-label">[*number]0</label>
-          <div class="col-2">
-            <input type="number" class="form-control" name="occ" min="0" value="%occ;" id="occ" placeholder="[*number]">
-          </div>
+  <h2%if;(mrg=1) class="mt-5"%end;>%nn;
+    %if;(mrg=1)[*merge::person/persons]1%nn;
+    %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
+  </h2>
+  <div class="card mt-1">
+    %apply;card_header("identity",[*person/persons]0)
+    <div class="card-body py-1 m-2">
+      <div class="row">
+        <label for="first_name" class="col-sm-2 col-form-label">[*first name/first names]0</label>
+        <div class="col-sm-6">
+          <input type="text" class="form-control" name="first_name" maxlength="200" value="%first_name;" id="first_name" placeholder="[*first name/first names]0"%datalist_fnames;>
         </div>
-        <div class="row">
-          <label for="surname" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
-          <div class="col-sm-6">
-            <input type="text" class="form-control" name="surname" maxlength="200" value="%surname;" id="surname" placeholder="[*surname/surnames]0"%datalist_snames;>
-          </div>
-          <span class="col col-form-label">[*sex]</span>
-          <div class="col mt-2">
-            <div class="form-check form-check-inline">
-              <input class="form-check-input" type="radio" name="sex" value="M" id="sexM"%if;is_male; checked%end; title="[*male/female/neuter]0">
-              <label class="form-check-label" for="sexM">[M/F]0</label>
+        <label for="occ" class="col col-form-label">[*sex] / [*number]0</label>
+        <div class="col-2">
+          %apply;sex_occ%with;occ%and;sex%and;surname%and;%if;is_male;M%elseif;is_female;F%end;%and;%occ;%end;
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-8">
+          <div class="row">
+            <label for="surname" class="col-sm-3 col-form-label">[*surname/surnames]0</label>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="surname" maxlength="200" value="%surname;" id="surname" placeholder="[*surname/surnames]0"%datalist_snames;>
             </div>
-            <div class="form-check form-check-inline">
-              <input class="form-check-input" type="radio" name="sex" value="N" id="sexU"%if;not(is_male or is_female) checked%end; title="[*male/female/neuter]2">
-              <label class="form-check-label" for="sexU">?</label>
+            <label for="public_name" class="col-sm-3 col-form-label mt-1">[*public name]</label>
+            <div class="col-sm-9 mt-1">
+              <input type="text" class="form-control" name="public_name" value="%public_name;" id="public_name" placeholder="[*public name]"%datalist_pub_names;>
             </div>
-            <div class="form-check form-check-inline">
-              <input class="form-check-input" type="radio" name="sex" value="F" id="sexF"%if;is_female; checked%end; title="[*male/female/neuter]1">
-              <label class="form-check-label" for="sexF">[M/F]1</label>
+            <label for="image" class="col-sm-3 col-form-label mt-1">[*image/images]0</label>
+            <div class="col-sm-9 mt-1">
+              <input type="text" class="form-control" name="image" value="%image;" id="image" placeholder="[*image/images]0">
             </div>
           </div>
         </div>
-        <div class="row">
-          <div class="col-sm-8">
-            <div class="row">
-              <label for="public_name" class="col-sm-3 col-form-label">[*public name]</label>
-              <div class="col-sm-9">
-                <input type="text" class="form-control" name="public_name" value="%public_name;" id="public_name" placeholder="[*public name]"%datalist_pub_names;>
-              </div>
-              <label for="image" class="col-sm-3 col-form-label mt-3">[*image/images]0</label>
-              <div class="col-sm-9 mt-3">
-                <input type="text" class="form-control" name="image" value="%image;" id="image" placeholder="[*image/images]0">
-              </div>
-            </div>
+        <span class="col col-form-label">[*access]0 (<a href="%prefix;m=H&v=visibility"
+          title="[*visibility-hlp]">?</a>)</span>
+        <div class="col mt-2">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="access" value="IfTitles" id="IfTitles"%if;acc_if_titles; checked%end;>
+            <label class="form-check-label" for="IfTitles"><span class="bg-secondary">  </span> [*iftitles/public/semipublic/private]0</label>
           </div>
-          <span class="col col-form-label">[*access]0 (<a href="%prefix;m=H&v=visibility"
-            title="[*visibility-hlp]">?</a>)</span>
-          <div class="col mt-2">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="access" value="Public" id="Public"%if;acc_public; checked%end;>
+            <label class="form-check-label" for="Public"><span class="bg-success">  </span> [*iftitles/public/semipublic/private]1</label>
+          </div>
+          %if;(b.semi_public="yes")
             <div class="form-check">
-              <input class="form-check-input" type="radio" name="access" value="IfTitles" id="IfTitles"%if;acc_if_titles; checked%end;>
-              <label class="form-check-label" for="IfTitles"><span class="bg-secondary">  </span> [*iftitles/public/semipublic/private]0</label>
+              <input class="form-check-input" type="radio" name="access" value="SemiPublic" id="SemiPublic"%if;acc_semi_public; checked%end;>
+              <label class="form-check-label" for="SemiPublic"><span class="bg-warning">  </span> [*iftitles/public/semipublic/private]2</label>
             </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="access" value="Public" id="Public"%if;acc_public; checked%end;>
-              <label class="form-check-label" for="Public"><span class="bg-success">  </span> [*iftitles/public/semipublic/private]1</label>
-            </div>
-            %if;(b.semi_public="yes")
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="access" value="SemiPublic" id="SemiPublic"%if;acc_semi_public; checked%end;>
-                <label class="form-check-label" for="SemiPublic"><span class="bg-warning">  </span> [*iftitles/public/semipublic/private]2</label>
-              </div>
-            %end;
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="access" value="Private" id="Private"%if;acc_private; checked%end;>
-              <label class="form-check-label" for="Private"><span class="bg-danger">  </span> [*iftitles/public/semipublic/private]3</label>
-            </div>
+          %end;
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="access" value="Private" id="Private"%if;acc_private; checked%end;>
+            <label class="form-check-label" for="Private"><span class="bg-danger">  </span> [*iftitles/public/semipublic/private]3</label>
           </div>
         </div>
       </div>
@@ -566,10 +432,6 @@
             <input type="text" class="form-control" name="src" id="src" placeholder="[*source/sources]0" value="%sources;"%datalist_sources;>
           %end;
         </div>
-        <button type="submit" class="btn btn-primary btn-sm col-1 mx-auto">
-          [*validate/delete]0<i class="fa fa-share fa-rotate-180 ms-2" aria-hidden="true"></i>
-          <span class="visually-hidden fw-bold">[*validate/delete]0</span>
-        </button>
       </div>
       %if;roglo;
         %include;upd_sign
@@ -577,17 +439,9 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("birth","birth")
-    <div class="card-body">
-      <div class="d-none">
-        [*born]2…
-        <label for="birth_place">[*place/places]0</label>
-        <input type="text" name="birth_place" size="90" maxlength="200" value="%birth_place;" id="birth_place">
-        %apply;date([*date/dates]0, "birth", "birth", "")
-        %apply;note("birth")
-        %apply;source("birth")
-      </div>
+  <div class="card mt-1">
+    %apply;card_header("birth",[*birth]1)
+    <div class="card-body py-1 m-2">
       %if;has_pevent_birth;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#birt")
@@ -599,17 +453,9 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("baptism","baptism")
-    <div class="card-body">
-      <div class="d-none">
-        [*baptized]2…
-        <label for="bapt_place">[*place/places]0</label>
-        <input class="form-control" type="text" name="bapt_place" size="90" maxlength="200" value="%bapt_place;" id="bapt_place">
-        %apply;date([*date/dates]0, "bapt", "bapt", "")
-        %apply;note("bapt")
-        %apply;source("bapt")
-      </div>
+  <div class="card mt-1">
+    %apply;card_header("baptism",[*baptism]1)
+    <div class="card-body py-1 m-2">
       %if;has_pevent_baptism;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#bapt")
@@ -621,51 +467,9 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("death","death")
-    <div class="card-body">
-      <div class="d-none">
-        <table style="border-width:1px;width:700px">
-          <tr>
-            <td>
-              <select name="old_death" id="death_selectxcnt" onchange="change_death('xcnt')">
-                %if;(not has_birth_date and dont_know_if_dead)
-                  <option value="Auto" selected>-</option>
-                %end;
-                <option value="NotDead"%if;not_dead; selected%end;>[*alive]2</option>
-                <option value="DontKnowIfDead"%if;(dont_know_if_dead and has_birth_date) selected%end;>[*don't know]0%nl;</option>
-                <option value="Death"%if;(death.year != "" or death.text != "" or dead_dont_know_when) selected%end;>[*died]2</option>
-                <option value="DeadYoung"%if;died_young; selected%end;>[*died young]2</option>
-                <option value="OfCourseDead"%if;of_course_dead; selected%end;>[*of course dead]</option>
-              </select>
-            </td>
-            <td>
-              <label>[*place/places]0
-                <input type="text" name="death_place" size="90" maxlength="200" value="%death_place;" onfocus='setDead()'></label>
-            </td>
-          </tr>
-        </table>
-        %apply;date([*date/dates]0, "death", "death", "onfocus='setDead()'")
-        <table style="border-width:1px;width:700px">
-          <tr>
-            <td>
-              <label>
-                <input type="radio" name="death_reason" value="Killed"%if;dr_killed; checked%end; onclick='set_death_focus(xcnt)'>[*killed (in action)]2
-              </label><label>
-                <input type="radio" name="death_reason" value="Murdered"%if;dr_murdered; checked%end; onclick='set_death_focus(xcnt)'>[*murdered]2
-              </label><label>
-                <input type="radio" name="death_reason" value="Executed"%if;dr_executed; checked%end; onclick='set_death_focus(xcnt)'>[*executed (legally killed)]2
-              </label><label>
-                <input type="radio" name="death_reason" value="Disappeared"%if;dr_disappeared; checked%end; onclick='set_death_focus(xcnt)'>[*disappeared]2
-              </label><label>
-                <input type="radio" name="death_reason" value="Unspecified"%if;dr_unspecified; checked%end; onclick='set_death_focus(xcnt)'>[*unspecified]2
-              </label>
-            </td>
-          </tr>
-        </table>
-        %apply;note("death")
-        %apply;source("death")
-      </div>
+  <div class="card mt-1">
+    %apply;card_header("death",[*death]1)
+    <div class="card-body py-1 m-2">
       %if;has_pevent_death;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#deat")
@@ -677,55 +481,30 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("burial","burial")
-    <div class="card-body">
-      <div class="d-none">
-        <table style="border-width:1px;width:700px">
-          <tr>
-            <td>
-              <select name="burial">
-                <option value="UnknownBurial"%if;bt_unknown_burial; selected%end;>-</option>
-                <option value="Buried"%if;bt_buried; selected%end;>[*buried]2</option>
-                <option value="Cremated"%if;bt_cremated; selected%end;>[*cremated]2</option>
-              </select>
-            </td>
-            <td>
-              <label>[*place/places]0
-                <input type="text" name="burial_place" size="90" maxlength="200" value="%burial_place;">
-              </label>
-            </td>
-          </tr>
-        </table>
-        %apply;date([*date/dates]0, "burial", "burial", "")
-        %apply;note("burial")
-        %apply;source("burial")
-      </div>
+  <div class="card mt-1">
+    %apply;card_header("burial",[*burial]1)
+    <div class="card-body py-1 m-2">
       %if;has_pevent_burial;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#buri")
         %end;
-      %else;
-        %apply;one_empty_specific_pevent%with;%next_pevent;%and;#buri%end;
-        %incr_next_pevent;
       %end;
-      <hr>
       %if;has_pevent_cremation;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#crem")
         %end;
-      %else;
-        %apply;one_empty_specific_pevent%with;%next_pevent;%and;#crem%end;
+      %end;
+      %if;(not has_pevent_burial and not has_pevent_cremation)
+        %apply;one_empty_specific_pevent%with;%next_pevent;%and;buri_or_crem%end;
         %incr_next_pevent;
       %end;
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("events","event/events")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("events",[*event/events]1,"event","event/events","")
+    <div class="card-body py-1 m-2">
       <div data-events>
-        %apply;row_add("event","event/events")
         %foreach;pevent;
           %apply;one_pevent(cnt)
         %end;
@@ -735,7 +514,7 @@
 
 %define;relation_type(xx)
   <div class="row">
-    <h5 class="col-sm-2 col-form-label"><label for="rxx_type" class="mb-0">[*relation/relations]0 <span data-relation-num>xx</span></label></h5>
+    <h5 class="col-sm-2 col-form-label mb-0 d-flex align-items-center gap-2 ms-2"><label for="rxx_type" class="mb-0 ms-1">[*relation/relations]0 <span data-relation-num>xx</span></label>%apply;row_down("relation")%apply;row_up("relation")</h5>
     <div class="col-sm-auto">
       <select class="form-select" name="rxx_type" id="rxx_type">
         <option value="Undef"%if;relation.rt_empty; selected%end;>-</option>
@@ -746,68 +525,35 @@
         <option value="FosterParent"%if;relation.rt_foster_parent;%sp;selected%end;>[*foster father/foster mother/foster parents]2</option>
       </select>
     </div>
-    %apply;row_tools("relation")
   </div>
 %end;
 
 %( Relation xcnt: its type and its father and mother (r<xcnt>_*). %)
 %define;one_rparents(xcnt)
   <div data-relation="xcnt">
-    <hr>
     %apply;relation_type(xcnt)
     %apply;one_relation(xcnt,"fath","r_father",[M/F]0)
     %apply;one_relation(xcnt,"moth","r_mother",[M/F]1)
-    %apply;row_add("relation","relation/relations")
   </div>
 %end;
 
 %define;one_relation(xcnt,xvar,xrel,xsex)
-  <div class="mb-3">
-    <div class="row">
-      <label for="rxcnt_xvar_fn" class="col-sm-2 col-form-label">[*first name/first names]0</label>
-      <div class="col-sm-5">
-        <input type="text" class="form-control" name="rxcnt_xvar_fn" maxlength="200" value="%relation.xrel.first_name;" id="rxcnt_xvar_fn" placeholder="[*first name/first names]0"%datalist_fnames;>
-      </div>
-      <label for="rxcnt_xvar_occ" class="col-sm col-form-label">[*number]0</label>
-      <div class="col-sm">
-        <input type="number" class="form-control" name="rxcnt_xvar_occ" min="0" value="%relation.xrel.occ;" id="rxcnt_xvar_occ" placeholder="">
-      </div>
-      <div class="col-sm-2">
-        <div class="input-group flex-nowrap">
-          <select class="form-select" name="rxcnt_xvar_p" id="rxcnt_xvar_p_selct"%if;(relation.xrel.index!="-1") data-pnoc-checked="%relation.xrel.first_name;|%relation.xrel.surname;|%if;(relation.xrel.occ!="" and relation.xrel.occ!="0")%relation.xrel.occ;%else;0%end;"%end;>
-            <option value="link"%if;relation.xrel.link; selected%end;>[*link]0</option>
-            <option value="create"%if;relation.xrel.create; selected%end;>[*create]0</option>
-          </select>
-          %apply;pick_button("rxcnt_xvar")
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <label for="rxcnt_xvar_sn" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
-      <div class="col-sm-5">
-        <input type="text" class="form-control" name="rxcnt_xvar_sn" value="%relation.xrel.surname;"
-           id="rxcnt_xvar_sn" placeholder="[*surname/surnames]0"%datalist_snames;>
-      </div>
-      <div id="rxcnt_xvar_p_selct_mod" class="col-auto col-form-label ms-2">
-        (%if;("xvar"="fath")[*him/her]0%else;[*him/her]1%end;)
-        %if;(relation.xrel.index!="-1" and (relation.xrel.first_name!="" or relation.xrel.surname!=""))
-          <a href="%prefix_base_password;m=MOD_IND&%relation.xrel.access;" title="[*modify::person/persons]0
-            %relation.xrel.first_name;%if;(relation.xrel.occ!="").%relation.xrel.occ%end; %relation.xrel.surname;">
-            <i class="fa fa-user-pen fa-fw %if;(relation.xrel.sex=1)fe%end;male ms-2 me-1" aria-hidden="true"
-              aria-label="%apply;nth_c%with;[M/F]0[M/F]1N%and;%relation.xrel.sex;%end;"></i>[*modify]%nn;
-          </a>
-        %end;
+  <div class="mb-3 ps-2 border-start border-3 border-%if;("xvar"="fath")primary%else;danger%end;-subtle">
+    <div class="row align-items-center">
+      <label for="rxcnt_xvar_fn" class="col-sm-2 col-form-label">%nn;
+        %apply;person_link%with;rxcnt_xvar%and;relation.xrel%and;[*modify::person/persons]0%and;%if;("xvar"="fath")[*him/her]0%else;[*him/her]1%end;%end;</label>
+      <div class="col-sm-10">
+        %apply;person_row%with;rxcnt_xvar%and;relation.xrel%and;xsex%and;[*surname/surnames]0%and;%and;%end;
       </div>
     </div>
     %apply;create_data("rxcnt_xvar","relation.xrel")
   </div>
 %end;
 
-  <div class="card">
-    %apply;card_header("relations","relation/relations")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("relations",[*relation/relations]1,"relation","relation/relations","")
+    <div class="card-body py-1 m-2">
       <div data-relations>
-        %apply;row_add("relation","relation/relations")
         %if;has_relations;
           %foreach;relation;
             %apply;one_rparents(cnt)
@@ -821,10 +567,9 @@
 
 %define;one_title(xcnt)
   <div data-title="xcnt">
-  <hr>
   <div class="mb-3">
     <div class="row">
-      <label for="t_identxcnt" class="col-form-label col-sm-2">[*title/titles]0</label>
+      <div class="col-sm-2 col-form-label d-flex align-items-center gap-2"><label for="t_identxcnt">[*title/titles]0 <span data-title-num>xcnt</span></label>%apply;row_down("title")%apply;row_up("title")</div>
       <div class="col-sm-4">
         <input type="text" class="form-control" name="t_identxcnt" value="%title.t_ident;" id="t_identxcnt" placeholder="[*title/titles]0"%datalist_titles;>
       </div>
@@ -832,7 +577,6 @@
       <div class="col-sm-3">
         <input type="text" class="form-control" name="t_placexcnt" value="%title.t_estate;" id="t_placexcnt" placeholder="[*estate]0"%datalist_estates;>
       </div>
-      %apply;row_tools("title")
     </div>
     <div class="row">
       <label for="t_namexcnt" class="col-form-label col-sm-2">[*name]0</label>
@@ -851,15 +595,13 @@
   </div>
   %apply;date([*begin]0, "t_date_startxcnt", "title_date_start", "")
   %apply;date([*end]0, "t_date_endxcnt", "title_date_end", "")
-  %apply;row_add("title","title/titles")
   </div>
 %end;
 
-  <div class="card">
-    %apply;card_header("titles","title/titles")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("titles",[*title/titles]1,"title","title/titles","")
+    <div class="card-body py-1 m-2">
       <div data-titles>
-        %apply;row_add("title","title/titles")
         %if;has_titles;
           %foreach;title;
             %apply;one_title(cnt)
@@ -871,25 +613,7 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("notes","note/notes")
-    <div class="d-inline-flex flex-column">
-      <div class="col py-1">
-        %include;toolbar
-      </div>
-      <div class="row">
-        <div class="d-flex flex-column col-9">
-          <textarea class="form-control insert-character-target no-clear-button ms-2" id="notes_comments" name="notes" rows="16">%notes;</textarea>%sq;
-          <button type="submit" class="btn btn-outline-primary btn-lg mx-auto py-3 px-5 my-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
-            <span class="fw-bold text-uppercase">[*validate/delete]0</span><i class="fa fa-share fa-rotate-180 fa-fw ms-2" aria-hidden="true"></i>
-          </button>
-        </div>
-        <div class="col mx-2 ps-0 pe-3 py-0">
-          %include;characters
-        </div>
-      </div>
-    </div>
-  </div>
+  %apply;notes_card%with;notes%and;[*individual notes]%and;notes%end;
 %apply;witness_template()
 <template id="tpl_event">%apply;one_pevent("99999")</template>
 <template id="tpl_title">%apply;one_title("99999")</template>
@@ -902,7 +626,7 @@
 %include;trl
 %include;copyr
 </div>
-%include;upd_js
+%apply;upd_data()
 %include;js
 %query_time;
 </body>

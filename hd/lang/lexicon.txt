@@ -5985,6 +5985,15 @@ pt: reduzir os implexos
 sv: slå ihop implex
 tr: implex daraltma
 
+    collapse or expand all sections
+de: alle Abschnitte ein- oder ausklappen
+en: collapse or expand all sections
+es: plegar o desplegar todas las secciones
+fr: replier ou déplier toutes les sections
+it: comprimere o espandere tutte le sezioni
+nl: alle secties in- of uitklappen
+pt: recolher ou expandir todas as secções
+
     color
 af: kleur
 bg: цвят
@@ -10708,6 +10717,16 @@ sl: družina spremenjena
 sv: familj ändrad
 tr: aile değiştirildi
 
+    family notes
+de: Hinweise zur Familie
+en: family notes
+es: notas familiares
+fr: notes familiales
+it: note familiari
+nl: aantekeningen over het gezin
+pt: notas familiares
+sv: anteckningar om familjen
+
     family source
 co: fonte di famiglia
 de: Quellenangabe-Familie
@@ -12526,6 +12545,15 @@ pt: início
 sv: hem
 tr: ev
 
+    homonym number help
+de: Ziffern, die Personen mit gleichem Vor- und Nachnamen unterscheiden, standardmäßig 0
+en: digits telling apart the people with the same first name and surname, 0 by default
+es: cifras que distinguen a las personas con el mismo nombre y apellido, 0 por defecto
+fr: chiffres distinguant les homonymes (mêmes prénom et nom), 0 par défaut
+it: cifre che distinguono le persone con lo stesso nome e cognome, 0 per impostazione predefinita
+nl: cijfers die personen met dezelfde voor- en achternaam onderscheiden, standaard 0
+pt: algarismos que distinguem as pessoas com o mesmo nome e apelido, 0 por omissão
+
     horizontal tree
 co: arburiscenza ascendente
 de: horizontaler Baum
@@ -13210,7 +13238,7 @@ de: Hinweise zur Person
 en: individual notes
 es: nota individual
 fi: merkintöjä henkilöstä
-fr: notes sur l’individu
+fr: notes individuelles
 it: nota dell’individuo
 lt: individualūs užrašai
 nl: aantekeningen
@@ -13554,6 +13582,15 @@ sk: juliánsky deň
 sl: julijanski dan
 sv: juliansk dag
 tr: jülyen günü
+
+    keep as default source
+de: diese Quelle als Standardquelle der nächsten Familien behalten
+en: keep this source as the default source of the next families
+es: conservar esta fuente como fuente por defecto de las familias siguientes
+fr: garder cette source comme source par défaut des familles suivantes
+it: mantenere questa fonte come fonte predefinita delle famiglie successive
+nl: deze bron bewaren als standaardbron van de volgende gezinnen
+pt: manter esta fonte como fonte por omissão das famílias seguintes
 
     keep the spelling
 de: beizubehaltende Schreibweise
@@ -18361,35 +18398,6 @@ no: til ordinasjonen
 pl: święceń
 ru: рукоположения
 
-    other action
-af: ander stappe
-bg: други действия
-co: altra azzione
-cs: další akce
-da: anden handling
-de: andere Aktion
-en: other action
-eo: alia ago
-es: otra acción
-et: muud toimingud
-fi: muut toimet
-fr: autre action
-is: aðrar aðgerðir
-it: altra azione
-lv: cita darbība
-nl: andere acties
-no: andre tiltak
-oc: autra accion
-pl: inne działania
-pt: outra ação
-ro: alte măsuri
-ru: другие действия
-sk: ďalšie akcie
-sl: druge dejavnosti
-sv: andra åtgärder
-tr: diğer eylem
-zh: 其他行動
-
     other base
 co: altra basa
 de: andere Datenbank
@@ -21636,6 +21644,15 @@ sl: spol
 sv: kön
 tr: cinsiyet
 
+    sex letter help
+de: M, F oder ? (unbekannt) eingeben: das Geschlecht nimmt seine Farbe an und der Cursor springt zum nächsten Feld
+en: type M, F or ? (unknown): the sex takes its color and the cursor goes on to the next field
+es: escriba M, F o ? (desconocido): el sexo toma su color y el cursor pasa al campo siguiente
+fr: tapez H, F ou ? (inconnu) : le sexe prend sa couleur et le curseur passe au champ suivant
+it: digitare M, F o ? (sconosciuto): il sesso prende il suo colore e il cursore passa al campo successivo
+nl: typ M, V of ? (onbekend): het geslacht krijgt zijn kleur en de cursor gaat naar het volgende veld
+pt: digite M, F ou ? (desconhecido): o sexo assume a sua cor e o cursor passa ao campo seguinte
+
     short display
 af: beknopte weergawe
 bg: кратко
@@ -21805,6 +21822,15 @@ pl: pokaż więcej
 pt: mostrar mais
 ru: показать ещё
 sv: visa fler
+
+    show or hide the surnames
+de: Nachnamen ein- oder ausblenden
+en: show or hide the surnames
+es: mostrar u ocultar los apellidos
+fr: afficher ou masquer les patronymes
+it: mostrare o nascondere i cognomi
+nl: achternamen tonen of verbergen
+pt: mostrar ou ocultar os apelidos
 
     show panel
 de: Seitenleiste anzeigen
@@ -25907,6 +25933,22 @@ nl: uw verzoek is nog niet uitgevoerd
 pl: Twoje żądanie nie zostało jeszcze wykonane
 pt: o seu pedido ainda não foi aplicado
 sv: din begäran har inte utförts ännu
+
+    yyyy/mm/dd
+ca: AAAA/MM/DD
+cs: RRRR/MM/DD
+da: ÅÅÅÅ/MM/DD
+de: JJJJ/MM/TT
+en: YYYY/MM/DD
+es: AAAA/MM/DD
+fi: VVVV/KK/PP
+fr: AAAA/MM/JJ
+it: AAAA/MM/GG
+nl: JJJJ/MM/DD
+no: ÅÅÅÅ/MM/DD
+pl: RRRR/MM/DD
+pt: AAAA/MM/DD
+sv: ÅÅÅÅ/MM/DD
 
     zero-width character
 co: stu caratteru senza caccia hè statu allargatu per esse videvule
