@@ -77,6 +77,7 @@ let rec reconstitute_events conf ext cnt =
         | "#marl" -> Efam_MarriageLicense
         | "#pacs" -> Efam_PACS
         | "#resi" -> Efam_Residence
+        | "#cmar" -> Efam_CivilMarriage
         | n -> Efam_Name (only_printable n)
       in
       let efam_date =
@@ -222,7 +223,7 @@ let reconstitute_from_fevents (nsck : bool) (empty_string : 'string)
         | Efam_Engage ->
             mk_marr evt Engaged;
             loop l
-        | Efam_Marriage ->
+        | Efam_Marriage | Efam_CivilMarriage ->
             mk_marr evt Married;
             loop l
         | Efam_MarriageContract ->

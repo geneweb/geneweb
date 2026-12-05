@@ -417,6 +417,8 @@ let ged_tag_pevent base evt =
   | Epers_ScellentSpouseLDS -> "SLGS"
   | Epers_VenteBien -> "Property sale"
   | Epers_Will -> "WILL"
+  | Epers_PrivateBaptism -> "Private baptism"
+  | Epers_CivilBaptism -> "Civil baptism"
   | Epers_Name n -> Driver.sou base n
 
 let is_primary_pevents = function
@@ -621,6 +623,7 @@ let ged_tag_fevent base evt =
   | Efam_MarriageLicense -> "MARL"
   | Efam_PACS -> "pacs"
   | Efam_Residence -> "residence"
+  | Efam_CivilMarriage -> "Civil marriage"
   | Efam_Name n -> Driver.sou base n
 
 let is_primary_fevents = function

@@ -56,8 +56,8 @@
         <div class="d-flex flex-column justify-content-center" style="line-height: 1;">
           %if;pvar.zz.has_birth_date;
             <div class="d-flex justify-content-between text-nowrap" aria-label="[*birth date]">°&nbsp;<span>%pvar.zz.slash_birth_date;</span></div>
-          %elseif;pvar.zz.has_baptism_date;
-            <div class="d-flex justify-content-between text-nowrap" aria-label="[*baptism date]"><span class="text-danger">°&nbsp;</span><span>%pvar.zz.slash_baptism_date;</span></div>
+          %elseif;pvar.zz.has_any_baptism_date;
+            <div class="d-flex justify-content-between text-nowrap" aria-label="[*baptism date]"><span class="text-danger">°&nbsp;</span><span>%pvar.zz.slash_any_baptism_date;</span></div>
           %end;
           %if;pvar.zz.has_death_date;
             <div class="d-flex justify-content-between text-nowrap" aria-label="[*death date]">†&nbsp;<span>%pvar.zz.slash_death_date;</span></div>

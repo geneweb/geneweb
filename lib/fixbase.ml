@@ -547,7 +547,7 @@ let fix_marriage_divorce ?report progress base =
     | Efam_Divorce | Efam_Separated | Efam_Name _ -> false
     | Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Annulation | Efam_MarriageBann | Efam_MarriageContract
-    | Efam_MarriageLicense | Efam_PACS | Efam_Residence ->
+    | Efam_MarriageLicense | Efam_PACS | Efam_Residence | Efam_CivilMarriage ->
         true
   in
   Collection.iteri

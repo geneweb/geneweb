@@ -170,6 +170,8 @@ module Event = struct
     | Pevent Epers_ScellentSpouseLDS -> "EPERS_SCELLENTSPOUSELDS"
     | Pevent Epers_VenteBien -> "EPERS_VENTEBIEN"
     | Pevent Epers_Will -> "EPERS_WILL"
+    | Pevent Epers_PrivateBaptism -> "EPERS_PRIVATEBAPTISM"
+    | Pevent Epers_CivilBaptism -> "EPERS_CIVILBAPTISM"
     | Fevent Efam_Marriage -> "EFAM_MARRIAGE"
     | Fevent Efam_NoMarriage -> "EFAM_NO_MARRIAGE"
     | Fevent Efam_NoMention -> "EFAM_NO_MENTION"
@@ -182,6 +184,7 @@ module Event = struct
     | Fevent Efam_MarriageLicense -> "EFAM_MARRIAGE_LICENSE"
     | Fevent Efam_PACS -> "EFAM_PACS"
     | Fevent Efam_Residence -> "EFAM_RESIDENCE"
+    | Fevent Efam_CivilMarriage -> "EFAM_CIVIL_MARRIAGE"
     | Pevent (Epers_Name _) -> "EPERS"
     | Fevent (Efam_Name _) -> "EFAM"
 

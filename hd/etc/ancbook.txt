@@ -36,12 +36,12 @@
 %define;display_date(xx, with_rowspan)
   <td align="right" %if;(xx.nb_families > 1 and with_rowspan = 1) rowspan="%xx.nb_families;" %end;>
     %if;xx.has_birth_date;%xx.slash_birth_date;
-    %elseif;xx.has_baptism_date;%xx.slash_baptism_date;
+    %elseif;xx.has_any_baptism_date;%xx.slash_any_baptism_date;
     %else;<span class="fp_date_empty">&nbsp;</span>
     %end;
   </td>
   <td class="text-center" %if;(xx.nb_families > 1 and with_rowspan = 1) rowspan="%xx.nb_families;" %end;>
-    %if;(xx.has_birth_date or xx.has_baptism_date or xx.has_death_date or xx.has_burial_date) -
+    %if;(xx.has_birth_date or xx.has_any_baptism_date or xx.has_death_date or xx.has_burial_date) -
     %else; &nbsp;
     %end;
   </td>

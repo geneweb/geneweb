@@ -87,8 +87,8 @@
     <div class="d-flex flex-column justify-content-center" style="line-height: 1;">
       %if;pvar.zz.has_birth_date;
         <div aria-label="[*birth date]">° %pvar.zz.slash_birth_date;</div>
-      %elseif;pvar.zz.has_baptism_date;
-        <div aria-label="[*baptism date]"><span class="text-danger">°</span> %pvar.zz.slash_baptism_date;</div>
+      %elseif;pvar.zz.has_any_baptism_date;
+        <div aria-label="[*baptism date]"><span class="text-danger">°</span> %pvar.zz.slash_any_baptism_date;</div>
       %end;
       %if;pvar.zz.has_death_date;
         <div aria-label="[*death date]">† %pvar.zz.slash_death_date;</div>
@@ -107,8 +107,8 @@
       <div class="d-flex flex-column justify-content-center" style="line-height: 0.9;">
         %if;svar.zz.has_birth_date;
           <div aria-label="[*birth date]">° %svar.zz.slash_birth_date;</div>
-        %elseif;svar.zz.has_baptism_date;
-          <div aria-label="[*baptism date]"><span class="text-danger">°</span> %svar.zz.slash_baptism_date;</div>
+        %elseif;svar.zz.has_any_baptism_date;
+          <div aria-label="[*baptism date]"><span class="text-danger">°</span> %svar.zz.slash_any_baptism_date;</div>
         %end;
         %if;svar.zz.has_death_date;
           <div aria-label="[*death date]">† %svar.zz.slash_death_date;</div>

@@ -262,6 +262,8 @@ module Make (H : Digestif.S) = struct
     | Epers_ScellentSpouseLDS -> string "Epers_ScellentSpouseLDS"
     | Epers_VenteBien -> string "Epers_VenteBien"
     | Epers_Will -> string "Epers_Will"
+    | Epers_PrivateBaptism -> string "Epers_PrivateBaptism"
+    | Epers_CivilBaptism -> string "Epers_CivilBaptism"
     | Epers_Name s -> string "Epers_Name" <+> feed_string s
 
   let witness_kind (w : Def.witness_kind) =
@@ -395,6 +397,7 @@ module Make (H : Digestif.S) = struct
     | Efam_MarriageLicense -> string "Efam_MarriageLicense"
     | Efam_PACS -> string "Efam_PACS"
     | Efam_Residence -> string "Efam_Residence"
+    | Efam_CivilMarriage -> string "Efam_CivilMarriage"
     | Efam_Name s -> string "Efam_Name" <+> feed_string s
 
   let gen_fam_event feed_pers feed_string

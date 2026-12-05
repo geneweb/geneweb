@@ -112,11 +112,41 @@ let test_align_fevents () =
             fevent Efam_Divorce "d";
           ]))
 
+let test_new_events () =
+  let order =
+    List.sort
+      (Event.compare
+         (fun e -> Event.Pevent e.epers_name)
+         (fun e -> e.epers_date))
+      [
+        pevent Epers_CivilBaptism "c";
+        pevent Epers_Baptism "b";
+        pevent Epers_PrivateBaptism "p";
+        pevent Epers_Birth "n";
+      ]
+  in
+  (check (list string))
+    "baptisms after the birth" [ "n"; "p"; "b"; "c" ]
+    (List.map (fun e -> e.epers_place) order);
+  let union fevents =
+    let (relation, _, place, _, _), _, _ =
+      UpdateFamOk.reconstitute_from_fevents false "" fevents
+    in
+    (relation = Married, place)
+  in
+  (check (pair bool string))
+    "civil marriage alone" (true, "c")
+    (union [ fevent Efam_CivilMarriage "c" ]);
+  (check (pair bool string))
+    "first of the marriages" (true, "c")
+    (union [ fevent Efam_CivilMarriage "c"; fevent Efam_Marriage "r" ])
+
 let v =
   [
     ( "event-align",
       [
         test_case "personal events" `Quick test_align_pevents;
         test_case "family events" `Quick test_align_fevents;
+        test_case "new events" `Quick test_new_events;
       ] );
   ]

@@ -124,6 +124,7 @@
     <option disabled>───────────────</option>
     <option data-insert="1" value=""%if;(event.e_name="" and has_fevents) selected%end; disabled><i>[*select/delete an event]0</i></option>
     <option value="#marr" data-sort="1" %if;(event.e_name="#marr" or (event.e_name="" and not has_fevents)) selected%end;>[*marriage event]</option>
+    <option value="#cmar" data-sort="1" %if;(event.e_name="#cmar") selected%end;>[*civil marriage]</option>
     <option value="#nmar" data-sort="1" %if;(event.e_name="#nmar") selected%end;>[*no marriage event]</option>
     <option value="#enga" data-sort="1" %if;(event.e_name="#enga") selected%end;>[*engage event]</option>
     <option value="#nmen" data-sort="1" %if;(event.e_name="#nmen") selected%end;>[*no mention]</option>

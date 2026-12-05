@@ -1623,6 +1623,8 @@ let find_pevent_name_from_tag gen tag tagv =
   | "SLGS" | "lds sealing spouse" -> Epers_ScellentSpouseLDS
   | "property sale" -> Epers_VenteBien
   | "WILL" -> Epers_Will
+  | "private baptism" -> Epers_PrivateBaptism
+  | "civil baptism" -> Epers_CivilBaptism
   | _ -> Epers_Name (add_string gen (strip_spaces tagv))
 
 let primary_pevents =
@@ -2391,6 +2393,7 @@ let find_fevent_name_from_tag gen tag tagv =
   | "MARL" -> Efam_MarriageLicense
   | "pacs" -> Efam_PACS
   | "RESI" | "residence" -> Efam_Residence
+  | "civil marriage" -> Efam_CivilMarriage
   | _ -> Efam_Name (add_string gen (strip_spaces tagv))
 
 let primary_fevents =
@@ -2603,7 +2606,7 @@ let reconstitute_from_fevents gen gay fevents marr witn div =
               in
               let () = found_marriage := true in
               loop l marr witn div
-        | Efam_Marriage ->
+        | Efam_Marriage | Efam_CivilMarriage ->
             let witn = Array.map (fun (ip, _, _) -> ip) evt.efam_witnesses in
             let marr =
               ( Married,

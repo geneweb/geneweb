@@ -211,7 +211,7 @@ let rlm_query conf base istrs ipl =
       String.concat ""
         [
           (if at (Driver.get_birth_place p) then "N" else "");
-          (if at (Driver.get_baptism_place p) then "B" else "");
+          (if at (snd (Event.any_baptism p)) then "B" else "");
           (if married then "M" else "");
           (if at (Driver.get_death_place p) then "D" else "");
           (if at (Driver.get_burial_place p) then "S" else "");
@@ -263,7 +263,7 @@ let level_persons conf base =
               let p = Driver.poi base ip in
               if
                 (bi && at (Driver.get_birth_place p))
-                || (ba && at (Driver.get_baptism_place p))
+                || (ba && at (snd (Event.any_baptism p)))
                 || (de && at (Driver.get_death_place p))
                 || (bu && at (Driver.get_burial_place p))
               then add ip)

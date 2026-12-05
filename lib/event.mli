@@ -19,10 +19,11 @@ val compare_event_name : 'a event_name -> 'a event_name -> int
 val compare : ('a -> 'b event_name) -> ('a -> Adef.cdate) -> 'a -> 'a -> int
 (** [compare get_name get_date e1 e2] is the order of {!sort_events}: by date
     when both events have one and their periods differ, otherwise by name.
-    Birth, baptism, death, funeral, cremation and burial keep this order among
-    themselves; a family event comes after a birth and before a death, a
-    funeral, a cremation or a burial; any other pair is not ordered ([0]), so
-    that a personal event may come before the birth or after the burial. *)
+    Birth, private baptism, baptism, civil baptism, death, funeral, cremation
+    and burial keep this order among themselves; a family event comes after a
+    birth and before a death, a funeral, a cremation or a burial; any other pair
+    is not ordered ([0]), so that a personal event may come before the birth or
+    after the burial. *)
 
 val pevent_key : Geneweb_db.Driver.pers_event -> string
 (** [pevent_key e] identifies the personal event [e] by a digest of its content.
@@ -71,3 +72,11 @@ val sorted_events :
     {!compare}, an undated event being sorted with the date of the event before
     it in its own list (the personal events, or the events of one family), so
     that it keeps its stored place among dated events. *)
+
+val any_baptism :
+  Geneweb_db.Driver.person -> Adef.cdate * Geneweb_db.Driver.istr
+(** [any_baptism p] is the date and the place of the baptism of [p] when it has
+    one of them, else those of its first private baptism (ondoiement) having
+    one, else those of its first civil baptism having one, else the empty ones
+    of the baptism. It stands for the baptism where a date or a place close to
+    the birth is wanted (tables, searches). *)

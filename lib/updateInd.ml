@@ -421,6 +421,8 @@ and eval_event_var e = function
           | Epers_ScellentSpouseLDS -> str_val "#slgs"
           | Epers_VenteBien -> str_val "#vteb"
           | Epers_Will -> str_val "#will"
+          | Epers_PrivateBaptism -> str_val "#ondo"
+          | Epers_CivilBaptism -> str_val "#cbap"
           | Epers_Name x -> safe_val (Util.escape_html x :> Adef.safe_string))
       | _ -> str_val "")
   | [ "e_place" ] -> (

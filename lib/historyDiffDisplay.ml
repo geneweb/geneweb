@@ -354,6 +354,10 @@ let string_of_epers_name conf epers_name =
   | Epers_VenteBien ->
       Adef.safe @@ Utf8.capitalize_fst (transl conf "venteBien")
   | Epers_Will -> Adef.safe @@ Utf8.capitalize_fst (transl conf "will")
+  | Epers_PrivateBaptism ->
+      Adef.safe @@ Utf8.capitalize_fst (transl conf "private baptism")
+  | Epers_CivilBaptism ->
+      Adef.safe @@ Utf8.capitalize_fst (transl conf "civil baptism")
   | Epers_Name n ->
       Adef.safe
       @@ Utf8.capitalize_fst (escape_html n : Adef.safe_string :> string)
@@ -381,6 +385,8 @@ let string_of_efam_name conf efam_name =
       Adef.safe @@ Utf8.capitalize_fst (transl conf "marriage licence")
   | Efam_PACS -> Adef.safe @@ Utf8.capitalize_fst (transl conf "PACS")
   | Efam_Residence -> Adef.safe @@ Utf8.capitalize_fst (transl conf "residence")
+  | Efam_CivilMarriage ->
+      Adef.safe @@ Utf8.capitalize_fst (transl conf "civil marriage")
   | Efam_Name n ->
       Adef.safe
       @@ Utf8.capitalize_fst (escape_html n : Adef.safe_string :> string)

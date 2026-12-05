@@ -136,7 +136,7 @@
 %define;tags(p_idx,p_flg,p_sel)
   %let;myindex;p_idx%in;
   %let;birthplace;%apply;get_value(myindex, "birth_place_norm")%in;
-  %let;baptismplace;%apply;get_value(myindex, "baptism_place_norm")%in;
+  %let;baptismplace;%apply;get_value(myindex, "any_baptism_place_norm")%in;
   %let;marriageplace;%apply;get_marriage(myindex)%in;
   %let;deathplace;%apply;get_value(myindex, "death_place_norm")%in;
   %let;burialplace;%apply;get_value(myindex, "burial_place_norm")%in;

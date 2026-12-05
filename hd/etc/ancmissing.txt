@@ -2,14 +2,14 @@
 %define;dates_in_interval(xx)
   %if;(evar.after!="" and
        (xx.birth_date.year="" and
-        xx.baptism_date.year="" and
+        xx.any_baptism_date.year="" and
         xx.death_date.year="" and
         xx.burial_date.year="" and
         xx.cremated_date.year="" or
         xx.birth_date.year!="" and
         xx.birth_date.year<evar.after or
-        xx.baptism_date.year!="" and
-        xx.baptism_date.year<evar.after or
+        xx.any_baptism_date.year!="" and
+        xx.any_baptism_date.year<evar.after or
         xx.death_date.year!="" and
         xx.death_date.year<evar.after or
         xx.burial_date.year!="" and
@@ -18,14 +18,14 @@
         xx.cremated_date.year<evar.after) or
        evar.before!="" and
        (xx.birth_date.year="" and
-        xx.baptism_date.year="" and
+        xx.any_baptism_date.year="" and
         xx.death_date.year="" and
         xx.burial_date.year="" and
         xx.cremated_date.year="" or
         xx.birth_date.year!="" and
         xx.birth_date.year>evar.before or
-        xx.baptism_date.year!="" and
-        xx.baptism_date.year>evar.before or
+        xx.any_baptism_date.year!="" and
+        xx.any_baptism_date.year>evar.before or
         xx.death_date.year!="" and
         xx.death_date.year>evar.before or
         xx.burial_date.year!="" and
@@ -49,9 +49,9 @@
   %if;(xx.has_birth_date or xx.has_birth_place)
     %if;xx.has_birth_date; %xx.slash_birth_date;%end;
     %if;xx.has_birth_place; - %xx.birth_place;%end;
-  %elseif;(xx.has_baptism_date or xx.has_baptism_place)
-    %if;xx.has_baptism_date; %xx.slash_baptism_date;%end;
-    %if;xx.has_baptism_place; - %xx.baptism_place;%end;
+  %elseif;(xx.has_any_baptism_date or xx.has_any_baptism_place)
+    %if;xx.has_any_baptism_date; %xx.slash_any_baptism_date;%end;
+    %if;xx.has_any_baptism_place; - %xx.any_baptism_place;%end;
   %else;
     &nbsp;
   %end;

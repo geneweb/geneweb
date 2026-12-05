@@ -66,6 +66,8 @@ let string_of_epers_name base epers_name =
   | Epers_ScellentSpouseLDS -> "scellent spouse (LDS)"
   | Epers_VenteBien -> "sell"
   | Epers_Will -> "will"
+  | Epers_PrivateBaptism -> "private baptism"
+  | Epers_CivilBaptism -> "civil baptism"
   | Epers_Name n -> Driver.sou base n
 
 let string_of_efam_name base efam_name =
@@ -82,6 +84,7 @@ let string_of_efam_name base efam_name =
   | Efam_MarriageLicense -> "marriage licence"
   | Efam_PACS -> "PACS"
   | Efam_Residence -> "residence"
+  | Efam_CivilMarriage -> "civil marriage"
   | Efam_Name n -> Driver.sou base n
 
 let pp_base_error base ppf = function

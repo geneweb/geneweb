@@ -655,6 +655,8 @@ let print_pevent opts base gen e =
   | Epers_ScellentSpouseLDS -> Printf.ksprintf (oc opts) "#slgs"
   | Epers_VenteBien -> Printf.ksprintf (oc opts) "#vteb"
   | Epers_Will -> Printf.ksprintf (oc opts) "#will"
+  | Epers_PrivateBaptism -> Printf.ksprintf (oc opts) "#ondo"
+  | Epers_CivilBaptism -> Printf.ksprintf (oc opts) "#cbap"
   | Epers_Name s -> Printf.ksprintf (oc opts) "#%s" (correct_string base s));
   let epers_date = Date.od_of_cdate e.epers_date in
   (match epers_date with
@@ -760,6 +762,7 @@ let print_fevent opts base gen in_comment e =
   | Efam_MarriageLicense -> Printf.ksprintf (oc opts) "#marl"
   | Efam_PACS -> Printf.ksprintf (oc opts) "#pacs"
   | Efam_Residence -> Printf.ksprintf (oc opts) "#resi"
+  | Efam_CivilMarriage -> Printf.ksprintf (oc opts) "#cmar"
   | Efam_Name n -> Printf.ksprintf (oc opts) "#%s" (correct_string base n));
   let efam_date = Date.od_of_cdate e.efam_date in
   (match efam_date with

@@ -460,6 +460,21 @@
   directory of a person and in the images directory, and at the root of
   the albums under the path of its album (`albums/saved/a/b/` for
   `albums/a/b/`).
+- New events: the private baptism (ondoiement) and the civil baptism of
+  a person, the civil marriage of a family. Undated or of the same date,
+  the private baptism, the baptism and the civil baptism follow the
+  birth in this order. A civil marriage makes the couple married, as a
+  marriage does: the marriage date, place, note and source of the family
+  are taken from the first of them in the order of the events. Where
+  the baptism stands for a missing birth, without a baptism date nor
+  place the private baptism, else the civil baptism, gives it: tables of
+  ancestors, book of ancestors, missing ancestors and events, relation
+  and update graphs, advanced search on the baptism, and the baptism
+  filter and tags of the places (`m=PLACES`); the template variables
+  `any_baptism_date`, `any_baptism_place`, `has_any_baptism_date`,
+  `has_any_baptism_place`, `slash_any_baptism_date` and
+  `any_baptism_place_norm` of a person give these values. The person
+  page and the columns titled baptism keep the baptism alone.
 - `m=IM`, `m=DOC` and `m=IM_C` refuse a file of the directory of a
   person to a visitor who may not see that person, as they do for a
   file under `private/`. Wizards and friends keep full access.
@@ -561,6 +576,12 @@
   subplace fields of the forms: rerun it, and restart `rpc_server`.
 - `gwc` moves the godparent relations to godparent witnesses of the
   baptism in a new step, `Godparents` (see the warning above).
+- The new events are written `#ondo` (private baptism), `#cbap` (civil
+  baptism) and `#cmar` (civil marriage) in `.gw` files; an older `gwc`,
+  and Geneanet, read them as custom events of these names. `gwb2ged`
+  exports them as `EVEN` with the `TYPE` `Private baptism`, `Civil
+  baptism` and `Civil marriage`, which `ged2gwb` reads back. A base
+  holding them cannot be read by a GeneWeb built without them.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds
@@ -665,6 +686,9 @@
   place in the same way.
 - A button of the baptism adds a godfather and a godmother as witnesses
   of kind godparent; godparent relations can no longer be created.
+- The person form offers the private baptism and the civil baptism,
+  whose witnesses may be godparents, with the same button; the family
+  form offers the civil marriage.
 - The burial card of the person form offers a burial and a cremation,
   no longer one or the other: cremation and burial of the ashes, often
   in different places, are recorded as two events.

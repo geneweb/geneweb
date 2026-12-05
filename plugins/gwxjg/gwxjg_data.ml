@@ -96,7 +96,11 @@ let rec mk_family (conf : Config.config) base
   let relation =
     match Driver.get_relation fam with
     | Def.Married | NoSexesCheckMarried ->
-        find_event conf base (Event.Fevent Def.Efam_Marriage) events'
+        find_events conf base
+          [
+            Event.Fevent Def.Efam_Marriage; Event.Fevent Def.Efam_CivilMarriage;
+          ]
+          events'
     | NotMarried | NoSexesCheckNotMarried ->
         find_event conf base (Event.Fevent Def.Efam_NoMarriage) events'
     | Engaged -> find_event conf base (Event.Fevent Def.Efam_Engage) events'
