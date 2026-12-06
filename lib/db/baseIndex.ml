@@ -323,8 +323,16 @@ type correction = {
   extra : (string * int) array;
 }
 
-let delta src d =
+let delta ~originals src d =
   let tbl = Hashtbl.create 64 in
+  let original r section =
+    match Hashtbl.find_opt originals r with
+    | Some l -> l
+    | None ->
+        let l = section () in
+        Hashtbl.add originals r l;
+        l
+  in
   let update i f =
     Hashtbl.replace tbl i
       (f (Option.value ~default:([], []) (Hashtbl.find_opt tbl i)))
@@ -344,7 +352,8 @@ let delta src d =
   Hashtbl.iter
     (fun ip p ->
       let old_l =
-        if ip < src.persons_len then section_person d (src.file_person ip)
+        if ip < src.persons_len then
+          original (2 * ip) (fun () -> section_person d (src.file_person ip))
         else []
       in
       diff (2 * ip) old_l (section_person d p))
@@ -354,7 +363,9 @@ let delta src d =
       (fun ifam f ->
         let old_l =
           if ifam < src.families_len then
-            section_family d (src.file_family ifam)
+            original
+              ((2 * ifam) + 1)
+              (fun () -> section_family d (src.file_family ifam))
           else []
         in
         diff ((2 * ifam) + 1) old_l (section_family d f))
@@ -493,6 +504,7 @@ type memo = {
   landmarks : (int, string array) Hashtbl.t;
   mutable patches : stamp option;
   mutable corrections : (Dict.t, correction) Hashtbl.t;
+  originals : (Dict.t, (int, int list) Hashtbl.t) Hashtbl.t;
 }
 
 let memos = Hashtbl.create 1
@@ -509,6 +521,7 @@ let memo_of fname ic =
           landmarks = Hashtbl.create 12;
           patches = None;
           corrections = Hashtbl.create 12;
+          originals = Hashtbl.create 12;
         }
       in
       Hashtbl.replace memos fname m;
@@ -621,7 +634,17 @@ let with_reader bpath ~particles src k =
                 Dict.all
             with
             | Some delta -> delta
-            | None -> delta src records
+            | None ->
+                let m = Lazy.force memo in
+                let originals =
+                  match Hashtbl.find_opt m.originals records with
+                  | Some t -> t
+                  | None ->
+                      let t = Hashtbl.create 1024 in
+                      Hashtbl.add m.originals records t;
+                      t
+                in
+                delta ~originals src records
           in
           let c = correction src (fun i -> key_of (current_string i)) f delta in
           Hashtbl.replace corrections d c;
