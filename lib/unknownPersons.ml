@@ -71,7 +71,10 @@ let unknown_flags base names =
       if Bytes.get flags k = '\001' then Bytes.set flags k '\002');
   flags
 
-let is_unknown flags ip = Bytes.get flags (Driver.Iper.hash ip) = '\002'
+let is_unknown flags ip =
+  let k = Driver.Iper.hash ip in
+  k >= 0 && k < Bytes.length flags && Bytes.get flags k = '\002'
+
 let filled istr = not (Driver.Istr.is_empty istr)
 
 let event_has_data date place reason note src witnesses =
@@ -203,7 +206,7 @@ let couple_item conf base ifam =
 
 let shown n l = List.filteri (fun i _ -> i < n) (List.rev l)
 
-let print_delete_form conf names del =
+let print_delete_form conf names (del, ids) =
   Output.printf conf {|<form method="post" action="%s" class="ms-auto">|}
     conf.command;
   Util.hidden_env ~senv:false conf;
@@ -211,6 +214,7 @@ let print_delete_form conf names del =
   Util.hidden_input_s conf "ph" (String.concat ", " names);
   Util.hidden_input_s conf "max" (string_of_int (max_shown conf));
   Util.hidden_input_s conf "del" del;
+  Util.hidden_input_s conf "ids" ids;
   Output.printf conf
     {|<button type="submit" class="btn btn-sm btn-danger">%s</button></form>|}
     (Utf8.capitalize_fst (Util.transl_nth conf "validate/delete" 1))
@@ -297,6 +301,7 @@ let blank_item conf (data, istr, s) =
 
 let print_lists conf base names l =
   let n = max_shown conf in
+  let ids to_string l = String.concat "," (List.map to_string l) in
   let section id key del item l =
     (id, key, del, List.length l, List.map item (shown n l))
   in
@@ -320,13 +325,15 @@ let print_lists conf base names l =
       [
         [
           section "persons-without-data" "unknown persons without data"
-            (Some "persons") (person_item conf base) l.to_delete;
+            (Some ("persons", ids Driver.Iper.to_string l.to_delete))
+            (person_item conf base) l.to_delete;
           section "persons-with-data" "unknown persons with data" None
             (person_item conf base) l.to_review;
         ];
         [
           section "couples-without-data" "unknown couples without data"
-            (Some "couples") (couple_item conf base) l.couples_to_delete;
+            (Some ("couples", ids Driver.Ifam.to_string l.couples_to_delete))
+            (couple_item conf base) l.couples_to_delete;
           section "couples-with-data" "unknown couples with data" None
             (couple_item conf base) l.couples_to_review;
         ];
@@ -386,18 +393,47 @@ let print conf base =
     print_lists conf base names (sort conf base names);
   Hutil.trailer conf
 
+let posted conf of_string hash len =
+  match Util.p_getenv conf.env "ids" with
+  | None -> []
+  | Some s ->
+      String.split_on_char ',' s
+      |> List.filter_map (fun s ->
+          match of_string s with
+          | i when hash i >= 0 && hash i < len -> Some i
+          | _ -> None
+          | exception (Failure _ | Invalid_argument _) -> None)
+      |> List.sort_uniq compare
+
 let print_ok conf base =
   let names = placeholders conf in
-  let l = sort conf base names in
+  let flags = unknown_flags base names in
   let ipers =
     match Util.p_getenv conf.env "del" with
-    | Some "persons" -> l.to_delete
+    | Some "persons" ->
+        List.filter
+          (fun ip ->
+            is_unknown flags ip
+            &&
+            let p = Driver.poi base ip in
+            unknown_couples base flags p = []
+            && (not (Util.is_empty_name p))
+            && blank conf base p)
+          (posted conf Driver.Iper.of_string Driver.Iper.hash
+             (Driver.nb_of_persons base))
     | Some "couples" ->
         List.fold_left
           (fun acc ifam ->
             let fam = Driver.foi base ifam in
-            Driver.get_father fam :: Driver.get_mother fam :: acc)
-          [] l.couples_to_delete
+            let fath = Driver.get_father fam and moth = Driver.get_mother fam in
+            if
+              is_unknown flags fath && is_unknown flags moth
+              && couple_deletable conf base fam
+            then fath :: moth :: acc
+            else acc)
+          []
+          (posted conf Driver.Ifam.of_string Driver.Ifam.hash
+             (Driver.nb_of_families base))
     | Some _ | None -> []
   in
   let deleted =

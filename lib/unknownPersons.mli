@@ -48,9 +48,12 @@ val print : Config.config -> Geneweb_db.Driver.base -> unit
     versions included, are. *)
 
 val print_ok : Config.config -> Geneweb_db.Driver.base -> unit
-(** [print_ok conf base] sorts the persons again for the names of [ph] and
-    deletes all the persons of the list given by [del]: ["persons"] for the
+(** [print_ok conf base] deletes the persons of the list given by [del], whose
+    indexes [print] posted in [ids] (comma-separated): ["persons"] for the
     persons without data, ["couples"] for the spouses of the couples without
-    data. It commits once and calls [notify_change] once, then archives the
-    history file of each deleted person ({!HistoryDiff.archive_deleted}) and
-    logs it at info level, without recording anything in the history. *)
+    data, given by their families. Each one is checked again against the names
+    of [ph], as [print] sorts them, and skipped if it no longer belongs to the
+    list: the base is not scanned again with the lock held. It commits once and
+    calls [notify_change] once, then archives the history file of each deleted
+    person ({!HistoryDiff.archive_deleted}) and logs it at info level, without
+    recording anything in the history. *)
