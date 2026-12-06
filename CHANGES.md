@@ -591,6 +591,14 @@
   is skipped with a warning. Its `-debug` option is removed.
 
 ## Templates
+- Keys of the person page, as in templm, without modifier and outside
+  the fields, by physical key whatever the layout (named on azerty, then
+  bépo): 1 to 0, of the top row or the numeric keypad, go to the
+  siblings, the ancestors of Sosa 2 to 7, the children, the ancestors
+  and the spouses, the same key going on to the next one; A (B) or P (J) modifies the person, Q (A) adds a family, S
+  (U) or F (E), G (,), H (C) modify the families, L (R) adds parents, D
+  (I) shows the last diff, I (D) the image, R (O) the relationship and
+  Y (^) the tree.
 - A template included at the top level of a macro body (`%include;` in a
   `%define;`) is printed as elsewhere, no longer evaluated as an
   expression failing on its `%if;` and other statements.

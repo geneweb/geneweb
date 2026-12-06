@@ -242,7 +242,7 @@
   %if;("c" in "p_opt" and xx.index=central_index)%nn;
     <b>%apply;person_label("xx", "p_opt")</b>%nn;
   %elseif;(cancel_links or xx.is_restricted)%apply;person_label("xx", "p_opt")%nn;
-  %else;<a href="%prefix;%xx.access;"%nn;
+  %else;<a href="%prefix;%xx.access;" data-i="%xx.index;"%nn;
     %if;xx.is_name_visible; title="%apply;person_key("xx")"%end;%nn;
     %if;("u" in "p_opt") class="%if;(xx.sex=0)male%elseif;(xx.sex=1)female%else;neuter%end;-underline"%end;>%nn;
     %apply;person_label("xx", "p_opt")</a>%nn;
@@ -290,7 +290,7 @@
   <div>
     %if;(xx.has_sosa and e.m!="")%apply;person_sosa_icon("xx")%end;
     %if;(cancel_links or xx.is_restricted or is_self)%frst_name;<br><span>%xx.surname;</span>
-    %else;<a href="%prefix;%xx.access;%if;(e.t!="")&t=%e.t;%end;%if;(e.v!="")&v=%e.v;%end;%if;(e.im=0)&im=0%end;%if;(e.marriage="on")&marriage=on%end;"%nn;
+    %else;<a href="%prefix;%xx.access;%if;(e.t!="")&t=%e.t;%end;%if;(e.v!="")&v=%e.v;%end;%if;(e.im=0)&im=0%end;%if;(e.marriage="on")&marriage=on%end;" data-i="%xx.index;"%nn;
       %if;xx.is_name_visible; title="%apply;person_key("xx")"%end;>%frst_name;<br><span>%xx.surname;</span></a>%nn;
     %end;
     %if;(wizard and not cancel_links)
