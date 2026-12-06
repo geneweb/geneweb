@@ -742,8 +742,9 @@
   As in templm, a sex letter typed in the number field sets the sex
   selector before it and goes on to the first name, the selector colored
   after the sex, a tooltip on hover explaining it; the person picker
-  fills the number, 0 included, and the sex. The person form groups its
-  sex and number the same way, the sex radios removed.
+  fills the number, 0 included, and the sex, and links the person, the
+  fields of a person to create hidden. The person form groups its sex
+  and number the same way, the sex radios removed.
 - The dates of birth and death of a person to create show the expected
   digits (`JJ/MM/AAAA`) instead of unit labels, kept for screen readers,
   so that the place and subplace get more room; the tooltip of the year
