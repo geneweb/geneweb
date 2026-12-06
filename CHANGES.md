@@ -591,6 +591,9 @@
   is skipped with a warning. Its `-debug` option is removed.
 
 ## Templates
+- A template included at the top level of a macro body (`%include;` in a
+  `%define;`) is printed as elsewhere, no longer evaluated as an
+  expression failing on its `%if;` and other statements.
 - Accessibility pass on the welcome, home, menubar, copyr and person
   pages: labelled fields, named icon-only controls, no positive tabindex,
   main landmarks, working skip link.
