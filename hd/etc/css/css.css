@@ -3094,6 +3094,81 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 #updform [id$="_p_selct_data"] {
   margin-top: .5rem;
 }
+/* Help popover of the forms (help_button): orthogonal keyboard maps, keys
+   of the same size whatever their text, actions highlighted, modifiers
+   shaded, the home row keys of the index fingers marked by a bump, a dashed
+   half-height row standing for the row below the home row; the sex letters
+   colored as the sex selector. */
+.popover.upd-help-popover {
+  --bs-popover-max-width: none;
+  max-width: none;
+  width: max-content;
+}
+.kbd-map {
+  display: grid;
+  grid-template-columns: repeat(11, 4.25rem);
+  gap: .25rem;
+}
+.kbd-map.kbd-map-5 {
+  grid-template-columns: repeat(5, 4.25rem);
+}
+.kbd-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  padding: .125rem .25rem;
+  overflow: hidden;
+  font-size: .75rem;
+  line-height: 1.1;
+  text-align: center;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 2px 0 var(--bs-border-color);
+}
+.kbd-key.kbd-mod {
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--bs-secondary-bg);
+}
+.kbd-key.kbd-act {
+  font-weight: 500;
+  background: var(--bs-primary-bg-subtle);
+  border-color: var(--bs-primary-border-subtle);
+}
+.kbd-key.kbd-alt {
+  font-style: italic;
+  color: var(--bs-secondary-color);
+}
+.kbd-key.kbd-bump::after {
+  content: "";
+  position: absolute;
+  bottom: .3rem;
+  left: 50%;
+  width: .8rem;
+  height: 2px;
+  margin-left: -.4rem;
+  background: currentColor;
+  opacity: .6;
+}
+.kbd-key.kbd-space {
+  grid-column: 4 / span 6;
+}
+.kbd-key.kbd-ghost {
+  height: 1.5rem;
+  border-style: dashed;
+  box-shadow: none;
+}
+.upd-help-popover kbd.kbd-male {
+  color: var(--bs-body-color);
+  background-color: var(--bs-primary-bg-subtle);
+}
+.upd-help-popover kbd.kbd-female {
+  color: var(--bs-body-color);
+  background-color: var(--bs-danger-bg-subtle);
+}
+
 /* Label of a person to create, plain text whatever classes the picker sets. */
 #updform a[id$="_p_selct_mod"]:not([href]) {
   color: inherit;

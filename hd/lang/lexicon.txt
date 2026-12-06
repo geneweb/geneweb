@@ -11326,8 +11326,8 @@ pt: formulário já guardado
 sv: formuläret är redan sparat
 
     form keyboard help
-en: adds a child/first name/place of the marriage or the birth/adds a witness to it/occupation/notes/sources/in the number field of a witness, a child or a related person/next or previous one/moves it down or up/a sex letter sets the sex and goes on to the first name/submits the form from a one-line note
-fr: ajoute un enfant/prénom/lieu du mariage ou de la naissance/lui ajoute un témoin/profession/notes/sources/dans le numéro d’un témoin, d’un enfant ou d’une personne liée/suivant ou précédent/le descend ou le monte/une lettre de sexe fixe le sexe et passe au prénom/valide le formulaire depuis une note d’une ligne
+en: add a child/first name/marriage place/birth place/add a witness/occupation/notes/sources/move up/move down/previous/next/keys held with Alt, anywhere in the form/keys alone, in the number field of a witness, a child or a related person/a sex letter sets the sex and goes on to the first name/submits the form, except in the person or family notes/Alt + add a child/death place
+fr: ajouter un enfant/prénom/lieu du mariage/lieu de naissance/ajouter un témoin/profession/notes/sources/monter/descendre/précédent/suivant/touches avec Alt, partout dans le formulaire/touches seules, dans le numéro d’un témoin, d’un enfant ou d’une personne liée/une lettre de sexe fixe le sexe et passe au prénom/valide le formulaire, sauf dans les notes individuelles ou familiales/Alt + ajouter un enfant/lieu de décès
 
     forum
 af: forum

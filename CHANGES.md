@@ -762,13 +762,17 @@
 - Keyboard shortcuts of the forms, by physical key whatever the layout
   (named here on azerty, then bépo): Alt+Q (A) adds a child, Alt+J (T)
   goes to the first name, Alt+S (U) to the place of the marriage or the
-  birth, Alt+L (R) adds a witness to it, Alt+R (O) goes to the
-  occupation, Alt+K (S) to the notes and Alt+M (N) to the sources, as in
+  birth, Alt+D (I) to the place of the death, Alt+F (E) to the
+  occupation, Alt+L (R) adds a witness to the marriage or the birth,
+  Alt+K (S) goes to the notes and Alt+M (N) to the sources, as in
   templm. In the number field of a witness, a child or a related person,
   D and E (I, P) go to the next and previous one, S and Z (U, É) move it
   down and up. The access keys of the menu bar are disabled in the
-  forms. A help button at the end of the title of the forms lists these
-  keys, named after the keyboard layout when the browser gives it.
+  forms. A help button at the end of the title of the forms opens,
+  towards the page, keyboard maps of these keys: an orthogonal grid of
+  the left of the home row and the keys above, the keys of the index
+  fingers marked, each key showing its action rather than a letter that
+  depends on the layout.
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.

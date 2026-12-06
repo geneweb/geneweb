@@ -39,15 +39,18 @@
   const ROW_KEYS = { KeyD: 'next', KeyE: 'prev', KeyS: 'down', KeyW: 'up' };
   const ROWS = '[data-witness], [data-child], [data-relation]';
   const ROW_FIELDS = '[data-sex-occ], .person-occ';
-  // Alt keys by physical position (Q J S L R K M on azerty, A T U R O S N on
-  // bépo): child added, first name, place of the marriage or the birth, its
-  // witness added, occupation, notes, sources.
+  // Alt keys by physical position (Q J S D F L K M on azerty, A T U I E R S
+  // N on bépo): child added, first name, place of the marriage or the birth,
+  // place of the death, occupation, witness added to the marriage or the
+  // birth, notes, sources.
   const ALT_KEYS = {
     KeyA: () => document.querySelector('[data-child-add]'),
     KeyJ: () => document.querySelector('#pa1_fn, #first_name'),
     KeyS: () => mainEvent()?.querySelector('input[name^="e_place"]'),
     KeyL: () => mainEvent()?.querySelector('[data-witness-add]'),
-    KeyR: () => document.getElementById('occu'),
+    KeyD: () => document.querySelector(
+      '[data-event]:has([name^="e_name"][value="#deat"]) input[name^="e_place"]'),
+    KeyF: () => document.getElementById('occu'),
     KeyK: () => document.getElementById('notes_comments'),
     Semicolon: () => document.querySelector('#psrc, #src')
   };
@@ -707,8 +710,8 @@
   document.addEventListener('scroll', bannerState, { passive: true });
   window.addEventListener('hashchange', expandTarget);
 
-  /** Help popover of the forms (help_button): its keys named after the
-   * layout of the keyboard when the browser gives it. */
+  /** Help popover of the forms (help_button), opening towards the page from
+   * its header, at the left of its button, else under it. */
   function initHelp() {
     const btn = document.getElementById('upd-help');
     const tpl = btn?.nextElementSibling;
@@ -716,15 +719,13 @@
     new bootstrap.Popover(btn, {
       html: true,
       trigger: 'focus',
-      placement: 'bottom',
-      content: () => tpl.innerHTML,
+      placement: 'left',
+      fallbackPlacements: ['bottom-end'],
+      popperConfig: config => ({ ...config, placement: 'left-start' }),
+      customClass: 'upd-help-popover',
+      content: tpl.innerHTML,
       allowList: { ...bootstrap.Tooltip.Default.allowList, kbd: [] }
     });
-    navigator.keyboard?.getLayoutMap?.().then(map =>
-      tpl.content.querySelectorAll('kbd[data-code]').forEach(kbd => {
-        const key = map.get(kbd.dataset.code);
-        if (key) kbd.textContent = key.toUpperCase();
-      })).catch(() => {});
   }
 
   function init() {
