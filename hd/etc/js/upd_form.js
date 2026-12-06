@@ -707,10 +707,31 @@
   document.addEventListener('scroll', bannerState, { passive: true });
   window.addEventListener('hashchange', expandTarget);
 
+  /** Help popover of the forms (help_button): its keys named after the
+   * layout of the keyboard when the browser gives it. */
+  function initHelp() {
+    const btn = document.getElementById('upd-help');
+    const tpl = btn?.nextElementSibling;
+    if (!tpl || !window.bootstrap) return;
+    new bootstrap.Popover(btn, {
+      html: true,
+      trigger: 'focus',
+      placement: 'bottom',
+      content: () => tpl.innerHTML,
+      allowList: { ...bootstrap.Tooltip.Default.allowList, kbd: [] }
+    });
+    navigator.keyboard?.getLayoutMap?.().then(map =>
+      tpl.content.querySelectorAll('kbd[data-code]').forEach(kbd => {
+        const key = map.get(kbd.dataset.code);
+        if (key) kbd.textContent = key.toUpperCase();
+      })).catch(() => {});
+  }
+
   function init() {
     const form = document.querySelector(FORM);
     if (!form) return;
     window.addClearButtonToInputs?.();
+    initHelp();
     // the access keys of the menu bar, clashing with ALT_KEYS, are dropped
     // with their mention in the titles
     document.querySelectorAll('[accesskey]').forEach(el => {

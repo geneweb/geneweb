@@ -318,9 +318,9 @@
     %end;
   </div>
 
-  <h2%if;(mrg=1) class="mt-5"%end;>%nn;
-    %if;(mrg=1)[*merge::person/persons]1%nn;
-    %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
+  <h2 class="d-flex align-items-center gap-2%if;(mrg=1) mt-5%end;">%nn;
+    <span>%if;(mrg=1)[*merge::person/persons]1%else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;</span>
+    %apply;help_button("")
   </h2>
   <div class="card mt-1">
     %apply;card_header("identity",[*person/persons]0)

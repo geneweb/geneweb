@@ -157,7 +157,7 @@
   </div>
 %end;
 
-<h2%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") class="mt-5"%end;>%apply;page_title()</h2>
+<h2 class="d-flex align-items-center gap-2%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") mt-5%end;"><span>%apply;page_title()</span>%apply;help_button("1")</h2>
 %let;l_on1s;data-enter-submit%in;
 %define;ev(vv,xx)%e.ins_vvxx_n;%end;
 <form method="post" action="%action;" id="updfam"

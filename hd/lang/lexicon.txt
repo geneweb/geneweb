@@ -11325,6 +11325,10 @@ pl: formularz już zapisany
 pt: formulário já guardado
 sv: formuläret är redan sparat
 
+    form keyboard help
+en: adds a child/first name/place of the marriage or the birth/adds a witness to it/occupation/notes/sources/in the number field of a witness, a child or a related person/next or previous one/moves it down or up/a sex letter sets the sex and goes on to the first name/submits the form from a one-line note
+fr: ajoute un enfant/prénom/lieu du mariage ou de la naissance/lui ajoute un témoin/profession/notes/sources/dans le numéro d’un témoin, d’un enfant ou d’une personne liée/suivant ou précédent/le descend ou le monte/une lettre de sexe fixe le sexe et passe au prénom/valide le formulaire depuis une note d’une ligne
+
     forum
 af: forum
 bg: форум на базата от данни

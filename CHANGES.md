@@ -767,7 +767,8 @@
   templm. In the number field of a witness, a child or a related person,
   D and E (I, P) go to the next and previous one, S and Z (U, É) move it
   down and up. The access keys of the menu bar are disabled in the
-  forms.
+  forms. A help button at the end of the title of the forms lists these
+  keys, named after the keyboard layout when the browser gives it.
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.
