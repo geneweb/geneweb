@@ -475,6 +475,19 @@
   `has_any_baptism_place`, `slash_any_baptism_date` and
   `any_baptism_place_norm` of a person give these values. The person
   page and the columns titled baptism keep the baptism alone.
+- New events of the remains of a person: the exhumation, the urn deposit
+  (columbarium, niche, urn sealed on a monument) and the scattering of
+  ashes. Undated or of the same date, they follow the death, the
+  funeral, the cremation and the burial in this order; an urn deposit
+  or a scattering of ashes dated before a cremation, and a private
+  baptism dated after a baptism, are reported as misplaced events, while
+  two burials, or an exhumation and a burial, are not in any order. They
+  do not change the burial of the person, taken from its first burial or
+  cremation. A reburial, or remains moved to an
+  ossuary, is a second burial after the exhumation, its place being the
+  ossuary if so; an urn put in the ground or in a vault is a burial, as
+  in the glossary of the French ministry of Culture; the kind of a
+  funeral (civil, religious or other) goes to its note.
 - `m=IM`, `m=DOC` and `m=IM_C` refuse a file of the directory of a
   person to a visitor who may not see that person, as they do for a
   file under `private/`. Wizards and friends keep full access.
@@ -517,7 +530,8 @@
   burial event without date nor place, which is reported instead;
   `-invalid-utf8` is faster.
 - `gwfixbase -persons-not-dead` reports, without fixing them, the persons
-  not dead having a death event without date, a burial or a cremation.
+  not dead having a death event without date, a burial, a cremation, an
+  exhumation, an urn deposit or a scattering of ashes.
 - `gwfixbase -unidecode-keys` moves a base built before the corrections of
   the Unidecode table (2026-11) to the new keys: a person whose new key is
   held by another one gets the first free occurrence number, and the links
@@ -582,6 +596,11 @@
   exports them as `EVEN` with the `TYPE` `Private baptism`, `Civil
   baptism` and `Civil marriage`, which `ged2gwb` reads back. A base
   holding them cannot be read by a GeneWeb built without them.
+- The events of the remains are written `#exhu` (exhumation), `#urnd`
+  (urn deposit) and `#scat` (scattering of ashes) in `.gw` files, and
+  exported by `gwb2ged` as `EVEN` with the `TYPE` `Exhumation`, `Urn
+  deposit` and `Scattering of ashes`, read back by `ged2gwb`; as for the
+  previous ones, an older `gwc` and Geneanet read them as custom events.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds
@@ -776,6 +795,8 @@
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.
+- The person form offers the exhumation, the urn deposit and the
+  scattering of ashes.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

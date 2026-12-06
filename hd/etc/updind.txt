@@ -110,6 +110,9 @@
     <option value="#will" data-sort="1"%if;(event.e_name="#will") selected%end;>[*will]</option>
     <option value="#ondo" data-sort="1"%if;(event.e_name="#ondo") selected%end;>[*private baptism]</option>
     <option value="#cbap" data-sort="1"%if;(event.e_name="#cbap") selected%end;>[*civil baptism]</option>
+    <option value="#exhu" data-sort="1"%if;(event.e_name="#exhu") selected%end;>[*exhumation]</option>
+    <option value="#scat" data-sort="1"%if;(event.e_name="#scat") selected%end;>[*scattering of ashes]</option>
+    <option value="#urnd" data-sort="1"%if;(event.e_name="#urnd") selected%end;>[*urn deposit]</option>
     <option data-insert="2" disabled> </option>
     <option value="#bapl" data-sort="2"%if;(event.e_name="#bapl") selected%end;>[*baptismLDS]</option>
     <option value="#conl" data-sort="2"%if;(event.e_name="#conl") selected%end;>[*confirmation LDS]</option>

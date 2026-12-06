@@ -49,7 +49,8 @@ let map_pers_event ?(fd = identity) fp fs e =
       | Epers_Ordination | Epers_Property | Epers_Recensement | Epers_Residence
       | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentParentLDS
       | Epers_ScellentSpouseLDS | Epers_VenteBien | Epers_Will
-      | Epers_PrivateBaptism | Epers_CivilBaptism ) as evt ->
+      | Epers_PrivateBaptism | Epers_CivilBaptism | Epers_Exhumation
+      | Epers_AshesScattering | Epers_UrnDeposit ) as evt ->
         evt
     | Epers_Name s -> Epers_Name (fs s)
   in

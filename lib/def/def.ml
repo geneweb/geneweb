@@ -135,6 +135,9 @@ type 'string gen_pers_event_name =
   | Epers_Will
   | Epers_PrivateBaptism
   | Epers_CivilBaptism
+  | Epers_Exhumation
+  | Epers_AshesScattering
+  | Epers_UrnDeposit
   | Epers_Name of 'string
 [@@deriving show { with_path = false }]
 

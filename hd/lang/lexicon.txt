@@ -10547,6 +10547,33 @@ sl: usmrčen/usmrčena/usmrčen(a)
 sv: avrättad
 tr: idam
 
+    exhumation
+de: Exhumierung
+en: exhumation
+es: exhumación
+fr: exhumation
+it: esumazione
+nl: opgraving
+pt: exumação
+
+    exhumation (at)
+de: bei der Exhumierung
+en: at the exhumation
+es: en la exhumación
+fr: à l’exhumation
+it: all’esumazione
+nl: bij de opgraving
+pt: na exumação
+
+    exhumation (of)
+de: der Exhumierung
+en: of the exhumation
+es: de la exhumación
+fr: de l’exhumation
+it: dell’esumazione
+nl: van de opgraving
+pt: da exumação
+
     extend
 co: stende à un antenatu vicinu
 de: auf einen nahen Vorfahren erweitern
@@ -20949,6 +20976,33 @@ fr: années par génération
 pt: anos por geração
 tr: nesile göre yıllar
 
+    scattering of ashes
+de: Verstreuung der Asche
+en: scattering of ashes
+es: dispersión de las cenizas
+fr: dispersion des cendres
+it: dispersione delle ceneri
+nl: verstrooiing van de as
+pt: dispersão das cinzas
+
+    scattering of ashes (at)
+de: bei der Verstreuung der Asche
+en: at the scattering of ashes
+es: en la dispersión de las cenizas
+fr: à la dispersion des cendres
+it: alla dispersione delle ceneri
+nl: bij de verstrooiing van de as
+pt: na dispersão das cinzas
+
+    scattering of ashes (of)
+de: der Verstreuung der Asche
+en: of the scattering of ashes
+es: de la dispersión de las cenizas
+fr: de la dispersion des cendres
+it: della dispersione delle ceneri
+nl: van de verstrooiing van de as
+pt: da dispersão das cinzas
+
     scellentChildLDS
 co: liame eternu di zitelli LDS
 de: HLT Kindes-Siege
@@ -24988,6 +25042,33 @@ fr: URL
 de: URL-Präfix
 en: URL prefix
 fr: préfixe d’URL
+
+    urn deposit
+de: Urnenbeisetzung
+en: urn deposit
+es: depósito de la urna
+fr: dépôt d’urne
+it: deposizione dell’urna
+nl: bijzetting van de urn
+pt: depósito da urna
+
+    urn deposit (at)
+de: bei der Urnenbeisetzung
+en: at the urn deposit
+es: en el depósito de la urna
+fr: au dépôt d’urne
+it: alla deposizione dell’urna
+nl: bij de bijzetting van de urn
+pt: no depósito da urna
+
+    urn deposit (of)
+de: der Urnenbeisetzung
+en: of the urn deposit
+es: del depósito de la urna
+fr: du dépôt d’urne
+it: della deposizione dell’urna
+nl: van de bijzetting van de urn
+pt: do depósito da urna
 
     use "link" instead of "create"
 af: gebruik “Koppel” eerder as “Skep”
