@@ -12,29 +12,58 @@
 %let;datalist_qualifiers;%apply;attr("qualifiers","qual")%in;
 %let;datalist_titles;%apply;attr("titles","title")%in;
 
+%( Key of the keyboard maps of help_button, of classes xc and text xt;
+   kbd_blank draws xn keys of class xc. %)
+%define;kbd_key(xc,xt)<span class="kbd-key xc">xt</span>%end;
+%define;kbd_blank(xn,xc)%for;i;0;xn;<span class="kbd-key xc"></span>%end;%end;
+
 %( Help button of the forms, at the end of their title, of the family form
-   when xfam is not empty: its popover (upd_form.js) lists the keyboard
-   shortcuts of the form, each key named after its
-   position on azerty (data-code), then on the layout of the keyboard when
-   the browser gives it. %)
+   when xfam is not empty: its popover (upd_form.js) draws the keys of the
+   shortcuts on an orthogonal keyboard map, by their position and not their
+   letter, which depends on the layout: the home row, the keys of the index
+   fingers marked by a bump, the row above it when needed, a dashed row
+   standing for the one below it, then the modifiers. %)
 %define;help_button(xfam)
   <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ms-auto" id="upd-help"
     data-bs-title="[*help and shortcuts]" aria-label="[*help and shortcuts]">%nn;
     <i class="fa fa-info fa-xs fa-fw" aria-hidden="true"></i></button>
   <template>
-    <ul class="list-unstyled mb-0">
-      %if;("xfam"!="")<li><kbd>Alt</kbd> + <kbd data-code="KeyA">Q</kbd> [form keyboard help]0</li>%end;
-      <li><kbd>Alt</kbd> + <kbd data-code="KeyJ">J</kbd> [form keyboard help]1</li>
-      <li><kbd>Alt</kbd> + <kbd data-code="KeyS">S</kbd> [form keyboard help]2</li>
-      <li><kbd>Alt</kbd> + <kbd data-code="KeyL">L</kbd> [form keyboard help]3</li>
-      %if;("xfam"="")<li><kbd>Alt</kbd> + <kbd data-code="KeyR">R</kbd> [form keyboard help]4</li>%end;
-      <li><kbd>Alt</kbd> + <kbd data-code="KeyK">K</kbd> [form keyboard help]5</li>
-      <li><kbd>Alt</kbd> + <kbd data-code="Semicolon">M</kbd> [form keyboard help]6</li>
-      <li class="mt-2">[*form keyboard help]7[:]</li>
-      <li><kbd data-code="KeyD">D</kbd> <kbd data-code="KeyE">E</kbd> [form keyboard help]8</li>
-      <li><kbd data-code="KeyS">S</kbd> <kbd data-code="KeyW">Z</kbd> [form keyboard help]9</li>
-      <li><kbd>[M/F]0</kbd> <kbd>[M/F]1</kbd> [form keyboard help]10</li>
-      <li class="mt-2"><kbd>[book keyboard keys]0</kbd> [form keyboard help]11</li>
+    <p class="mb-1">[*form keyboard help]12[:]</p>
+    <div class="kbd-map">
+      %apply;kbd_key("kbd-mod","⇪")
+      %if;("xfam"!="")
+        %apply;kbd_key("kbd-act",[form keyboard help]0)
+        %apply;kbd_key("kbd-act",[form keyboard help]2)
+        %apply;kbd_blank(1,"")%apply;kbd_blank(1,"kbd-bump")
+      %else;
+        %apply;kbd_blank(1,"")
+        %apply;kbd_key("kbd-act",[form keyboard help]3)
+        %apply;kbd_key("kbd-act",[form keyboard help]17)
+        %apply;kbd_key("kbd-bump kbd-act",[form keyboard help]5)
+      %end;
+      %apply;kbd_blank(2,"")
+      %apply;kbd_key("kbd-bump kbd-act",[form keyboard help]1)
+      %apply;kbd_key("kbd-act",[form keyboard help]6)
+      %apply;kbd_key("kbd-act",[form keyboard help]4)
+      %apply;kbd_key("kbd-act",[form keyboard help]7)
+      %apply;kbd_blank(11,"kbd-ghost")
+      %apply;kbd_key("kbd-mod","Ctrl")%apply;kbd_blank(1,"")
+      %apply;kbd_key("kbd-mod","Alt ⌥")%apply;kbd_key("kbd-space","")
+    </div>
+    <p class="mt-3 mb-1">[*form keyboard help]13[:]</p>
+    <div class="kbd-map kbd-map-5">
+      %apply;kbd_key("kbd-mod","⇥")%apply;kbd_blank(1,"")
+      %apply;kbd_key("kbd-act",[form keyboard help]8)
+      %apply;kbd_key("kbd-act",[form keyboard help]10)%apply;kbd_blank(1,"")
+      %apply;kbd_key("kbd-mod","⇪")
+      %if;("xfam"!="")%apply;kbd_key("kbd-alt",[form keyboard help]16)%else;%apply;kbd_blank(1,"")%end;
+      %apply;kbd_key("kbd-act",[form keyboard help]9)
+      %apply;kbd_key("kbd-act",[form keyboard help]11)
+      %apply;kbd_blank(1,"kbd-bump")
+    </div>
+    <ul class="list-unstyled mt-3 mb-0">
+      <li><kbd class="kbd-male">[M/F]0</kbd> <kbd class="kbd-female">[M/F]1</kbd> [form keyboard help]14</li>
+      <li class="mt-1"><kbd>[book keyboard keys]0</kbd> [form keyboard help]15</li>
     </ul>
   </template>
 %end;

@@ -157,7 +157,7 @@
   </div>
 %end;
 
-<h2 class="d-flex align-items-center gap-2%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") mt-5%end;"><span>%apply;page_title()</span>%apply;help_button("1")</h2>
+<h2 class="d-flex align-items-center mx-3 mb-1%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") mt-5%end;"><span>%apply;page_title()</span>%apply;help_button("1")</h2>
 %let;l_on1s;data-enter-submit%in;
 %define;ev(vv,xx)%e.ins_vvxx_n;%end;
 <form method="post" action="%action;" id="updfam"
@@ -205,7 +205,7 @@
 
   <div class="card mt-1">
     %apply;card_header("spouses",[*spouse/spouses]1)
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div class="row">
           %foreach;parent;
             %let;os;%parent.sexes;%in;
@@ -251,7 +251,7 @@
         title="[*show or hide the surnames]" aria-label="[*show or hide the surnames]">%nn;
         <i class="fa fa-eye fa-fw" aria-hidden="true"></i></button>
     %end;
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div data-children>
         %foreach;child;
           %apply;child(cnt,"child")
@@ -262,7 +262,7 @@
 
   <div class="card mt-1">
     %apply;card_header_add("events",[*event/events]1,"event","event/events","")
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div data-events>
         %if;has_fevents;
           %foreach;fevent;
@@ -278,7 +278,7 @@
   <div class="card mt-1">
     %apply;card_header("sources",[*source/sources]1)
     <input type="hidden" name="dsrc" id="dsrc" value="">
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div class="row">
         <label for="psrc" class="col-sm-2 col-form-label">[[*person/persons]]1</label>
         <div class="col-sm-10">

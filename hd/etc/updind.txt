@@ -318,13 +318,13 @@
     %end;
   </div>
 
-  <h2 class="d-flex align-items-center gap-2%if;(mrg=1) mt-5%end;">%nn;
+  <h2 class="d-flex align-items-center mx-3 mb-1%if;(mrg=1) mt-5%end;">%nn;
     <span>%if;(mrg=1)[*merge::person/persons]1%else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;</span>
     %apply;help_button("")
   </h2>
   <div class="card mt-1">
     %apply;card_header("identity",[*person/persons]0)
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div class="row">
         <label for="first_name" class="col-sm-2 col-form-label">[*first name/first names]0</label>
         <div class="col-sm-6">
@@ -441,7 +441,7 @@
 
   <div class="card mt-1">
     %apply;card_header("birth",[*birth]1)
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       %if;has_pevent_birth;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#birt")
@@ -455,7 +455,7 @@
 
   <div class="card mt-1">
     %apply;card_header("baptism",[*baptism]1)
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       %if;has_pevent_baptism;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#bapt")
@@ -469,7 +469,7 @@
 
   <div class="card mt-1">
     %apply;card_header("death",[*death]1)
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       %if;has_pevent_death;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#deat")
@@ -483,7 +483,7 @@
 
   <div class="card mt-1">
     %apply;card_header("burial",[*burial]1)
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       %if;has_pevent_burial;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#buri")
@@ -503,7 +503,7 @@
 
   <div class="card mt-1">
     %apply;card_header_add("events",[*event/events]1,"event","event/events","")
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div data-events>
         %foreach;pevent;
           %apply;one_pevent(cnt)
@@ -552,7 +552,7 @@
 
   <div class="card mt-1">
     %apply;card_header_add("relations",[*relation/relations]1,"relation","relation/relations","")
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div data-relations>
         %if;has_relations;
           %foreach;relation;
@@ -600,7 +600,7 @@
 
   <div class="card mt-1">
     %apply;card_header_add("titles",[*title/titles]1,"title","title/titles","")
-    <div class="card-body py-1 m-2">
+    <div class="card-body p-3">
       <div data-titles>
         %if;has_titles;
           %foreach;title;
