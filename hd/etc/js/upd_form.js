@@ -14,8 +14,8 @@
  * in the browser. Fields: number and sex of a person (sex_occ), link or
  * create mode (person_row), event types, death and burial types, dates and
  * their calendars, Enter submitting from a one-line field (data-enter-submit).
- * Keys by physical position: ROW_KEYS in the number field of a witness or a
- * child, ALT_KEYS in the whole form.
+ * Keys by physical position: ROW_KEYS in the number field of a witness, a
+ * child or a related person, ALT_KEYS in the whole form.
  */
 ;(function () {
   'use strict';
@@ -34,17 +34,20 @@
   const FRENCH_MONTHS = { VD: 1, BR: 2, FM: 3, NI: 4, PL: 5, VT: 6, GE: 7, FL: 8, PR: 9, ME: 10, TH: 11, FT: 12, JC: 13 };
   const COLLAPSED = 'upd_form.collapsed';
   // Keys by physical position (KeyboardEvent.code, D E S Z on azerty, I P U É
-  // on bépo) in the number field of a witness or a child: focus on the next
-  // or previous row, row moved down or up.
+  // on bépo) in the number field of a witness, a child or a related person:
+  // focus on the next or previous row, row moved down or up.
   const ROW_KEYS = { KeyD: 'next', KeyE: 'prev', KeyS: 'down', KeyW: 'up' };
-  // Alt keys by physical position (Q J S L K M on azerty, A T U R S N on
-  // bépo): child added, first name, marriage place, marriage witness added,
-  // notes, sources.
+  const ROWS = '[data-witness], [data-child], [data-relation]';
+  const ROW_FIELDS = '[data-sex-occ], .person-occ';
+  // Alt keys by physical position (Q J S L R K M on azerty, A T U R O S N on
+  // bépo): child added, first name, place of the marriage or the birth, its
+  // witness added, occupation, notes, sources.
   const ALT_KEYS = {
     KeyA: () => document.querySelector('[data-child-add]'),
     KeyJ: () => document.querySelector('#pa1_fn, #first_name'),
-    KeyS: () => marriage()?.querySelector('input[name^="e_place"]'),
-    KeyL: () => marriage()?.querySelector('[data-witness-add]'),
+    KeyS: () => mainEvent()?.querySelector('input[name^="e_place"]'),
+    KeyL: () => mainEvent()?.querySelector('[data-witness-add]'),
+    KeyR: () => document.getElementById('occu'),
     KeyK: () => document.getElementById('notes_comments'),
     Semicolon: () => document.querySelector('#psrc, #src')
   };
@@ -487,18 +490,20 @@
 
   /* ---- Keys ---- */
 
-  /** Event row of the marriage of the family form, else its first one. */
-  function marriage() {
-    const types = [...document.querySelectorAll('select[id^="fevent_select"]')];
-    return (types.find(sel => sel.value === '#marr') || types[0])?.closest('[data-event]');
+  /** Event row of the marriage of the family form or of the birth of the
+   * person form, else the first one. */
+  function mainEvent() {
+    const names = [...document.querySelectorAll('[data-event] [name^="e_name"]')];
+    return (names.find(el => el.value === '#marr' || el.value === '#birt') || names[0])
+      ?.closest('[data-event]');
   }
 
-  /** Runs a key of ROW_KEYS from the number field of a witness or a child:
-   * focus on the number field of the next or previous row of its list, or
-   * the row moved down or up, the focus kept. */
+  /** Runs a key of ROW_KEYS from a number field of a witness, a child or a
+   * related person: focus on the same number field of the next or previous
+   * row of its list, or the row moved down or up, the focus kept. */
   function rowKey(input, key) {
-    const row = input.closest('[data-witness], [data-child]');
-    const kind = row.hasAttribute('data-child') ? 'child' : 'witness';
+    const row = input.closest(ROWS);
+    const kind = ['child', 'relation', 'witness'].find(k => row.hasAttribute('data-' + k));
     if (key === 'up' || key === 'down') {
       const btn = row.querySelector(`[data-${kind}-${key}]`);
       if (btn) act(kind, key, btn);
@@ -506,7 +511,10 @@
       return;
     }
     const other = key === 'next' ? row.nextElementSibling : row.previousElementSibling;
-    if (other?.hasAttribute('data-' + kind)) other.querySelector('[data-sex-occ]')?.focus();
+    if (!other?.hasAttribute('data-' + kind)) return;
+    const k = [...row.querySelectorAll(ROW_FIELDS)].indexOf(input);
+    const fields = other.querySelectorAll(ROW_FIELDS);
+    (fields[k] || fields[0])?.focus();
   }
 
   /** Runs a key of ALT_KEYS: a button clicked or a field focused, its
@@ -666,7 +674,7 @@
     } else if (ev.altKey && !mods && ALT_KEYS[ev.code]) {
       if (altKey(ev.code)) ev.preventDefault();
     } else if (ROW_KEYS[ev.code] && !ev.altKey && !mods
-        && el.matches?.('[data-sex-occ]') && el.closest('[data-witness], [data-child]')) {
+        && el.matches?.(ROW_FIELDS) && el.closest(ROWS)) {
       ev.preventDefault();
       rowKey(el, ROW_KEYS[ev.code]);
     } else if (ev.key === 'Backspace' && el.tagName === 'INPUT' && el.value === '') {
