@@ -26,6 +26,23 @@ val record :
     - calls the external [notify_change] script, except for [U_Multi] updates,
       which are notified once by {!notify}. *)
 
+val record_multi :
+  config ->
+  Geneweb_db.Driver.base ->
+  ( Geneweb_db.Driver.iper,
+    Geneweb_db.Driver.iper,
+    Geneweb_db.Driver.ifam,
+    string )
+  base_changed
+  list ->
+  string ->
+  unit
+(** [record_multi conf base changes action] records the updates [changes] of a
+    bulk change of code [action], [U_Multi] for each person: the lines of the
+    history file are appended at once, then the diff of each person is recorded.
+    Neither the default Sosa reference nor [notify_change] is concerned: the
+    caller notifies the bulk change once with {!notify}. *)
+
 val notify : config -> Geneweb_db.Driver.base -> string -> unit
 (** [notify conf base action] Explicit notification of foreign script
     {i notify_change} that modification action [action] was executed on the

@@ -375,6 +375,7 @@ let update_person_list conf base new_input list =
     | _ -> ""
   in
   let cnt = ref 0 in
+  let changes = ref [] in
   List.iter
     (fun (old, perl) ->
       (* Mise à jour de toutes les personnes concernées. *)
@@ -396,12 +397,11 @@ let update_person_list conf base new_input list =
                 if nfam <> Driver.gen_family_of_family fam then
                   Driver.patch_family base nfam.fam_index nfam)
               (Driver.get_family p);
-          (* On met aussi à jour l'historique. *)
           if not (Util.is_empty_name p) then
-            let changed = U_Multi (o_p, Util.string_gen_person base np) in
-            History.record conf base changed action)
+            changes := U_Multi (o_p, Util.string_gen_person base np) :: !changes)
         perl)
     list;
+  History.record_multi conf base (List.rev !changes) action;
   Util.commit_patches conf base;
   (* On appelle explicitement notify_change car la base est modifiée.  *)
   (* On fait cet appel à la fin de chaque mise à jour de la liste des  *)

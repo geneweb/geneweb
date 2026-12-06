@@ -192,6 +192,46 @@ let notify_change conf base changed action =
         | id -> ignore (Unix.waitpid [] id))
     | None -> ()
 
+let history_item = function
+  | U_Add_person p
+  | U_Modify_person (_, p)
+  | U_Delete_person p
+  | U_Merge_person (_, _, p)
+  | U_Send_image p
+  | U_Delete_image p
+  | U_Add_family (p, _)
+  | U_Modify_family (p, _, _)
+  | U_Delete_family (p, _)
+  | U_Invert_family (p, _)
+  | U_Merge_family (p, _, _, _)
+  | U_Add_parent (p, _)
+  | U_Kill_ancestors p
+  | U_Change_children_name (p, _)
+  | U_Multi (_, p) ->
+      "(" ^ p.first_name ^ "." ^ string_of_int p.occ ^ " " ^ p.surname ^ ")"
+  | U_Notes (Some num, file) ->
+      let s = string_of_int num in
+      if file = "" then s else file ^ "/" ^ s
+  | U_Notes (None, file) -> file
+
+let write_history_lines conf changes action =
+  match List.assoc_opt "history" conf.base_env with
+  | Some "yes" when not conf.manitou -> (
+      match
+        try Some (Secure.open_out_gen ext_flags 0o644 (file_name conf))
+        with Sys_error _ -> None
+      with
+      | Some oc ->
+          let today = (Util.sprintf_today conf :> string) in
+          List.iter
+            (fun changed ->
+              Printf.fprintf oc "%s [%s] %s %s\n" today conf.user action
+                (history_item changed))
+            changes;
+          close_out oc
+      | None -> ())
+  | _ -> ()
+
 (* ************************************************************************ *)
 (*  [Fonc] gen_record : config -> base -> base_changed -> string -> unit    *)
 
@@ -207,44 +247,7 @@ let notify_change conf base changed action =
     - action : le code du type de modification [Retour] : Néant [Rem] : Non
       exporté en clair hors de ce module. *)
 let gen_record conf base changed action =
-  (match List.assoc_opt "history" conf.base_env with
-  | Some "yes" when not conf.manitou -> (
-      let item =
-        match changed with
-        | U_Add_person p
-        | U_Modify_person (_, p)
-        | U_Delete_person p
-        | U_Merge_person (_, _, p)
-        | U_Send_image p
-        | U_Delete_image p
-        | U_Add_family (p, _)
-        | U_Modify_family (p, _, _)
-        | U_Delete_family (p, _)
-        | U_Invert_family (p, _)
-        | U_Merge_family (p, _, _, _)
-        | U_Add_parent (p, _)
-        | U_Kill_ancestors p
-        | U_Change_children_name (p, _)
-        | U_Multi (_, p) ->
-            "(" ^ p.first_name ^ "." ^ string_of_int p.occ ^ " " ^ p.surname
-            ^ ")"
-        | U_Notes (Some num, file) ->
-            let s = string_of_int num in
-            if file = "" then s else file ^ "/" ^ s
-        | U_Notes (None, file) -> file
-      in
-      let fname = file_name conf in
-      match
-        try Some (Secure.open_out_gen ext_flags 0o644 fname)
-        with Sys_error _ -> None
-      with
-      | Some oc ->
-          Printf.fprintf oc "%s [%s] %s %s\n"
-            (Util.sprintf_today conf :> string)
-            conf.user action item;
-          close_out oc
-      | None -> ())
-  | _ -> ());
+  write_history_lines conf [ changed ] action;
   HistoryDiff.record_diff conf base changed;
   (* Effet de bord des modifications en masse : on peut facilement  *)
   (* créer 5000 nouveaux processus à chaque mise à jour.            *)
@@ -290,6 +293,10 @@ let record conf base changed action =
   | _ -> ());
   (* Mise à jour du fichier historique et appel de notify_change. *)
   gen_record conf base changed action
+
+let record_multi conf base changes action =
+  write_history_lines conf changes action;
+  List.iter (HistoryDiff.record_diff conf base) changes
 
 (* ************************************************************************ *)
 (*  [Fonc] notify : config -> base -> string -> unit                        *)
