@@ -400,21 +400,22 @@ let noun section =
   | Sources -> "source"
   | Occupations -> "occupation"
 
-let kind_html ?(section = Places) conf base (k : PlaceRename.kind) =
-  let badge cls txt =
-    Printf.sprintf "<span class=\"badge %s\">%s</span>" cls
+(* the kind of a change: a small "C" (created) or "M" (merged), its meaning
+   in its title; the place merged into is the new text of the line *)
+let kind_html ?(section = Places) conf (k : PlaceRename.kind) =
+  let badge cls letter txt =
+    Printf.sprintf "<span class=\"badge %s\" title=\"%s\">%s</span>" cls
       (esc (Utf8.capitalize_fst txt))
+      letter
   in
   let n = noun section in
   match k with
-  | New_place -> badge "bg-success" (transl conf ("new " ^ n))
-  | Merge_existing j ->
-      badge "bg-warning text-dark"
+  | New_place -> badge "bg-success" "C" (transl conf ("new " ^ n))
+  | Merge_existing _ ->
+      badge "bg-warning text-dark" "M"
         (transl conf ("merged into an existing " ^ n))
-      ^ " "
-      ^ esc (Driver.sou base j)
   | Merge_batch ->
-      badge "bg-warning text-dark"
+      badge "bg-warning text-dark" "M"
         (transl conf ("merged with another renamed " ^ n))
 
 (* back to the term page, or to the cluster page for several terms *)
@@ -503,7 +504,7 @@ let edited_items ?(valid = fun _ -> true) ?(shown_only = false) conf base items
    checked places are changed by [m=PLACE_TERMS_OK]. The new place of each
    item can be edited ([new_key]). [hidden] emits the fields describing the
    change, [old_html] renders the old place of an item. *)
-let print_plan ?(keys = false) ?range ?(size = preview_max) conf base u items
+let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
     ~hidden ~back ~old_html =
   Output.printf conf "<form method=\"post\" action=\"%s\">\n" conf.command;
   Util.hidden_env conf;
@@ -602,7 +603,7 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf base u items
              (new_key it) (esc v)
              (max 20 (min 80 (Utf8.length v + 2))))
           (PlaceRename.uses u it.istr)
-          (kind_html conf base it.kind))
+          (kind_html conf it.kind))
     items;
   Output.print_sstring conf "</tbody></table>\n";
   Output.printf conf
@@ -1064,7 +1065,7 @@ let print_spans_preview conf base pg terms nt ~items =
               (new_key it) (esc it.new_s)
               (max 20 (min 80 (Utf8.length it.new_s + 2)))
               (PlaceRename.uses u it.istr)
-              (kind_html ~section:pg.section conf base it.kind))
+              (kind_html ~section:pg.section conf it.kind))
         items;
       Output.print_sstring conf "</tbody></table>\n";
       buttons ();
