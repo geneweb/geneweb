@@ -203,12 +203,12 @@
                     sex.value = ['M', 'F', 'N'][p.sex];
                     sex.dispatchEvent(new Event('change', { bubbles: true }));
                 }
-                inputs.forEach(el => el.dispatchEvent(new Event('change')));
+                inputs.forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
                 if (gate) {
                     gate.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + p.oc;
                     if (gate.value !== 'link') {
                         gate.value = 'link';
-                        gate.dispatchEvent(new Event('change'));
+                        gate.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                 }
                 if (link) link.href = link.dataset.href = url('m=MOD_IND&i=' + p.i);
