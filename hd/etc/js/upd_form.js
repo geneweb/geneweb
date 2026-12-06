@@ -14,6 +14,8 @@
  * in the browser. Fields: number and sex of a person (sex_occ), link or
  * create mode (person_row), event types, death and burial types, dates and
  * their calendars, Enter submitting from a one-line field (data-enter-submit).
+ * Keys by physical position: ROW_KEYS in the number field of a witness or a
+ * child, ALT_KEYS in the whole form.
  */
 ;(function () {
   'use strict';
@@ -31,6 +33,21 @@
   const DATE_FIELD = /^(.+)_(dd|mm|yyyy|orday|ormonth|oryear)$/;
   const FRENCH_MONTHS = { VD: 1, BR: 2, FM: 3, NI: 4, PL: 5, VT: 6, GE: 7, FL: 8, PR: 9, ME: 10, TH: 11, FT: 12, JC: 13 };
   const COLLAPSED = 'upd_form.collapsed';
+  // Keys by physical position (KeyboardEvent.code, D E S Z on azerty, I P U É
+  // on bépo) in the number field of a witness or a child: focus on the next
+  // or previous row, row moved down or up.
+  const ROW_KEYS = { KeyD: 'next', KeyE: 'prev', KeyS: 'down', KeyW: 'up' };
+  // Alt keys by physical position (Q J S L K M on azerty, A T U R S N on
+  // bépo): child added, first name, marriage place, marriage witness added,
+  // notes, sources.
+  const ALT_KEYS = {
+    KeyA: () => document.querySelector('[data-child-add]'),
+    KeyJ: () => document.querySelector('#pa1_fn, #first_name'),
+    KeyS: () => marriage()?.querySelector('input[name^="e_place"]'),
+    KeyL: () => marriage()?.querySelector('[data-witness-add]'),
+    KeyK: () => document.getElementById('notes_comments'),
+    Semicolon: () => document.querySelector('#psrc, #src')
+  };
   const INSERT_POINT = 'upd_insert_point';
 
   // Number of the rows in the templates, but those of witnesses.
@@ -113,6 +130,12 @@
       .forEach(el => { el.tabIndex = -1; });
   }
 
+  /** Expands the collapsed section of an element. */
+  function reveal(el) {
+    const btn = el?.closest('.card')?.querySelector(':scope > .card-header [data-section]');
+    if (btn?.getAttribute('aria-expanded') === 'false') setSection(btn, false);
+  }
+
   /** Numbers the rows of a list, in their labels, the floating placeholders
    * repeating them and, from 2, the header of their section; the up and
    * down buttons of the first and last rows keep their place, invisible. */
@@ -167,8 +190,7 @@
       }
     });
     row.setAttribute('data-' + kind, n);
-    const toggle = list.closest('.card')?.querySelector(':scope > .card-header [data-section]');
-    if (toggle?.getAttribute('aria-expanded') === 'false') setSection(toggle, false);
+    reveal(list);
     const at = btn.closest(`[data-${kind}]`);
     if (at) at.after(row);
     else if (list.contains(btn)) btn.parentElement.after(row);
@@ -460,8 +482,42 @@
   /** Expands the section of a link target (navigation bar). */
   function expandTarget() {
     const id = decodeURIComponent(location.hash.slice(1));
-    const btn = id ? document.getElementById(id)?.querySelector('[data-section]') : null;
-    if (btn?.getAttribute('aria-expanded') === 'false') setSection(btn, false);
+    reveal(id ? document.getElementById(id) : null);
+  }
+
+  /* ---- Keys ---- */
+
+  /** Event row of the marriage of the family form, else its first one. */
+  function marriage() {
+    const types = [...document.querySelectorAll('select[id^="fevent_select"]')];
+    return (types.find(sel => sel.value === '#marr') || types[0])?.closest('[data-event]');
+  }
+
+  /** Runs a key of ROW_KEYS from the number field of a witness or a child:
+   * focus on the number field of the next or previous row of its list, or
+   * the row moved down or up, the focus kept. */
+  function rowKey(input, key) {
+    const row = input.closest('[data-witness], [data-child]');
+    const kind = row.hasAttribute('data-child') ? 'child' : 'witness';
+    if (key === 'up' || key === 'down') {
+      const btn = row.querySelector(`[data-${kind}-${key}]`);
+      if (btn) act(kind, key, btn);
+      input.focus();
+      return;
+    }
+    const other = key === 'next' ? row.nextElementSibling : row.previousElementSibling;
+    if (other?.hasAttribute('data-' + kind)) other.querySelector('[data-sex-occ]')?.focus();
+  }
+
+  /** Runs a key of ALT_KEYS: a button clicked or a field focused, its
+   * section expanded. */
+  function altKey(code) {
+    const el = ALT_KEYS[code]?.();
+    if (!el) return false;
+    reveal(el);
+    if (el.tagName === 'BUTTON') el.click();
+    else el.focus();
+    return true;
   }
 
   /* ---- Form ---- */
@@ -604,8 +660,15 @@
     const el = ev.target;
     const auto = el === dateAutoFocus;
     dateAutoFocus = null;
+    const mods = ev.ctrlKey || ev.metaKey;
     if (ev.key === 'Tab' && auto && !ev.shiftKey) {
       ev.preventDefault();
+    } else if (ev.altKey && !mods && ALT_KEYS[ev.code]) {
+      if (altKey(ev.code)) ev.preventDefault();
+    } else if (ROW_KEYS[ev.code] && !ev.altKey && !mods
+        && el.matches?.('[data-sex-occ]') && el.closest('[data-witness], [data-child]')) {
+      ev.preventDefault();
+      rowKey(el, ROW_KEYS[ev.code]);
     } else if (ev.key === 'Backspace' && el.tagName === 'INPUT' && el.value === '') {
       const prev = dateSibling(el, -1);
       if (!prev) return;
@@ -640,6 +703,13 @@
     const form = document.querySelector(FORM);
     if (!form) return;
     window.addClearButtonToInputs?.();
+    // the access keys of the menu bar, clashing with ALT_KEYS, are dropped
+    // with their mention in the titles
+    document.querySelectorAll('[accesskey]').forEach(el => {
+      const key = ` (${el.accessKey})`;
+      if (el.title.endsWith(key)) el.title = el.title.slice(0, -key.length);
+      el.removeAttribute('accesskey');
+    });
     sortSelectOptions();
     document.querySelectorAll('.other_evts').forEach(evt => {
       const input = evt.querySelector('input');

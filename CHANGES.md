@@ -750,6 +750,14 @@
   in place; Enter in a one-line note submits the family form too, its
   rows renumbered. A death or burial event gets "died" or "buried" when
   a value is typed in it, no longer when a field is only focused.
+- Keyboard shortcuts of the forms, by physical key whatever the layout
+  (named here on azerty, then bépo): Alt+Q (A) adds a child, Alt+J (T)
+  goes to the first name, Alt+S (U) to the marriage place, Alt+L (R)
+  adds a marriage witness, Alt+K (S) goes to the notes and Alt+M (N) to
+  the sources, as in templm. In the number field of a witness or a
+  child, D and E (I, P) go to the next and previous one, S and Z (U, É)
+  move it down and up. The access keys of the menu bar are disabled in
+  the forms.
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.
