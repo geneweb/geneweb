@@ -159,6 +159,18 @@ function setupTimelineToggles() {
 }
 setupTimelineToggles();
 </script>
+%if;(not cancel_links)
+  %( Indexes of the relatives of the person for perso_keys.js: siblings,
+     spouses, children, ancestors of Sosa 2 to 7 (- if unknown). %)
+  <script type="application/json" id="perso_nav">{
+    "self": "%index;",
+    "sib": "%if;has_parents;%foreach;father.child; %child.index;%end;%end;",
+    "spo": "%foreach;family; %spouse.index;%end;",
+    "chi": "%foreach;family;%foreach;child; %child.index;%end;%end;",
+    "anc": "%if;has_parents;%father.index; %mother.index;%if;father.has_parents; %father.father.index; %father.mother.index;%else; - -%end;%if;mother.has_parents; %mother.father.index; %mother.mother.index;%else; - -%end;%end;"
+  }</script>
+  <script src="%etc_prefix;js/perso_keys.js?hash=%apply;hash%with;%etc_prefix;js/perso_keys.js%end;"></script>
+%end;
 %include;js
 </body>
 </html>
