@@ -211,7 +211,7 @@
                         gate.dispatchEvent(new Event('change'));
                     }
                 }
-                if (link) link.href = url('m=MOD_IND&i=' + p.i);
+                if (link) link.href = link.dataset.href = url('m=MOD_IND&i=' + p.i);
                 paint('flash');
             });
         });
@@ -226,8 +226,7 @@
                 sn: document.getElementById(pre + '_sn'),
                 oc: document.getElementById(pre + '_occ'),
                 gate,
-                link: document.querySelector(
-                    '#' + pre + '_p_selct_mod a'),
+                link: document.getElementById(pre + '_p_selct_mod'),
                 pick: document.getElementById(pre + '_p_selct_pick')
             });
         });

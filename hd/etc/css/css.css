@@ -3094,6 +3094,11 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 #updform [id$="_p_selct_data"] {
   margin-top: .5rem;
 }
+/* Label of a person to create, plain text whatever classes the picker sets. */
+#updform a[id$="_p_selct_mod"]:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
 
 /* Witnesses and children: number on two digits, sex and number against the
    first name, a child to create ruled below its fields, the surnames hidden
