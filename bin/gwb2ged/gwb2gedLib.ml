@@ -419,6 +419,9 @@ let ged_tag_pevent base evt =
   | Epers_Will -> "WILL"
   | Epers_PrivateBaptism -> "Private baptism"
   | Epers_CivilBaptism -> "Civil baptism"
+  | Epers_Exhumation -> "Exhumation"
+  | Epers_AshesScattering -> "Scattering of ashes"
+  | Epers_UrnDeposit -> "Urn deposit"
   | Epers_Name n -> Driver.sou base n
 
 let is_primary_pevents = function

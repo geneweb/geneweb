@@ -88,6 +88,20 @@ let test_free_event_order () =
           pevent Epers_Death none;
           pevent Epers_Burial none;
         ] );
+      ( "baptisms and end of life events",
+        false,
+        [
+          pevent Epers_Birth none;
+          pevent Epers_PrivateBaptism none;
+          pevent Epers_Baptism none;
+          pevent Epers_Death none;
+          pevent Epers_Funeral none;
+          pevent Epers_Cremation none;
+          pevent Epers_Burial none;
+          pevent Epers_Exhumation none;
+          pevent Epers_UrnDeposit none;
+          pevent Epers_AshesScattering none;
+        ] );
       ( "dated events",
         false,
         [
@@ -128,6 +142,16 @@ let test_free_event_order () =
     (Option.is_some
        (CheckItem.misplaced CheckItem.compare_pevents
           [ pevent Epers_Baptism none; pevent Epers_Birth none ]));
+  (check bool) "urn deposit before cremation" true
+    (Option.is_some
+       (CheckItem.misplaced CheckItem.compare_pevents
+          [ pevent Epers_UrnDeposit none; pevent Epers_Cremation none ]));
+  (check int) "baptism after private baptism" 1
+    (Event.compare_event_name (Event.Pevent Epers_Baptism)
+       (Event.Pevent Epers_PrivateBaptism));
+  (check int) "burial after exhumation" 0
+    (Event.compare_event_name (Event.Pevent Epers_Exhumation)
+       (Event.Pevent Epers_Burial));
   (check bool) "divorce before marriage" true
     (Option.is_some
        (CheckItem.misplaced CheckItem.compare_fevents

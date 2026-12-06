@@ -657,6 +657,9 @@ let print_pevent opts base gen e =
   | Epers_Will -> Printf.ksprintf (oc opts) "#will"
   | Epers_PrivateBaptism -> Printf.ksprintf (oc opts) "#ondo"
   | Epers_CivilBaptism -> Printf.ksprintf (oc opts) "#cbap"
+  | Epers_Exhumation -> Printf.ksprintf (oc opts) "#exhu"
+  | Epers_AshesScattering -> Printf.ksprintf (oc opts) "#scat"
+  | Epers_UrnDeposit -> Printf.ksprintf (oc opts) "#urnd"
   | Epers_Name s -> Printf.ksprintf (oc opts) "#%s" (correct_string base s));
   let epers_date = Date.od_of_cdate e.epers_date in
   (match epers_date with

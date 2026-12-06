@@ -18,15 +18,37 @@ let compare_event_name name1 name2 =
   match (name1, name2) with
   | Pevent Epers_Birth, _ -> -1
   | _, Pevent Epers_Birth -> 1
+  | Pevent Epers_PrivateBaptism, Pevent Epers_Baptism -> -1
+  | Pevent Epers_Baptism, Pevent Epers_PrivateBaptism -> 1
   | ( Pevent Epers_Baptism,
       Pevent (Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation) ) ->
       -1
   | ( Pevent (Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation),
       Pevent Epers_Baptism ) ->
       1
-  | Pevent Epers_Cremation, Pevent Epers_Burial -> -1
-  | Pevent (Epers_Burial | Epers_Cremation), _ -> 1
-  | _, Pevent (Epers_Burial | Epers_Cremation) -> -1
+  | ( Pevent Epers_Cremation,
+      Pevent (Epers_Burial | Epers_UrnDeposit | Epers_AshesScattering) ) ->
+      -1
+  | ( Pevent (Epers_Burial | Epers_UrnDeposit | Epers_AshesScattering),
+      Pevent Epers_Cremation ) ->
+      1
+  | ( Pevent
+        ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
+        | Epers_AshesScattering ),
+      Pevent
+        ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
+        | Epers_AshesScattering ) ) ->
+      0
+  | ( Pevent
+        ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
+        | Epers_AshesScattering ),
+      _ ) ->
+      1
+  | ( _,
+      Pevent
+        ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
+        | Epers_AshesScattering ) ) ->
+      -1
   | Pevent Epers_Funeral, _ -> 1
   | _, Pevent Epers_Funeral -> -1
   | Pevent Epers_Death, _ -> 1
@@ -44,6 +66,9 @@ let life_events =
     Epers_Funeral;
     Epers_Cremation;
     Epers_Burial;
+    Epers_Exhumation;
+    Epers_UrnDeposit;
+    Epers_AshesScattering;
   ]
 
 let life_rank name =
@@ -223,7 +248,9 @@ let sorted_events conf base p =
      child.  Only the sort key changes; the displayed date stays the same. *)
   let clamp name d =
     match (name, birth_dmy, Date.cdate_to_gregorian_dmy_opt d) with
-    | ( Pevent (Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation),
+    | ( Pevent
+          ( Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation
+          | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering ),
         Some b,
         Some dd )
       when Date.compare_dmy_period dd b < 0 ->

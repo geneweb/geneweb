@@ -740,6 +740,9 @@ let get_pevent_name str l =
   | "#will" :: l' -> (Epers_Will, l')
   | "#ondo" :: l' -> (Epers_PrivateBaptism, l')
   | "#cbap" :: l' -> (Epers_CivilBaptism, l')
+  | "#exhu" :: l' -> (Epers_Exhumation, l')
+  | "#scat" :: l' -> (Epers_AshesScattering, l')
+  | "#urnd" :: l' -> (Epers_UrnDeposit, l')
   | s :: l' ->
       if s.[0] = '#' then (Epers_Name (String.sub s 1 (String.length s - 1)), l')
       else failwith str

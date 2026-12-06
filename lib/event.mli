@@ -15,15 +15,24 @@ type 'a event_item =
 (** a representation of events *)
 
 val compare_event_name : 'a event_name -> 'a event_name -> int
+(** [compare_event_name n1 n2] is [1] when an event named [n1] cannot come
+    before an event named [n2], [-1] when it must, [0] otherwise (the order
+    checked by {!CheckItem}): the birth first; the private baptism before the
+    baptism; the death, the funeral, then the cremation, the burial, the
+    exhumation, the urn deposit and the scattering of ashes after any other
+    event; the cremation before the burial, the urn deposit and the scattering
+    of ashes; any other pair of these last five events not ordered, so that a
+    body may be exhumed and buried again. *)
 
 val compare : ('a -> 'b event_name) -> ('a -> Adef.cdate) -> 'a -> 'a -> int
 (** [compare get_name get_date e1 e2] is the order of {!sort_events}: by date
     when both events have one and their periods differ, otherwise by name.
-    Birth, private baptism, baptism, civil baptism, death, funeral, cremation
-    and burial keep this order among themselves; a family event comes after a
-    birth and before a death, a funeral, a cremation or a burial; any other pair
-    is not ordered ([0]), so that a personal event may come before the birth or
-    after the burial. *)
+    Birth, private baptism, baptism, civil baptism, death, funeral, cremation,
+    burial, exhumation, urn deposit and scattering of ashes keep this order
+    among themselves; a family event comes after a birth and before a death, a
+    funeral, a cremation, a burial, an exhumation, an urn deposit or a
+    scattering of ashes; any other pair is not ordered ([0]), so that a personal
+    event may come before the birth or after the burial. *)
 
 val pevent_key : Geneweb_db.Driver.pers_event -> string
 (** [pevent_key e] identifies the personal event [e] by a digest of its content.

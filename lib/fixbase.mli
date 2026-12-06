@@ -92,9 +92,10 @@ val check_not_dead :
   (int -> int -> unit) ->
   Geneweb_db.Driver.base ->
   unit
-(** For every person not dead having a death event without date, a burial or a
-    cremation event, report [Unfixed_NotDead]. Nothing is patched. A dated death
-    event is left to [check_NBDS], which sets the death from it. *)
+(** For every person not dead having a death event without date, a burial, a
+    cremation, an exhumation, an urn deposit or a scattering of ashes event,
+    report [Unfixed_NotDead]. Nothing is patched. A dated death event is left to
+    [check_NBDS], which sets the death from it. *)
 
 val check_families_parents :
   ?report:(patch -> unit) ->

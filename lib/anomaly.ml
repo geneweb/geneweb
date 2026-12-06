@@ -789,6 +789,9 @@ let pevent_names =
     ("Will", Epers_Will);
     ("PrivateBaptism", Epers_PrivateBaptism);
     ("CivilBaptism", Epers_CivilBaptism);
+    ("Exhumation", Epers_Exhumation);
+    ("AshesScattering", Epers_AshesScattering);
+    ("UrnDeposit", Epers_UrnDeposit);
   ]
 
 let fevent_names =
@@ -830,7 +833,8 @@ let pevent_to_json (e : pevent) =
   | Epers_Occupation | Epers_Ordination | Epers_Property | Epers_Recensement
   | Epers_Residence | Epers_Retired | Epers_ScellentChildLDS
   | Epers_ScellentParentLDS | Epers_ScellentSpouseLDS | Epers_VenteBien
-  | Epers_Will | Epers_PrivateBaptism | Epers_CivilBaptism ->
+  | Epers_Will | Epers_PrivateBaptism | Epers_CivilBaptism | Epers_Exhumation
+  | Epers_AshesScattering | Epers_UrnDeposit ->
       event_to_json pevent_names e
 
 let fevent_to_json (e : fevent) =
