@@ -452,11 +452,12 @@ let apply ?(field = Place) conf base items =
   let full () = !persons + !families >= max in
   let complete = ref true in
   let recorded = Hashtbl.create 64 in
+  let changes = ref [] in
   let record gp np =
     Hashtbl.replace recorded gp.key_index ();
-    History.record conf base
-      (U_Multi (Util.string_gen_person base gp, Util.string_gen_person base np))
-      (action field)
+    changes :=
+      U_Multi (Util.string_gen_person base gp, Util.string_gen_person base np)
+      :: !changes
   in
   List.iter
     (fun ip ->
@@ -485,6 +486,7 @@ let apply ?(field = Place) conf base items =
               record gp gp)
           [ Driver.get_father fam; Driver.get_mother fam ])
     (List.sort_uniq Driver.Ifam.compare ifams);
+  History.record_multi conf base (List.rev !changes) (action field);
   Util.commit_patches conf base;
   History.notify conf base (action field);
   {
