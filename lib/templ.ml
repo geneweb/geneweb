@@ -1292,6 +1292,7 @@ let rec eval conf ifun env =
     | Aapply (f, ell) -> print_apply env ep loc f ell
     | Alet (k, v, al) -> print_let env ep k v al
     | Afor (i, min, max, al) -> print_for env ep i min max al
+    | Apack l -> print_ast_list env ep l
     | _ -> Output.print_sstring conf (eval_ast env ep a)
   and print_ast_list env ep = function
     | [] -> m_env := env
