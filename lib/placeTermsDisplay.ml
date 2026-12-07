@@ -572,12 +572,26 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
       else ""
     else checked
   in
+  (* the labels of the reference sources of a new place (placeRef.js, as
+     in the books) *)
+  let ref_labels =
+    let l i =
+      esc (Utf8.capitalize_fst (transl_nth conf "book reference sources" i))
+    in
+    Printf.sprintf
+      " data-ref=\"%s\" data-cities=\"%s\" data-places=\"%s\" data-none=\"%s\" \
+       data-same=\"%s\" data-near=\"%s\" data-use=\"%s\" data-error=\"%s\"%s"
+      (l 0) (l 1) (l 2) (l 3) (l 4) (l 5) (l 6)
+      (esc (Utf8.capitalize_fst (transl conf "error")))
+      (if Place.places_inverted conf then " data-inverted" else "")
+  in
   Output.printf conf
-    "<table class=\"table table-sm%s\"%s>\n\
+    "<table class=\"table table-sm place-plan%s\"%s%s>\n\
      <thead><tr><th><input type=\"checkbox\" class=\"form-check-input \
-     ctx-all\" data-ctx=\"0\"%s></th><th colspan=\"4\"></th></tr></thead>\n\
+     ctx-all\" data-ctx=\"0\"%s></th><th colspan=\"6\"></th></tr></thead>\n\
      <tbody>\n"
     (if keys then " plan-keys" else "")
+    ref_labels
     (if keys then
        Printf.sprintf " data-confirm=\"%s\" data-none=\"%s\""
          (esc
@@ -590,8 +604,12 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
       if i < size then
         Output.printf conf
           "<tr%s><td><input type=\"checkbox\" class=\"form-check-input ctx0\" \
-           name=\"%s\" value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td \
-           class=\"text-end text-muted\">%d</td><td>%s</td></tr>\n"
+           name=\"%s\" \
+           value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td><button \
+           type=\"button\" class=\"btn btn-sm btn-outline-secondary \
+           place-ref\" aria-expanded=\"false\"><i class=\"fa \
+           fa-globe\"></i></button></td><td class=\"text-end \
+           text-muted\">%d</td><td>%s</td></tr>\n"
           (if refused it then " class=\"table-danger\"" else "")
           (PlaceRename.place_key it.istr)
           (checked_line it) (old_html it)
