@@ -505,6 +505,32 @@ let test_verify_access_diff () =
         ~msg:"unexpected access change fails verification" true
         (Result.is_error res_bad))
 
+let test_search_indexes_identical () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      let res = Gwdb_check_lib.Diff.compare_search_indexes bdir1 bdir2 in
+      Geneweb_test_utils.Check.bool ~pos:__POS__
+        ~msg:"search indexes are identical" true (Result.is_ok res))
+
+let test_search_indexes_diverged () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                surname = Gwdb.insert_string base2 "CompletelyNewSurname";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_search_indexes bdir1 bdir2 in
+      Geneweb_test_utils.Check.bool ~pos:__POS__
+        ~msg:"search indexes are diverged since index files are missing patches"
+        true (Result.is_error res))
+
+let test_search_indexes_file_missing () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Sys.remove (Filename.concat bdir2 "snames.inx");
+      let res = Gwdb_check_lib.Diff.compare_search_indexes bdir1 bdir2 in
+      Geneweb_test_utils.Check.bool ~pos:__POS__
+        ~msg:"missing index file is caught" true (Result.is_error res))
+
 let v =
   [
     ( "gwdb-check",
@@ -549,5 +575,11 @@ let v =
         Alcotest.test_case "diff_person_access" `Quick test_diff_person_access;
         Alcotest.test_case "diff_nldb" `Quick test_diff_nldb;
         Alcotest.test_case "verify_access_diff" `Quick test_verify_access_diff;
+        Alcotest.test_case "search_indexes_identical" `Quick
+          test_search_indexes_identical;
+        Alcotest.test_case "search_indexes_diverged" `Quick
+          test_search_indexes_diverged;
+        Alcotest.test_case "search_indexes_file_missing" `Quick
+          test_search_indexes_file_missing;
       ] );
   ]

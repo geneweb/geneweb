@@ -32,6 +32,7 @@ module Diff : sig
   val compare_bases : string -> string -> diff_result
   val compare_nldb : string -> string -> (unit, string) result
   val verify_access_diff : string -> string -> (unit, string) result
+  val compare_search_indexes : string -> string -> (unit, string) result
 end = struct
   type diff_result =
     | Equivalent
@@ -421,4 +422,294 @@ end = struct
                       (Printf.sprintf "Found %d access rights differences!"
                          !diffs)
                   else Ok ())))
+
+  let raw_index_files =
+    [
+      ("snames.inx", "snames.dat");
+      ("snames_lower.inx", "snames_lower.dat");
+      ("fnames.inx", "fnames.dat");
+      ("fnames_lower.inx", "fnames_lower.dat");
+      ("snames_marital.inx", "snames_marital.dat");
+      ("snames_marital_lower.inx", "snames_marital_lower.dat");
+    ]
+
+  let bdir_with_gwb bdir =
+    if Filename.check_suffix bdir ".gwb" then bdir else bdir ^ ".gwb"
+
+  let read_raw_index base bdir (inx_name, dat_name) =
+    let bdir = bdir_with_gwb bdir in
+    let inx_path = Filename.concat bdir inx_name in
+    let dat_path = Filename.concat bdir dat_name in
+    let ix : (int * int) array =
+      Io.with_secure_in_bin inx_path (fun ic -> input_value ic)
+    in
+    let ht = Hashtbl.create (Array.length ix) in
+    Io.with_secure_in_bin dat_path (fun ic ->
+        Array.iter
+          (fun (k, off) ->
+            seek_in ic off;
+            let len = input_binary_int ic in
+            let rec loop acc n =
+              if n = 0 then List.rev acc
+              else loop (input_binary_int ic :: acc) (n - 1)
+            in
+            let ipl = loop [] len in
+            let s = Gwdb.sou base (Gwdb.istr_of_string (string_of_int k)) in
+            match Hashtbl.find_opt ht s with
+            | Some prev -> Hashtbl.replace ht s (ipl @ prev)
+            | None -> Hashtbl.add ht s ipl)
+          ix);
+    ht
+
+  let compare_raw_index base1 base2 bdir1 bdir2 (inx_name, dat_name) =
+    let dir1 = bdir_with_gwb bdir1 in
+    let dir2 = bdir_with_gwb bdir2 in
+    let inx1 = Filename.concat dir1 inx_name in
+    let dat1 = Filename.concat dir1 dat_name in
+    let inx2 = Filename.concat dir2 inx_name in
+    let dat2 = Filename.concat dir2 dat_name in
+    let exists1 = Sys.file_exists inx1 && Sys.file_exists dat1 in
+    let exists2 = Sys.file_exists inx2 && Sys.file_exists dat2 in
+    match (exists1, exists2) with
+    | false, false -> Ok ()
+    | true, false ->
+        Error
+          (Printf.sprintf "Index %s exists in base1 but not in base2" inx_name)
+    | false, true ->
+        Error
+          (Printf.sprintf "Index %s exists in base2 but not in base1" inx_name)
+    | true, true -> (
+        try
+          let ht1 = read_raw_index base1 bdir1 (inx_name, dat_name) in
+          let ht2 = read_raw_index base2 bdir2 (inx_name, dat_name) in
+          let diffs = ref 0 in
+          let msgs = Buffer.create 256 in
+          Hashtbl.iter
+            (fun s l1 ->
+              let l1_sorted = List.sort_uniq Int.compare l1 in
+              match Hashtbl.find_opt ht2 s with
+              | None ->
+                  incr diffs;
+                  if !diffs <= 10 then
+                    Buffer.add_string msgs
+                      (Printf.sprintf
+                         "  [%s] key %S present in base1 but missing in base2\n"
+                         inx_name s)
+              | Some l2 ->
+                  let l2_sorted = List.sort_uniq Int.compare l2 in
+                  if l1_sorted <> l2_sorted then (
+                    incr diffs;
+                    if !diffs <= 10 then
+                      Buffer.add_string msgs
+                        (Printf.sprintf
+                           "  [%s] key %S iper list mismatch: count %d vs %d\n"
+                           inx_name s (List.length l1_sorted)
+                           (List.length l2_sorted))))
+            ht1;
+          Hashtbl.iter
+            (fun s _ ->
+              if not (Hashtbl.mem ht1 s) then (
+                incr diffs;
+                if !diffs <= 10 then
+                  Buffer.add_string msgs
+                    (Printf.sprintf
+                       "  [%s] key %S present in base2 but missing in base1\n"
+                       inx_name s)))
+            ht2;
+          if !diffs = 0 then Ok ()
+          else
+            Error
+              (Printf.sprintf "Found %d differences in %s:\n%s" !diffs inx_name
+                 (Buffer.contents msgs))
+        with e ->
+          Error
+            (Printf.sprintf "Error reading index %s: %s" inx_name
+               (Printexc.to_string e)))
+
+  let compare_search_lookups base1 base2 =
+    let bdir1 = Gwdb.bname base1 in
+    let bdir2 = Gwdb.bname base2 in
+    let diffs = ref 0 in
+    let msgs = Buffer.create 256 in
+    let record_mismatch fmt =
+      Printf.ksprintf
+        (fun s ->
+          incr diffs;
+          if !diffs <= 10 then (
+            Buffer.add_string msgs s;
+            Buffer.add_char msgs '\n'))
+        fmt
+    in
+    let surname_prefixes = Hashtbl.create 512 in
+    let firstname_prefixes = Hashtbl.create 512 in
+    let name_queries = Hashtbl.create 512 in
+    let add_pfx ht s =
+      let len = Utf8.length s in
+      for i = 1 to min 3 len do
+        let pfx = Utf8.sub s 0 i in
+        Hashtbl.replace ht pfx ()
+      done;
+      Hashtbl.replace ht s ()
+    in
+    let collect_person base ip p =
+      let fn = Gwdb.p_first_name base p in
+      let sn = Gwdb.p_surname base p in
+      let occ = Gwdb.get_occ p in
+      if sn <> "" && sn <> "?" then add_pfx surname_prefixes sn;
+      if fn <> "" && fn <> "?" then add_pfx firstname_prefixes fn;
+      List.iter
+        (fun sna ->
+          let s = Gwdb.sou base sna in
+          if s <> "" && s <> "?" then add_pfx surname_prefixes s)
+        (Gwdb.get_surnames_aliases p);
+      List.iter
+        (fun fna ->
+          let s = Gwdb.sou base fna in
+          if s <> "" && s <> "?" then add_pfx firstname_prefixes s)
+        (Gwdb.get_first_names_aliases p);
+      if fn <> "" && sn <> "" && fn <> "?" && sn <> "?" then (
+        Hashtbl.replace name_queries (fn ^ " " ^ sn) ();
+        Hashtbl.replace name_queries (Printf.sprintf "%s.%d %s" fn occ sn) ());
+      Array.iter
+        (fun ifam ->
+          let fam = Gwdb.foi base ifam in
+          let sp_iper = Gutil.spouse ip fam in
+          if sp_iper <> Gwdb.dummy_iper then
+            let sp = Gwdb.poi base sp_iper in
+            let sp_sn = Gwdb.p_surname base sp in
+            if sp_sn <> "" && sp_sn <> "?" then add_pfx surname_prefixes sp_sn)
+        (Gwdb.get_family p)
+    in
+    let np1 = Gwdb.nb_of_persons base1 in
+    let np2 = Gwdb.nb_of_persons base2 in
+    for i = 0 to np1 - 1 do
+      let ip = Gwdb.iper_of_int i in
+      let p = Gwdb.poi base1 ip in
+      collect_person base1 ip p
+    done;
+    for i = 0 to np2 - 1 do
+      let ip = Gwdb.iper_of_int i in
+      let p = Gwdb.poi base2 ip in
+      collect_person base2 ip p
+    done;
+
+    Hashtbl.iter
+      (fun pfx () ->
+        let res1 =
+          Gwdb.persons_stream_of_surname_prefix base1 pfx
+          |> List.of_seq |> List.map Gwdb.int_of_iper
+          |> List.sort_uniq Int.compare
+        in
+        let res2 =
+          Gwdb.persons_stream_of_surname_prefix base2 pfx
+          |> List.of_seq |> List.map Gwdb.int_of_iper
+          |> List.sort_uniq Int.compare
+        in
+        if res1 <> res2 then
+          record_mismatch "  Surname prefix %S mismatch: base1=%d vs base2=%d"
+            pfx (List.length res1) (List.length res2))
+      surname_prefixes;
+
+    Hashtbl.iter
+      (fun pfx () ->
+        let res1 =
+          Gwdb.persons_stream_of_first_name_prefix base1 pfx
+          |> List.of_seq |> List.map Gwdb.int_of_iper
+          |> List.sort_uniq Int.compare
+        in
+        let res2 =
+          Gwdb.persons_stream_of_first_name_prefix base2 pfx
+          |> List.of_seq |> List.map Gwdb.int_of_iper
+          |> List.sort_uniq Int.compare
+        in
+        if res1 <> res2 then
+          record_mismatch
+            "  First name prefix %S mismatch: base1=%d vs base2=%d" pfx
+            (List.length res1) (List.length res2))
+      firstname_prefixes;
+
+    let has_names_inx1 = Sys.file_exists (Filename.concat bdir1 "names.inx") in
+    let has_names_inx2 = Sys.file_exists (Filename.concat bdir2 "names.inx") in
+    (match (has_names_inx1, has_names_inx2) with
+    | true, true ->
+        Hashtbl.iter
+          (fun query () ->
+            let res1 =
+              Gutil.person_ht_find_all base1 query
+              |> List.map Gwdb.int_of_iper |> List.sort_uniq Int.compare
+            in
+            let res2 =
+              Gutil.person_ht_find_all base2 query
+              |> List.map Gwdb.int_of_iper |> List.sort_uniq Int.compare
+            in
+            if res1 <> res2 then
+              record_mismatch
+                "  person_ht_find_all %S mismatch: base1=%d vs base2=%d" query
+                (List.length res1) (List.length res2))
+          name_queries
+    | false, false -> ()
+    | true, false ->
+        record_mismatch "  names.inx exists in base1 but missing in base2"
+    | false, true ->
+        record_mismatch "  names.inx exists in base2 but missing in base1");
+
+    if !diffs = 0 then Ok ()
+    else
+      Error
+        (Printf.sprintf "Found %d search lookup differences:\n%s" !diffs
+           (Buffer.contents msgs))
+
+  let compare_search_indexes bdir1 bdir2 =
+    Io.with_base bdir1 (fun base1 ->
+        Io.with_base bdir2 (fun base2 ->
+            Gwdb.set_fpoi_cache base1 false;
+            Gwdb.set_fpoi_cache base2 false;
+            let np1 = Gwdb.nb_of_persons base1 in
+            let np2 = Gwdb.nb_of_persons base2 in
+            if np1 <> np2 then
+              Error
+                (Printf.sprintf "Person count mismatch: base1=%d, base2=%d" np1
+                   np2)
+            else (
+              Gwdb.load_persons_array base1;
+              Gwdb.load_persons_array base2;
+              Gwdb.load_strings_array base1;
+              Gwdb.load_strings_array base2;
+              Gwdb.load_unions_array base1;
+              Gwdb.load_unions_array base2;
+              Gwdb.load_families_array base1;
+              Gwdb.load_families_array base2;
+              Gwdb.load_couples_array base1;
+              Gwdb.load_couples_array base2;
+              Fun.protect
+                ~finally:(fun () ->
+                  Gwdb.clear_persons_array base1;
+                  Gwdb.clear_persons_array base2;
+                  Gwdb.clear_strings_array base1;
+                  Gwdb.clear_strings_array base2;
+                  Gwdb.clear_unions_array base1;
+                  Gwdb.clear_unions_array base2;
+                  Gwdb.clear_families_array base1;
+                  Gwdb.clear_families_array base2;
+                  Gwdb.clear_couples_array base1;
+                  Gwdb.clear_couples_array base2)
+                (fun () ->
+                  let raw_errors =
+                    List.filter_map
+                      (fun pair ->
+                        match
+                          compare_raw_index base1 base2 bdir1 bdir2 pair
+                        with
+                        | Ok () -> None
+                        | Error msg -> Some msg)
+                      raw_index_files
+                  in
+                  let lookup_error =
+                    match compare_search_lookups base1 base2 with
+                    | Ok () -> None
+                    | Error msg -> Some msg
+                  in
+                  let all_errors = raw_errors @ Option.to_list lookup_error in
+                  if all_errors = [] then Ok ()
+                  else Error (String.concat "\n" all_errors)))))
 end

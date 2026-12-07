@@ -2,6 +2,7 @@ type command =
   | Diff of { path1 : string; path2 : string }
   | Nldb_diff of { path1 : string; path2 : string }
   | Verify_access_diff of { path_gnt : string; path_new : string }
+  | Search_diff of { path1 : string; path2 : string }
 
 type cli_error =
   | Help
@@ -19,6 +20,8 @@ let print_usage prog =
      databases\n\
     \  nldb_diff <path1> <path2>                Logically compare note links \
      in NLDB\n\
+    \  search_diff <path1> <path2>              Logically compare search \
+     indexes (snames, fnames, marital)\n\
     \  verify_access_diff <path_gnt> <path_new> Verify access rights differences\n"
     prog
 
@@ -37,6 +40,9 @@ let parse argv =
       | "nldb_diff" ->
           if Array.length argv < 4 then Error (Missing_second_path { cmd })
           else Ok (Nldb_diff { path1 = path; path2 = argv.(3) })
+      | "search_diff" ->
+          if Array.length argv < 4 then Error (Missing_second_path { cmd })
+          else Ok (Search_diff { path1 = path; path2 = argv.(3) })
       | "verify_access_diff" ->
           if Array.length argv < 4 then Error (Missing_second_path { cmd })
           else Ok (Verify_access_diff { path_gnt = path; path_new = argv.(3) })
@@ -58,6 +64,14 @@ let dispatch = function
       | Ok () -> ()
       | Error err ->
           Printf.eprintf "Verification failed: %s\n" err;
+          exit 1)
+  | Search_diff { path1; path2 } -> (
+      match Gwdb_check_lib.Diff.compare_search_indexes path1 path2 with
+      | Ok () ->
+          Printf.printf
+            "Search diff: search indexes and lookups are logically identical.\n"
+      | Error err ->
+          Printf.eprintf "Search diff failed: %s\n" err;
           exit 1)
 
 let run argv =

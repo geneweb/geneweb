@@ -41,4 +41,11 @@ module Diff : sig
   val verify_access_diff : string -> string -> (unit, string) result
   (** [verify_access_diff bdir1 bdir2] verifies that person access rights between
       [bdir1] and [bdir2] are strictly identical. Returns [Ok ()] if identical, or [Error msg]. *)
+
+  val compare_search_indexes : string -> string -> (unit, string) result
+  (** [compare_search_indexes bdir1 bdir2] verifies logical equivalence of search indexes
+      ([snames], [fnames], [snames_marital], etc.) and lookup queries
+      ([Gwdb.persons_stream_of_surname_prefix], [Gwdb.persons_stream_of_first_name_prefix],
+      [Gutil.person_ht_find_all]) across two databases. Returns [Ok ()] if identical,
+      or [Error msg]. *)
 end
