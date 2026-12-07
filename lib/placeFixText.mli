@@ -100,14 +100,20 @@ val allowed : int -> string -> int
 (** [allowed dist key]: the distance allowed for a key, at most [dist]: none
     below 4 letters, 1 at most below 8. *)
 
+val exact_key : string -> string
+(** As {!filter_key}, its accents kept: case and punctuation ignored, ["Berné"]
+    differs from ["Berne"]. *)
+
 val has_word : ?dist:int -> string -> string -> bool
 (** [has_word w s]: [s] contains the word, or the words, [w] as whole words,
-    compared by {!filter_key}; with [dist], they may differ by that many letters
+    compared by {!exact_key} (accents count); with [dist], compared by
+    {!filter_key} (accents ignored) and they may differ by that many letters
     ({!allowed}), a space added or lost counting as one. *)
 
 val same_name : ?dist:int -> string -> string -> bool
 (** The same name, compared by {!PlaceTerms.cluster_key} once the punctuation of
-    {!filter_key} is made ASCII; with [dist], as in {!has_word}. *)
+    {!filter_key} is made ASCII, and without [dist] by {!exact_key} too (accents
+    count); with [dist], as in {!has_word}. *)
 
 val spacing : string -> string
 (** The spaces of [s] made regular: no space at the ends, nor two in a row, nor

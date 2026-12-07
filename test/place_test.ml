@@ -848,7 +848,17 @@ let fix_filters () =
   b "France" false (PlaceFix.ends_abroad "Granville (Manche), France");
   b "Martinique" false (PlaceFix.ends_abroad "Le Lamentin, Martinique");
   b "word" true (PlaceFix.has_word "pair" "Saint-Pair (Manche)");
-  b "accents" true (PlaceFix.has_word "eglise" "[\xC3\x89glise] - Caen");
+  (* exact: the accents count, not the case *)
+  b "accents" false (PlaceFix.has_word "eglise" "[\xC3\x89glise] - Caen");
+  b "accents case" true
+    (PlaceFix.has_word "\xC3\xA9glise" "[\xC3\x89glise] - Caen");
+  b "Berne" false (PlaceFix.has_word "Berne" "Bern\xC3\xA9 (Morbihan)");
+  b "Berne 2" true (PlaceFix.has_word "Berne" "Berne (Suisse)");
+  b "accents dist" true
+    (PlaceFix.has_word ~dist:1 "eglise" "[\xC3\x89glise] - Caen");
+  b "same town accents" false (PlaceFix.same_name "Berne" "Bern\xC3\xA9");
+  b "same town accents dist" true
+    (PlaceFix.same_name ~dist:1 "Berne" "Bern\xC3\xA9");
   b "words" true (PlaceFix.has_word "rue x" "12, Rue X, Granville");
   b "part" false (PlaceFix.has_word "pair" "Saint-Paire (Manche)");
   b "empty" false (PlaceFix.has_word " " "Granville");
@@ -859,9 +869,9 @@ let fix_filters () =
   (check string) "town alone" "Granville"
     (PlaceFix.town_of "Granville (Manche)");
   b "apostrophe" true
-    (PlaceFix.has_word "l'eglise" "[l\xE2\x80\x99\xC3\x89glise] - Caen");
+    (PlaceFix.has_word "l'\xC3\xA9glise" "[l\xE2\x80\x99\xC3\x89glise] - Caen");
   b "apostrophe 2" true
-    (PlaceFix.has_word "l\xE2\x80\x99\xC3\xA9glise" "[L'Eglise] - Caen");
+    (PlaceFix.has_word "l\xE2\x80\x99eglise" "[L'Eglise] - Caen");
   b "modifier letter" true
     (PlaceFix.has_word "eglise" "[l\xCA\xBCEglise] - Caen");
   b "em dash" true (PlaceFix.has_word "pair" "Saint\xE2\x80\x94Pair");
