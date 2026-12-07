@@ -8,12 +8,7 @@ type command =
   | Dump_keys of { path : string; max : int option }
   | Dump_search_index of { path : string }
 
-type cli_error =
-  | Help
-  | Missing_args
-  | Missing_path
-  | Unknown_cmd of string
-  | Generic_error of string
+type cli_error = Help | Missing_args | Missing_path | Unknown_cmd of string
 
 let opt_int_arg argv idx default =
   if Array.length argv > idx then
@@ -98,9 +93,6 @@ let run argv =
   | Error (Unknown_cmd cmd) ->
       Printf.eprintf "Unknown command: %s\n\n" cmd;
       print_usage argv.(0);
-      exit 1
-  | Error (Generic_error err) ->
-      Printf.eprintf "Error: %s\n" err;
       exit 1
   | Ok cmd -> dispatch cmd
 
