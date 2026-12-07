@@ -795,6 +795,8 @@ let fix_commune () =
         "Saint-Malo";
         "D\t75\tParis";
         "Paris";
+        "D\t56\tMorbihan";
+        "Bern\xC3\xA9";
         "D\t11\tAude";
         "Montr\xC3\xA9al";
         "D\t32\tGers";
@@ -812,7 +814,12 @@ let fix_commune () =
     "[Le Bourg] - La Haye, Granville (Manche)";
   (* the town written as in the reference *)
   ok "St Malo" "Saint-Malo (Ille-et-Vilaine)";
-  ok "brehal" "Br\xC3\xA9hal (Manche)";
+  ok "br\xC3\xA9hal" "Br\xC3\xA9hal (Manche)";
+  ok "BR\xC3\x89HAL" "Br\xC3\xA9hal (Manche)";
+  (* the accents count: "Berne" is no slip of "Berné" *)
+  no "Berne";
+  no "brehal";
+  ok "Bern\xC3\xA9" "Bern\xC3\xA9 (Morbihan)";
   ok "La Haye, saint pair sur mer" "La Haye, Saint-Pair-sur-Mer (Manche)";
   ok "La Haye (St Pair sur Mer)" "La Haye, Saint-Pair-sur-Mer (Manche)";
   ok "[Le Bourg] - granville" "[Le Bourg] - Granville (Manche)";
@@ -921,9 +928,13 @@ let fix_term () =
   ok " (Le Bourg)" ", Le Bourg" "Saint-Pair (Le Bourg), Manche"
     "Saint-Pair, Le Bourg, Manche";
   ok ", France" "" "Granville, Manche, France" "Granville, Manche";
-  (* byte for byte: case and accents count *)
-  no "manche" "Manche" "Granville, Manche";
-  no "Eglise" "\xC3\x89glise" "[\xC3\xA9glise] - Caen";
+  (* the case ignored, the accents counted *)
+  ok "manche" "Manche" "Granville, manche" "Granville, Manche";
+  ok "berne" "Berne (Suisse)" "Berne" "Berne (Suisse)";
+  no "berne" "Berne (Suisse)" "Bern\xC3\xA9";
+  ok "\xC3\xA9glise" "\xC3\xA9glise" "[\xC3\x89glise] - Caen"
+    "[\xC3\xA9glise] - Caen";
+  no "Eglise" "\xC3\xA9glise" "[\xC3\xA9glise] - Caen";
   (* not inside a word *)
   no "Pair" "Paire" "Saint-Paire (Manche)";
   ok "Pair" "Pair-sur-Mer" "Saint\xE2\x80\x93Pair (Manche)"
