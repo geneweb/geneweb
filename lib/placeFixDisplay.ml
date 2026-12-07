@@ -27,10 +27,11 @@ let print_bulk_denied conf =
        (Utf8.capitalize_fst
           (transl conf "bulk corrections are reserved to some wizards")))
 
-(* the filters of the list: [fw] a word of the place, [fv] the town of
+(* the filters of the list: [fw] a word of the place, [fx] a word it has
+   not, [fv] the town of
    m=PLACE_TERMS&fix=commune; [et] and [eb], the term to edit and its
    replacement of m=PLACE_TERMS&fix=term *)
-let filter_keys = [ "fw"; "fv"; "et"; "eb"; "fd" ]
+let filter_keys = [ "fw"; "fx"; "fv"; "et"; "eb"; "fd" ]
 
 (* the text to edit and its replacement are taken as they are, spaces
    included *)
@@ -53,6 +54,17 @@ let fix_go conf = p_getenv conf.env "go" = Some "on"
 (* [fd]: the Levenshtein distance of the filters, 0 (exact), 1 or 2 *)
 let filter_dist conf =
   match p_getint conf.env "fd" with Some d -> max 0 (min 2 d) | None -> 0
+
+(* [raw] containing the word of [fw] and not the one of [fx], within the
+   tolerance of [fd] *)
+let words_ok conf raw =
+  let has k =
+    Option.map
+      (fun w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw)
+      (filter_value conf k)
+  in
+  Option.value ~default:true (has "fw")
+  && not (Option.value ~default:false (has "fx"))
 
 let term_of_env conf =
   Option.bind (filter_value conf "et") (fun t ->
@@ -211,6 +223,7 @@ let print_fix_filter conf rule ~is_commune all =
   field
     ~cls:(if rule = PlaceFix.Term then "ms-3" else "")
     "containing the word" "fw";
+  field ~cls:"ms-2" "not containing the word" "fx";
   let d = filter_dist conf in
   Output.printf conf
     "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
@@ -297,17 +310,12 @@ let rec print_fix conf base rule =
 (* the places containing the term of m=PLACE_TERMS&fix=term, its occurrences
    marked, before a replacement is given *)
 and print_term_places conf base e =
-  let fw = filter_value conf "fw" in
   let places =
     PlaceTerms.place_uses base
     |> List.filter_map (fun (istr, uses) ->
         let raw = Driver.sou base istr in
-        if
-          (match fw with
-            | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw
-            | None -> true)
-          && PlaceFix.term_spans e raw <> []
-        then Some (raw, uses)
+        if words_ok conf raw && PlaceFix.term_spans e raw <> [] then
+          Some (raw, uses)
         else None)
     |> List.sort (fun (a, _) (b, _) -> Place.compare_places a b)
   in
@@ -328,15 +336,13 @@ and print_term_places conf base e =
 
 and print_fix_plan ?communes ?term conf base rule =
   let all = PlaceFix.plan ?communes ?term base rule in
-  let fw, fv = fix_filters conf in
+  let _, fv = fix_filters conf in
   let is_commune = rule = PlaceFix.Commune in
   print_fix_filter conf rule ~is_commune all;
   let all =
     List.filter
       (fun (it : PlaceRename.item) ->
-        (match fw with
-          | Some w -> PlaceFix.has_word ~dist:(filter_dist conf) w it.old_s
-          | None -> true)
+        words_ok conf it.old_s
         &&
         match fv with
         | Some v when is_commune ->
