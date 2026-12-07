@@ -2,7 +2,8 @@
 // Bulk corrections of places (m=PLACE_TERMS&fix=...), table.plan-keys:
 // the lines come unchecked; Up and Down (or Return) move from the field of a
 // new place to the one of the previous or next line, without submitting the
-// form; a line whose new place is edited gets checked. The submit button asks
+// form; Shift+Space checks or unchecks the line; a line whose new place is
+// edited gets checked. The submit button asks
 // for a confirmation of the lines checked. After a refused confirmation, the
 // first refused line has the focus.
 (function () {
@@ -34,6 +35,11 @@
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         move(f, -1);
+      } else if (e.key === ' ' && e.shiftKey) {
+        // Shift+Space: the line checked or unchecked, no space typed
+        e.preventDefault();
+        const b = box(row);
+        if (b) b.checked = !b.checked;
       }
     });
     f.addEventListener('input', () => {

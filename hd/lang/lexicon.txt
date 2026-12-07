@@ -25811,12 +25811,12 @@ en: zoom/unzoom
 es: acercar/alejar
 fr: zoomer/dézoomer
 
-    ↑ ↓: previous or next line · a line edited is checked
-de: ↑ ↓: vorige oder nächste Zeile · eine geänderte Zeile wird angekreuzt
-en: ↑ ↓: previous or next line · a line edited is checked
-es: ↑ ↓: línea anterior o siguiente · una línea modificada queda marcada
-fr: ↑ ↓ : ligne précédente ou suivante · une ligne modifiée est cochée
-it: ↑ ↓: riga precedente o successiva · una riga modificata viene spuntata
-nl: ↑ ↓: vorige of volgende regel · een gewijzigde regel wordt aangevinkt
-pt: ↑ ↓: linha anterior ou seguinte · uma linha modificada fica marcada
-sv: ↑ ↓: föregående eller nästa rad · en ändrad rad kryssas i
+    ↑ ↓ Return: previous or next line · Shift+Space: check or uncheck · a line edited is checked
+de: ↑ ↓ Eingabe: vorige oder nächste Zeile · Umschalt+Leertaste: an- oder abkreuzen · eine geänderte Zeile wird angekreuzt
+en: ↑ ↓ Return: previous or next line · Shift+Space: check or uncheck · a line edited is checked
+es: ↑ ↓ Intro: línea anterior o siguiente · Mayús+Espacio: marcar o desmarcar · una línea modificada queda marcada
+fr: ↑ ↓ Entrée : ligne précédente ou suivante · Maj+Espace : cocher ou décocher · une ligne modifiée est cochée
+it: ↑ ↓ Invio: riga precedente o successiva · Maiusc+Spazio: spuntare o togliere · una riga modificata viene spuntata
+nl: ↑ ↓ Enter: vorige of volgende regel · Shift+Spatie: aan- of uitvinken · een gewijzigde regel wordt aangevinkt
+pt: ↑ ↓ Enter: linha anterior ou seguinte · Shift+Espaço: marcar ou desmarcar · uma linha modificada fica marcada
+sv: ↑ ↓ Retur: föregående eller nästa rad · Skift+Mellanslag: kryssa i eller ur · en ändrad rad kryssas i

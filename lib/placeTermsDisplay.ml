@@ -538,7 +538,9 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
   if keys then
     Output.printf conf "<p class=\"text-muted small\">%s</p>\n"
       (esc
-         (transl conf "↑ ↓: previous or next line · a line edited is checked"));
+         (transl conf
+            "↑ ↓ Return: previous or next line · Shift+Space: check or uncheck \
+             · a line edited is checked"));
   (* [rs=1]: the preview printed again after lines refused by the
      confirmation, with the checkboxes and the texts as they were submitted
      and the refused lines marked *)

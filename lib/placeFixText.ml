@@ -331,13 +331,51 @@ let allowed dist key =
   let l = String.length key in
   if l < 4 then 0 else if l < 8 then min dist 1 else min dist 2
 
+(* as [filter_key], its accents kept: "Berné" is not "Berne"; an accented
+   letter is kept in capital, for its case to be ignored *)
+let exact_key s =
+  let s = fold_more s in
+  let n = String.length s in
+  let b = Buffer.create n in
+  let space () =
+    if Buffer.length b > 0 && Buffer.nth b (Buffer.length b - 1) <> ' ' then
+      Buffer.add_char b ' '
+  in
+  let rec loop i =
+    if i < n then (
+      let c = s.[i] in
+      if Char.code c < 0x80 then (
+        (match c with
+        | 'A' .. 'Z' | 'a' .. 'z' | '0' .. '9' ->
+            Buffer.add_char b (Char.lowercase_ascii c)
+        | _ -> space ());
+        loop (i + 1))
+      else
+        let j = min n (Utf8.next s i) in
+        let ch = String.sub s i (j - i) in
+        let u = Name.lower ch in
+        if
+          String.exists
+            (function 'a' .. 'z' | '0' .. '9' -> true | _ -> false)
+            u
+        then
+          if u = ch then Buffer.add_string b u
+          else Buffer.add_string b (Utf8.uppercase ch)
+        else space ();
+        loop j)
+  in
+  loop 0;
+  String.trim (Buffer.contents b)
+
 let has_word ?(dist = 0) w s =
-  let w = filter_key w in
+  (* exact: the accents count; with a tolerance, they do not *)
+  let key = if dist = 0 then exact_key else filter_key in
+  let w = key w in
   w <> ""
   &&
   let d = allowed dist w in
   if d = 0 then
-    let s = " " ^ filter_key s ^ " " and w = " " ^ w ^ " " in
+    let s = " " ^ key s ^ " " and w = " " ^ w ^ " " in
     let n = String.length s and l = String.length w in
     let rec at i = i + l <= n && (String.sub s i l = w || at (i + 1)) in
     at 0
@@ -358,6 +396,8 @@ let has_word ?(dist = 0) w s =
     at 0
 
 let same_name ?(dist = 0) a b =
+  (dist > 0 || exact_key a = exact_key b)
+  &&
   let a = PlaceTerms.cluster_key (fold_punct a)
   and b = PlaceTerms.cluster_key (fold_punct b) in
   within (allowed dist b) a b
