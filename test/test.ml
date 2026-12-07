@@ -6,7 +6,9 @@ let () =
     @ Gwresync_test.v
   in
   let known_failures = [| "calendar-sdn"; "gw-royal"; "notes-br" |] in
-  let disk_dependent_tests = [| "gwdb-dump"; "gwdb-check"; "gwdb-fixtures" |] in
+  let disk_dependent_tests =
+    [| "gwdb-dump"; "gwdb-check"; "gwdb-fixtures"; "gwresync-disk" |]
+  in
   let is_ci = Option.is_some (Sys.getenv_opt "GENEWEB_CI") in
   let skip_known_failures =
     is_ci

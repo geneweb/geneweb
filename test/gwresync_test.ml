@@ -83,6 +83,84 @@ let test_privacy_single_parent () =
   test_role ~as_mother:false ();
   test_role ~as_mother:true ()
 
+let test_preexisting_pending_patches ~fast () =
+  with_temp_dir (fun dir ->
+      let bdir = Filename.concat dir "test.gwb" in
+      let db = Geneweb_test_utils.Mock_db.create () in
+      let p_father =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"John"
+          ~surname:"Doe" ()
+      in
+      let p_mother =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Jane"
+          ~surname:"Smith" ()
+      in
+      let fam =
+        Geneweb_test_utils.Mock_db.add_family db ~father:p_father
+          ~mother:p_mother ()
+      in
+      let base = Geneweb_test_utils.Mock_db.build ~bname:bdir db in
+      let father_iper = Geneweb_test_utils.Mock_db.iper p_father in
+      let fam_ifam = Geneweb_test_utils.Mock_db.ifam fam in
+      let p = Gwdb.poi base father_iper in
+      let new_occ = Gwdb.insert_string base "Architect" in
+      let gen_p =
+        {
+          (Gwdb.gen_person_of_person p) with
+          occupation = new_occ;
+          access = Def.Private;
+        }
+      in
+      Gwdb.patch_person base father_iper gen_p;
+      let f = Gwdb.foi base fam_ifam in
+      let new_comment = Gwdb.insert_string base "Updated marriage comment" in
+      let gen_f =
+        { (Gwdb.gen_family_of_family f) with comment = new_comment }
+      in
+      Gwdb.patch_family base fam_ifam gen_f;
+      Gwdb.commit_patches ~write_to_disk:true base;
+      Gwdb.close_base base;
+
+      let patch_file = Filename.concat bdir "patches" in
+      Geneweb_test_utils.Check.bool ~pos:__POS__
+        ~msg:"patches file exists on disk prior to gwresync" true
+        (Sys.file_exists patch_file);
+
+      let opts =
+        {
+          Gwresync_lib.default_options with
+          bname = bdir;
+          fast;
+          no_consang = true;
+          verbosity = 0;
+        }
+      in
+      Gwresync_lib.execute opts;
+
+      Geneweb_test_utils.Check.bool ~pos:__POS__
+        ~msg:"patches file is removed after gwresync" false
+        (Sys.file_exists patch_file);
+
+      Secure.set_base_dir dir;
+      Secure.add_assets dir;
+      let base2 = Gwdb.open_base bdir in
+      Fun.protect
+        ~finally:(fun () -> Gwdb.close_base base2)
+        (fun () ->
+          let p2 = Gwdb.poi base2 father_iper in
+          let occ2 = Gwdb.sou base2 (Gwdb.get_occupation p2) in
+          Geneweb_test_utils.Check.string ~pos:__POS__
+            ~msg:"persisted person occupation from pre-existing patch"
+            "Architect" occ2;
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"persisted person access from pre-existing patch" true
+            (Gwdb.get_access p2 = Def.Private);
+          let f2 = Gwdb.foi base2 fam_ifam in
+          let comment2 = Gwdb.sou base2 (Gwdb.get_comment f2) in
+          Geneweb_test_utils.Check.string ~pos:__POS__
+            ~msg:"persisted family comment from pre-existing patch"
+            "Updated marriage comment" comment2))
+
 let v =
   [
     ( "gwresync",
@@ -91,5 +169,12 @@ let v =
           test_commit_patches_in_memory;
         Alcotest.test_case "Privacy single parent robustness" `Quick
           test_privacy_single_parent;
+      ] );
+    ( "gwresync-disk",
+      [
+        Alcotest.test_case "Pre-existing pending patches (fast)" `Quick
+          (test_preexisting_pending_patches ~fast:true);
+        Alcotest.test_case "Pre-existing pending patches (slow)" `Quick
+          (test_preexisting_pending_patches ~fast:false);
       ] );
   ]
