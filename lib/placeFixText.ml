@@ -351,7 +351,10 @@ let exact_key s =
         | _ -> space ());
         loop (i + 1))
       else
-        let j = min n (Utf8.next s i) in
+        let rec skip j =
+          if j < n && Char.code s.[j] land 0xC0 = 0x80 then skip (j + 1) else j
+        in
+        let j = skip (i + 1) in
         let ch = String.sub s i (j - i) in
         let u = Name.lower ch in
         if

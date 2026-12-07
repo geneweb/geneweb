@@ -175,8 +175,9 @@ val load_communes : unit -> FrCommunes.t option
 val commune_dept : FrCommunes.t -> string -> string option
 (** [commune_dept r s] adds the department to a place of [s] ending with a town
     without department, when the town is unambiguous: the communes of [r] with
-    its name (case, accents, hyphens ignored, "St" read "Saint") are all in one
-    department.
+    its name (case and hyphens ignored, "St" read "Saint", but the accents
+    counted: ["Berne"] is not ["Berné"], ["brehal"] not ["Bréhal"]) are all in
+    one department.
     - ["ville"], ["xxx, ville"] become ["ville (D)"], ["xxx, ville (D)"];
     - ["xxx (ville)"] becomes ["xxx, ville (D)"];
     - a suburb ["[x] - "] is kept;
@@ -233,10 +234,11 @@ val term_edit : string -> by:string -> term_edit option
     ["Plouha (Côtes-du-Nord)"]. [None] when [text] is only spaces. *)
 
 val term_spans : term_edit -> string -> (int * int) list
-(** The [(position, length)] in [s] of the occurrences of the text, byte for
-    byte (case and accents count), in order and not overlapping. A text starting
-    with a letter is not found in the middle of a word, nor one ending with a
-    letter: ["Pair"] is in ["Saint-Pair"], not in ["Saint-Paire"]. *)
+(** The [(position, length)] in [s] of the occurrences of the text, as it is
+    written but for the case of its letters (["berne"] finds ["Berne"], not
+    ["Berné"]), in order and not overlapping. A text starting with a letter is
+    not found in the middle of a word, nor one ending with a letter: ["Pair"] is
+    in ["Saint-Pair"], not in ["Saint-Paire"]. *)
 
 val edit_term : term_edit -> string -> string option
 (** [edit_term e s] replaces in [s] every occurrence of the text of [e] by its

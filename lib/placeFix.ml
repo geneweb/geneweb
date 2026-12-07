@@ -527,8 +527,17 @@ let official r t d =
   | [ name ] -> name
   | _ -> t
 
+(* the communes named [t], its accents included ("Berne" is not "Berné"),
+   its case, dashes and spaces ignored ("Corny sur Moselle" is
+   "Corny-sur-Moselle"): without department, an accent is no slip *)
 let only_department r t =
-  match FrCommunes.find_communes r t with
+  let key x = Name.abbrev (exact_key x) in
+  let k = key t in
+  match
+    List.filter
+      (fun (c : FrCommunes.commune) -> key c.name = k)
+      (FrCommunes.find_communes r t)
+  with
   | [] -> None
   | c :: l ->
       if List.for_all (fun (c' : FrCommunes.commune) -> c'.dept = c.dept) l then
@@ -668,20 +677,50 @@ let letter_before s j = j > 0 && word_byte s.[j - 1] && punct_before s j = 0
 (* the spans [(pos, len)] of the occurrences of the text in [s], byte for
    byte, not overlapping; a text starting (ending) with a letter does not
    start (end) inside a word *)
+(* the length of the text of [s] at [i] that is [t] but for the case of its
+   letters (accents included: "é" is "É", not "e") *)
+(* the start of the character after the one at [i] *)
+let next_char s i =
+  let n = String.length s in
+  let rec skip j =
+    if j < n && Char.code s.[j] land 0xC0 = 0x80 then skip (j + 1) else j
+  in
+  skip (i + 1)
+
+let match_at s i t =
+  let n = String.length s and m = String.length t in
+  let rec go i k =
+    if k >= m then Some i
+    else if i >= n then None
+    else
+      let j = next_char s i and l = next_char t k in
+      let a = String.sub s i (j - i) and b = String.sub t k (l - k) in
+      if
+        a = b
+        || String.length a = 1
+           && String.length b = 1
+           && Char.lowercase_ascii a.[0] = Char.lowercase_ascii b.[0]
+        || (String.length a > 1 && Utf8.uppercase a = Utf8.uppercase b)
+      then go j l
+      else None
+  in
+  go i 0
+
 let term_spans e s =
   let t = e.text in
   let n = String.length s and m = String.length t in
   let check_start = letter_at t 0 and check_end = letter_before t m in
   let rec from i acc =
-    if i + m > n then List.rev acc
-    else if
-      String.sub s i m = t
-      && ((not check_start) || not (letter_before s i))
-      && ((not check_end) || not (letter_at s (i + m)))
-    then from (i + m) ((i, m) :: acc)
-    else from (i + 1) acc
+    if i >= n then List.rev acc
+    else
+      match match_at s i t with
+      | Some j
+        when ((not check_start) || not (letter_before s i))
+             && ((not check_end) || not (letter_at s j)) ->
+          from j ((i, j - i) :: acc)
+      | Some _ | None -> from (next_char s i) acc
   in
-  from 0 []
+  if m = 0 then [] else from 0 []
 
 let edit_term e s =
   match term_spans e s with
