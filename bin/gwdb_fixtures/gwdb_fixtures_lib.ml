@@ -1034,53 +1034,63 @@ end = struct
     let* () = check_families 0 in
     check_overwrites 0
 
+  let find_first_valid_family base =
+    let nf = Gwdb.nb_of_families base in
+    let rec loop i =
+      if i >= nf then None
+      else
+        let ifam = Gwdb.ifam_of_int i in
+        let f = Gwdb.foi base ifam in
+        if Gwdb.get_ifam f <> Gwdb.dummy_ifam then Some (ifam, f)
+        else loop (i + 1)
+    in
+    loop 0
+
   let inject_corrupt base =
     let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
     if np > 0 then (
       let ip0 = Gwdb.iper_of_int 0 in
       let p0 = Gwdb.poi base ip0 in
       let gen_p0 = { (Gwdb.gen_person_of_person p0) with occ = -1 } in
       Gwdb.patch_person base ip0 gen_p0;
-      (if nf > 0 then
-       let ifam0 = Gwdb.ifam_of_int 0 in
-       let f0 = Gwdb.foi base ifam0 in
-       let empty_istr = Gwdb.insert_string base "" in
-       let paris_istr = Gwdb.insert_string base "Paris" in
-       let div_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
-         {
-           efam_name = Def.Efam_Divorce;
-           efam_date =
-             Adef.Cdate
-               (Adef.Dgreg
-                  ( {
-                      day = 1;
-                      month = 1;
-                      year = 2000;
-                      prec = Adef.Sure;
-                      delta = 0;
-                    },
-                    Adef.Dgregorian ));
-           efam_place = paris_istr;
-           efam_reason = empty_istr;
-           efam_note = empty_istr;
-           efam_src = empty_istr;
-           efam_witnesses = [||];
-         }
-       in
-       let gen_f0 =
-         {
-           (Gwdb.gen_family_of_family f0) with
-           fevents = div_event :: (Gwdb.gen_family_of_family f0).fevents;
-           divorce = Def.NotDivorced;
-         }
-       in
-       Gwdb.patch_family base ifam0 gen_f0);
+      (match find_first_valid_family base with
+      | None -> ()
+      | Some (ifam, f) ->
+          let empty_istr = Gwdb.insert_string base "" in
+          let paris_istr = Gwdb.insert_string base "Paris" in
+          let div_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
+            {
+              efam_name = Def.Efam_Divorce;
+              efam_date =
+                Adef.Cdate
+                  (Adef.Dgreg
+                     ( {
+                         day = 1;
+                         month = 1;
+                         year = 2000;
+                         prec = Adef.Sure;
+                         delta = 0;
+                       },
+                       Adef.Dgregorian ));
+              efam_place = paris_istr;
+              efam_reason = empty_istr;
+              efam_note = empty_istr;
+              efam_src = empty_istr;
+              efam_witnesses = [||];
+            }
+          in
+          let gen_f =
+            {
+              (Gwdb.gen_family_of_family f) with
+              fevents = div_event :: (Gwdb.gen_family_of_family f).fevents;
+              divorce = Def.NotDivorced;
+            }
+          in
+          Gwdb.patch_family base ifam gen_f);
       Gwdb.commit_patches base)
 
   let assert_corrupt base =
     let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
     if np > 0 then
       let ip0 = Gwdb.iper_of_int 0 in
       let p0 = Gwdb.poi base ip0 in
@@ -1091,17 +1101,19 @@ end = struct
              "CORRUPT FIX FAILED: person 0 still has invalid occurrence number \
               %d"
              occ0)
-      else if nf > 0 then
-        let ifam0 = Gwdb.ifam_of_int 0 in
-        let f0 = Gwdb.foi base ifam0 in
-        match Gwdb.get_divorce f0 with
-        | Def.Divorced _ -> Ok ()
-        | Def.NotDivorced ->
-            Error
-              "CORRUPT FIX FAILED: family 0 divorce was not reconciled from \
-               fevents"
-        | _ -> Ok ()
-      else Ok ()
+      else
+        match find_first_valid_family base with
+        | None -> Ok ()
+        | Some (ifam, f) -> (
+            match Gwdb.get_divorce f with
+            | Def.Divorced _ -> Ok ()
+            | Def.NotDivorced ->
+                Error
+                  (Printf.sprintf
+                     "CORRUPT FIX FAILED: family %d divorce was not reconciled \
+                      from fevents"
+                     (Gwdb.int_of_ifam ifam))
+            | _ -> Ok ())
     else Ok ()
 
   let create_scenario bdir mode =
