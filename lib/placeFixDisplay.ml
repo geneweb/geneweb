@@ -51,7 +51,11 @@ let fix_filters conf = (filter_value conf "fw", filter_value conf "fv")
    compute a rule over the whole base before the wizard chooses *)
 let fix_go conf = p_getenv conf.env "go" = Some "on"
 
-(* [fd]: the Levenshtein distance of the filters, 0 (exact), 1 or 2 *)
+(* [fd]: the tolerance of the filters, case always ignored: "x" exact (the
+   accents count), else the accents ignored and the letters that may differ,
+   0 (by default), 1 or 2 *)
+let filter_exact conf = p_getenv conf.env "fd" = Some "x"
+
 let filter_dist conf =
   match p_getint conf.env "fd" with Some d -> max 0 (min 2 d) | None -> 0
 
@@ -60,7 +64,9 @@ let filter_dist conf =
 let words_ok conf raw =
   let has k =
     Option.map
-      (fun w -> PlaceFix.has_word ~dist:(filter_dist conf) w raw)
+      (fun w ->
+        PlaceFix.has_word ~exact:(filter_exact conf) ~dist:(filter_dist conf) w
+          raw)
       (filter_value conf k)
   in
   Option.value ~default:true (has "fw")
@@ -224,22 +230,28 @@ let print_fix_filter conf rule ~is_commune all =
     ~cls:(if rule = PlaceFix.Term then "ms-3" else "")
     "containing the word" "fw";
   field ~cls:"ms-2" "not containing the word" "fx";
-  let d = filter_dist conf in
+  let d = if filter_exact conf then "x" else string_of_int (filter_dist conf) in
   Output.printf conf
     "<span class=\"d-inline-flex align-items-center gap-2 text-nowrap \
      ms-2\"><label for=\"fd\">%s</label>\n\
      <select class=\"form-select form-select-sm w-auto\" id=\"fd\" name=\"fd\">\n"
     (esc (Utf8.capitalize_fst (transl conf "spelling tolerance")));
+  let no_accents = transl conf "without accents" in
   List.iter
-    (fun k ->
-      Output.printf conf "<option value=\"%d\"%s>%s</option>\n" k
+    (fun (k, label) ->
+      Output.printf conf "<option value=\"%s\"%s>%s</option>\n" k
         (if k = d then " selected" else "")
-        (esc
-           (if k = 0 then transl conf "exact"
-            else
-              Printf.sprintf "%d %s" k
-                (transl_nth conf "letter/letters" (k - 1)))))
-    [ 0; 1; 2 ];
+        (esc label))
+    [
+      ("x", transl conf "exact, accents included");
+      ("0", no_accents);
+      ( "1",
+        Printf.sprintf "%s, 1 %s" no_accents
+          (transl_nth conf "letter/letters" 0) );
+      ( "2",
+        Printf.sprintf "%s, 2 %s" no_accents
+          (transl_nth conf "letter/letters" 1) );
+    ];
   Output.print_sstring conf "</select></span>\n";
   if is_commune then (
     let h = Hashtbl.create 1024 in
@@ -346,7 +358,8 @@ and print_fix_plan ?communes ?term conf base rule =
         &&
         match fv with
         | Some v when is_commune ->
-            PlaceFix.same_name ~dist:(filter_dist conf)
+            PlaceFix.same_name ~exact:(filter_exact conf)
+              ~dist:(filter_dist conf)
               (PlaceFix.town_of it.new_s)
               v
         | Some _ | None -> true)

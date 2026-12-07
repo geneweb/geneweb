@@ -10409,6 +10409,16 @@ de: genaue Treffer
 en: exact results
 fr: résultats exacts
 
+    exact, accents included
+de: genau, Akzente inbegriffen
+en: exact, accents included
+es: exacto, acentos incluidos
+fr: exact, accents compris
+it: esatto, accenti compresi
+nl: exact, accenten inbegrepen
+pt: exato, acentos incluídos
+sv: exakt, accenter inräknade
+
     excommunication
 co: scumunicazione
 de: Exkommunizierung
@@ -25348,6 +25358,16 @@ de: mit dem Namen des Ehegatten
 en: with spouse’s name
 es: con el apellido del cónyuge
 fr: avec le nom de son conjoint
+
+    without accents
+de: ohne Akzente
+en: without accents
+es: sin acentos
+fr: sans accents
+it: senza accenti
+nl: zonder accenten
+pt: sem acentos
+sv: utan accenter
 
     without implex display
 co: senza affissà l’implessi

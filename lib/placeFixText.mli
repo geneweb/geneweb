@@ -104,16 +104,17 @@ val exact_key : string -> string
 (** As {!filter_key}, its accents kept: case and punctuation ignored, ["Berné"]
     differs from ["Berne"]. *)
 
-val has_word : ?dist:int -> string -> string -> bool
+val has_word : ?exact:bool -> ?dist:int -> string -> string -> bool
 (** [has_word w s]: [s] contains the word, or the words, [w] as whole words,
-    compared by {!exact_key} (accents count); with [dist], compared by
-    {!filter_key} (accents ignored) and they may differ by that many letters
-    ({!allowed}), a space added or lost counting as one. *)
+    compared by {!filter_key} (case and accents ignored); with [dist], they may
+    differ by that many letters ({!allowed}), a space added or lost counting as
+    one. With [exact], compared by {!exact_key} (the accents count), [dist]
+    ignored. *)
 
-val same_name : ?dist:int -> string -> string -> bool
+val same_name : ?exact:bool -> ?dist:int -> string -> string -> bool
 (** The same name, compared by {!PlaceTerms.cluster_key} once the punctuation of
-    {!filter_key} is made ASCII, and without [dist] by {!exact_key} too (accents
-    count); with [dist], as in {!has_word}. *)
+    {!filter_key} is made ASCII; with [dist], as in {!has_word}. With [exact],
+    compared by {!exact_key}. *)
 
 val spacing : string -> string
 (** The spaces of [s] made regular: no space at the ends, nor two in a row, nor

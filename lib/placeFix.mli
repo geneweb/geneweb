@@ -200,21 +200,24 @@ val filter_key : string -> string
     spaces read as separators: ["l’Église"] and ["L'eglise"] give ["l eglise"],
     ["Saint—Pair"] and ["Saint-Pair"] ["saint pair"]. *)
 
-val same_name : ?dist:int -> string -> string -> bool
+val same_name : ?exact:bool -> ?dist:int -> string -> string -> bool
 (** The same name, compared by {!PlaceTerms.cluster_key} once the apostrophes,
     dashes and no-break spaces of {!filter_key} are made ASCII. With [dist],
-    they may differ by that many letters, as in {!has_word}. *)
+    they may differ by that many letters, as in {!has_word}. With [exact], the
+    accents count, as in {!has_word}. *)
 
 val within : int -> string -> string -> bool
 (** [within d a b]: [a] and [b] are at a Levenshtein distance of [d] at most
     (letters inserted, removed or replaced). *)
 
-val has_word : ?dist:int -> string -> string -> bool
+val has_word : ?exact:bool -> ?dist:int -> string -> string -> bool
 (** [has_word w s]: [s] contains the word, or the words, [w] as whole words,
     compared by {!filter_key}: ["pair"] is in ["Saint-Pair (Manche)"], not in
     ["Saint-Paire"]. With [dist] (default 0), [w] may differ by that many
     letters, after {!filter_key}: the distance allowed is 0 for a word of less
-    than 4 letters, 1 at most below 8 letters. *)
+    than 4 letters, 1 at most below 8 letters. With [exact] (default [false]),
+    the accents count, not the case, and [dist] is ignored: ["Berne"] is not in
+    ["Berné (Morbihan)"]. *)
 
 val town_of : string -> string
 (** The town of a place written ["..., town (D)"] or ["[x] - town (D)"]: the
