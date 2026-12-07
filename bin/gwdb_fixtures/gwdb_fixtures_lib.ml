@@ -86,13 +86,6 @@ end = struct
            actual)
     else Ok ()
 
-  let check_equal name expected actual to_string =
-    if expected <> actual then
-      Error
-        (Printf.sprintf "DATA LOSS in %s: expected '%s', got '%s'" name
-           (to_string expected) (to_string actual))
-    else Ok ()
-
   let ( let* ) = Result.bind
 
   let inject_vital_events base =

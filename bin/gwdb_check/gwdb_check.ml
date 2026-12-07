@@ -10,7 +10,6 @@ type cli_error =
   | Missing_path
   | Missing_second_path of { cmd : string }
   | Unknown_cmd of string
-  | Generic_error of string
 
 let print_usage prog =
   Printf.eprintf
@@ -95,9 +94,6 @@ let run argv =
   | Error (Unknown_cmd cmd) ->
       Printf.eprintf "Unknown command: %s\n\n" cmd;
       print_usage argv.(0);
-      exit 1
-  | Error (Generic_error err) ->
-      Printf.eprintf "Error: %s\n" err;
       exit 1
   | Ok cmd -> dispatch cmd
 
