@@ -13,6 +13,7 @@ let () =
       "gwdb-dump";
       "gwdb-check";
       "gwdb-fixtures";
+      "gwresync-disk";
     |]
   in
   let is_ci = Option.is_some (Sys.getenv_opt "GENEWEB_CI") in
