@@ -604,12 +604,11 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
       if i < size then
         Output.printf conf
           "<tr%s><td><input type=\"checkbox\" class=\"form-check-input ctx0\" \
-           name=\"%s\" \
-           value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td><button \
-           type=\"button\" class=\"btn btn-sm btn-outline-secondary \
-           place-ref\" aria-expanded=\"false\"><i class=\"fa \
-           fa-globe\"></i></button></td><td class=\"text-end \
-           text-muted\">%d</td><td>%s</td></tr>\n"
+           name=\"%s\" value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td \
+           class=\"text-end text-muted\">%d</td><td>%s</td><td \
+           class=\"text-end\"><button type=\"button\" class=\"btn btn-sm \
+           btn-outline-secondary place-ref\" aria-expanded=\"false\"><i \
+           class=\"fa fa-globe\"></i></button></td></tr>\n"
           (if refused it then " class=\"table-danger\"" else "")
           (PlaceRename.place_key it.istr)
           (checked_line it) (old_html it)
