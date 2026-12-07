@@ -708,13 +708,19 @@ end = struct
          efam_witnesses = [||];
        }
      in
+     let other_fevents =
+       List.filter
+         (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event) ->
+           e.efam_name <> Def.Efam_Marriage)
+         (Gwdb.gen_family_of_family f0).fevents
+     in
      let gen_f0 =
        {
          (Gwdb.gen_family_of_family f0) with
          marriage_place = mplace;
          comment;
          relation = Def.Married;
-         fevents = mar_event :: (Gwdb.gen_family_of_family f0).fevents;
+         fevents = mar_event :: other_fevents;
        }
      in
      Gwdb.patch_family base ifam0 gen_f0);
@@ -764,7 +770,16 @@ end = struct
       mplace <> "Marseille 13001"
       || comment <> "LightFamComment_0"
       || rel <> Def.Married
-    then Error "DATA LOSS in light patch: family 0 attributes"
+    then
+      let ifam0 = Gwdb.ifam_of_int 0 in
+      let f0 = Gwdb.foi base ifam0 in
+      let mplace = Gwdb.sou base (Gwdb.get_marriage_place f0) in
+      let comment = Gwdb.sou base (Gwdb.get_comment f0) in
+      Error
+        (Printf.sprintf
+           "DATA LOSS in light patch: family 0 attributes (mplace='%s', \
+            comment='%s')"
+           mplace comment)
     else Ok ()
 
   let inject_heavy base =
