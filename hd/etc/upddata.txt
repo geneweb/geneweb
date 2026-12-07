@@ -275,6 +275,7 @@
 %include;copyr
 </div>
 <script src="%etc_prefix;js/updateField.js?hash=%apply;hash%with;%etc_prefix;js/updateField.js%end;"></script>
+<script src="%etc_prefix;js/placeRef.js?hash=%apply;hash%with;%etc_prefix;js/placeRef.js%end;"></script>
 <script src="%etc_prefix;js/upddata.js?hash=%apply;hash%with;%etc_prefix;js/upddata.js%end;"></script>
 %include;js
 %query_time;
