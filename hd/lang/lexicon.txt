@@ -16600,6 +16600,16 @@ en: this link may lead to a homonym or even fail because the user key is not def
 es: este enlace puede llevar a un homónimo o incluso fallar porque la clave de usuario no está definida en el archivo «.auth»
 fr: ce lien peut conduire à un homonyme voire échouer car la clé utilisateur n’est pas définie dans le fichier « .auth »
 
+    not containing the word
+de: ohne das Wort
+en: not containing the word
+es: que no contienen la palabra
+fr: ne contenant pas le mot
+it: non contenenti la parola
+nl: zonder het woord
+pt: que não contêm a palavra
+sv: som inte innehåller ordet
+
     not divorced
 af: nie geskei nie
 bg: неразведени
