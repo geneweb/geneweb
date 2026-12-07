@@ -491,50 +491,51 @@ end = struct
         | _ ->
             Error "DATA LOSS: person_of_key failed for FixtureFN_0 FixtureSN_0"
 
-  let inject_topology base =
+  let find_topology_target base =
     let np = Gwdb.nb_of_persons base in
     let nf = Gwdb.nb_of_families base in
-    if nf > 0 && np > 2 then (
-      let ifam0 = Gwdb.ifam_of_int 0 in
-      let f0 = Gwdb.foi base ifam0 in
-      let fath = Gwdb.get_father f0 in
-      let moth = Gwdb.get_mother f0 in
-      let rec find_child i =
-        if i >= np then Gwdb.iper_of_int (np - 1)
-        else
-          let ip = Gwdb.iper_of_int i in
-          if ip <> fath && ip <> moth then ip else find_child (i + 1)
-      in
-      let child_ip = find_child 2 in
-      let new_children = [| child_ip |] in
-      Gwdb.patch_descend base ifam0 { Def.children = new_children };
-      Gwdb.patch_ascend base child_ip
-        { Def.parents = Some ifam0; consang = Adef.no_consang });
+    let rec find_fam i =
+      if i >= nf then None
+      else
+        let ifam = Gwdb.ifam_of_int i in
+        let f = Gwdb.foi base ifam in
+        let fath = Gwdb.get_father f in
+        let moth = Gwdb.get_mother f in
+        if fath <> Gwdb.dummy_iper && moth <> Gwdb.dummy_iper then
+          let rec find_child ci =
+            if ci >= np then Gwdb.iper_of_int (np - 1)
+            else
+              let ip = Gwdb.iper_of_int ci in
+              if ip <> fath && ip <> moth then ip else find_child (ci + 1)
+          in
+          Some (ifam, f, fath, moth, find_child 2)
+        else find_fam (i + 1)
+    in
+    if nf = 0 || np <= 2 then None else find_fam 0
+
+  let inject_topology base =
+    (match find_topology_target base with
+    | None -> ()
+    | Some (ifam, _f, _fath, _moth, child_ip) ->
+        let new_children = [| child_ip |] in
+        Gwdb.patch_descend base ifam { Def.children = new_children };
+        Gwdb.patch_ascend base child_ip
+          { Def.parents = Some ifam; consang = Adef.no_consang });
     Gwdb.commit_patches base
 
   let assert_topology base =
-    let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
-    if nf = 0 || np <= 2 then Ok ()
-    else
-      let ifam0 = Gwdb.ifam_of_int 0 in
-      let f0 = Gwdb.foi base ifam0 in
-      let fath = Gwdb.get_father f0 in
-      let moth = Gwdb.get_mother f0 in
-      let rec find_child i =
-        if i >= np then Gwdb.iper_of_int (np - 1)
-        else
-          let ip = Gwdb.iper_of_int i in
-          if ip <> fath && ip <> moth then ip else find_child (i + 1)
-      in
-      let child_ip = find_child 2 in
-      let p_child = Gwdb.poi base child_ip in
-      let children = Gwdb.get_children f0 in
-      if not (Array.mem child_ip children) then
-        Error "DATA LOSS in family 0 children array topology"
-      else if Gwdb.get_parents p_child <> Some ifam0 then
-        Error "DATA LOSS in child parent ascends topology"
-      else Ok ()
+    match find_topology_target base with
+    | None -> Ok ()
+    | Some (ifam, f, _fath, _moth, child_ip) ->
+        let p_child = Gwdb.poi base child_ip in
+        let children = Gwdb.get_children f in
+        if not (Array.mem child_ip children) then
+          Error
+            (Printf.sprintf "DATA LOSS in family %d children array topology"
+               (Gwdb.int_of_ifam ifam))
+        else if Gwdb.get_parents p_child <> Some ifam then
+          Error "DATA LOSS in child parent ascends topology"
+        else Ok ()
 
   let inject_notes base =
     let np = Gwdb.nb_of_persons base in
