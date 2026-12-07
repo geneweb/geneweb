@@ -464,6 +464,16 @@ and simple_person_text conf base p =
   | Some t -> titled_person_text conf base p t
   | None -> gen_person_text conf base p
 
+let max_scan_time = 3.0
+
+let is_date_prefix s =
+  String.length s >= 4
+  && String.for_all
+       (fun c -> (c >= '0' && c <= '9') || c = '-' || c = ' ' || c = ':')
+       s
+  && s.[0] >= '0'
+  && s.[0] <= '9'
+
 let print_foreach conf base print_ast eval_expr =
   let eval_int_expr env ep e =
     let s = eval_expr env ep e in
@@ -494,23 +504,41 @@ let print_foreach conf base print_ast eval_expr =
           in
           let pos =
             let vv = (ref (Bytes.create 0), ref 0) in
-            let rec loop pos i =
-              match
-                try Some (Mutil.rev_input_line ic pos vv)
-                with End_of_file -> None
-              with
-              | None -> 0
-              | Some (line, pos') -> (
-                  match history_info env line wiz with
-                  | None -> loop pos' i
-                  | Some _ when i >= k -> pos
-                  | Some info ->
-                      List.iter
-                        (print_ast (Templ.Env.add "info" info env) xx)
-                        al;
-                      loop pos' (i + 1))
+            let t0 = Unix.gettimeofday () in
+            let rec loop pos i n =
+              if
+                i > 0
+                && n land 1023 = 0
+                && Unix.gettimeofday () -. t0 > max_scan_time
+              then pos
+                (* au moins un résultat : on s'arrête, "suite" reprend à pos *)
+              else
+                match
+                  try Some (Mutil.rev_input_line ic pos vv)
+                  with End_of_file -> None
+                with
+                | None -> 0
+                | Some (line, pos') -> (
+                    let past =
+                      match get_env "search" env with
+                      | Vsearch (_, s) when is_date_prefix s ->
+                          String.length line >= String.length s
+                          && String.sub line 0 (String.length s) < s
+                      | _ -> false
+                    in
+                    if past then 0
+                      (* plus aucun résultat possible : fin du parcours *)
+                    else
+                      match history_info env line wiz with
+                      | None -> loop pos' i (n + 1)
+                      | Some _ when i >= k -> pos
+                      | Some info ->
+                          List.iter
+                            (print_ast (Templ.Env.add "info" info env) xx)
+                            al;
+                          loop pos' (i + 1) (n + 1))
             in
-            loop pos 0
+            loop pos 0 0
           in
           (match get_env "pos" env with Vpos r -> r := pos | _ -> ());
           close_in ic
