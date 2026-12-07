@@ -338,21 +338,88 @@ type hist_item =
   | HI_ind of Driver.person
   | HI_none
 
+(* Recherche dans l'historique : "aaa bbb ccc"
+   - chaque mot doit être présent dans la ligne (ET logique) ;
+   - sauf avec c=on, la ligne et les mots passent par Name.lower avant
+     la comparaison (accents, majuscules, ponctuation) ;
+   - si aaa est une date (AAAA, AAAA-MM, AAAA-MM-JJ), éventuellement
+     suivie d'une heure (HH, HH:MM, HH:MM:SS), on se place directement
+     sur la période par dichotomie dans le fichier, et on s'arrête dès
+     qu'on la quitte. *)
+type search = {
+  case_sens : bool;
+  words : string list; (* mots tels que saisis, pour le surlignage *)
+  norm_words : string list; (* mots normalisés, pour la comparaison *)
+  date_prefix : string option; (* "2026-12-04 19", "2019-01"… *)
+}
+
 type 'a env =
   | Vinfo of string * string * string * hist_item * string
   | Vpos of int ref
-  | Vsearch of bool * string
+  | Vsearch of search
   | Vother of 'a
   | Vnone
 
 let get_env v env = try Templ.Env.find v env with Not_found -> Vnone
 let get_vother = function Vother x -> Some x | _ -> None
 let set_vother x = Vother x
+let all_digits s = s <> "" && String.for_all (fun c -> c >= '0' && c <= '9') s
+
+let is_date_word w =
+  let n k x = String.length x = k && all_digits x in
+  match String.split_on_char '-' w with
+  | [ y ] -> n 4 y
+  | [ y; m ] -> n 4 y && n 2 m
+  | [ y; m; d ] -> n 4 y && n 2 m && n 2 d
+  | _ -> false
+
+let is_time_word w =
+  let l = String.split_on_char ':' w in
+  List.length l <= 3
+  && List.for_all (fun x -> String.length x = 2 && all_digits x) l
+
+let make_search case_sens s =
+  let words = String.split_on_char ' ' s |> List.filter (( <> ) "") in
+  let norm = if case_sens then Fun.id else Name.lower in
+  let norm_words = List.map norm words |> List.filter (( <> ) "") in
+  let date_prefix =
+    match words with
+    | d :: t :: _ when String.length d = 10 && is_date_word d && is_time_word t
+      ->
+        Some (d ^ " " ^ t)
+    | d :: _ when is_date_word d -> Some d
+    | _ -> None
+  in
+  { case_sens; words; norm_words; date_prefix }
+
+let contains_sub s sub =
+  let n = String.length s and m = String.length sub in
+  let rec matches i j = j = m || (s.[i + j] = sub.[j] && matches i (j + 1)) in
+  let rec loop i = i + m <= n && (matches i 0 || loop (i + 1)) in
+  m = 0 || loop 0
+
+let line_matches sr line =
+  let line = if sr.case_sens then line else Name.lower line in
+  List.for_all (contains_sub line) sr.norm_words
+
+(* Une ligne d'historique bien formée commence par "AAAA-MM-JJ HH:MM:SS". *)
+let is_date_line l =
+  String.length l >= 19
+  && l.[4] = '-'
+  && l.[7] = '-'
+  && l.[10] = ' '
+  && l.[13] = ':'
+  && l.[16] = ':'
+  && all_digits (String.sub l 0 4)
 
 let possibly_highlight env s =
   match get_env "search" env with
-  | Vsearch (case_sens, h) when in_text case_sens h s ->
-      html_highlight case_sens h s
+  | Vsearch sr ->
+      List.fold_left
+        (fun s w ->
+          if in_text sr.case_sens w s then html_highlight sr.case_sens w s
+          else s)
+        s sr.words
   | _ -> s
 
 let safe_val (s : Adef.safe_string) = Templ.VVstring (s :> string)
@@ -456,23 +523,76 @@ and eval_person_field_var conf base env p = function
   | [] ->
       VVstring
         (possibly_highlight env
-           (simple_person_text conf base p : Adef.safe_string :> string))
+           (person_text_with_occ conf base env p : Adef.safe_string :> string))
   | _ -> VVstring "person..."
+
+(* Quand un mot de la recherche correspond au prénom, on affiche le prénom
+   suivi de son numéro d'occurrence, comme dans la clé (Juliette.1 Viguier),
+   pour distinguer les homonymes. "juliette" et "juliette.1" conviennent tous
+   les deux, puisqu'on compare avec "prénom.occ". *)
+and person_text_with_occ conf base env p =
+  let fn_occ base p =
+    Driver.p_first_name base p ^ "." ^ string_of_int (Driver.get_occ p)
+  in
+  let first_name_matches =
+    match get_env "search" env with
+    | Vsearch sr ->
+        let fn = fn_occ base p in
+        let fn = if sr.case_sens then fn else Name.lower fn in
+        List.exists (contains_sub fn) sr.norm_words
+    | _ -> false
+  in
+  if first_name_matches then gen_person_text ~p_first_name:fn_occ conf base p
+  else simple_person_text conf base p
 
 and simple_person_text conf base p =
   match main_title conf base p with
   | Some t -> titled_person_text conf base p t
   | None -> gen_person_text conf base p
 
+(* Temps maximal de parcours une fois au moins un résultat affiché. *)
 let max_scan_time = 3.0
 
-let is_date_prefix s =
-  String.length s >= 4
-  && String.for_all
-       (fun c -> (c >= '0' && c <= '9') || c = '-' || c = ' ' || c = ':')
-       s
-  && s.[0] >= '0'
-  && s.[0] <= '9'
+(* Nombre de lignes consécutives antérieures à la période cherchée au-delà
+   duquel on considère qu'on l'a quittée (tolère quelques lignes mal
+   placées dans le fichier). *)
+let max_past_lines = 100
+
+(* Position du début de la première ligne dont la date est postérieure au
+   préfixe [p] ("2019-01", "2026-12-04 19"…), par dichotomie : le fichier
+   history est trié par date. Les lignes qui ne commencent pas par une date
+   (lignes abîmées, caractères NUL) sont ignorées. Renvoie la longueur du
+   fichier si aucune ligne n'est postérieure à [p]. *)
+let date_upper_bound ic p =
+  let len = String.length p in
+  let after l = String.sub l 0 len > p in
+  let rec read_date_line () =
+    let start = pos_in ic in
+    match input_line ic with
+    | l -> if is_date_line l then Some (start, l) else read_date_line ()
+    | exception End_of_file -> None
+  in
+  (* première ligne datée commençant à [off] ou après *)
+  let line_at off =
+    seek_in ic off;
+    (if off > 0 then try ignore (input_line ic) with End_of_file -> ());
+    read_date_line ()
+  in
+  let rec bsearch lo hi =
+    if hi - lo <= 65536 then lo
+    else
+      let mid = lo + ((hi - lo) / 2) in
+      match line_at mid with
+      | Some (_, l) when not (after l) -> bsearch mid hi
+      | _ -> bsearch lo mid
+  in
+  let lo = bsearch 0 (in_channel_length ic) in
+  (* fin linéaire sur au plus ~64 Ko *)
+  let rec scan = function
+    | Some (start, l) -> if after l then start else scan (read_date_line ())
+    | None -> in_channel_length ic
+  in
+  scan (line_at lo)
 
 let print_foreach conf base print_ast eval_expr =
   let eval_int_expr env ep e =
@@ -489,29 +609,39 @@ let print_foreach conf base print_ast eval_expr =
     with
     | Some ic -> (
         try
+          let date_prefix =
+            match get_env "search" env with
+            | Vsearch { date_prefix = Some p; _ } -> Some p
+            | _ -> None
+          in
+          (* première page d'une recherche par date : on se place
+             directement à la fin de la période *)
+          let start_pos () =
+            match date_prefix with
+            | Some p -> date_upper_bound ic p
+            | None -> in_channel_length ic
+          in
           let k, pos, wiz =
             match el with
             | [ [ e1 ]; [ e2 ]; [ e3 ] ] ->
                 let k = eval_int_expr env xx e1 in
                 let pos =
-                  try eval_int_expr env xx e2
-                  with Not_found -> in_channel_length ic
+                  try eval_int_expr env xx e2 with Not_found -> start_pos ()
                 in
                 let wiz = eval_expr env xx e3 in
                 (k, pos, wiz)
-            | [] -> (3, in_channel_length ic, "")
+            | [] -> (3, start_pos (), "")
             | _ -> raise Not_found
           in
           let pos =
             let vv = (ref (Bytes.create 0), ref 0) in
             let t0 = Unix.gettimeofday () in
-            let rec loop pos i n =
+            let rec loop pos i n past_n =
               if
                 i > 0
                 && n land 1023 = 0
                 && Unix.gettimeofday () -. t0 > max_scan_time
-              then pos
-                (* au moins un résultat : on s'arrête, "suite" reprend à pos *)
+              then pos (* au moins un résultat : "suite" reprendra à pos *)
               else
                 match
                   try Some (Mutil.rev_input_line ic pos vv)
@@ -519,26 +649,27 @@ let print_foreach conf base print_ast eval_expr =
                 with
                 | None -> 0
                 | Some (line, pos') -> (
-                    let past =
-                      match get_env "search" env with
-                      | Vsearch (_, s) when is_date_prefix s ->
-                          String.length line >= String.length s
-                          && String.sub line 0 (String.length s) < s
-                      | _ -> false
+                    let past_n =
+                      match date_prefix with
+                      | Some p when is_date_line line ->
+                          if String.sub line 0 (String.length p) < p then
+                            past_n + 1
+                          else 0
+                      | _ -> past_n
                     in
-                    if past then 0
-                      (* plus aucun résultat possible : fin du parcours *)
+                    if past_n >= max_past_lines then 0
+                      (* période quittée : plus aucun résultat possible *)
                     else
                       match history_info env line wiz with
-                      | None -> loop pos' i (n + 1)
+                      | None -> loop pos' i (n + 1) past_n
                       | Some _ when i >= k -> pos
                       | Some info ->
                           List.iter
                             (print_ast (Templ.Env.add "info" info env) xx)
                             al;
-                          loop pos' (i + 1) (n + 1))
+                          loop pos' (i + 1) (n + 1) past_n)
             in
-            loop pos 0 0
+            loop pos 0 0 0
           in
           (match get_env "pos" env with Vpos r -> r := pos | _ -> ());
           close_in ic
@@ -550,13 +681,13 @@ let print_foreach conf base print_ast eval_expr =
     match line_fields line with
     | Some (time, user, action, keyo) ->
         let key = Option.value ~default:"" keyo in
-        let found =
+        (* filtre magicien d'abord : il est bien moins coûteux *)
+        let found () =
           match get_env "search" env with
-          | Vsearch (case_sens, s) ->
-              List.exists (in_text case_sens s) [ time; user; key ]
+          | Vsearch sr -> line_matches sr line
           | _ -> true
         in
-        if (wiz = "" || user = wiz) && found then
+        if (wiz = "" || user = wiz) && found () then
           let hist_item =
             match keyo with
             | Some key -> (
@@ -596,9 +727,9 @@ let print conf base =
   let env = Templ.Env.add "pos" (Vpos (ref 0)) Templ.Env.empty in
   let env =
     match p_getenv_notrim conf.env "s" with
-    | Some s when s <> "" ->
+    | Some s when String.trim s <> "" ->
         let case_sens = p_getenv conf.env "c" = Some "on" in
-        Templ.Env.add "search" (Vsearch (case_sens, s)) env
+        Templ.Env.add "search" (Vsearch (make_search case_sens s)) env
     | _ -> env
   in
   let ifun =
