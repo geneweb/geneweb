@@ -367,13 +367,12 @@ let exact_key s =
   loop 0;
   String.trim (Buffer.contents b)
 
-let has_word ?(dist = 0) w s =
-  (* exact: the accents count; with a tolerance, they do not *)
-  let key = if dist = 0 then exact_key else filter_key in
+let has_word ?(exact = false) ?(dist = 0) w s =
+  let key = if exact then exact_key else filter_key in
   let w = key w in
   w <> ""
   &&
-  let d = allowed dist w in
+  let d = if exact then 0 else allowed dist w in
   if d = 0 then
     let s = " " ^ key s ^ " " and w = " " ^ w ^ " " in
     let n = String.length s and l = String.length w in
@@ -395,12 +394,12 @@ let has_word ?(dist = 0) w s =
     in
     at 0
 
-let same_name ?(dist = 0) a b =
-  (dist > 0 || exact_key a = exact_key b)
-  &&
-  let a = PlaceTerms.cluster_key (fold_punct a)
-  and b = PlaceTerms.cluster_key (fold_punct b) in
-  within (allowed dist b) a b
+let same_name ?(exact = false) ?(dist = 0) a b =
+  if exact then exact_key a = exact_key b
+  else
+    let a = PlaceTerms.cluster_key (fold_punct a)
+    and b = PlaceTerms.cluster_key (fold_punct b) in
+    within (allowed dist b) a b
 
 let town_of s =
   (* the new place "..., town (D)" or "[x] - town (D)": town *)
