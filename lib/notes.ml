@@ -524,10 +524,8 @@ let update_notes_links_family_gen batch ?old_text conf base
 let update_notes_links_family ?old_text conf base f =
   update_notes_links_family_gen None ?old_text conf base f
 
-let rebuild_links_db ?(verbose = false) base bpath =
-  let say fmt =
-    if verbose then Printf.eprintf fmt else Printf.ifprintf stderr fmt
-  in
+let rebuild_links_db ?(progress = fun _ _ -> ()) base bpath =
+  let say fmt = Console.detail fmt in
   let db = ref [] in
   let linked = Hashtbl.create 1024 in
   let add_page pg ((list_nt, list_ind) as links) =
@@ -572,7 +570,7 @@ let rebuild_links_db ?(verbose = false) base bpath =
   let rec scan_dir dir name =
     match Sys.readdir (Filename.concat ndir dir) with
     | exception Sys_error _ ->
-        Printf.eprintf "Warning: error while reading misc notes %s\n%!" name
+        Console.warning "error while reading misc notes %s" name
     | files ->
         Array.iter
           (fun file ->
@@ -581,8 +579,7 @@ let rebuild_links_db ?(verbose = false) base bpath =
               let f = Filename.chop_suffix file ".txt" in
               let fnotes = join name f in
               if NotesLinks.file_name fnotes <> Some fnotes then
-                Printf.eprintf "Warning: misc note %s skipped: invalid name\n%!"
-                  fnotes
+                Console.warning "misc note %s skipped: invalid name" fnotes
               else
                 match
                   links_of_text
@@ -599,23 +596,21 @@ let rebuild_links_db ?(verbose = false) base bpath =
           files
   in
   scan_dir "" "";
-  let scan title nb page text coll =
+  let nb_persons = Driver.nb_of_persons base in
+  let total = nb_persons + Driver.nb_of_families base in
+  let scan title start page text coll =
     say "--- %s\n%!" title;
-    if verbose then ProgrBar.start ();
     Geneweb_db.Collection.iteri
       (fun i x ->
-        if verbose then ProgrBar.run i nb;
+        progress (start + i) total;
         add_page (page x) (links_of_text (text x)))
-      coll;
-    if verbose then ProgrBar.finish ()
+      coll
   in
-  scan "individual notes"
-    (Driver.nb_of_persons base)
+  scan "individual notes" 0
     (fun p -> Def.NLDB.PgInd (Driver.get_iper p))
     (fun p -> notes_bearing_text_of_person base (Driver.gen_person_of_person p))
     (Driver.persons base);
-  scan "families notes"
-    (Driver.nb_of_families base)
+  scan "families notes" nb_persons
     (fun f -> Def.NLDB.PgFam (Driver.get_ifam f))
     (fun f -> notes_bearing_text_of_family base (Driver.gen_family_of_family f))
     (Driver.families base);
