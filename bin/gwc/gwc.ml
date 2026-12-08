@@ -343,12 +343,14 @@ let finish_base bname bpath =
   let keys = ref 0 in
   let moved = ref 0 in
   let files = ref 0 in
+  let rewritten = ref 0 in
   let report patch =
     (match patch with
     | Fixbase.Fix_UnidecodeKey (_, _, _, kip) ->
         incr keys;
         if Option.is_some kip then incr moved
     | Fix_RenamedFile _ -> incr files
+    | Fix_NotesLinks _ -> incr rewritten
     | _ -> ());
     note patch
   in
@@ -382,7 +384,10 @@ let finish_base bname bpath =
   let changed = !moved > 0 || !godparents > 0 in
   if changed then Driver.commit_patches base;
   let n = Fixbase.write_note conf base "gwc" (List.rev !entries) in
-  if changed then Driver.sync base;
+  (* no index holds the occurrence numbers, but the notes and sources whose
+     links were rewritten are new strings, and the godparents moved change
+     the events *)
+  if changed then Driver.sync ~indexes:(!rewritten > 0 || !godparents > 0) base;
   Console.finish
     (if !godparents > 0 then
        Console.plural !godparents "relation moved" "relations moved"

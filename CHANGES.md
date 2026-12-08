@@ -621,6 +621,10 @@
   it without these options to keep its notes. When `gwc` fails after
   writing the base (error found by the check), it still rebuilds the notes
   links, which stayed those of the replaced base.
+- `consang` and `gwc -cg` rewrite the base without rebuilding its indexes
+  (`names.*`, `strings.inx`, `base.inx`, `base.dat`), which hold no
+  consanguinity: `gwc -cg` no longer writes them twice. The same holds for
+  the renumbering of the keys by `gwc`, unless it rewrites links of notes.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

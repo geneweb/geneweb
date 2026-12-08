@@ -6,9 +6,9 @@ val set_index_budget : int -> unit
     index written by {!output} and {!output_index} (see {!BaseIndex.output}).
     Default: {!BaseIndex.default_budget}. *)
 
-val output : ?replace_notes_d:bool -> Dbdisk.dsk_base -> unit
-(** [output ~replace_notes_d base] uses data section of the [base] to store
-    database on the disk in the files:
+val output : ?indexes:bool -> ?replace_notes_d:bool -> Dbdisk.dsk_base -> unit
+(** [output ~indexes ~replace_notes_d base] uses data section of the [base] to
+    store database on the disk in the files:
 
     - {i base} main file that stores all the arrays of the database
     - {i base.acc} direct accesses to arrays inside {i base} (list of offsets
@@ -35,7 +35,11 @@ val output : ?replace_notes_d:bool -> Dbdisk.dsk_base -> unit
       the pages of [base] with [replace_notes_d] (a base built from scratch),
       left as it is otherwise (default [false]): the pages saved by gwd are
       already there.
-    - {i particles.txt} text file with autorised name's particles. *)
+    - {i particles.txt} text file with autorised name's particles.
+
+    With [indexes] at [false] (default [true]), {i names.*}, {i strings.inx} and
+    {i base.inx}/{i base.dat} are left as they are: only for changes that no
+    index holds, the consanguinity or the occurrence numbers of persons. *)
 
 val output_index : Dbdisk.dsk_base -> unit
 (** [output_index base] writes the files {i base.inx} and {i base.dat} of [base]

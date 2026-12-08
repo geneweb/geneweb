@@ -106,7 +106,7 @@ val with_database : string -> (base -> 'a) -> 'a
     If the database at [bpath] was not loaded in memory, it is unloaded after
     [k] is executed. *)
 
-val sync : ?scratch:bool -> base -> unit
+val sync : ?scratch:bool -> ?indexes:bool -> base -> unit
 (** [sync scratch base] Ensure that everything is synced on disk.
 
     Depending on the backend, it may perform various operation such as indexes
@@ -115,7 +115,10 @@ val sync : ?scratch:bool -> base -> unit
     Use [scratch] (default false) to sync and rebuild the whole database: its
     misc notes ({i notes_d}) are then replaced by those of [base]. Otherwise,
     only changes that occured since the last [sync] call are treated, and
-    {i notes_d} is left as it is. *)
+    {i notes_d} is left as it is. With [indexes] at [false] (default [true]),
+    the indexes of the names, strings and dictionaries are not rewritten: only
+    when the changes are none of theirs, as the consanguinity or the occurrence
+    numbers (see {!Outbase.output}). *)
 
 val reindex : string -> bool
 (** [reindex bpath] rewrites the index of the dictionaries of the database at

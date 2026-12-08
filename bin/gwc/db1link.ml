@@ -1784,7 +1784,7 @@ let link ?(no_warn = false) next_family_fun bpath =
       Console.step "Consanguinity";
       match ConsangAll.compute ~verbosity:0 base true with
       | _ ->
-          Driver.sync base;
+          Driver.sync ~indexes:false base;
           Console.finish (max_consang base)
       | exception Consang.TopologicalSortError p ->
           Console.error "Loop in database, %s is his/her own ancestor."

@@ -303,10 +303,10 @@ let new_iper base = base.data.persons.len
 let new_ifam base = base.data.families.len
 
 (* FIXME: lock *)
-let sync ?(scratch = false) base =
+let sync ?(scratch = false) ?indexes base =
   if base.data.perm = RDONLY && not scratch then
     raise Def.(HttpExn (Forbidden, __LOC__))
-  else Outbase.output ~replace_notes_d:scratch base
+  else Outbase.output ?indexes ~replace_notes_d:scratch base
 
 let make bpath particles arrays k =
   Database.make bpath particles arrays (sync ~scratch:true);

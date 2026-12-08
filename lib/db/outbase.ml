@@ -209,7 +209,7 @@ let remove_name_indexes bpath =
     (fun f -> Mutil.rm (Filename.concat bpath f))
     [ "snames.inx"; "snames.dat"; "fnames.inx"; "fnames.dat" ]
 
-let output ?(replace_notes_d = false) base =
+let output ?(indexes = true) ?(replace_notes_d = false) base =
   (* create database directory *)
   let bpath = base.data.bpath in
   if not (Sys.file_exists bpath) then Unix.mkdir bpath 0o755;
@@ -279,50 +279,52 @@ let output ?(replace_notes_d = false) base =
      Position.output oc couples_array_pos;
      Position.output oc descends_array_pos;
      Position.output oc strings_array_pos;
-     trace "create dictionaries index";
-     BaseIndex.output ~budget:!index_budget base.data ~inx:tmp_index_inx
-       ~dat:tmp_index_dat;
+     if indexes then (
+       trace "create dictionaries index";
+       BaseIndex.output ~budget:!index_budget base.data ~inx:tmp_index_inx
+         ~dat:tmp_index_dat);
      base.data.families.clear_array ();
      base.data.descends.clear_array ();
      close_out oc;
      close_out oc_acc;
-     Secure.with_open_out_bin tmp_names_inx (fun oc_inx ->
-         Secure.with_open_out_bin tmp_names_acc @@ fun oc_inx_acc ->
-         trace "create name index";
-         output_binary_int oc_inx 0;
-         (* room for sname index *)
-         output_binary_int oc_inx 0;
-         (* room for fname index *)
-         create_name_index oc_inx oc_inx_acc base;
-         base.data.ascends.clear_array ();
-         base.data.unions.clear_array ();
-         base.data.couples.clear_array ();
-         if !save_mem then (
-           trace "compacting";
-           Gc.compact ());
-         let surname_pos = pos_out oc_inx in
-         trace "create strings of sname";
-         create_strings_of_sname oc_inx oc_inx_acc base;
-         let first_name_pos = pos_out oc_inx in
-         trace "create strings of fname";
-         create_strings_of_fname oc_inx oc_inx_acc base;
-         seek_out oc_inx 0;
-         (* sname index *)
-         output_binary_int oc_inx surname_pos;
-         seek_out oc_inx 1;
-         (* fname index *)
-         output_binary_int oc_inx first_name_pos;
-         close_out oc_inx;
-         close_out oc_inx_acc;
-         if !save_mem then (
-           trace "compacting";
-           Gc.compact ());
-         Gc.compact ();
-         trace "create string index";
-         output_strings_hash tmp_strings_inx base;
-         output_notes base tmp_notes;
-         if replace_notes_d then output_notes_d base tmp_notes_d;
-         output_particles_file base.data.particles_txt tmp_particles);
+     if indexes then
+       Secure.with_open_out_bin tmp_names_inx (fun oc_inx ->
+           Secure.with_open_out_bin tmp_names_acc @@ fun oc_inx_acc ->
+           trace "create name index";
+           output_binary_int oc_inx 0;
+           (* room for sname index *)
+           output_binary_int oc_inx 0;
+           (* room for fname index *)
+           create_name_index oc_inx oc_inx_acc base;
+           base.data.ascends.clear_array ();
+           base.data.unions.clear_array ();
+           base.data.couples.clear_array ();
+           if !save_mem then (
+             trace "compacting";
+             Gc.compact ());
+           let surname_pos = pos_out oc_inx in
+           trace "create strings of sname";
+           create_strings_of_sname oc_inx oc_inx_acc base;
+           let first_name_pos = pos_out oc_inx in
+           trace "create strings of fname";
+           create_strings_of_fname oc_inx oc_inx_acc base;
+           seek_out oc_inx 0;
+           (* sname index *)
+           output_binary_int oc_inx surname_pos;
+           seek_out oc_inx 1;
+           (* fname index *)
+           output_binary_int oc_inx first_name_pos;
+           close_out oc_inx;
+           close_out oc_inx_acc;
+           if !save_mem then (
+             trace "compacting";
+             Gc.compact ());
+           Gc.compact ();
+           trace "create string index";
+           output_strings_hash tmp_strings_inx base);
+     output_notes base tmp_notes;
+     if replace_notes_d then output_notes_d base tmp_notes_d;
+     output_particles_file base.data.particles_txt tmp_particles;
      trace "ok";
      let nbp =
        let rec loop i acc =
@@ -358,11 +360,12 @@ let output ?(replace_notes_d = false) base =
      raise e);
   safe_rename tmp_base (Filename.concat bpath "base");
   safe_rename tmp_base_acc (Filename.concat bpath "base.acc");
-  safe_rename tmp_names_inx (Filename.concat bpath "names.inx");
-  safe_rename tmp_names_acc (Filename.concat bpath "names.acc");
-  safe_rename tmp_strings_inx (Filename.concat bpath "strings.inx");
-  safe_rename tmp_index_dat (Filename.concat bpath "base.dat");
-  safe_rename tmp_index_inx (Filename.concat bpath "base.inx");
+  if indexes then (
+    safe_rename tmp_names_inx (Filename.concat bpath "names.inx");
+    safe_rename tmp_names_acc (Filename.concat bpath "names.acc");
+    safe_rename tmp_strings_inx (Filename.concat bpath "strings.inx");
+    safe_rename tmp_index_dat (Filename.concat bpath "base.dat");
+    safe_rename tmp_index_inx (Filename.concat bpath "base.inx"));
   safe_rename tmp_particles (Filename.concat bpath "particles.txt");
   Mutil.rm (Filename.concat bpath "notes");
   if Sys.file_exists tmp_notes then

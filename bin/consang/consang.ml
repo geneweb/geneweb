@@ -61,7 +61,7 @@ let () =
           try
             Sys.catch_break true;
             if ConsangAll.compute ~verbosity:!verbosity base !scratch then
-              Driver.sync base
+              Driver.sync ~indexes:false base
           with Consang.TopologicalSortError p ->
             Logs.err (fun k ->
                 k "Loop in database, %s is his/her own ancestor."
