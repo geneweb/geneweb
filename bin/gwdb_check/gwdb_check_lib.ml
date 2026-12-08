@@ -593,17 +593,18 @@ end = struct
       collect_person base2 ip p
     done;
 
+    let ipers_of_seq seq =
+      Seq.fold_left (fun acc ip -> Gwdb.int_of_iper ip :: acc) [] seq
+      |> List.sort_uniq Int.compare
+    in
+
     Hashtbl.iter
       (fun pfx () ->
         let res1 =
-          Gwdb.persons_stream_of_surname_prefix base1 pfx
-          |> List.of_seq |> List.map Gwdb.int_of_iper
-          |> List.sort_uniq Int.compare
+          Gwdb.persons_stream_of_surname_prefix base1 pfx |> ipers_of_seq
         in
         let res2 =
-          Gwdb.persons_stream_of_surname_prefix base2 pfx
-          |> List.of_seq |> List.map Gwdb.int_of_iper
-          |> List.sort_uniq Int.compare
+          Gwdb.persons_stream_of_surname_prefix base2 pfx |> ipers_of_seq
         in
         if res1 <> res2 then
           record_mismatch "  Surname prefix %S mismatch: base1=%d vs base2=%d"
@@ -613,14 +614,10 @@ end = struct
     Hashtbl.iter
       (fun pfx () ->
         let res1 =
-          Gwdb.persons_stream_of_first_name_prefix base1 pfx
-          |> List.of_seq |> List.map Gwdb.int_of_iper
-          |> List.sort_uniq Int.compare
+          Gwdb.persons_stream_of_first_name_prefix base1 pfx |> ipers_of_seq
         in
         let res2 =
-          Gwdb.persons_stream_of_first_name_prefix base2 pfx
-          |> List.of_seq |> List.map Gwdb.int_of_iper
-          |> List.sort_uniq Int.compare
+          Gwdb.persons_stream_of_first_name_prefix base2 pfx |> ipers_of_seq
         in
         if res1 <> res2 then
           record_mismatch
@@ -636,11 +633,13 @@ end = struct
           (fun query () ->
             let res1 =
               Gutil.person_ht_find_all base1 query
-              |> List.map Gwdb.int_of_iper |> List.sort_uniq Int.compare
+              |> List.rev_map Gwdb.int_of_iper
+              |> List.sort_uniq Int.compare
             in
             let res2 =
               Gutil.person_ht_find_all base2 query
-              |> List.map Gwdb.int_of_iper |> List.sort_uniq Int.compare
+              |> List.rev_map Gwdb.int_of_iper
+              |> List.sort_uniq Int.compare
             in
             if res1 <> res2 then
               record_mismatch
