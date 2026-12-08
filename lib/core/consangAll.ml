@@ -32,7 +32,7 @@ let consang_array base =
   in
   (fget, cget, cset, patched)
 
-let compute ?(verbosity = 2) base from_scratch =
+let compute ?(verbosity = 2) ?(write_to_disk = true) base from_scratch =
   let () = Gwdb.load_ascends_array base in
   let () = Gwdb.load_couples_array base in
   let fget, cget, cset, patched = consang_array base in
@@ -133,5 +133,5 @@ let compute ?(verbosity = 2) base from_scratch =
      Printf.eprintf "\n";
      flush stderr;
      ());
-  if !patched then Gwdb.commit_patches base;
+  if !patched then Gwdb.commit_patches ~write_to_disk base;
   !patched
