@@ -4,9 +4,6 @@ module Driver = Geneweb_db.Driver
 module Collection = Geneweb_db.Collection
 module Gutil = Geneweb_db.Gutil
 
-let relationship base tab ip1 ip2 =
-  fst (Consang.relationship_and_links base tab false ip1 ip2)
-
 let trace verbosity cnt max_cnt =
   if verbosity >= 2 then (
     Printf.eprintf "%7d\008\008\008\008\008\008\008" cnt;
@@ -55,7 +52,11 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
   let interrupted = ref false in
   (try
      let ts = Consang.topological_sort base Driver.poi in
-     let tab = Consang.make_relationship_info base ts in
+     let kin = Kinship.make base ts in
+     let cset i v =
+       cset i v;
+       Kinship.set_consang kin i v
+     in
      let persons = Driver.ipers base in
      let families = Driver.ifams base in
      let order = by_rank persons ts in
@@ -116,7 +117,7 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
                if pconsang = Adef.no_consang then (
                  let cpl = Driver.foi base ifam in
                  let consang =
-                   relationship base tab (Driver.get_father cpl)
+                   Kinship.relationship kin (Driver.get_father cpl)
                      (Driver.get_mother cpl)
                  in
                  let cg = Adef.fix_of_float consang in

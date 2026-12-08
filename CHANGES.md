@@ -670,6 +670,9 @@
   `gwfixbase -families-children` sets to unknown the consanguinity of a
   child to which it adds its missing parents, so that `consang` computes
   it again with its descendants.
+- `consang` and `gwc -cg` compute the relationship of the parents on flat
+  arrays, without allocation per ancestor visited: the same results, 5 to
+  20 times faster (more on deep pedigrees), with less memory.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside
