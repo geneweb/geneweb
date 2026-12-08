@@ -498,7 +498,7 @@ module Consanguinity : sig
   val compute : base:Gwdb.base -> scratch:bool -> verbosity:int -> bool
 end = struct
   let compute ~base ~scratch ~verbosity =
-    ConsangAll.compute ~verbosity base scratch
+    ConsangAll.compute ~verbosity ~write_to_disk:false base scratch
 end
 
 module NotesIndexing : sig
