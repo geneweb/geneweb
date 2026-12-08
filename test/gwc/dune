@@ -1,3 +1,8 @@
 (cram
  (package geneweb)
- (deps %{bin:gwc} %{bin:update_nldb} ../galichet.gw ../galichet.gwo))
+ (deps
+  %{bin:gwc}
+  %{bin:update_nldb}
+  %{bin:consang}
+  ../galichet.gw
+  ../galichet.gwo))

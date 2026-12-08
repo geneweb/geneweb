@@ -112,9 +112,10 @@ val sync : ?scratch:bool -> base -> unit
     Depending on the backend, it may perform various operation such as indexes
     rebuilding, and it might be a lengthy operation.
 
-    Use [scratch] (default false) to sync and rebuild the whole database.
-    Otherwise, only changes that occured since the last [sync] call are treated.
-*)
+    Use [scratch] (default false) to sync and rebuild the whole database: its
+    misc notes ({i notes_d}) are then replaced by those of [base]. Otherwise,
+    only changes that occured since the last [sync] call are treated, and
+    {i notes_d} is left as it is. *)
 
 val reindex : string -> bool
 (** [reindex bpath] rewrites the index of the dictionaries of the database at

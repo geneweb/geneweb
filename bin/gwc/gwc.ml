@@ -192,7 +192,9 @@ let speclist =
       Arg.Set_string Db1link.default_source,
       "<str> Set the source field for persons and families without source data"
     );
-    ("-f", Arg.Set GWPARAM.force, " Remove database if already existing");
+    ( "-f",
+      Arg.Set GWPARAM.force,
+      " Replace the database if already existing, notes included" );
     ("-gwo", Arg.Set kill_gwo, " Suppress .gwo files after base creation");
     ( "-index-budget",
       Arg.Int (fun n -> Geneweb_db.Outbase.set_index_budget (1024 * max 1 n)),

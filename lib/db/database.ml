@@ -1501,7 +1501,7 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
         | File _ | Dir _ | Exn _ ->
             (* TODO: we may print a warning for errors. *)
             files)
-      (Filename.concat bpath "nodes_d")
+      (Filename.concat bpath "notes_d")
       []
   in
   let bnotes = { nread = read_notes; norigin_file; efiles = ext_files } in

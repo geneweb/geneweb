@@ -612,6 +612,15 @@
   while it ran could be lost. It prints its step and its duration as
   `gwc`; the scanned pages are listed with `-v` only, `-prog` shows a
   progress bar, `-q` and `-nolock` are as in `gwc`.
+- `gwc -f` replaces the misc notes (`notes_d`) and the wizard notes
+  (`wiznotes`) of the base by those of the `.gw` file, even when it has
+  none: the misc notes of the replaced base were kept when the `.gw` file
+  had none, its wizard notes always unless the `.gw` file had a note of
+  the same wizard. `ged2gwb -f` drops them too, a GEDCOM file having none.
+  Exported with `gwu -nn` or `-nnn`, a base loses them once rebuilt: export
+  it without these options to keep its notes. When `gwc` fails after
+  writing the base (error found by the check), it still rebuilds the notes
+  links, which stayed those of the replaced base.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

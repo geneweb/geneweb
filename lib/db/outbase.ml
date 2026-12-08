@@ -161,6 +161,7 @@ let output_notes base dst =
 (* Copy all the notes from "notes_d" of the database [base] into the
    destination directory [dst_dir]. *)
 let output_notes_d base dst_dir =
+  Filesystem.create_dir ~parent:true dst_dir;
   let l = base.data.bnotes.Def.efiles () in
   List.iter
     (fun f ->
@@ -208,7 +209,7 @@ let remove_name_indexes bpath =
     (fun f -> Mutil.rm (Filename.concat bpath f))
     [ "snames.inx"; "snames.dat"; "fnames.inx"; "fnames.dat" ]
 
-let output base =
+let output ?(replace_notes_d = false) base =
   (* create database directory *)
   let bpath = base.data.bpath in
   if not (Sys.file_exists bpath) then Unix.mkdir bpath 0o755;
@@ -320,7 +321,7 @@ let output base =
          trace "create string index";
          output_strings_hash tmp_strings_inx base;
          output_notes base tmp_notes;
-         output_notes_d base tmp_notes_d;
+         if replace_notes_d then output_notes_d base tmp_notes_d;
          output_particles_file base.data.particles_txt tmp_particles);
      trace "ok";
      let nbp =

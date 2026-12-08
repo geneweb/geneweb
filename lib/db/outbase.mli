@@ -6,9 +6,9 @@ val set_index_budget : int -> unit
     index written by {!output} and {!output_index} (see {!BaseIndex.output}).
     Default: {!BaseIndex.default_budget}. *)
 
-val output : Dbdisk.dsk_base -> unit
-(** [output base] uses data section of the [base] to store database on the disk
-    in the files:
+val output : ?replace_notes_d:bool -> Dbdisk.dsk_base -> unit
+(** [output ~replace_notes_d base] uses data section of the [base] to store
+    database on the disk in the files:
 
     - {i base} main file that stores all the arrays of the database
     - {i base.acc} direct accesses to arrays inside {i base} (list of offsets
@@ -31,7 +31,10 @@ val output : Dbdisk.dsk_base -> unit
       names and surnames replace {i fnames.*} and {i snames.*} of earlier
       formats, which are removed.
     - {i notes} text file containing data base notes.
-    - {i notes_d} directory containing .txt for each extended page.
+    - {i notes_d} directory containing .txt for each extended page, replaced by
+      the pages of [base] with [replace_notes_d] (a base built from scratch),
+      left as it is otherwise (default [false]): the pages saved by gwd are
+      already there.
     - {i particles.txt} text file with autorised name's particles. *)
 
 val output_index : Dbdisk.dsk_base -> unit
