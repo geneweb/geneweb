@@ -1754,50 +1754,58 @@ let link ?(no_warn = false) next_family_fun bpath =
          Console.plural gen.g_fcnt "family" "families";
          Console.plural gen.g_scnt "string" "strings";
        ]);
-  Console.step "Save";
-  make_base bpath gen per_index_ic per_ic @@ fun base ->
-  Console.finish "base and indexes";
-  Hashtbl.clear gen.g_patch_p;
-  Gc.full_major ();
-  close_in per_index_ic;
-  close_in per_ic;
-  let anomalies =
-    if !do_check && gen.g_pcnt > 0 then (
-      Console.step "Check";
-      let add_anomaly, anomalies = Anomaly.collector base in
-      Check.check_base base (set_error base gen)
-        (fun w ->
-          set_warning base no_warn w;
-          add_anomaly w)
-        ignore;
-      Console.finish (Console.plural gen.g_pcnt "person" "persons");
-      (if !pr_stats then Stats.(print_stats base @@ stat_base base));
-      Some anomalies)
-    else None
-  in
-  if not gen.g_errored then (
-    Option.iter
-      (fun anomalies ->
-        Anomaly.write ~base ~bpath ~producer:"gwc" (anomalies ()))
-      anomalies;
-    if !do_consang then (
-      Console.step "Consanguinity";
-      match ConsangAll.compute ~verbosity:0 base true with
-      | _ ->
-          Driver.sync ~indexes:false base;
-          Console.finish (max_consang base)
-      | exception Consang.TopologicalSortError p ->
-          Console.error "Loop in database, %s is his/her own ancestor."
-            (Geneweb_db.Gutil.designation base p);
-          Console.finish "";
-          check_error gen "");
-    output_command_line bpath);
-  (* replaced as notes_d, which the Save step replaced even with errors *)
-  output_wizard_notes bpath gen.g_wiznotes;
-  Mutil.rm_rf tmp_dir;
-  (* The base is saved even with errors: its links must not stay those of the
+  if !folding_collision then (
+    (* gwc links again with the former folding of the names: this base is
+       neither saved nor checked *)
+    close_in per_index_ic;
+    close_in per_ic;
+    Mutil.rm_rf tmp_dir;
+    false)
+  else (
+    Console.step "Save";
+    make_base bpath gen per_index_ic per_ic @@ fun base ->
+    Console.finish "base and indexes";
+    Hashtbl.clear gen.g_patch_p;
+    Gc.full_major ();
+    close_in per_index_ic;
+    close_in per_ic;
+    let anomalies =
+      if !do_check && gen.g_pcnt > 0 then (
+        Console.step "Check";
+        let add_anomaly, anomalies = Anomaly.collector base in
+        Check.check_base base (set_error base gen)
+          (fun w ->
+            set_warning base no_warn w;
+            add_anomaly w)
+          ignore;
+        Console.finish (Console.plural gen.g_pcnt "person" "persons");
+        (if !pr_stats then Stats.(print_stats base @@ stat_base base));
+        Some anomalies)
+      else None
+    in
+    if not gen.g_errored then (
+      Option.iter
+        (fun anomalies ->
+          Anomaly.write ~base ~bpath ~producer:"gwc" (anomalies ()))
+        anomalies;
+      if !do_consang then (
+        Console.step "Consanguinity";
+        match ConsangAll.compute ~verbosity:0 base true with
+        | _ ->
+            Driver.sync ~indexes:false base;
+            Console.finish (max_consang base)
+        | exception Consang.TopologicalSortError p ->
+            Console.error "Loop in database, %s is his/her own ancestor."
+              (Geneweb_db.Gutil.designation base p);
+            Console.finish "";
+            check_error gen "");
+      output_command_line bpath);
+    (* replaced as notes_d, which the Save step replaced even with errors *)
+    output_wizard_notes bpath gen.g_wiznotes;
+    Mutil.rm_rf tmp_dir;
+    (* The base is saved even with errors: its links must not stay those of the
      base it replaces, numbered by other persons and families. *)
-  Console.step "Notes";
-  Notes.rebuild_links_db ~progress:Console.progress base bpath;
-  Console.finish "links";
-  not gen.g_errored
+    Console.step "Notes";
+    Notes.rebuild_links_db ~progress:Console.progress base bpath;
+    Console.finish "links";
+    not gen.g_errored)

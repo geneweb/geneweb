@@ -210,3 +210,42 @@ consang rewrites the base with the same numbers.
   $ gwc -bd . -f -q ../galichet.gw
   $ cmp -s id galichet.gwb/base_id || echo renewed
   renewed
+
+Keys equal only with the current folding of the names: gwc links again with
+the former folding, without saving nor checking the base of the first pass.
+
+  $ cat > fold.gw <<EOF
+  > encoding: utf-8
+  > 
+  > fam Martin Pierre + Durand Anne
+  > beg
+  > - h Jean Weiß 1900
+  > end
+  > 
+  > fam Petit Louis + Leroy Marie
+  > beg
+  > - h Jean WEISS 1910
+  > end
+  > EOF
+  $ gwc -bd . fold.gw
+  gwc fold -> ./fold.gwb
+  ok    Compile        1 file                                                 <1 s
+  info  Config         fold.gwf created
+  error Link           2 errors                                               <1 s
+      Error: Person already defined: "Jean WEISS"
+      as name: "Jean Weiß"
+      Error: I cannot add "Jean.0 Weiß", child of
+          - "Louis.0 Petit"
+          - "Marie.0 Leroy",
+      because this persons still exists as child of
+          - "Pierre.0 Martin"
+          - "Anne.0 Durand".
+    -> keys equal only with the current folding of the names (as WEIẞ and WEISS):
+      linking again with the former folding
+  ok    Link           6 persons, 2 families, 14 strings                      <1 s
+  ok    Save           base and indexes                                       <1 s
+  ok    Check          6 persons                                              <1 s
+  ok    Notes          links                                                  <1 s
+  ok    Keys           1 changed, 1 renumbered                                <1 s
+  ok    Godparents     unchanged                                              <1 s
+  ok    Done           fold, 1 entry in m=NOTES&f=gwfixbase                   <1 s
