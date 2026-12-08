@@ -317,9 +317,7 @@ let output ?(indexes = true) ?(renumbered = true) ?(replace_notes_d = false)
            output_binary_int oc_inx first_name_pos;
            close_out oc_inx;
            close_out oc_inx_acc;
-           if !save_mem then (
-             trace "compacting";
-             Gc.compact ());
+           trace "compacting";
            Gc.compact ();
            trace "create string index";
            output_strings_hash tmp_strings_inx base);
@@ -357,7 +355,9 @@ let output ?(indexes = true) ?(renumbered = true) ?(replace_notes_d = false)
      Mutil.rm tmp_strings_inx;
      Mutil.rm tmp_index_inx;
      Mutil.rm tmp_index_dat;
+     Mutil.rm tmp_notes;
      Mutil.rm_rf tmp_notes_d;
+     Mutil.rm tmp_particles;
      raise e);
   safe_rename tmp_base (Filename.concat bpath "base");
   safe_rename tmp_base_acc (Filename.concat bpath "base.acc");
@@ -390,7 +390,6 @@ let output ?(indexes = true) ?(renumbered = true) ?(replace_notes_d = false)
     ignore (BaseId.renew bpath : string));
   Mutil.rm (Filename.concat bpath "notes_link");
   Mutil.rm (Filename.concat bpath "restrict");
-  Mutil.rm (Filename.concat bpath "tstab_visitor");
   remove_name_indexes bpath;
   (* FIXME: should not be present in this part of the code? *)
   Mutil.rm (Filename.concat bpath "tstab");
