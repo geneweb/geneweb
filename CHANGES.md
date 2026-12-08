@@ -664,7 +664,9 @@
   prints its step, the highest consanguinity found and its duration as
   `gwc`, with a progress bar (`-q`: none, `-qq`: only the errors);
   interrupted (Ctrl-C), it keeps what is done and says so: run it again
-  without `-scratch` to go on.
+  without `-scratch` to go on. Without `-scratch`, it now also computes
+  again the descendants of a person whose parents were changed in gwd:
+  they kept a consanguinity computed with the former ancestors.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

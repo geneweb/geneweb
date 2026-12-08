@@ -4,19 +4,6 @@ module Driver = Geneweb_db.Driver
 module Collection = Geneweb_db.Collection
 module Gutil = Geneweb_db.Gutil
 
-(* let rec clear_descend_consang base consang mark ifam =
- *   let des = foi base ifam in
- *   Array.iter
- *     (fun ip ->
- *        if not (Collection.Marker.get mark ip) then
- *          begin
- *            consang ip Adef.no_consang;
- *            Collection.Marker.set mark ip true ;
- *            let u = poi base ip in
- *            Array.iter (clear_descend_consang base consang mark) (get_family u)
- *          end)
- *     (get_children des) *)
-
 let relationship base tab ip1 ip2 =
   fst (Consang.relationship_and_links base tab false ip1 ip2)
 
@@ -71,29 +58,37 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
      let tab = Consang.make_relationship_info base ts in
      let persons = Driver.ipers base in
      let families = Driver.ifams base in
-     let consang_tab = Driver.ifam_marker families Adef.no_consang in
+     let order = by_rank persons ts in
+     (* To do: the persons whose consanguinity is unknown (all of them with
+        [from_scratch]), and their descendants, whose ancestors changed: gwd
+        sets to unknown the consanguinity of a child whose parents change, not
+        that of its descendants. The ancestors of a person are before it. *)
+     let todo = Driver.iper_marker persons false in
+     let parents_todo ifam =
+       let cpl = Driver.foi base ifam in
+       Collection.Marker.get todo (Driver.get_father cpl)
+       || Collection.Marker.get todo (Driver.get_mother cpl)
+     in
      let cnt = ref 0 in
-     (* FIXME *)
-     (* if not from_scratch then
-      *   begin
-      *     let mark = Collection.Marker.make (Geneweb_db.Collection.length persons) false in
-      *     List.iter
-      *       (fun ip ->
-      *          let u = poi base ip in
-      *          Array.iter (clear_descend_consang base cset mark) (get_family u))
-      *       (patched_ascends base)
-      *   end; *)
+     Array.iter
+       (fun i ->
+         if
+           from_scratch
+           || cget i = Adef.no_consang
+           || Option.fold ~none:false ~some:parents_todo (fget i)
+         then (
+           Collection.Marker.set todo i true;
+           incr cnt))
+       order;
+     (* the consanguinity of a family is that of its children: kept from a
+        child not to do, whose parents are not to do either *)
+     let consang_tab = Driver.ifam_marker families Adef.no_consang in
      Collection.iter
        (fun i ->
-         if from_scratch then (
-           cset i Adef.no_consang;
-           incr cnt)
-         else
-           let cg = cget i in
+         if not (Collection.Marker.get todo i) then
            Option.iter
-             (fun ifam -> Collection.Marker.set consang_tab ifam cg)
-             (fget i);
-           if cg = Adef.no_consang then incr cnt)
+             (fun ifam -> Collection.Marker.set consang_tab ifam (cget i))
+             (fget i))
        persons;
      (* number of persons which need consanguinity to be computed *)
      let max_cnt = !cnt in
@@ -112,7 +107,7 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
      (* the parents of a person, and all its ancestors, are done before it *)
      Array.iter
        (fun i ->
-         if cget i = Adef.no_consang then (
+         if Collection.Marker.get todo i then (
            trace !cnt;
            decr cnt;
            match fget i with
@@ -136,7 +131,7 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
                      most := Some i))
                else cset i pconsang
            | None -> cset i (Adef.fix_of_float 0.0)))
-       (by_rank persons ts);
+       order;
      if max_cnt <> 0 then
        if verbosity >= 2 then (
          Printf.eprintf " done   \n";
