@@ -3598,7 +3598,9 @@ let speclist =
       Arg.Set_string out_file,
       "<file> Output database (default: <input file name>.gwb, a.gwb if not \
        available). Alphanumerics and -" );
-    ("-f", Arg.Set Geneweb.GWPARAM.force, " Remove database if already existing");
+    ( "-f",
+      Arg.Set Geneweb.GWPARAM.force,
+      " Replace the database if already existing, notes included" );
     ( "-log",
       Arg.String (fun s -> log_oc := open_out s),
       "<file> Redirect log trace to this file." );
@@ -3733,6 +3735,10 @@ let main () =
   let arrays = make_subarrays arrays in
   finish_base arrays;
   Driver.make !out_file !particles arrays @@ fun base ->
+  (* a GEDCOM has no wizard notes: those of a base replaced with -f are not
+     kept, as its misc notes *)
+  (let wizdir = Filename.concat !out_file "wiznotes" in
+   if Sys.file_exists wizdir then Mutil.rm_rf wizdir);
   warning_month_number_dates ();
   if !do_check then begin
     let base_error x =

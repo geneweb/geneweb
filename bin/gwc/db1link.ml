@@ -1636,18 +1636,22 @@ let write_file_contents fname text =
   output_string oc text;
   close_out oc
 
-(** Create and fill a file for every wizard note *)
+(** Replace the wizard notes of the base by those of the .gw files, as the misc
+    notes of notes_d: the wizard notes of a base replaced with -f are not kept,
+    and there is no wiznotes directory without wizard notes. *)
 let output_wizard_notes bpath wiznotes =
   let wizdir = Filename.concat bpath "wiznotes" in
+  let tmp = Filename.concat bpath "1wiznotes" in
+  let rm_rf dir = if Sys.file_exists dir then Mutil.rm_rf dir in
+  rm_rf tmp;
   if wiznotes <> [] then (
-    (* FIXME ad hoc solution. wiznotes should be handled same as notes_d *)
-    (* not necessarily true! notes_d is part of base, wiznotes is not *)
-    if not @@ Sys.file_exists wizdir then Unix.mkdir wizdir 0o755;
+    Unix.mkdir tmp 0o755;
     List.iter
       (fun (wizid, text) ->
-        let fname = Filename.concat wizdir wizid ^ ".txt" in
-        write_file_contents fname text)
-      wiznotes)
+        write_file_contents (Filename.concat tmp wizid ^ ".txt") text)
+      wiznotes);
+  rm_rf wizdir;
+  if wiznotes <> [] then Sys.rename tmp wizdir
 
 (** Create file that contains command used to call this program *)
 let output_command_line bpath =
@@ -1787,8 +1791,9 @@ let link ?(no_warn = false) next_family_fun bpath =
             (Geneweb_db.Gutil.designation base p);
           Console.finish "";
           check_error gen "");
-    output_wizard_notes bpath gen.g_wiznotes;
     output_command_line bpath);
+  (* replaced as notes_d, which the Save step replaced even with errors *)
+  output_wizard_notes bpath gen.g_wiznotes;
   Mutil.rm_rf tmp_dir;
   (* The base is saved even with errors: its links must not stay those of the
      base it replaces, numbered by other persons and families. *)

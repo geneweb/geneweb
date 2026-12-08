@@ -14,7 +14,7 @@
     -c                  Only compiling
     -cg                 Compute consanguinity
     -ds <str>           Set the source field for persons and families without source data
-    -f                  Remove database if already existing
+    -f                  Replace the database if already existing, notes included
     -gwo                Suppress .gwo files after base creation
     -hd <DIR>           Specify where "etc", "images" and "lang" directories are installed.
     -index-budget <KiB> Size of the landmarks of each dictionary of the index (default 1024)
@@ -182,3 +182,20 @@ of the base it replaces.
   $ update_nldb -bd . loop > /dev/null 2>&1
   $ cmp notes_links loop.gwb/notes_links
   $ cmp cache_linked_pages loop.gwb/cache_linked_pages
+
+gwc -f replaces the misc notes and the wizard notes of the base by those of
+the .gw, even when it has none; consang leaves them as they are.
+
+  $ ls loop.gwb/notes_d
+  $ mkdir loop.gwb/wiznotes && echo "Une note." > loop.gwb/wiznotes/ancien.txt
+  $ gwc -bd . -f -q -nc loop.gw
+  $ test -d loop.gwb/wiznotes || echo "no wiznotes"
+  no wiznotes
+  $ echo "Une page." > galichet.gwb/notes_d/Ajout.txt
+  $ consang -bd . -qq -scratch galichet
+  $ LC_ALL=C ls galichet.gwb/notes_d
+  Ajout.txt
+  Andre.txt
+  Chantal.txt
+  Gallery.txt
+  copynotesdb.txt
