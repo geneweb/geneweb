@@ -667,6 +667,9 @@
   without `-scratch` to go on. Without `-scratch`, it now also computes
   again the descendants of a person whose parents were changed in gwd:
   they kept a consanguinity computed with the former ancestors.
+  `gwfixbase -families-children` sets to unknown the consanguinity of a
+  child to which it adds its missing parents, so that `consang` computes
+  it again with its descendants.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside
