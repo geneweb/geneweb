@@ -1,7 +1,6 @@
 module Driver = Geneweb_db.Driver
 module Collection = Geneweb_db.Collection
 module Dict = Geneweb_db.Dict
-module Dirs = Geneweb_dirs
 
 let bname = ref ""
 let fnames = ref false
@@ -301,9 +300,8 @@ let speclist =
   [
     ( "-bd",
       Arg.String Secure.set_bases_dir,
-      Fmt.str
-        "<DIR> Specify where the 'bases' directory is installed (default %S)"
-        (Dirs.name Secure.default_bases_dir) );
+      "<DIR> Specify where the 'bases' directory is installed (default: the \
+       current directory, as gwsetup runs it)" );
     ("", Arg.Unit (fun () -> ()), "");
     ("-fn", Arg.Set fnames, " first names");
     ("-fna", Arg.Set fname_aliases, " first name aliases (only with -binary)");
