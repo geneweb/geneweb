@@ -275,8 +275,10 @@ let check_families_children ?report progress base =
         let a = Driver.poi base ip in
         let parents = Driver.get_parents a in
         if parents = Some Driver.Ifam.dummy || parents = None then (
+          (* new ancestors: its consanguinity, and that of its descendants,
+             is to compute again (consang) *)
           Driver.patch_ascend base ip
-            { parents = Some ifam; consang = Driver.get_consang a };
+            { parents = Some ifam; consang = Adef.no_consang };
           match report with Some fn -> fn (Fix_AddedParents ip) | None -> ())
         (* else if parents <> Some ifam && verbosity1 then begin
          *   (\* FIXME: what to do here ? *\)
