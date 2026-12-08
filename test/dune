@@ -15,6 +15,7 @@
   calendar_test
   wiki_test
   merge_test
+  consang_all_test
   util_test
   dag2html_test
   oidc_test
