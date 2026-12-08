@@ -115,9 +115,10 @@ val sync : ?scratch:bool -> ?indexes:bool -> base -> unit
     Use [scratch] (default false) to sync and rebuild the whole database: its
     misc notes ({i notes_d}) are then replaced by those of [base]. Otherwise,
     only changes that occured since the last [sync] call are treated, and
-    {i notes_d} is left as it is. With [indexes] at [false] (default [true]),
-    the indexes of the names, strings and dictionaries are not rewritten: only
-    when the changes are none of theirs, as the consanguinity or the occurrence
+    {i notes_d}, the identity of the base ({!BaseId}) and {i synchro_patches}
+    are left as they are. With [indexes] at [false] (default [true]), the
+    indexes of the names, strings and dictionaries are not rewritten: only when
+    the changes are none of theirs, as the consanguinity or the occurrence
     numbers (see {!Outbase.output}). *)
 
 val reindex : string -> bool

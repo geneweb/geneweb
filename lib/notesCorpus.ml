@@ -25,13 +25,19 @@ let magic = "GWNOTES"
 let current_version = 3
 let ( // ) = Filename.concat
 
-(* The "base" file of a .gwb is only rewritten by a full rebuild (gwc,
-   gwfixbase...), which also renumbers persons and families; commits from
-   gwd go to "patches" and are followed with [changes]. *)
+(* The identity of the base changes when its persons and families are
+   numbered anew (gwc, gwgc), not when it is rewritten with the same numbers
+   (consang, gwfixbase); commits from gwd are followed with [changes]. A base
+   written by an earlier version has no identity: the "base" file stands for
+   it, rewritten by consang too, until [build] gives it one. *)
 let fingerprint bname =
-  match Unix.stat (GWPARAM.bpath bname // "base") with
-  | st -> Printf.sprintf "%.0f-%d" st.Unix.st_mtime st.Unix.st_size
-  | exception Unix.Unix_error _ -> ""
+  let bpath = GWPARAM.bpath bname in
+  match Geneweb_db.BaseId.read bpath with
+  | Some id -> id
+  | None -> (
+      match Unix.stat (bpath // "base") with
+      | st -> Printf.sprintf "%.0f-%d" st.Unix.st_mtime st.Unix.st_size
+      | exception Unix.Unix_error _ -> "")
 
 let synchro bname = (Database.input_synchro (GWPARAM.bpath bname)).synch_list
 
@@ -64,6 +70,7 @@ let family_entries base ifam fam =
   List.rev acc
 
 let header bname =
+  ignore (Geneweb_db.BaseId.ensure (GWPARAM.bpath bname) : string);
   {
     fingerprint = fingerprint bname;
     built = Unix.time ();

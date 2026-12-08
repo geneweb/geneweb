@@ -306,7 +306,7 @@ let new_ifam base = base.data.families.len
 let sync ?(scratch = false) ?indexes base =
   if base.data.perm = RDONLY && not scratch then
     raise Def.(HttpExn (Forbidden, __LOC__))
-  else Outbase.output ?indexes ~replace_notes_d:scratch base
+  else Outbase.output ?indexes ~renumbered:scratch ~replace_notes_d:scratch base
 
 let make bpath particles arrays k =
   Database.make bpath particles arrays (sync ~scratch:true);
