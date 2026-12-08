@@ -58,15 +58,16 @@ val update_notes_links_family :
   unit
 (** Same as [update_notes_links_person] for a family. *)
 
-val rebuild_links_db : ?verbose:bool -> Geneweb_db.Driver.base -> string -> unit
+val rebuild_links_db :
+  ?progress:(int -> int -> unit) -> Geneweb_db.Driver.base -> string -> unit
 (** [rebuild_links_db base bpath] rebuilds from scratch the notes links database
     and the linked pages cache of [base], whose directory is [bpath]. It scans
     the base notes, the wizard notes, the misc notes whose file name is a valid
     note name, and the fields of every person and family that
     {!update_notes_links_person} and {!update_notes_links_family} index when
-    they are saved. The strings array of [base] is loaded. With [verbose]
-    (default [false]), sections, linked pages and progress bars are printed on
-    stderr. *)
+    they are saved. The strings array of [base] is loaded. [progress i total] is
+    called for each person and family; the sections and the linked pages are
+    details of {!Console}. *)
 
 val file_path : Config.config -> Geneweb_db.Driver.base -> string -> string
 

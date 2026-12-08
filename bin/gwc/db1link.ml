@@ -1793,6 +1793,6 @@ let link ?(no_warn = false) next_family_fun bpath =
   (* The base is saved even with errors: its links must not stay those of the
      base it replaces, numbered by other persons and families. *)
   Console.step "Notes";
-  Notes.rebuild_links_db ~verbose:!Gwcomp.verbose base bpath;
+  Notes.rebuild_links_db ~progress:Console.progress base bpath;
   Console.finish "links";
   not gen.g_errored

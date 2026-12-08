@@ -608,6 +608,10 @@
   witness notes and indexes the same fields as gwd when a person or a
   family is saved; a misc note whose file name is not a valid note name
   is skipped with a warning. Its `-debug` option is removed.
+- `update_nldb` locks the base, as gwd does to save a note: a note saved
+  while it ran could be lost. It prints its step and its duration as
+  `gwc`; the scanned pages are listed with `-v` only, `-prog` shows a
+  progress bar, `-q` and `-nolock` are as in `gwc`.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside
