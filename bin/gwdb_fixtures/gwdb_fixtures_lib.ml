@@ -502,13 +502,24 @@ end = struct
         let fath = Gwdb.get_father f in
         let moth = Gwdb.get_mother f in
         if fath <> Gwdb.dummy_iper && moth <> Gwdb.dummy_iper then
+          let p_fath = Gwdb.poi base fath in
+          let p_moth = Gwdb.poi base moth in
           let rec find_child ci =
-            if ci >= np then Gwdb.iper_of_int (np - 1)
+            if ci >= np then None
             else
               let ip = Gwdb.iper_of_int ci in
-              if ip <> fath && ip <> moth then ip else find_child (ci + 1)
+              if ip <> fath && ip <> moth then
+                let p = Gwdb.poi base ip in
+                if
+                  (not (Geneweb.Person.is_ancestor base p p_fath))
+                  && not (Geneweb.Person.is_ancestor base p p_moth)
+                then Some ip
+                else find_child (ci + 1)
+              else find_child (ci + 1)
           in
-          Some (ifam, f, fath, moth, find_child 2)
+          match find_child 2 with
+          | Some child_ip -> Some (ifam, f, fath, moth, child_ip)
+          | None -> find_fam (i + 1)
         else find_fam (i + 1)
     in
     if nf = 0 || np <= 2 then None else find_fam 0
