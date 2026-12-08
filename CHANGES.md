@@ -658,6 +658,13 @@
   base of the first pass, which it rebuilt in full before.
 - `cache_files` no longer suggests `?`, the name of the unknown persons, in
   the datalists of first names and surnames.
+- `consang` and `gwc -cg` compute the consanguinity in one pass over the
+  persons, the ancestors of each before it, instead of a pass per
+  generation. `gwc -cg -prog` shows the progress of this step. `consang`
+  prints its step, the highest consanguinity found and its duration as
+  `gwc`, with a progress bar (`-q`: none, `-qq`: only the errors);
+  interrupted (Ctrl-C), it keeps what is done and says so: run it again
+  without `-scratch` to go on.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

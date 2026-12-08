@@ -248,3 +248,17 @@ the former folding, without saving nor checking the base of the first pass.
   ok    Keys           1 changed, 1 renumbered                                <1 s
   ok    Godparents     unchanged                                              <1 s
   ok    Done           fold, 1 entry in m=NOTES&f=gwfixbase                   <1 s
+
+consang reports the highest consanguinity, and a loop of ancestors as an
+error.
+
+  $ consang -bd . -q -scratch galichet
+  consang galichet -> ./galichet.gwb
+  ok    Consanguinity  none                                                   <1 s
+  ok    Done           galichet                                               <1 s
+  $ consang -bd . -q loop
+  consang loop -> ./loop.gwb
+  error Consanguinity  1 error                                                <1 s
+      Error: Loop in database, Pierre.0 Durand is his/her own ancestor.
+  error Failed         loop                                                   <1 s
+  [2]

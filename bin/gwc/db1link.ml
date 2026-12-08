@@ -1788,7 +1788,10 @@ let link ?(no_warn = false) next_family_fun bpath =
         anomalies;
       if !do_consang then (
         Console.step "Consanguinity";
-        match ConsangAll.compute ~verbosity:0 base true with
+        (* a new base: every consanguinity is still unknown *)
+        match
+          ConsangAll.compute ~verbosity:0 ~progress:Console.progress base false
+        with
         | _ ->
             Driver.sync ~indexes:false base;
             Console.finish (max_consang base)
