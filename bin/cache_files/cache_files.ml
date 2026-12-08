@@ -138,11 +138,14 @@ let dict_of_field = function
 
 let indexed base = Driver.base_format base = Driver.current_base_format
 
+(* "?" is the unknown person, not a name to suggest *)
+let suggested s = s <> "" && s <> "?"
+
 let index_entries base d =
   List.filter_map
     (fun istr ->
       let s = Driver.sou base istr in
-      if s = "" then None else Some (istr, s))
+      if suggested s then Some (istr, s) else None)
     (Driver.dict_entries base d "")
   |> List.sort (fun (_, s1) (_, s2) -> String.compare s1 s2)
 
@@ -154,7 +157,7 @@ let collect_checkdata_places base bar =
     let add_istr istr =
       if not (Driver.Istr.is_empty istr) then
         let val_ = Driver.sou base istr in
-        if val_ <> "" then Driver.Istr.Table.replace tbl istr val_
+        if suggested val_ then Driver.Istr.Table.replace tbl istr val_
     in
     iteri_places
       (fun i istr ->
@@ -172,7 +175,7 @@ let collect_checkdata_names base field bar =
     let add_istr istr =
       if not (Driver.Istr.is_empty istr) then
         let val_ = Driver.sou base istr in
-        if val_ <> "" then Driver.Istr.Table.replace tbl istr val_
+        if suggested val_ then Driver.Istr.Table.replace tbl istr val_
     in
     iteri_pers
       (fun i p ->

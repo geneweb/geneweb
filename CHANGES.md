@@ -637,6 +637,8 @@
 - When keys are equal only with the current folding of the names, `gwc`
   links again with the former folding without saving nor checking the
   base of the first pass, which it rebuilt in full before.
+- `cache_files` no longer suggests `?`, the name of the unknown persons, in
+  the datalists of first names and surnames.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside
