@@ -634,6 +634,9 @@
   keeps their numbers keeps `base_id` and `synchro_patches`. A base
   written by an earlier version gets its `base_id` at the next
   `cache_files -notes`.
+- When keys are equal only with the current folding of the names, `gwc`
+  links again with the former folding without saving nor checking the
+  base of the first pass, which it rebuilt in full before.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside
