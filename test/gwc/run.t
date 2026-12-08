@@ -147,3 +147,38 @@
   $ update_nldb -bd . galichet > /dev/null 2>&1
   $ cmp notes_links galichet.gwb/notes_links
   $ cmp cache_linked_pages galichet.gwb/cache_linked_pages
+
+A base saved with errors gets the notes links of its own persons, not those
+of the base it replaces.
+
+  $ cat > loop.gw <<EOF
+  > fam Durand Pierre + Martin Anne
+  > beg
+  > - h Jacques
+  > end
+  > 
+  > fam Durand Jacques + Petit Marie
+  > beg
+  > - h Pierre
+  > end
+  > 
+  > notes Durand Jacques
+  > beg
+  > Voir [[Anne/Martin]].
+  > end notes
+  > EOF
+  $ gwc -bd . ../galichet.gw -o loop > /dev/null 2>&1
+  $ gwc -bd . -f -nc -cg loop.gw
+  gwc loop -> ./loop.gwb
+  ok    Compile        1 file                                                 <1 s
+  ok    Link           4 persons, 2 families, 11 strings                      <1 s
+  ok    Save           base and indexes                                       <1 s
+  error Consanguinity  1 error                                                <1 s
+      Error: Loop in database, Pierre.0 Durand is his/her own ancestor.
+  ok    Notes          links                                                  <1 s
+  error Failed         loop has errors                                        <1 s
+  [2]
+  $ cp loop.gwb/notes_links loop.gwb/cache_linked_pages .
+  $ update_nldb -bd . loop > /dev/null 2>&1
+  $ cmp notes_links loop.gwb/notes_links
+  $ cmp cache_linked_pages loop.gwb/cache_linked_pages

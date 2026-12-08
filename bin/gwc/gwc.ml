@@ -435,7 +435,7 @@ let () =
     let lock_file = Mutil.lock_file bpath in
     Lock.control ~on_exn ~wait:false ~lock_file @@ fun () ->
     if not (generate_database ~no_warn:!no_warn ~bpath gwo_files) then (
-      Console.summary Console.Error "Failed" (bname ^ " not created");
+      Console.summary Console.Error "Failed" (bname ^ " has errors");
       exit 2);
     let entries = finish_base bname bpath in
     if !kill_gwo then cleanup gwo_files;

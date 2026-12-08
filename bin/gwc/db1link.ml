@@ -1778,16 +1778,21 @@ let link ?(no_warn = false) next_family_fun bpath =
       anomalies;
     if !do_consang then (
       Console.step "Consanguinity";
-      ignore @@ ConsangAll.compute ~verbosity:0 base true;
-      Driver.sync base;
-      Console.finish (max_consang base));
+      match ConsangAll.compute ~verbosity:0 base true with
+      | _ ->
+          Driver.sync base;
+          Console.finish (max_consang base)
+      | exception Consang.TopologicalSortError p ->
+          Console.error "Loop in database, %s is his/her own ancestor."
+            (Geneweb_db.Gutil.designation base p);
+          Console.finish "";
+          check_error gen "");
     output_wizard_notes bpath gen.g_wiznotes;
-    output_command_line bpath;
-    Mutil.rm_rf tmp_dir;
-    Console.step "Notes";
-    Notes.rebuild_links_db ~verbose:!Gwcomp.verbose base bpath;
-    Console.finish "links";
-    true)
-  else (
-    Mutil.rm_rf tmp_dir;
-    false)
+    output_command_line bpath);
+  Mutil.rm_rf tmp_dir;
+  (* The base is saved even with errors: its links must not stay those of the
+     base it replaces, numbered by other persons and families. *)
+  Console.step "Notes";
+  Notes.rebuild_links_db ~verbose:!Gwcomp.verbose base bpath;
+  Console.finish "links";
+  not gen.g_errored
