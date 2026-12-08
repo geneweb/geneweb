@@ -311,7 +311,7 @@ let output ?(indexes = true) ?(replace_notes_d = false) base =
            seek_out oc_inx 0;
            (* sname index *)
            output_binary_int oc_inx surname_pos;
-           seek_out oc_inx 1;
+           seek_out oc_inx Dutil.int_size;
            (* fname index *)
            output_binary_int oc_inx first_name_pos;
            close_out oc_inx;
