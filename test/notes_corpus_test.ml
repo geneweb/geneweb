@@ -2,8 +2,8 @@ open Geneweb
 module Database = Geneweb_db.Database
 module Driver = Geneweb_db.Driver
 
-(* A fake base directory with only the files NotesCorpus looks at: "base"
-   (fingerprint) and "synchro_patches". *)
+(* A fake base directory with only the files NotesCorpus looks at: "base_id"
+   (fingerprint, or "base" without it) and "synchro_patches". *)
 let with_fake_base f =
   (* Filename.temp_dir needs OCaml 5.1 *)
   let dir = Filename.temp_file "notes_corpus_test" "" in
@@ -69,10 +69,15 @@ let test_round_trip () =
     "entries, folded"
     [ "p3:le moulin de l'eglise"; "f0:x" ]
     read;
-  (* a rebuilt base (other "base" file) makes the corpus outdated *)
+  (* a rewrite that keeps the numbers of the persons (consang) keeps it *)
   write_file (file "base") "version 2";
   Alcotest.(check string)
-    "base rebuilt" "outdated"
+    "base rewritten" "available"
+    (status_name (NotesCorpus.read "fake"));
+  (* a base numbered anew (gwc, gwgc) has a new identity: outdated *)
+  ignore (Geneweb_db.BaseId.renew (file "") : string);
+  Alcotest.(check string)
+    "base renumbered" "outdated"
     (status_name (NotesCorpus.read "fake"));
   (* a file of the previous (Marshal) format is outdated, not misread *)
   write_file (file "base") "v1";

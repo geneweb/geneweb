@@ -11,8 +11,10 @@
 
     Changes made after the build are followed through the base's
     [synchro_patches]: the persons and families modified since then are read
-    live instead of from the corpus (see {!changes}). A rebuilt base (new [gwc]
-    run) makes the corpus [Outdated]. *)
+    live instead of from the corpus (see {!changes}). A base whose persons and
+    families are numbered anew (new [gwc] run, [gwgc]) makes the corpus
+    [Outdated]: it has a new identity ({!Geneweb_db.BaseId}). A rewrite that
+    keeps these numbers ([consang], [gwfixbase]) keeps the corpus. *)
 
 type kind =
   | Person  (** person notes *)
@@ -68,8 +70,8 @@ val write : string -> entry list -> unit
 type status =
   | Missing  (** no corpus file, or unreadable *)
   | Outdated
-      (** built for another version of the base (new gwc run) or in another file
-          format, or [synchro_patches] was reset since *)
+      (** built for another numbering of the base (new gwc run, gwgc) or in
+          another file format, or [synchro_patches] was reset since *)
   | Available of t
 
 val read : string -> status

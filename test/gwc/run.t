@@ -199,3 +199,14 @@ the .gw, even when it has none; consang leaves them as they are.
   Chantal.txt
   Gallery.txt
   copynotesdb.txt
+
+The identity of the base (base_id), recorded by the notes index of
+cache_files -notes, changes when gwc numbers the persons anew, not when
+consang rewrites the base with the same numbers.
+
+  $ cp galichet.gwb/base_id id
+  $ consang -bd . -qq -scratch galichet
+  $ cmp id galichet.gwb/base_id
+  $ gwc -bd . -f -q ../galichet.gw
+  $ cmp -s id galichet.gwb/base_id || echo renewed
+  renewed

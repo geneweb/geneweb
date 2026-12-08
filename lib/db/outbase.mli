@@ -6,9 +6,14 @@ val set_index_budget : int -> unit
     index written by {!output} and {!output_index} (see {!BaseIndex.output}).
     Default: {!BaseIndex.default_budget}. *)
 
-val output : ?indexes:bool -> ?replace_notes_d:bool -> Dbdisk.dsk_base -> unit
-(** [output ~indexes ~replace_notes_d base] uses data section of the [base] to
-    store database on the disk in the files:
+val output :
+  ?indexes:bool ->
+  ?renumbered:bool ->
+  ?replace_notes_d:bool ->
+  Dbdisk.dsk_base ->
+  unit
+(** [output ~indexes ~renumbered ~replace_notes_d base] uses data section of the
+    [base] to store database on the disk in the files:
 
     - {i base} main file that stores all the arrays of the database
     - {i base.acc} direct accesses to arrays inside {i base} (list of offsets
@@ -39,7 +44,12 @@ val output : ?indexes:bool -> ?replace_notes_d:bool -> Dbdisk.dsk_base -> unit
 
     With [indexes] at [false] (default [true]), {i names.*}, {i strings.inx} and
     {i base.inx}/{i base.dat} are left as they are: only for changes that no
-    index holds, the consanguinity or the occurrence numbers of persons. *)
+    index holds, the consanguinity or the occurrence numbers of persons.
+
+    With [renumbered] (default [true]), the persons and families of [base] may
+    not have the numbers of those of the base on the disk (new base, garbage
+    collection): the base gets a new identity ({!BaseId}) and
+    {i synchro_patches} is removed. At [false], both are kept. *)
 
 val output_index : Dbdisk.dsk_base -> unit
 (** [output_index base] writes the files {i base.inx} and {i base.dat} of [base]
