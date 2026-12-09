@@ -51,7 +51,15 @@ let compute ?(verbosity = 2) ?progress base from_scratch =
   Driver.load_couples_array base;
   let fget, cget, cset, patched = consang_array base in
   Driver.update_consang_index base @@ fun get set roots ->
-  let known i x = set i { Index.consang = Index.Known x; implexes = None } in
+  let known i x =
+    set i
+      {
+        (get i) with
+        Index.consang = Index.Known x;
+        implexes = None;
+        ancestors = None;
+      }
+  in
   let interrupted = ref false in
   (try
      let ts = Consang.topological_sort base Driver.poi in

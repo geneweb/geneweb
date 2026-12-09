@@ -1,6 +1,13 @@
 type consang = Unset | Outdated | Deferred | Known of float
-type entry = { consang : consang; implexes : int option }
-type reader = Closed | Missing | Opened of Unix.file_descr * float
+
+type entry = {
+  consang : consang;
+  implexes : int option;
+  ancestors : (int * int) option;
+  descendants : (int * int) option;
+}
+
+type reader = Closed | Missing | Opened of Unix.file_descr * float * float
 
 type t = {
   fname : string;
@@ -11,11 +18,14 @@ type t = {
   mutable reader : reader;
 }
 
-let magic = "GnCs0002"
-let size = 8
-let header = 2 * size
-let unset = { consang = Unset; implexes = None }
-let outdated = { consang = Outdated; implexes = None }
+let magic = "GnCs0003"
+let size = 20
+let header = 24
+
+let unset =
+  { consang = Unset; implexes = None; ancestors = None; descendants = None }
+
+let outdate e = { e with consang = Outdated; implexes = None; ancestors = None }
 
 let make ~unchanged bpath =
   {
@@ -29,7 +39,7 @@ let make ~unchanged bpath =
 
 let close t =
   (match t.reader with
-  | Opened (fd, _) -> Unix.close fd
+  | Opened (fd, _, _) -> Unix.close fd
   | Closed | Missing -> ());
   t.reader <- Closed
 
@@ -41,9 +51,16 @@ let remove t =
 
 (* First word of a record: bits 0 and 1, the state of the coefficient, held by
    the second word when known; bit 2, the count held by the upper bits is
-   valid. *)
+   valid. Third and fourth words: the distinct ancestors and descendants plus
+   one, 0 when not counted; fifth word: their generations, 16 bits each. *)
 let decode buf pos =
   let flags = Int32.to_int (Bytes.get_int32_be buf pos) in
+  let gens = Int32.to_int (Bytes.get_int32_be buf (pos + 16)) in
+  let count ofs gen =
+    match Int32.to_int (Bytes.get_int32_be buf (pos + ofs)) land 0xFFFFFFFF with
+    | 0 -> None
+    | n -> Some (n - 1, gen)
+  in
   {
     consang =
       (match flags land 3 with
@@ -52,6 +69,8 @@ let decode buf pos =
       | 2 -> Deferred
       | _ -> Known (Int32.float_of_bits (Bytes.get_int32_be buf (pos + 4))));
     implexes = (if flags land 4 <> 0 then Some (flags lsr 3) else None);
+    ancestors = count 8 ((gens lsr 16) land 0xFFFF);
+    descendants = count 12 (gens land 0xFFFF);
   }
 
 let encode buf pos e =
@@ -67,8 +86,14 @@ let encode buf pos e =
     | Some n -> flags lor 4 lor (min n 0xFFFFFFF lsl 3)
     | None -> flags
   in
+  let count = function Some (n, _) -> min n 0xFFFFFFFE + 1 | None -> 0 in
+  let gen = function Some (_, g) -> min g 0xFFFF | None -> 0 in
   Bytes.set_int32_be buf pos (Int32.of_int flags);
-  Bytes.set_int32_be buf (pos + 4) (Int32.bits_of_float x)
+  Bytes.set_int32_be buf (pos + 4) (Int32.bits_of_float x);
+  Bytes.set_int32_be buf (pos + 8) (Int32.of_int (count e.ancestors));
+  Bytes.set_int32_be buf (pos + 12) (Int32.of_int (count e.descendants));
+  Bytes.set_int32_be buf (pos + 16)
+    (Int32.of_int ((gen e.ancestors lsl 16) lor gen e.descendants))
 
 let filled fd buf len =
   let rec loop ofs =
@@ -84,17 +109,20 @@ let seek fd pos =
 
 let position i = header + (size * i)
 
-(* The header: the magic number, then the date of the last consang as a
-   float, 0 before. *)
-let stamp_of buf = Int64.float_of_bits (Bytes.get_int64_be buf size)
+(* The header: the magic number, then the dates of the last consang and of
+   the last count of the lineages as floats, 0 before. *)
+let magic_len = String.length magic
+let stamp_of buf ofs = Int64.float_of_bits (Bytes.get_int64_be buf ofs)
+let set_stamp buf ofs x = Bytes.set_int64_be buf ofs (Int64.bits_of_float x)
 
-let write_header buf stamp =
-  Bytes.blit_string magic 0 buf 0 size;
-  Bytes.set_int64_be buf size (Int64.bits_of_float stamp)
+let new_header () =
+  let buf = Bytes.make header '\000' in
+  Bytes.blit_string magic 0 buf 0 magic_len;
+  buf
 
 let read_header fd buf =
-  if filled fd buf header && Bytes.sub_string buf 0 size = magic then
-    Some (stamp_of buf)
+  if filled fd buf header && Bytes.sub_string buf 0 magic_len = magic then
+    Some (stamp_of buf 8, stamp_of buf 16)
   else None
 
 let input fd buf i =
@@ -114,7 +142,7 @@ let reader t =
         | exception Unix.Unix_error _ -> Missing
         | fd -> (
             match read_header fd t.buf with
-            | Some stamp -> Opened (fd, stamp)
+            | Some (consang, counts) -> Opened (fd, consang, counts)
             | None ->
                 Unix.close fd;
                 Missing))
@@ -123,13 +151,16 @@ let reader t =
 
 let get t i =
   match reader t with
-  | Opened (fd, _) -> input fd t.buf i
+  | Opened (fd, _, _) -> input fd t.buf i
   | Closed | Missing -> unset
 
+let date x = if x > 0. then Some x else None
+
 let stamp t =
-  match reader t with
-  | Opened (_, stamp) when stamp > 0. -> Some stamp
-  | Opened _ | Closed | Missing -> None
+  match reader t with Opened (_, x, _) -> date x | Closed | Missing -> None
+
+let counts_stamp t =
+  match reader t with Opened (_, _, x) -> date x | Closed | Missing -> None
 
 let write t k =
   close t;
@@ -145,8 +176,7 @@ let write t k =
             [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_TRUNC ]
             0o666
         in
-        write_header buf 0.;
-        ignore (Unix.write fd buf 0 header : int);
+        ignore (Unix.write fd (new_header ()) 0 header : int);
         fd
   in
   Fun.protect ~finally:(fun () -> Unix.close fd) @@ fun () ->
@@ -173,12 +203,12 @@ let pending t =
   in
   Int64.to_int (Int64.add (length t.journal) (length (running t))) / 4
 
-let update t k =
+let update ?(counts = false) t k =
   let data, trunc, roots =
     locked t @@ fun () ->
     close t;
-    let roots = journal t in
-    if Sys.file_exists t.journal then (
+    let roots = if counts then [] else journal t in
+    if (not counts) && Sys.file_exists t.journal then (
       let pending = In_channel.with_open_bin t.journal In_channel.input_all in
       Out_channel.with_open_gen
         [ Open_wronly; Open_creat; Open_append; Open_binary ] 0o666 (running t)
@@ -187,10 +217,7 @@ let update t k =
     match In_channel.with_open_bin t.fname In_channel.input_all with
     | s when String.length s >= header && String.starts_with ~prefix:magic s ->
         (Bytes.of_string s, [], roots)
-    | _ | (exception Sys_error _) ->
-        let buf = Bytes.create header in
-        write_header buf 0.;
-        (buf, [ Open_trunc ], roots)
+    | _ | (exception Sys_error _) -> (new_header (), [ Open_trunc ], roots)
   in
   let data = ref data in
   let len = ref (Bytes.length !data) in
@@ -209,12 +236,16 @@ let update t k =
   in
   let save ~done_ =
     locked t @@ fun () ->
-    List.iter (fun i -> set (Int32.to_int i) outdated) (read_journal t.journal);
-    if done_ then write_header !data (Unix.time ());
+    List.iter
+      (fun i ->
+        let i = Int32.to_int i in
+        set i (outdate (get i)))
+      (read_journal t.journal);
+    if done_ then set_stamp !data (if counts then 16 else 8) (Unix.time ());
     Out_channel.with_open_gen
       (Open_wronly :: Open_creat :: Open_binary :: trunc) 0o666 t.fname
       (fun oc -> Out_channel.output oc !data 0 !len);
-    if done_ then Mutil.rm (running t)
+    if done_ && not counts then Mutil.rm (running t)
   in
   match k get set roots with
   | r ->
@@ -237,7 +268,9 @@ let record t roots =
         [ Open_wronly; Open_creat; Open_append; Open_binary ] 0o666 t.journal
         (fun oc -> Out_channel.output_bytes oc buf);
       locked t (fun () ->
-          try write t (fun _ set -> List.iter (fun i -> set i outdated) roots)
+          try
+            write t (fun get set ->
+                List.iter (fun i -> set i (outdate (get i))) roots)
           with Unix.Unix_error _ | Sys_error _ -> ())
 
 let cache t k =

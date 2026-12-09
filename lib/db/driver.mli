@@ -470,6 +470,7 @@ val consang_index : base -> iper -> ConsangIndex.entry
     consanguinities of [base]. *)
 
 val update_consang_index :
+  ?counts:bool ->
   base ->
   ((iper -> ConsangIndex.entry) ->
   (iper -> ConsangIndex.entry -> unit) ->
@@ -486,6 +487,9 @@ val cache_consang_index :
 
 val consang_stamp : base -> float option
 (** See {!ConsangIndex.stamp}. *)
+
+val counts_stamp : base -> float option
+(** See {!ConsangIndex.counts_stamp}. *)
 
 val consang_pending : base -> int
 (** See {!ConsangIndex.pending}. *)

@@ -12,12 +12,12 @@ val compute :
     whose consanguinity is unknown or outdated in the index of the
     consanguinities, those of its journal, whose ancestry changed, and their
     descendants. The coefficients are also written to this index, unrounded,
-    their counts of implexes cleared, and the index is dated. The persons are
-    done in one pass, the ancestors of each before it. [progress done total]
-    replaces the progress bar of [verbosity] 1 and the counter of [verbosity] 2.
-    Return [true] if base has been patched, [false] otherwise. Patches are
-    committed in memory only: the caller must [sync] the base when [true] is
-    returned.
+    their counts of implexes and ancestors cleared, and the index is dated. The
+    persons are done in one pass, the ancestors of each before it.
+    [progress done total] replaces the progress bar of [verbosity] 1 and the
+    counter of [verbosity] 2. Return [true] if base has been patched, [false]
+    otherwise. Patches are committed in memory only: the caller must [sync] the
+    base when [true] is returned.
 
     @raise Consang.TopologicalSortError if a person is his own ancestor.
     @raise Sys.Break

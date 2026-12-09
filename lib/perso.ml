@@ -1330,6 +1330,20 @@ let consanguinity conf auth x =
         ^ " %")
   | Some _ | None -> null_val
 
+let lineage_summary conf fmt = function
+  | Some (n, g) when n > 0 ->
+      let num =
+        Mutil.string_of_int_sep (Util.transl conf "(thousand separator)")
+      in
+      str_val (Util.cftransl conf fmt [ num n; string_of_int g ])
+  | Some _ | None -> null_val
+
+let date_val = function
+  | Some t ->
+      let d = (Mutil.sprintf_date (Unix.localtime t) :> string) in
+      str_val (String.sub d 0 16)
+  | None -> null_val
+
 let safe_val (x : [< `encoded | `escaped | `safe ] Adef.astring) =
   Templ.VVstring ((x :> Adef.safe_string) :> string)
 
@@ -2035,12 +2049,16 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       if has_consanguinity (snd ep) i.Inbreeding.coefficient then
         consanguinity conf (snd ep) i.Inbreeding.coefficient
       else null_val
-  | [ "consanguinity_date" ] -> (
-      match Driver.consang_stamp base with
-      | Some t ->
-          let d = (Mutil.sprintf_date (Unix.localtime t) :> string) in
-          VVstring (String.sub d 0 16)
-      | None -> null_val)
+  | [ "ancestors_summary" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      lineage_summary conf "%s ancestors over %s generations"
+        (Some i.Inbreeding.ancestors)
+  | [ "descendants_summary" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      lineage_summary conf "%s descendants over %s generations"
+        i.Inbreeding.descendants
+  | [ "counts_date" ] -> date_val (Driver.counts_stamp base)
+  | [ "consanguinity_date" ] -> date_val (Driver.consang_stamp base)
   | [ "has_consanguinity" ] ->
       let i = Inbreeding.of_person base (Driver.get_iper a) in
       VVbool (has_consanguinity (snd ep) i.Inbreeding.coefficient)

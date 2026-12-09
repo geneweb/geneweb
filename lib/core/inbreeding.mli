@@ -20,6 +20,12 @@ type t = {
   implexes : int;
       (** Ancestors reached through several children of the ancestry, the
           persons named "? ?" excepted, as by {!Implex.structure}. *)
+  ancestors : int * int;
+      (** Distinct ancestors, the persons named "? ?" excepted, and the
+          generations of the longest line. *)
+  descendants : (int * int) option;
+      (** Distinct descendants and the generations of the longest line, as
+          counted by the last [consang -counts]: never computed here. *)
 }
 
 type graph
@@ -56,8 +62,9 @@ val stored : Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> float option
     base, [None] when missing or outdated: nothing is computed. *)
 
 val of_person : Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> t
-(** [of_person base ip] is one read of the index when it holds both values;
-    otherwise the missing ones are computed and stored. *)
+(** [of_person base ip] is one read of the index when it holds the coefficient,
+    the implexes and the ancestors; otherwise the missing ones are computed and
+    stored. *)
 
 val of_ancestry :
   Geneweb_db.Driver.base ->
