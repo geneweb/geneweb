@@ -267,6 +267,16 @@ nl: %s %s waarvan de laatste term begint met “%s”
 pt: %s %s cujo último termo começa por «%s»
 sv: %s %s vars sista led börjar med ”%s”
 
+    %s ancestors over %s generations
+ca: %s avantpassats en %s generacions
+de: %s Vorfahren über %s Generationen
+en: %s ancestors over %s generations
+es: %s antepasados en %s generaciones
+fr: %s ascendants sur %s générations
+it: %s antenati in %s generazioni
+nl: %s voorouders over %s generaties
+pt: %s antepassados em %s gerações
+
     %s and %s have several unions
 bg: %s и %s имат няколко обединения
 co: %s è %s anu parechje unioni
@@ -323,6 +333,16 @@ sk: %s bratranci/sesternice
 sl: %s bratranci/sestrične
 sv: %smänningar
 tr: %s kuzenler
+
+    %s descendants over %s generations
+ca: %s descendents en %s generacions
+de: %s Nachkommen über %s Generationen
+en: %s descendants over %s generations
+es: %s descendientes en %s generaciones
+fr: %s descendants sur %s générations
+it: %s discendenti in %s generazioni
+nl: %s nakomelingen over %s generaties
+pt: %s descendentes em %s gerações
 
     %s forbidden char
 co: caratteri difesi (%s) impiegati in casata/nome
@@ -6705,6 +6725,16 @@ de: das Portrait als Wappen verwenden
 en: use portrait as coats of arme
 es: usar el retrato como blasón
 fr: utiliser le portrait comme blason
+
+    counted on %s
+ca: comptats el %s
+de: gezählt am %s
+en: counted on %s
+es: contados el %s
+fr: décompte du %s
+it: contati il %s
+nl: geteld op %s
+pt: contados em %s
 
     country
 co: statu

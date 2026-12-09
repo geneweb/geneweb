@@ -680,6 +680,10 @@
   demand, their descendants keep the value of the last run, whose date the
   person page shows. `consang -changed N` computes only when the ancestry
   of N persons at least changed since its last run, for a scheduled task.
+  `consang -counts` also counts the distinct ancestors and descendants of
+  every person with the generations of their longest lines, shown on the
+  person page with the date of the count; gwd counts the ancestors of a
+  person on demand when the index has none.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

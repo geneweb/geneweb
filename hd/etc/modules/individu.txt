@@ -325,6 +325,21 @@
        %if;not cancel_links;</a>%end;
       </li>%nl;
     %end;
+    %let;asum;%ancestors_summary;%in;
+    %if;(asum!="")
+      <li class="mt-1">%nn;
+        %if;not roglo;<span class="fa-li"><i class="fa fa-sitemap fa-rotate-180"></i></span>%end;
+        %if;not cancel_links;<a href="%prefix;%access;&m=A">%end;%asum;%if;not cancel_links;</a>%end;
+      </li>%nl;
+    %end;
+    %let;dsum;%descendants_summary;%in;
+    %if;(dsum!="")
+      %define;counts_computed(dd)[*counted on %s:::dd]%end;
+      <li class="mt-1"%if;(counts_date!="") title="%apply;counts_computed(counts_date)"%end;>%nn;
+        %if;not roglo;<span class="fa-li"><i class="fa fa-sitemap"></i></span>%end;
+        %if;not cancel_links;<a href="%prefix;%access;&m=D">%end;%dsum;%if;not cancel_links;</a>%end;
+      </li>%nl;
+    %end;
     %if;not cancel_links;
       %reset_count2;
       %if;browsing_with_sosa_ref;

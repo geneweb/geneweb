@@ -2,7 +2,12 @@ module Driver = Geneweb_db.Driver
 module Index = Geneweb_db.ConsangIndex
 module Iper = Driver.Iper
 
-type t = { coefficient : float option; implexes : int }
+type t = {
+  coefficient : float option;
+  implexes : int;
+  ancestors : int * int;
+  descendants : (int * int) option;
+}
 
 type graph = {
   ipers : Driver.iper array;
@@ -74,7 +79,7 @@ let value base entry ip =
 
 let stored base ip = value base (Driver.consang_index base ip) ip
 
-let solver base g =
+let rank g =
   let n = Array.length g.ipers in
   let rank = Array.make n 0 in
   for i = 0 to n - 1 do
@@ -82,6 +87,18 @@ let solver base g =
     up g.father.(i);
     up g.mother.(i)
   done;
+  rank
+
+let ancestors g =
+  let n = ref 0 in
+  for i = 1 to Array.length g.ipers - 1 do
+    if not g.unknown.(i) then incr n
+  done;
+  (!n, Array.fold_left max 0 (rank g))
+
+let solver base g =
+  let n = Array.length g.ipers in
+  let rank = rank g in
   let kin =
     Kinship.create ~father:g.father ~mother:g.mother ~rank
       ~consang:(Float.Array.make n 0.)
@@ -141,10 +158,18 @@ let store base updates =
 let of_person base ip =
   let entry = Driver.consang_index base ip in
   let given_up = entry.Index.consang = Index.Deferred in
-  match (value base entry ip, entry.Index.implexes) with
-  | (Some _ as coefficient), Some implexes -> { coefficient; implexes }
-  | None, Some implexes when given_up -> { coefficient = None; implexes }
-  | coefficient, implexes ->
+  let result coefficient (implexes, ancestors) =
+    { coefficient; implexes; ancestors; descendants = entry.Index.descendants }
+  in
+  let lineage =
+    match (entry.Index.implexes, entry.Index.ancestors) with
+    | Some n, Some a -> Some (n, a)
+    | _ -> None
+  in
+  match (value base entry ip, lineage) with
+  | (Some _ as coefficient), Some l -> result coefficient l
+  | None, Some l when given_up -> result None l
+  | coefficient, lineage ->
       let g = graph base ip in
       let solve, fresh = solver base g in
       let coefficient =
@@ -155,18 +180,21 @@ let of_person base ip =
         if given_up || coefficient <> None then updates
         else (ip, fun e -> { e with Index.consang = Index.Deferred }) :: updates
       in
-      let implexes, updates =
-        match implexes with
-        | Some n -> (n, updates)
+      let l, updates =
+        match lineage with
+        | Some l -> (l, updates)
         | None ->
-            let n = count g in
-            ( n,
+            let n, a = (count g, ancestors g) in
+            ( (n, a),
               if Array.length g.ipers > 1 then
-                (ip, fun e -> { e with Index.implexes = Some n }) :: updates
+                ( ip,
+                  fun e ->
+                    { e with Index.implexes = Some n; ancestors = Some a } )
+                :: updates
               else updates )
       in
       store base updates;
-      { coefficient; implexes }
+      result coefficient l
 
 let of_ancestry base root k =
   let g = graph base root in

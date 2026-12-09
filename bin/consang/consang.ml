@@ -8,6 +8,7 @@ let bname = ref None
 let scratch = ref false
 let fast = ref false
 let changed = ref 0
+let counts = ref false
 let errmsg = "usage: " ^ Sys.argv.(0) ^ " [options] <file_name>"
 let bases_dir = ref (Dirs.path Secure.default_bases_dir)
 
@@ -21,6 +22,9 @@ let speclist =
       Arg.Unit (fun () -> Console.verbosity := 0),
       " very quiet mode: only the errors" );
     ("-fast", Arg.Set fast, " faster, but use more memory");
+    ( "-counts",
+      Arg.Set counts,
+      " count also the distinct ancestors and descendants of every person" );
     ( "-changed",
       Arg.Set_int changed,
       "<N> compute only when the ancestry of N persons at least changed since \
@@ -88,6 +92,10 @@ let () =
                   | Some (c, p) ->
                       Printf.sprintf "max %g (%s)" c (Gutil.designation base p)
                   | None -> if patched then "none" else "unchanged");
+                if !counts then (
+                  Console.step "Counts";
+                  Lineage.compute ~progress:Console.progress base;
+                  Console.finish "ancestors and descendants");
                 Console.summary Console.Ok "Done" bname
             | exception Sys.Break ->
                 Driver.sync ~indexes:false base;
