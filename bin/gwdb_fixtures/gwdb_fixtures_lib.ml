@@ -88,210 +88,67 @@ end = struct
 
   let ( let* ) = Result.bind
 
-  let inject_vital_events base =
+  let find_first_valid_person base =
     let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
-    (if np > 0 then
-     let ip0 = Gwdb.iper_of_int 0 in
-     let p0 = Gwdb.poi base ip0 in
-     let bplace = Gwdb.insert_string base "Paris 75001" in
-     let bnote = Gwdb.insert_string base "Born in 14th arrondissement" in
-     let bsrc = Gwdb.insert_string base "Birth Certificate 1980-42" in
-     let bap_place = Gwdb.insert_string base "Saint-Germain" in
-     let bap_note = Gwdb.insert_string base "Godparents attended" in
-     let bap_src = Gwdb.insert_string base "Parish Reg 1980" in
-     let dplace = Gwdb.insert_string base "Lyon 69001" in
-     let dnote = Gwdb.insert_string base "Peacefully at home" in
-     let dsrc = Gwdb.insert_string base "Death Cert 2050-99" in
-     let bur_place = Gwdb.insert_string base "Pere Lachaise" in
-     let bur_note = Gwdb.insert_string base "Family vault" in
-     let bur_src = Gwdb.insert_string base "Cemetery Register" in
-     let bdate =
-       Adef.Cdate
-         (Adef.Dgreg
-            ( { day = 12; month = 5; year = 1980; prec = Adef.Sure; delta = 0 },
-              Adef.Dgregorian ))
-     in
-     let ddate =
-       Def.Death
-         ( Def.Unspecified,
-           Adef.Cdate
-             (Adef.Dgreg
-                ( {
-                    day = 1;
-                    month = 1;
-                    year = 2050;
-                    prec = Adef.Sure;
-                    delta = 0;
-                  },
-                  Adef.Dgregorian )) )
-     in
-     let burdate = Def.Buried (Adef.Ctext "2050-01-05") in
-     let empty_istr = Gwdb.insert_string base "" in
-     let b_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
-       {
-         epers_name = Def.Epers_Birth;
-         epers_date = bdate;
-         epers_place = bplace;
-         epers_reason = empty_istr;
-         epers_note = bnote;
-         epers_src = bsrc;
-         epers_witnesses = [||];
-       }
-     in
-     let bap_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
-       {
-         epers_name = Def.Epers_Baptism;
-         epers_date = Adef.Ctext "Spring 1980";
-         epers_place = bap_place;
-         epers_reason = empty_istr;
-         epers_note = bap_note;
-         epers_src = bap_src;
-         epers_witnesses = [||];
-       }
-     in
-     let d_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
-       {
-         epers_name = Def.Epers_Death;
-         epers_date =
-           Adef.Cdate
-             (Adef.Dgreg
-                ( {
-                    day = 1;
-                    month = 1;
-                    year = 2050;
-                    prec = Adef.Sure;
-                    delta = 0;
-                  },
-                  Adef.Dgregorian ));
-         epers_place = dplace;
-         epers_reason = empty_istr;
-         epers_note = dnote;
-         epers_src = dsrc;
-         epers_witnesses = [||];
-       }
-     in
-     let bur_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
-       {
-         epers_name = Def.Epers_Burial;
-         epers_date = Adef.Ctext "2050-01-05";
-         epers_place = bur_place;
-         epers_reason = empty_istr;
-         epers_note = bur_note;
-         epers_src = bur_src;
-         epers_witnesses = [||];
-       }
-     in
-     let other_pevents =
-       List.filter
-         (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event) ->
-           e.epers_name <> Def.Epers_Birth
-           && e.epers_name <> Def.Epers_Baptism
-           && e.epers_name <> Def.Epers_Death
-           && e.epers_name <> Def.Epers_Burial
-           && e.epers_name <> Def.Epers_Cremation)
-         (Gwdb.gen_person_of_person p0).pevents
-     in
-     let pevents =
-       b_event :: bap_event :: d_event :: bur_event :: other_pevents
-     in
-     let gen_p0 =
-       {
-         (Gwdb.gen_person_of_person p0) with
-         birth = bdate;
-         birth_place = bplace;
-         birth_note = bnote;
-         birth_src = bsrc;
-         baptism = Adef.Ctext "Spring 1980";
-         baptism_place = bap_place;
-         baptism_note = bap_note;
-         baptism_src = bap_src;
-         death = ddate;
-         death_place = dplace;
-         death_note = dnote;
-         death_src = dsrc;
-         burial = burdate;
-         burial_place = bur_place;
-         burial_note = bur_note;
-         burial_src = bur_src;
-         pevents;
-       }
-     in
-     Gwdb.patch_person base ip0 gen_p0);
-    (if nf > 0 then
-     let ifam0 = Gwdb.ifam_of_int 0 in
-     let f0 = Gwdb.foi base ifam0 in
-     let mplace = Gwdb.insert_string base "Marseille 13001" in
-     let mnote = Gwdb.insert_string base "Town hall civil union" in
-     let msrc = Gwdb.insert_string base "Civil Marriage Register 2010-123" in
-     let fsrc = Gwdb.insert_string base "Divorce Decree 2020" in
-     let mdate =
-       Adef.Cdate
-         (Adef.Dgreg
-            ( { day = 20; month = 6; year = 2010; prec = Adef.Sure; delta = 0 },
-              Adef.Dgregorian ))
-     in
-     let empty_istr = Gwdb.insert_string base "" in
-     let mar_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
-       {
-         efam_name = Def.Efam_Marriage;
-         efam_date = mdate;
-         efam_place = mplace;
-         efam_reason = empty_istr;
-         efam_note = mnote;
-         efam_src = msrc;
-         efam_witnesses = [||];
-       }
-     in
-     let div_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
-       {
-         efam_name = Def.Efam_Divorce;
-         efam_date = Adef.Ctext "2020-05-01";
-         efam_place = empty_istr;
-         efam_reason = empty_istr;
-         efam_note = empty_istr;
-         efam_src = fsrc;
-         efam_witnesses = [||];
-       }
-     in
-     let other_fevents =
-       List.filter
-         (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event) ->
-           e.efam_name <> Def.Efam_Marriage && e.efam_name <> Def.Efam_Divorce)
-         (Gwdb.gen_family_of_family f0).fevents
-     in
-     let gen_f0 =
-       {
-         (Gwdb.gen_family_of_family f0) with
-         marriage = mdate;
-         marriage_place = mplace;
-         marriage_note = mnote;
-         marriage_src = msrc;
-         relation = Def.Married;
-         divorce = Def.Divorced (Adef.Ctext "2020-05-01");
-         fsources = fsrc;
-         fevents = mar_event :: div_event :: other_fevents;
-       }
-     in
-     Gwdb.patch_family base ifam0 gen_f0);
-    Gwdb.commit_patches base
-
-  let assert_vital_events base =
-    let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
-    let check_person () =
-      if np = 0 then Ok ()
+    let rec loop i =
+      if i >= np then None
       else
-        let ip0 = Gwdb.iper_of_int 0 in
-        let p0 = Gwdb.poi base ip0 in
-        let bplace = Gwdb.sou base (Gwdb.get_birth_place p0) in
-        let bnote = Gwdb.sou base (Gwdb.get_birth_note p0) in
-        let bsrc = Gwdb.sou base (Gwdb.get_birth_src p0) in
-        let dplace = Gwdb.sou base (Gwdb.get_death_place p0) in
-        let dnote = Gwdb.sou base (Gwdb.get_death_note p0) in
-        let dsrc = Gwdb.sou base (Gwdb.get_death_src p0) in
-        let bur_place = Gwdb.sou base (Gwdb.get_burial_place p0) in
-        let exp_bdate =
+        let ip = Gwdb.iper_of_int i in
+        let p = Gwdb.poi base ip in
+        let fn = Gwdb.p_first_name base p in
+        let sn = Gwdb.p_surname base p in
+        if fn <> "" && sn <> "" && fn <> "?" && sn <> "?" then Some (ip, p)
+        else loop (i + 1)
+    in
+    loop 0
+
+  let find_second_valid_person base (exclude_ip : Gwdb.iper) =
+    let np = Gwdb.nb_of_persons base in
+    let rec loop i =
+      if i >= np then None
+      else
+        let ip = Gwdb.iper_of_int i in
+        if ip = exclude_ip then loop (i + 1)
+        else
+          let p = Gwdb.poi base ip in
+          let fn = Gwdb.p_first_name base p in
+          let sn = Gwdb.p_surname base p in
+          if fn <> "" && sn <> "" && fn <> "?" && sn <> "?" then Some (ip, p)
+          else loop (i + 1)
+    in
+    loop 0
+
+  let find_first_valid_family base =
+    let nf = Gwdb.nb_of_families base in
+    let rec loop i =
+      if i >= nf then None
+      else
+        let ifam = Gwdb.ifam_of_int i in
+        let f = Gwdb.foi base ifam in
+        let fath = Gwdb.get_father f in
+        let moth = Gwdb.get_mother f in
+        if fath <> Gwdb.dummy_iper || moth <> Gwdb.dummy_iper then Some (ifam, f)
+        else loop (i + 1)
+    in
+    loop 0
+
+  let inject_vital_events base =
+    (match find_first_valid_person base with
+    | None -> ()
+    | Some (ip0, p0) ->
+        let bplace = Gwdb.insert_string base "Paris 75001" in
+        let bnote = Gwdb.insert_string base "Born in 14th arrondissement" in
+        let bsrc = Gwdb.insert_string base "Birth Certificate 1980-42" in
+        let bap_place = Gwdb.insert_string base "Saint-Germain" in
+        let bap_note = Gwdb.insert_string base "Godparents attended" in
+        let bap_src = Gwdb.insert_string base "Parish Reg 1980" in
+        let dplace = Gwdb.insert_string base "Lyon 69001" in
+        let dnote = Gwdb.insert_string base "Peacefully at home" in
+        let dsrc = Gwdb.insert_string base "Death Cert 2050-99" in
+        let bur_place = Gwdb.insert_string base "Pere Lachaise" in
+        let bur_note = Gwdb.insert_string base "Family vault" in
+        let bur_src = Gwdb.insert_string base "Cemetery Register" in
+        let bdate =
           Adef.Cdate
             (Adef.Dgreg
                ( {
@@ -303,7 +160,7 @@ end = struct
                  },
                  Adef.Dgregorian ))
         in
-        let exp_ddate =
+        let ddate =
           Def.Death
             ( Def.Unspecified,
               Adef.Cdate
@@ -317,40 +174,106 @@ end = struct
                      },
                      Adef.Dgregorian )) )
         in
-        let* () = check_field "person 0 birth_place" "Paris 75001" bplace in
-        let* () =
-          check_field "person 0 birth_note" "Born in 14th arrondissement" bnote
+        let burdate = Def.Buried (Adef.Ctext "2050-01-05") in
+        let empty_istr = Gwdb.insert_string base "" in
+        let b_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
+          {
+            epers_name = Def.Epers_Birth;
+            epers_date = bdate;
+            epers_place = bplace;
+            epers_reason = empty_istr;
+            epers_note = bnote;
+            epers_src = bsrc;
+            epers_witnesses = [||];
+          }
         in
-        let* () =
-          check_field "person 0 birth_src" "Birth Certificate 1980-42" bsrc
+        let bap_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
+          {
+            epers_name = Def.Epers_Baptism;
+            epers_date = Adef.Ctext "Spring 1980";
+            epers_place = bap_place;
+            epers_reason = empty_istr;
+            epers_note = bap_note;
+            epers_src = bap_src;
+            epers_witnesses = [||];
+          }
         in
-        let* () = check_field "person 0 death_place" "Lyon 69001" dplace in
-        let* () =
-          check_field "person 0 death_note" "Peacefully at home" dnote
+        let d_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
+          {
+            epers_name = Def.Epers_Death;
+            epers_date =
+              Adef.Cdate
+                (Adef.Dgreg
+                   ( {
+                       day = 1;
+                       month = 1;
+                       year = 2050;
+                       prec = Adef.Sure;
+                       delta = 0;
+                     },
+                     Adef.Dgregorian ));
+            epers_place = dplace;
+            epers_reason = empty_istr;
+            epers_note = dnote;
+            epers_src = dsrc;
+            epers_witnesses = [||];
+          }
         in
-        let* () = check_field "person 0 death_src" "Death Cert 2050-99" dsrc in
-        let* () =
-          check_field "person 0 burial_place" "Pere Lachaise" bur_place
+        let bur_event : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
+          {
+            epers_name = Def.Epers_Burial;
+            epers_date = Adef.Ctext "2050-01-05";
+            epers_place = bur_place;
+            epers_reason = empty_istr;
+            epers_note = bur_note;
+            epers_src = bur_src;
+            epers_witnesses = [||];
+          }
         in
-        if Gwdb.get_birth p0 <> exp_bdate then
-          Error "DATA LOSS in person 0 birth date"
-        else if Gwdb.get_death p0 <> exp_ddate then
-          Error "DATA LOSS in person 0 death status/date"
-        else
-          match Gwdb.get_burial p0 with
-          | Def.Buried (Adef.Ctext "2050-01-05") -> Ok ()
-          | _ -> Error "DATA LOSS in person 0 burial date"
-    in
-    let check_family () =
-      if nf = 0 then Ok ()
-      else
-        let ifam0 = Gwdb.ifam_of_int 0 in
-        let f0 = Gwdb.foi base ifam0 in
-        let mplace = Gwdb.sou base (Gwdb.get_marriage_place f0) in
-        let mnote = Gwdb.sou base (Gwdb.get_marriage_note f0) in
-        let msrc = Gwdb.sou base (Gwdb.get_marriage_src f0) in
-        let fsrc = Gwdb.sou base (Gwdb.get_fsources f0) in
-        let exp_mdate =
+        let other_pevents =
+          List.filter
+            (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event) ->
+              e.epers_name <> Def.Epers_Birth
+              && e.epers_name <> Def.Epers_Baptism
+              && e.epers_name <> Def.Epers_Death
+              && e.epers_name <> Def.Epers_Burial
+              && e.epers_name <> Def.Epers_Cremation)
+            (Gwdb.gen_person_of_person p0).pevents
+        in
+        let pevents =
+          b_event :: bap_event :: d_event :: bur_event :: other_pevents
+        in
+        let gen_p0 =
+          {
+            (Gwdb.gen_person_of_person p0) with
+            birth = bdate;
+            birth_place = bplace;
+            birth_note = bnote;
+            birth_src = bsrc;
+            baptism = Adef.Ctext "Spring 1980";
+            baptism_place = bap_place;
+            baptism_note = bap_note;
+            baptism_src = bap_src;
+            death = ddate;
+            death_place = dplace;
+            death_note = dnote;
+            death_src = dsrc;
+            burial = burdate;
+            burial_place = bur_place;
+            burial_note = bur_note;
+            burial_src = bur_src;
+            pevents;
+          }
+        in
+        Gwdb.patch_person base ip0 gen_p0);
+    (match find_first_valid_family base with
+    | None -> ()
+    | Some (ifam0, f0) ->
+        let mplace = Gwdb.insert_string base "Marseille 13001" in
+        let mnote = Gwdb.insert_string base "Town hall civil union" in
+        let msrc = Gwdb.insert_string base "Civil Marriage Register 2010-123" in
+        let fsrc = Gwdb.insert_string base "Divorce Decree 2020" in
+        let mdate =
           Adef.Cdate
             (Adef.Dgreg
                ( {
@@ -362,134 +285,270 @@ end = struct
                  },
                  Adef.Dgregorian ))
         in
-        let* () =
-          check_field "family 0 marriage_place" "Marseille 13001" mplace
+        let empty_istr = Gwdb.insert_string base "" in
+        let mar_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
+          {
+            efam_name = Def.Efam_Marriage;
+            efam_date = mdate;
+            efam_place = mplace;
+            efam_reason = empty_istr;
+            efam_note = mnote;
+            efam_src = msrc;
+            efam_witnesses = [||];
+          }
         in
-        let* () =
-          check_field "family 0 marriage_note" "Town hall civil union" mnote
+        let div_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
+          {
+            efam_name = Def.Efam_Divorce;
+            efam_date = Adef.Ctext "2020-05-01";
+            efam_place = empty_istr;
+            efam_reason = empty_istr;
+            efam_note = empty_istr;
+            efam_src = fsrc;
+            efam_witnesses = [||];
+          }
         in
-        let* () =
-          check_field "family 0 marriage_src" "Civil Marriage Register 2010-123"
-            msrc
+        let other_fevents =
+          List.filter
+            (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event) ->
+              e.efam_name <> Def.Efam_Marriage
+              && e.efam_name <> Def.Efam_Divorce)
+            (Gwdb.gen_family_of_family f0).fevents
         in
-        let* () = check_field "family 0 fsources" "Divorce Decree 2020" fsrc in
-        if Gwdb.get_marriage f0 <> exp_mdate then
-          Error "DATA LOSS in family 0 marriage date"
-        else if Gwdb.get_relation f0 <> Def.Married then
-          Error "DATA LOSS in family 0 relation kind"
-        else
-          match Gwdb.get_divorce f0 with
-          | Def.Divorced (Adef.Ctext "2020-05-01") -> Ok ()
-          | _ -> Error "DATA LOSS in family 0 divorce status"
+        let gen_f0 =
+          {
+            (Gwdb.gen_family_of_family f0) with
+            marriage = mdate;
+            marriage_place = mplace;
+            marriage_note = mnote;
+            marriage_src = msrc;
+            relation = Def.Married;
+            divorce = Def.Divorced (Adef.Ctext "2020-05-01");
+            fsources = fsrc;
+            fevents = mar_event :: div_event :: other_fevents;
+          }
+        in
+        Gwdb.patch_family base ifam0 gen_f0);
+    Gwdb.commit_patches base
+
+  let assert_vital_events base =
+    let check_person () =
+      match find_first_valid_person base with
+      | None -> Ok ()
+      | Some (_ip0, p0) -> (
+          let bplace = Gwdb.sou base (Gwdb.get_birth_place p0) in
+          let bnote = Gwdb.sou base (Gwdb.get_birth_note p0) in
+          let bsrc = Gwdb.sou base (Gwdb.get_birth_src p0) in
+          let dplace = Gwdb.sou base (Gwdb.get_death_place p0) in
+          let dnote = Gwdb.sou base (Gwdb.get_death_note p0) in
+          let dsrc = Gwdb.sou base (Gwdb.get_death_src p0) in
+          let bur_place = Gwdb.sou base (Gwdb.get_burial_place p0) in
+          let exp_bdate =
+            Adef.Cdate
+              (Adef.Dgreg
+                 ( {
+                     day = 12;
+                     month = 5;
+                     year = 1980;
+                     prec = Adef.Sure;
+                     delta = 0;
+                   },
+                   Adef.Dgregorian ))
+          in
+          let exp_ddate =
+            Def.Death
+              ( Def.Unspecified,
+                Adef.Cdate
+                  (Adef.Dgreg
+                     ( {
+                         day = 1;
+                         month = 1;
+                         year = 2050;
+                         prec = Adef.Sure;
+                         delta = 0;
+                       },
+                       Adef.Dgregorian )) )
+          in
+          let* () = check_field "person 0 birth_place" "Paris 75001" bplace in
+          let* () =
+            check_field "person 0 birth_note" "Born in 14th arrondissement"
+              bnote
+          in
+          let* () =
+            check_field "person 0 birth_src" "Birth Certificate 1980-42" bsrc
+          in
+          let* () = check_field "person 0 death_place" "Lyon 69001" dplace in
+          let* () =
+            check_field "person 0 death_note" "Peacefully at home" dnote
+          in
+          let* () =
+            check_field "person 0 death_src" "Death Cert 2050-99" dsrc
+          in
+          let* () =
+            check_field "person 0 burial_place" "Pere Lachaise" bur_place
+          in
+          if Gwdb.get_birth p0 <> exp_bdate then
+            Error "DATA LOSS in person 0 birth date"
+          else if Gwdb.get_death p0 <> exp_ddate then
+            Error "DATA LOSS in person 0 death status/date"
+          else
+            match Gwdb.get_burial p0 with
+            | Def.Buried (Adef.Ctext "2050-01-05") -> Ok ()
+            | _ -> Error "DATA LOSS in person 0 burial date")
+    in
+    let check_family () =
+      match find_first_valid_family base with
+      | None -> Ok ()
+      | Some (_ifam0, f0) -> (
+          let mplace = Gwdb.sou base (Gwdb.get_marriage_place f0) in
+          let mnote = Gwdb.sou base (Gwdb.get_marriage_note f0) in
+          let msrc = Gwdb.sou base (Gwdb.get_marriage_src f0) in
+          let fsrc = Gwdb.sou base (Gwdb.get_fsources f0) in
+          let exp_mdate =
+            Adef.Cdate
+              (Adef.Dgreg
+                 ( {
+                     day = 20;
+                     month = 6;
+                     year = 2010;
+                     prec = Adef.Sure;
+                     delta = 0;
+                   },
+                   Adef.Dgregorian ))
+          in
+          let* () =
+            check_field "family 0 marriage_place" "Marseille 13001" mplace
+          in
+          let* () =
+            check_field "family 0 marriage_note" "Town hall civil union" mnote
+          in
+          let* () =
+            check_field "family 0 marriage_src"
+              "Civil Marriage Register 2010-123" msrc
+          in
+          let* () =
+            check_field "family 0 fsources" "Divorce Decree 2020" fsrc
+          in
+          if Gwdb.get_marriage f0 <> exp_mdate then
+            Error "DATA LOSS in family 0 marriage date"
+          else if Gwdb.get_relation f0 <> Def.Married then
+            Error "DATA LOSS in family 0 relation kind"
+          else
+            match Gwdb.get_divorce f0 with
+            | Def.Divorced (Adef.Ctext "2020-05-01") -> Ok ()
+            | _ -> Error "DATA LOSS in family 0 divorce status")
     in
     let* () = check_person () in
     check_family ()
 
   let inject_identity base =
-    let np = Gwdb.nb_of_persons base in
-    (if np > 0 then
-     let ip0 = Gwdb.iper_of_int 0 in
-     let p0 = Gwdb.poi base ip0 in
-     let fn = Gwdb.insert_string base "FixtureFN_0" in
-     let sn = Gwdb.insert_string base "FixtureSN_0" in
-     let pub = Gwdb.insert_string base "FixturePubName_0" in
-     let q1 = Gwdb.insert_string base "FixtureQ1_0" in
-     let q2 = Gwdb.insert_string base "FixtureQ2_0" in
-     let a1 = Gwdb.insert_string base "FixtureAlias1_0" in
-     let a2 = Gwdb.insert_string base "FixtureAlias2_0" in
-     let fa = Gwdb.insert_string base "FixtureFAlias_0" in
-     let sa = Gwdb.insert_string base "FixtureSAlias_0" in
-     let curr_birth = (Gwdb.gen_person_of_person p0).birth in
-     let birth =
-       match curr_birth with
-       | Adef.Cdate (Adef.Dgreg (d, _)) when d.year >= 1980 -> curr_birth
-       | _ ->
-           Adef.Cdate
-             (Adef.Dgreg
-                ( {
-                    day = 1;
-                    month = 1;
-                    year = 1980;
-                    prec = Adef.Sure;
-                    delta = 0;
-                  },
-                  Adef.Dgregorian ))
-     in
-     let gen_p0 =
-       {
-         (Gwdb.gen_person_of_person p0) with
-         first_name = fn;
-         surname = sn;
-         public_name = pub;
-         qualifiers = [ q1; q2 ];
-         aliases = [ a1; a2 ];
-         first_names_aliases = [ fa ];
-         surnames_aliases = [ sa ];
-         sex = Def.Male;
-         access = Def.Private;
-         birth;
-       }
-     in
-     Gwdb.patch_person base ip0 gen_p0);
-    (if np > 1 then
-     let ip1 = Gwdb.iper_of_int 1 in
-     let p1 = Gwdb.poi base ip1 in
-     let fn = Gwdb.insert_string base "FixtureFN_1" in
-     let sn = Gwdb.insert_string base "FixtureSN_1" in
-     let gen_p1 =
-       {
-         (Gwdb.gen_person_of_person p1) with
-         first_name = fn;
-         surname = sn;
-         sex = Def.Female;
-         access = Def.Public;
-       }
-     in
-     Gwdb.patch_person base ip1 gen_p1);
+    (match find_first_valid_person base with
+    | None -> ()
+    | Some (ip0, p0) -> (
+        let fn = Gwdb.insert_string base "FixtureFN_0" in
+        let sn = Gwdb.insert_string base "FixtureSN_0" in
+        let pub = Gwdb.insert_string base "FixturePubName_0" in
+        let q1 = Gwdb.insert_string base "FixtureQ1_0" in
+        let q2 = Gwdb.insert_string base "FixtureQ2_0" in
+        let a1 = Gwdb.insert_string base "FixtureAlias1_0" in
+        let a2 = Gwdb.insert_string base "FixtureAlias2_0" in
+        let fa = Gwdb.insert_string base "FixtureFAlias_0" in
+        let sa = Gwdb.insert_string base "FixtureSAlias_0" in
+        let curr_birth = (Gwdb.gen_person_of_person p0).birth in
+        let birth =
+          match curr_birth with
+          | Adef.Cdate (Adef.Dgreg (d, _)) when d.year >= 1980 -> curr_birth
+          | _ ->
+              Adef.Cdate
+                (Adef.Dgreg
+                   ( {
+                       day = 1;
+                       month = 1;
+                       year = 1980;
+                       prec = Adef.Sure;
+                       delta = 0;
+                     },
+                     Adef.Dgregorian ))
+        in
+        let gen_p0 =
+          {
+            (Gwdb.gen_person_of_person p0) with
+            first_name = fn;
+            surname = sn;
+            public_name = pub;
+            qualifiers = [ q1; q2 ];
+            aliases = [ a1; a2 ];
+            first_names_aliases = [ fa ];
+            surnames_aliases = [ sa ];
+            sex = Def.Male;
+            access = Def.Private;
+            birth;
+          }
+        in
+        Gwdb.patch_person base ip0 gen_p0;
+        match find_second_valid_person base ip0 with
+        | None -> ()
+        | Some (ip1, p1) ->
+            let fn = Gwdb.insert_string base "FixtureFN_1" in
+            let sn = Gwdb.insert_string base "FixtureSN_1" in
+            let gen_p1 =
+              {
+                (Gwdb.gen_person_of_person p1) with
+                first_name = fn;
+                surname = sn;
+                sex = Def.Female;
+                access = Def.Public;
+              }
+            in
+            Gwdb.patch_person base ip1 gen_p1));
     Gwdb.commit_patches base
 
   let assert_identity base =
-    let np = Gwdb.nb_of_persons base in
-    if np = 0 then Ok ()
-    else
-      let ip0 = Gwdb.iper_of_int 0 in
-      let p0 = Gwdb.poi base ip0 in
-      let fn0 = Gwdb.p_first_name base p0 in
-      let sn0 = Gwdb.p_surname base p0 in
-      let pub0 = Gwdb.sou base (Gwdb.get_public_name p0) in
-      let quals0 = List.map (Gwdb.sou base) (Gwdb.get_qualifiers p0) in
-      let aliases0 = List.map (Gwdb.sou base) (Gwdb.get_aliases p0) in
-      let sex0 = Gwdb.get_sex p0 in
-      let acc0 = Gwdb.get_access p0 in
-      if fn0 <> "FixtureFN_0" || sn0 <> "FixtureSN_0" then
-        Error (Printf.sprintf "DATA LOSS in person 0 name: got '%s %s'" fn0 sn0)
-      else if pub0 <> "FixturePubName_0" then
-        Error
-          (Printf.sprintf "DATA LOSS in person 0 public name: got '%s'" pub0)
-      else if quals0 <> [ "FixtureQ1_0"; "FixtureQ2_0" ] then
-        Error "DATA LOSS in person 0 qualifiers"
-      else if aliases0 <> [ "FixtureAlias1_0"; "FixtureAlias2_0" ] then
-        Error "DATA LOSS in person 0 aliases"
-      else if sex0 <> Def.Male then Error "DATA LOSS in person 0 sex"
-      else if acc0 <> Def.Private then Error "DATA LOSS in person 0 access"
-      else if
-        np > 1
-        &&
-        let ip1 = Gwdb.iper_of_int 1 in
-        let p1 = Gwdb.poi base ip1 in
-        let fn1 = Gwdb.p_first_name base p1 in
-        let sn1 = Gwdb.p_surname base p1 in
-        let sex1 = Gwdb.get_sex p1 in
-        let acc1 = Gwdb.get_access p1 in
-        fn1 <> "FixtureFN_1" || sn1 <> "FixtureSN_1" || sex1 <> Def.Female
-        || acc1 <> Def.Public
-      then Error "DATA LOSS in person 1 identity attributes"
-      else
-        let occ0 = Gwdb.get_occ p0 in
-        match Gwdb.person_of_key base "FixtureFN_0" "FixtureSN_0" occ0 with
-        | Some found_ip when Gwdb.int_of_iper found_ip = 0 -> Ok ()
-        | _ ->
-            Error "DATA LOSS: person_of_key failed for FixtureFN_0 FixtureSN_0"
+    match find_first_valid_person base with
+    | None -> Ok ()
+    | Some (ip0, p0) -> (
+        let fn0 = Gwdb.p_first_name base p0 in
+        let sn0 = Gwdb.p_surname base p0 in
+        let pub0 = Gwdb.sou base (Gwdb.get_public_name p0) in
+        let quals0 = List.map (Gwdb.sou base) (Gwdb.get_qualifiers p0) in
+        let aliases0 = List.map (Gwdb.sou base) (Gwdb.get_aliases p0) in
+        let sex0 = Gwdb.get_sex p0 in
+        let acc0 = Gwdb.get_access p0 in
+        if fn0 <> "FixtureFN_0" || sn0 <> "FixtureSN_0" then
+          Error
+            (Printf.sprintf "DATA LOSS in person 0 name: got '%s %s'" fn0 sn0)
+        else if pub0 <> "FixturePubName_0" then
+          Error
+            (Printf.sprintf "DATA LOSS in person 0 public name: got '%s'" pub0)
+        else if quals0 <> [ "FixtureQ1_0"; "FixtureQ2_0" ] then
+          Error "DATA LOSS in person 0 qualifiers"
+        else if aliases0 <> [ "FixtureAlias1_0"; "FixtureAlias2_0" ] then
+          Error "DATA LOSS in person 0 aliases"
+        else if sex0 <> Def.Male then Error "DATA LOSS in person 0 sex"
+        else if acc0 <> Def.Private then Error "DATA LOSS in person 0 access"
+        else
+          let* () =
+            match find_second_valid_person base ip0 with
+            | None -> Ok ()
+            | Some (_ip1, p1) ->
+                let fn1 = Gwdb.p_first_name base p1 in
+                let sn1 = Gwdb.p_surname base p1 in
+                let sex1 = Gwdb.get_sex p1 in
+                let acc1 = Gwdb.get_access p1 in
+                if
+                  fn1 <> "FixtureFN_1" || sn1 <> "FixtureSN_1"
+                  || sex1 <> Def.Female || acc1 <> Def.Public
+                then Error "DATA LOSS in person 1 identity attributes"
+                else Ok ()
+          in
+          let occ0 = Gwdb.get_occ p0 in
+          match Gwdb.person_of_key base "FixtureFN_0" "FixtureSN_0" occ0 with
+          | Some found_ip when Gwdb.int_of_iper found_ip = Gwdb.int_of_iper ip0
+            ->
+              Ok ()
+          | _ ->
+              Error
+                "DATA LOSS: person_of_key failed for FixtureFN_0 FixtureSN_0")
 
   let find_topology_target base =
     let np = Gwdb.nb_of_persons base in
@@ -517,21 +576,43 @@ end = struct
                 else find_child (ci + 1)
               else find_child (ci + 1)
           in
-          match find_child 2 with
+          match find_child 0 with
           | Some child_ip -> Some (ifam, f, fath, moth, child_ip)
           | None -> find_fam (i + 1)
         else find_fam (i + 1)
     in
-    if nf = 0 || np <= 2 then None else find_fam 0
+    if nf = 0 || np < 3 then None else find_fam 0
 
   let inject_topology base =
     (match find_topology_target base with
     | None -> ()
-    | Some (ifam, _f, _fath, _moth, child_ip) ->
+    | Some (ifam, f, _fath, _moth, child_ip) ->
+        let child_p = Gwdb.poi base child_ip in
+        let child_asc = Gwdb.gen_ascend_of_person child_p in
+        (match child_asc.parents with
+        | Some old_ifam when old_ifam <> ifam ->
+            let old_f = Gwdb.foi base old_ifam in
+            let old_children = Gwdb.get_children old_f in
+            let updated_old_children =
+              Array.of_list
+                (List.filter
+                   (fun c -> c <> child_ip)
+                   (Array.to_list old_children))
+            in
+            Gwdb.patch_descend base old_ifam
+              { Def.children = updated_old_children }
+        | _ -> ());
+        let cur_children = Gwdb.get_children f in
+        Array.iter
+          (fun old_c ->
+            let c_p = Gwdb.poi base old_c in
+            let c_asc = Gwdb.gen_ascend_of_person c_p in
+            Gwdb.patch_ascend base old_c { c_asc with parents = None })
+          cur_children;
         let new_children = [| child_ip |] in
         Gwdb.patch_descend base ifam { Def.children = new_children };
         Gwdb.patch_ascend base child_ip
-          { Def.parents = Some ifam; consang = Adef.no_consang });
+          { parents = Some ifam; consang = Adef.no_consang });
     Gwdb.commit_patches base
 
   let assert_topology base =
@@ -549,250 +630,246 @@ end = struct
         else Ok ()
 
   let inject_notes base =
-    let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
-    (if np > 0 then
-     let ip0 = Gwdb.iper_of_int 0 in
-     let p0 = Gwdb.poi base ip0 in
-     let notes =
-       Gwdb.insert_string base
-         "Detailed biography with markdown: [[Alexandre/Dumas]] was a \
-          celebrated author."
-     in
-     let psources =
-       Gwdb.insert_string base "National Library Archives, Ref #4567"
-     in
-     let occ = Gwdb.insert_string base "Novelist & Playwright" in
-     let gen_p0 =
-       { (Gwdb.gen_person_of_person p0) with notes; psources; occupation = occ }
-     in
-     Gwdb.patch_person base ip0 gen_p0);
-    (if nf > 0 then
-     let ifam0 = Gwdb.ifam_of_int 0 in
-     let f0 = Gwdb.foi base ifam0 in
-     let comment =
-       Gwdb.insert_string base
-         "Family history record detailing transatlantic migration from \
-          Normandy."
-     in
-     let origin_file = Gwdb.insert_string base "geneanet_import_suite.gw" in
-     let gen_f0 =
-       { (Gwdb.gen_family_of_family f0) with comment; origin_file }
-     in
-     Gwdb.patch_family base ifam0 gen_f0);
+    (match find_first_valid_person base with
+    | None -> ()
+    | Some (ip0, p0) ->
+        let notes =
+          Gwdb.insert_string base
+            "Detailed biography with markdown: [[Alexandre/Dumas]] was a \
+             celebrated author."
+        in
+        let psources =
+          Gwdb.insert_string base "National Library Archives, Ref #4567"
+        in
+        let occ = Gwdb.insert_string base "Novelist & Playwright" in
+        let gen_p0 =
+          {
+            (Gwdb.gen_person_of_person p0) with
+            notes;
+            psources;
+            occupation = occ;
+          }
+        in
+        Gwdb.patch_person base ip0 gen_p0);
+    (match find_first_valid_family base with
+    | None -> ()
+    | Some (ifam0, f0) ->
+        let comment =
+          Gwdb.insert_string base
+            "Family history record detailing transatlantic migration from \
+             Normandy."
+        in
+        let origin_file = Gwdb.insert_string base "geneanet_import_suite.gw" in
+        let gen_f0 =
+          { (Gwdb.gen_family_of_family f0) with comment; origin_file }
+        in
+        Gwdb.patch_family base ifam0 gen_f0);
     Gwdb.commit_patches base
 
   let assert_notes base =
-    let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
     let check_person () =
-      if np = 0 then Ok ()
-      else
-        let ip0 = Gwdb.iper_of_int 0 in
-        let p0 = Gwdb.poi base ip0 in
-        let notes = Gwdb.sou base (Gwdb.get_notes p0) in
-        let psources = Gwdb.sou base (Gwdb.get_psources p0) in
-        let occ = Gwdb.sou base (Gwdb.get_occupation p0) in
-        let* () =
-          check_field "person 0 notes"
-            "Detailed biography with markdown: [[Alexandre/Dumas]] was a \
-             celebrated author."
-            notes
-        in
-        let* () =
-          check_field "person 0 psources" "National Library Archives, Ref #4567"
-            psources
-        in
-        check_field "person 0 occupation" "Novelist & Playwright" occ
+      match find_first_valid_person base with
+      | None -> Ok ()
+      | Some (_ip0, p0) ->
+          let notes = Gwdb.sou base (Gwdb.get_notes p0) in
+          let psources = Gwdb.sou base (Gwdb.get_psources p0) in
+          let occ = Gwdb.sou base (Gwdb.get_occupation p0) in
+          let* () =
+            check_field "person 0 notes"
+              "Detailed biography with markdown: [[Alexandre/Dumas]] was a \
+               celebrated author."
+              notes
+          in
+          let* () =
+            check_field "person 0 psources"
+              "National Library Archives, Ref #4567" psources
+          in
+          check_field "person 0 occupation" "Novelist & Playwright" occ
     in
     let check_family () =
-      if nf = 0 then Ok ()
-      else
-        let ifam0 = Gwdb.ifam_of_int 0 in
-        let f0 = Gwdb.foi base ifam0 in
-        let comment = Gwdb.sou base (Gwdb.get_comment f0) in
-        let origin = Gwdb.sou base (Gwdb.get_origin_file f0) in
-        let* () =
-          check_field "family 0 comment"
-            "Family history record detailing transatlantic migration from \
-             Normandy."
-            comment
-        in
-        check_field "family 0 origin_file" "geneanet_import_suite.gw" origin
+      match find_first_valid_family base with
+      | None -> Ok ()
+      | Some (_ifam0, f0) ->
+          let comment = Gwdb.sou base (Gwdb.get_comment f0) in
+          let origin = Gwdb.sou base (Gwdb.get_origin_file f0) in
+          let* () =
+            check_field "family 0 comment"
+              "Family history record detailing transatlantic migration from \
+               Normandy."
+              comment
+          in
+          check_field "family 0 origin_file" "geneanet_import_suite.gw" origin
     in
     let* () = check_person () in
     check_family ()
 
   let inject_light base =
-    let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
-    let ip0 = Gwdb.iper_of_int 0 in
-    let p0 = Gwdb.poi base ip0 in
-    let occ0 = Gwdb.insert_string base "LightPatch_Occupation_0" in
-    let bplace0 = Gwdb.insert_string base "Paris 75001" in
-    let note0 = Gwdb.insert_string base "LightNotes_Person_0" in
-    let empty_istr = Gwdb.insert_string base "" in
-    let b_date =
-      Adef.Cdate
-        (Adef.Dgreg
-           ( { day = 1; month = 1; year = 1990; prec = Adef.Sure; delta = 0 },
-             Adef.Dgregorian ))
-    in
-    let b_event0 : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
-      {
-        epers_name = Def.Epers_Birth;
-        epers_date = b_date;
-        epers_place = bplace0;
-        epers_reason = empty_istr;
-        epers_note = empty_istr;
-        epers_src = empty_istr;
-        epers_witnesses = [||];
-      }
-    in
-    let other_pevents0 =
-      List.filter
-        (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event) ->
-          e.epers_name <> Def.Epers_Birth)
-        (Gwdb.gen_person_of_person p0).pevents
-    in
-    let gen_p0 =
-      {
-        (Gwdb.gen_person_of_person p0) with
-        occupation = occ0;
-        birth_place = bplace0;
-        notes = note0;
-        access = Def.Private;
-        birth = b_date;
-        pevents = b_event0 :: other_pevents0;
-      }
-    in
-    Gwdb.patch_person base ip0 gen_p0;
-    (if np > 1 then
-     let ip1 = Gwdb.iper_of_int 1 in
-     let p1 = Gwdb.poi base ip1 in
-     let occ1 = Gwdb.insert_string base "LightPatch_Occupation_1" in
-     let fn1 = Gwdb.insert_string base "LightFN_1" in
-     let sn1 = Gwdb.insert_string base "LightSN_1" in
-     let dplace1 = Gwdb.insert_string base "Lyon 69001" in
-     let d_event1 : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
-       {
-         epers_name = Def.Epers_Death;
-         epers_date = Date.cdate_None;
-         epers_place = dplace1;
-         epers_reason = empty_istr;
-         epers_note = empty_istr;
-         epers_src = empty_istr;
-         epers_witnesses = [||];
-       }
-     in
-     let other_pevents1 =
-       List.filter
-         (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event) ->
-           e.epers_name <> Def.Epers_Death)
-         (Gwdb.gen_person_of_person p1).pevents
-     in
-     let gen_p1 =
-       {
-         (Gwdb.gen_person_of_person p1) with
-         occupation = occ1;
-         first_name = fn1;
-         surname = sn1;
-         death_place = dplace1;
-         sex = Def.Female;
-         pevents = d_event1 :: other_pevents1;
-       }
-     in
-     Gwdb.patch_person base ip1 gen_p1);
-    (if nf > 0 then
-     let ifam0 = Gwdb.ifam_of_int 0 in
-     let f0 = Gwdb.foi base ifam0 in
-     let mplace = Gwdb.insert_string base "Marseille 13001" in
-     let comment = Gwdb.insert_string base "LightFamComment_0" in
-     let empty_istr = Gwdb.insert_string base "" in
-     let mar_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
-       {
-         efam_name = Def.Efam_Marriage;
-         efam_date = Date.cdate_None;
-         efam_place = mplace;
-         efam_reason = empty_istr;
-         efam_note = empty_istr;
-         efam_src = empty_istr;
-         efam_witnesses = [||];
-       }
-     in
-     let other_fevents =
-       List.filter
-         (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event) ->
-           e.efam_name <> Def.Efam_Marriage)
-         (Gwdb.gen_family_of_family f0).fevents
-     in
-     let gen_f0 =
-       {
-         (Gwdb.gen_family_of_family f0) with
-         marriage_place = mplace;
-         comment;
-         relation = Def.Married;
-         fevents = mar_event :: other_fevents;
-       }
-     in
-     Gwdb.patch_family base ifam0 gen_f0);
+    (match find_first_valid_person base with
+    | None -> ()
+    | Some (ip0, p0) -> (
+        let occ0 = Gwdb.insert_string base "LightPatch_Occupation_0" in
+        let bplace0 = Gwdb.insert_string base "Paris 75001" in
+        let note0 = Gwdb.insert_string base "LightNotes_Person_0" in
+        let empty_istr = Gwdb.insert_string base "" in
+        let b_date =
+          Adef.Cdate
+            (Adef.Dgreg
+               ( { day = 1; month = 1; year = 1990; prec = Adef.Sure; delta = 0 },
+                 Adef.Dgregorian ))
+        in
+        let b_event0 : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
+          {
+            epers_name = Def.Epers_Birth;
+            epers_date = b_date;
+            epers_place = bplace0;
+            epers_reason = empty_istr;
+            epers_note = empty_istr;
+            epers_src = empty_istr;
+            epers_witnesses = [||];
+          }
+        in
+        let other_pevents0 =
+          List.filter
+            (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event) ->
+              e.epers_name <> Def.Epers_Birth)
+            (Gwdb.gen_person_of_person p0).pevents
+        in
+        let gen_p0 =
+          {
+            (Gwdb.gen_person_of_person p0) with
+            occupation = occ0;
+            birth_place = bplace0;
+            notes = note0;
+            access = Def.Private;
+            birth = b_date;
+            pevents = b_event0 :: other_pevents0;
+          }
+        in
+        Gwdb.patch_person base ip0 gen_p0;
+        match find_second_valid_person base ip0 with
+        | None -> ()
+        | Some (ip1, p1) ->
+            let occ1 = Gwdb.insert_string base "LightPatch_Occupation_1" in
+            let fn1 = Gwdb.insert_string base "LightFN_1" in
+            let sn1 = Gwdb.insert_string base "LightSN_1" in
+            let dplace1 = Gwdb.insert_string base "Lyon 69001" in
+            let d_event1 : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event =
+              {
+                epers_name = Def.Epers_Death;
+                epers_date = Date.cdate_None;
+                epers_place = dplace1;
+                epers_reason = empty_istr;
+                epers_note = empty_istr;
+                epers_src = empty_istr;
+                epers_witnesses = [||];
+              }
+            in
+            let other_pevents1 =
+              List.filter
+                (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_pers_event) ->
+                  e.epers_name <> Def.Epers_Death)
+                (Gwdb.gen_person_of_person p1).pevents
+            in
+            let gen_p1 =
+              {
+                (Gwdb.gen_person_of_person p1) with
+                occupation = occ1;
+                first_name = fn1;
+                surname = sn1;
+                death_place = dplace1;
+                sex = Def.Female;
+                pevents = d_event1 :: other_pevents1;
+              }
+            in
+            Gwdb.patch_person base ip1 gen_p1));
+    (match find_first_valid_family base with
+    | None -> ()
+    | Some (ifam0, f0) ->
+        let mplace = Gwdb.insert_string base "Marseille 13001" in
+        let comment = Gwdb.insert_string base "LightFamComment_0" in
+        let empty_istr = Gwdb.insert_string base "" in
+        let mar_event : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event =
+          {
+            efam_name = Def.Efam_Marriage;
+            efam_date = Date.cdate_None;
+            efam_place = mplace;
+            efam_reason = empty_istr;
+            efam_note = empty_istr;
+            efam_src = empty_istr;
+            efam_witnesses = [||];
+          }
+        in
+        let other_fevents =
+          List.filter
+            (fun (e : (Gwdb.iper, Gwdb.istr) Def.gen_fam_event) ->
+              e.efam_name <> Def.Efam_Marriage)
+            (Gwdb.gen_family_of_family f0).fevents
+        in
+        let gen_f0 =
+          {
+            (Gwdb.gen_family_of_family f0) with
+            marriage_place = mplace;
+            comment;
+            relation = Def.Married;
+            fevents = mar_event :: other_fevents;
+          }
+        in
+        Gwdb.patch_family base ifam0 gen_f0);
     Gwdb.commit_patches base
 
   let assert_light base =
-    let np = Gwdb.nb_of_persons base in
-    let nf = Gwdb.nb_of_families base in
-    let ip0 = Gwdb.iper_of_int 0 in
-    let p0 = Gwdb.poi base ip0 in
-    let occ0 = Gwdb.sou base (Gwdb.get_occupation p0) in
-    let bplace0 = Gwdb.sou base (Gwdb.get_birth_place p0) in
-    let note0 = Gwdb.sou base (Gwdb.get_notes p0) in
-    let acc0 = Gwdb.get_access p0 in
-    if occ0 <> "LightPatch_Occupation_0" then
-      Error (Printf.sprintf "DATA LOSS in light patch: P[0] occ '%s'" occ0)
-    else if bplace0 <> "Paris 75001" then
-      Error
-        (Printf.sprintf "DATA LOSS in light patch: P[0] birth_place '%s'"
-           bplace0)
-    else if note0 <> "LightNotes_Person_0" then
-      Error (Printf.sprintf "DATA LOSS in light patch: P[0] notes '%s'" note0)
-    else if acc0 <> Def.Private then
-      Error "DATA LOSS in light patch: P[0] access"
-    else if
-      np > 1
-      &&
-      let ip1 = Gwdb.iper_of_int 1 in
-      let p1 = Gwdb.poi base ip1 in
-      let occ1 = Gwdb.sou base (Gwdb.get_occupation p1) in
-      let fn1 = Gwdb.p_first_name base p1 in
-      let sn1 = Gwdb.p_surname base p1 in
-      let dplace1 = Gwdb.sou base (Gwdb.get_death_place p1) in
-      let sex1 = Gwdb.get_sex p1 in
-      occ1 <> "LightPatch_Occupation_1"
-      || fn1 <> "LightFN_1" || sn1 <> "LightSN_1" || dplace1 <> "Lyon 69001"
-      || sex1 <> Def.Female
-    then Error "DATA LOSS in light patch: person 1 attributes"
-    else if
-      nf > 0
-      &&
-      let ifam0 = Gwdb.ifam_of_int 0 in
-      let f0 = Gwdb.foi base ifam0 in
-      let mplace = Gwdb.sou base (Gwdb.get_marriage_place f0) in
-      let comment = Gwdb.sou base (Gwdb.get_comment f0) in
-      let rel = Gwdb.get_relation f0 in
-      mplace <> "Marseille 13001"
-      || comment <> "LightFamComment_0"
-      || rel <> Def.Married
-    then
-      let ifam0 = Gwdb.ifam_of_int 0 in
-      let f0 = Gwdb.foi base ifam0 in
-      let mplace = Gwdb.sou base (Gwdb.get_marriage_place f0) in
-      let comment = Gwdb.sou base (Gwdb.get_comment f0) in
-      Error
-        (Printf.sprintf
-           "DATA LOSS in light patch: family 0 attributes (mplace='%s', \
-            comment='%s')"
-           mplace comment)
-    else Ok ()
+    match find_first_valid_person base with
+    | None -> Ok ()
+    | Some (ip0, p0) -> (
+        let occ0 = Gwdb.sou base (Gwdb.get_occupation p0) in
+        let bplace0 = Gwdb.sou base (Gwdb.get_birth_place p0) in
+        let note0 = Gwdb.sou base (Gwdb.get_notes p0) in
+        let acc0 = Gwdb.get_access p0 in
+        if occ0 <> "LightPatch_Occupation_0" then
+          Error (Printf.sprintf "DATA LOSS in light patch: P[0] occ '%s'" occ0)
+        else if bplace0 <> "Paris 75001" then
+          Error
+            (Printf.sprintf "DATA LOSS in light patch: P[0] birth_place '%s'"
+               bplace0)
+        else if note0 <> "LightNotes_Person_0" then
+          Error
+            (Printf.sprintf "DATA LOSS in light patch: P[0] notes '%s'" note0)
+        else if acc0 <> Def.Private then
+          Error "DATA LOSS in light patch: P[0] access"
+        else
+          let* () =
+            match find_second_valid_person base ip0 with
+            | None -> Ok ()
+            | Some (_ip1, p1) ->
+                let occ1 = Gwdb.sou base (Gwdb.get_occupation p1) in
+                let fn1 = Gwdb.p_first_name base p1 in
+                let sn1 = Gwdb.p_surname base p1 in
+                let dplace1 = Gwdb.sou base (Gwdb.get_death_place p1) in
+                let sex1 = Gwdb.get_sex p1 in
+                if
+                  occ1 <> "LightPatch_Occupation_1"
+                  || fn1 <> "LightFN_1" || sn1 <> "LightSN_1"
+                  || dplace1 <> "Lyon 69001" || sex1 <> Def.Female
+                then Error "DATA LOSS in light patch: person 1 attributes"
+                else Ok ()
+          in
+          match find_first_valid_family base with
+          | None -> Ok ()
+          | Some (_ifam0, f0) ->
+              let mplace = Gwdb.sou base (Gwdb.get_marriage_place f0) in
+              let comment = Gwdb.sou base (Gwdb.get_comment f0) in
+              let rel = Gwdb.get_relation f0 in
+              if
+                mplace <> "Marseille 13001"
+                || comment <> "LightFamComment_0"
+                || rel <> Def.Married
+              then
+                Error
+                  (Printf.sprintf
+                     "DATA LOSS in light patch: family 0 attributes \
+                      (mplace='%s', comment='%s')"
+                     mplace comment)
+              else Ok ())
 
   let inject_heavy base =
     let np = Gwdb.nb_of_persons base in
@@ -1044,18 +1121,6 @@ end = struct
     let* () = check_identity 0 in
     let* () = check_families 0 in
     check_overwrites 0
-
-  let find_first_valid_family base =
-    let nf = Gwdb.nb_of_families base in
-    let rec loop i =
-      if i >= nf then None
-      else
-        let ifam = Gwdb.ifam_of_int i in
-        let f = Gwdb.foi base ifam in
-        if Gwdb.get_ifam f <> Gwdb.dummy_ifam then Some (ifam, f)
-        else loop (i + 1)
-    in
-    loop 0
 
   let inject_corrupt base =
     let np = Gwdb.nb_of_persons base in
