@@ -5224,6 +5224,10 @@ sl: možen sine/možna hčerka/možni otroci
 sv: möjlig son/möjlig dotter/möjliga barn
 tr: oğul olabilir/kız olabilir/çocuk olabilir
 
+    cannot be his/her own witness
+en: cannot be his or her own witness: correct this entry/cannot be related to himself or herself: correct this entry
+fr: ne peut pas être son propre témoin : corrigez cette saisie/ne peut pas être en relation avec lui-même ou elle-même : corrigez cette saisie
+
     cannot change sex of a married person
 af: kan die geslag van ’n getroude persoon nie verander nie
 bg: не може да се промени полът на човек в брак
