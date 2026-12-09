@@ -31,7 +31,6 @@
     -reindex <base>     Only rebuild the index of the dictionaries of an existing base
     -reorg              Mode reorg
     -rgpd <dir>         Rgpd directory
-    -roglo_special      Special treatment for Roglo (ignore multiple relations definitions)
     -sep                Separate all persons in next file
     -sh <int>           Shift all persons numbers in next files
     -stats              Print statistics
