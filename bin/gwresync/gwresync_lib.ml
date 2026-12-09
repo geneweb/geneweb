@@ -690,21 +690,17 @@ let default_options =
   }
 
 let execute (opts : options) =
+  let clean_bname =
+    let s = opts.bname in
+    if String.length s > 1 && String.ends_with ~suffix:"/" s then
+      String.sub s 0 (String.length s - 1)
+    else s
+  in
+  let opts = { opts with bname = clean_bname } in
   Secure.set_base_dir (Filename.dirname opts.bname);
   Lock.control_retry (Files.lock_file opts.bname)
     ~onerror:Lock.print_error_and_exit (fun () ->
       let base = Gwdb.open_base opts.bname in
-      if opts.verbosity >= 1 then (
-        Printf.printf "Base opened: %s\n" (Gwdb.bname base);
-        flush stdout);
-      if opts.fast then (
-        Gwdb.load_persons_array base;
-        Gwdb.load_families_array base;
-        Gwdb.load_ascends_array base;
-        Gwdb.load_couples_array base;
-        Gwdb.load_unions_array base;
-        Gwdb.load_descends_array base;
-        Gwdb.load_strings_array base);
       Fun.protect
         ~finally:(fun () ->
           if opts.fast then (
@@ -717,6 +713,17 @@ let execute (opts : options) =
             Gwdb.clear_descends_array base);
           Gwdb.close_base base)
         (fun () ->
+          if opts.verbosity >= 1 then (
+            Printf.printf "Base opened: %s\n" (Gwdb.bname base);
+            flush stdout);
+          if opts.fast then (
+            Gwdb.load_persons_array base;
+            Gwdb.load_families_array base;
+            Gwdb.load_ascends_array base;
+            Gwdb.load_couples_array base;
+            Gwdb.load_unions_array base;
+            Gwdb.load_descends_array base;
+            Gwdb.load_strings_array base);
           let changes = ref false in
           Option.iter
             (fun y ->

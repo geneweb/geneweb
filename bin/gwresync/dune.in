@@ -1,7 +1,6 @@
 (library
   (name gwresync_lib)
   (public_name geneweb.gwresync_lib)
-  (wrapped false)
   (libraries unix str %%%GWDB_PKG%%% geneweb)
   (modules gwresync_lib)
 )
