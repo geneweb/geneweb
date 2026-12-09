@@ -1,6 +1,6 @@
 (executable
  (package geneweb)
- (name consang)
+ (name gwconsang)
  (public_name consang)
- (modules consang)
+ (modules gwconsang)
  (libraries unix geneweb logs logs.fmt logs-syslog))
