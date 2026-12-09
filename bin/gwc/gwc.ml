@@ -236,9 +236,6 @@ let speclist =
           Gwcomp.verbose := true;
           Console.verbosity := 2),
       " Verbose" );
-    ( "-roglo_special",
-      Arg.Set Gwcomp.roglo_special,
-      " Special treatment for Roglo (ignore multiple relations definitions)" );
     ( "-hd",
       Arg.String set_gw_prefix,
       "<DIR> Specify where \"etc\", \"images\" and \"lang\" directories are \
