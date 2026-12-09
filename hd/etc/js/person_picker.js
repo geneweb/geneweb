@@ -49,21 +49,28 @@
     let onPicked = null;
     let picked = null;
     let seq = 0;
+    // index of the person edited by the person form, which cannot be picked
+    let self = null;
 
     function ind(p) {
         const node = document.getElementById('pp-ind')
             .content.firstElementChild.cloneNode(true);
         const pick = node.querySelector('.pp-pick');
+        const isSelf = self !== null && String(p.i) === self;
         pick.ariaLabel = pick.title + ', ' + p.name;
         // a relative without key fields cannot be picked, nor any person
-        // when browsing (no callback)
+        // when browsing (no callback), nor the person edited, greyed and
+        // marked by an asterisk
         if (p.fn === undefined || !onPicked) pick.remove();
-        else pick.addEventListener('click', () => {
+        else if (isSelf) {
+            pick.disabled = true;
+            node.classList.add('opacity-50');
+        } else pick.addEventListener('click', () => {
             picked = p;
             bootstrap.Modal.getOrCreateInstance(dialog).hide();
         });
         const name = node.querySelector('.pp-name');
-        name.textContent = p.name;
+        name.textContent = isSelf ? p.name + ' *' : p.name;
         name.href = url(p.acc);
         const dates = node.querySelector('.pp-dates');
         if (!p.dates) dates.remove();
@@ -127,6 +134,7 @@
         }
         onPicked = onPick;
         picked = null;
+        self = document.querySelector('#updind input[name="i"]')?.value ?? null;
         if (query !== undefined) dialog.querySelector('.pp-query').value = query;
         const textInput = dialog.querySelector('.pp-text');
         textInput.parentElement.classList.toggle('d-none', text === undefined);

@@ -77,6 +77,9 @@
   an explicit message asking to correct the entry: such self-references
   left godparents gwc and gwfixbase -godparents could not move to the
   baptism.
+- In the person form, the person picker greys the person edited, marked
+  by an asterisk, which cannot be picked as its own witness or related
+  person.
 - The names of notes and galleries may contain accented letters and
   other UTF-8 characters (`[[[Séjour_à_Évian]]]`, `m=NOTES&f=Été`).
   A new gallery named with accents used to fail with "the base has
