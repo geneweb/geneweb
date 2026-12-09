@@ -80,6 +80,12 @@
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
+- New base variable `private_months_death`: a dead person is visible
+  that many months after the date of her death or burial (`1`: a month
+  after, `0`: the day after, `-1`: as soon as it is entered). Without
+  it, the delay is `private_years_death` years, or `private_years` years
+  without that one, as before. A date known by its month or year only
+  counts whole months or years.
 - The names of notes and galleries may contain accented letters and
   other UTF-8 characters (`[[[Séjour_à_Évian]]]`, `m=NOTES&f=Été`).
   A new gallery named with accents used to fail with "the base has

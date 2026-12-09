@@ -18,7 +18,7 @@ let visitor =
     {
       empty with
       private_years = 100;
-      private_years_death = 100;
+      private_months_death = 1200;
       private_years_marriage = 100;
       today = { Adef.day = 1; month = 1; year = 2026; prec = Sure; delta = 0 };
     }
@@ -107,7 +107,7 @@ let check_visible base msg i expected =
 let test_undated_from_relatives () =
   with_base @@ fun base ->
   let chk = check_visible base in
-  chk "died more than private_years_death ago" pierre true;
+  chk "died more than private_months_death ago" pierre true;
   chk "spouse died long ago" marie true;
   chk "parent died long ago" jean true;
   chk "dated child" paul true;
@@ -139,6 +139,43 @@ let test_is_public_is_visitor_view () =
         (Util.is_public wizard base p))
     (Driver.persons base)
 
+let dmy ?(day = 0) ?(month = 0) year =
+  { Adef.day; month; year; prec = Adef.Sure; delta = 0 }
+
+(* Today 15 March 2026, visible more than one month after the death. *)
+let test_months_after_death () =
+  let today = dmy ~day:15 ~month:3 2026 in
+  let chk msg expected d =
+    (check bool) msg expected
+      (Date.strictly_after_months (Date.time_elapsed d today) 1)
+  in
+  chk "died 14 February: a month and a day" true (dmy ~day:14 ~month:2 2026);
+  chk "died 15 February: a month exactly" false (dmy ~day:15 ~month:2 2026);
+  chk "died 20 February" false (dmy ~day:20 ~month:2 2026);
+  chk "died in January" true (dmy ~month:1 2026);
+  chk "died in February" false (dmy ~month:2 2026);
+  chk "died in 2026" false (dmy 2026);
+  chk "died in 2025" true (dmy 2025)
+
+(* 12 * y months is the former rule of private_years_death = y. *)
+let test_months_as_years () =
+  let more_years a y =
+    a.Adef.year > y || (a.year = y && (a.month > 0 || a.day > 0))
+  in
+  for y = 0 to 2 do
+    for year = 0 to 3 do
+      for month = 0 to 11 do
+        for day = 0 to 30 do
+          let a = { (dmy ~day ~month year) with prec = Adef.Sure } in
+          (check bool)
+            (Printf.sprintf "%d years, %d/%d/%d" y day month year)
+            (more_years a y)
+            (Date.strictly_after_months a (12 * y))
+        done
+      done
+    done
+  done
+
 let v =
   [
     ( "p-auth",
@@ -150,5 +187,9 @@ let v =
         test_case "recent relatives prove nothing" `Quick test_recent_relatives;
         test_case "is_public is the view of a visitor" `Quick
           test_is_public_is_visitor_view;
+        test_case "visible some months after the death" `Quick
+          test_months_after_death;
+        test_case "private_months_death = 12 * private_years_death" `Quick
+          test_months_as_years;
       ] );
   ]

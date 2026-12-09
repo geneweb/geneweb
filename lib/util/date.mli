@@ -27,6 +27,12 @@ val time_elapsed : Adef.dmy -> Adef.dmy -> Adef.dmy
     Note: The result is a [dmy] structure used to represent duration, not an
     actual date. *)
 
+val strictly_after_months : Adef.dmy -> int -> bool
+(** [strictly_after_months a lim] tells whether the duration [a], given by
+    {!time_elapsed}, is more than [lim] months: more months, or as many and some
+    days more. A duration in years only (from a date without month) counts its
+    years. With [lim = 12 * y], it tells whether [a] is more than [y] years. *)
+
 val time_elapsed_opt : Adef.dmy -> Adef.dmy -> Adef.dmy option
 (** Same as [time_elapsed], but will return [None] if computation is not
     possible (e.g. time_elapsed_opt /1839 /1859). *)

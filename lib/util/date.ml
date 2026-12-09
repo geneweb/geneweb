@@ -139,6 +139,10 @@ let time_elapsed d1 d2 =
       let month, r2 = compute_month_diff (m1 + r1) m2 in
       { day; month; year = a2 - a1 - r2; prec; delta = 0 }
 
+let strictly_after_months a lim =
+  let months = (12 * a.Adef.year) + a.month in
+  months > lim || (months = lim && a.day > 0)
+
 let time_elapsed_opt d1 d2 =
   match (d1.Adef.prec, d2.Adef.prec) with
   | After, After | Before, Before -> None

@@ -126,8 +126,6 @@ val nobtit :
     respects constraints imposed by [conf.allowed_titles] and
     [conf.denied_titles] *)
 
-val strictly_after_private_years : Adef.dmy -> int -> bool
-
 val authorized_age :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
 (** Alias to !GWPARAM.p_auth *)

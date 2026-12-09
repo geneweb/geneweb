@@ -95,7 +95,10 @@ type config = {
   setup_link : bool;
   access_by_key : bool;
   private_years : int;
-  private_years_death : int;
+  private_months_death : int;
+      (** months after a death (or burial) from which the person is visible:
+          [private_months_death] of the .gwf, else [private_years_death] years,
+          else [private_years] years (12 months each) *)
   private_years_marriage : int;
   hide_names : bool;
   use_restrict : bool;

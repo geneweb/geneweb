@@ -1413,9 +1413,13 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
         (try List.assoc "access_by_key" base_env = "yes"
          with Not_found -> ar.ar_wizard && ar.ar_friend);
       private_years;
-      private_years_death =
-        (try int_of_string (List.assoc "private_years_death" base_env)
-         with Not_found | Failure _ -> private_years);
+      private_months_death =
+        (try int_of_string (List.assoc "private_months_death" base_env)
+         with Not_found | Failure _ -> (
+           12
+           *
+             try int_of_string (List.assoc "private_years_death" base_env)
+             with Not_found | Failure _ -> private_years));
       private_years_marriage =
         (try int_of_string (List.assoc "private_years_marriage" base_env)
          with Not_found | Failure _ -> private_years);

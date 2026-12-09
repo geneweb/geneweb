@@ -104,12 +104,12 @@ val p_auth :
     semi-public mode, or undated with [public_if_no_date] (the last two unless
     private); when [private_years] is negative; and when [p] was born or
     baptised more than [private_years] ago, died or was buried more than
-    [private_years_death] ago, or married more than [private_years_marriage]
-    ago. Without birth nor baptism date, any date of a child, the death or
-    burial of a spouse more than [private_years] ago, or of a parent more than
-    [private_years] + 1 years ago, gives the same proof. A date known only as
-    "after" proves nothing; "or" and "between" dates count by their later year.
-*)
+    [private_months_death] months ago, or married more than
+    [private_years_marriage] ago. Without birth nor baptism date, any date of a
+    child, the death or burial of a spouse more than [private_years] ago, or of
+    a parent more than [private_years] + 1 years ago, gives the same proof. A
+    date known only as "after" proves nothing; "or" and "between" dates count by
+    their later year. *)
 
 val p_auth_sp :
   Config.config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
