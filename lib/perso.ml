@@ -2032,7 +2032,9 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       VVbool (i.Inbreeding.implexes > 0)
   | [ "consanguinity" ] ->
       let i = Inbreeding.of_person base (Driver.get_iper a) in
-      consanguinity conf (snd ep) i.Inbreeding.coefficient
+      if has_consanguinity (snd ep) i.Inbreeding.coefficient then
+        consanguinity conf (snd ep) i.Inbreeding.coefficient
+      else null_val
   | [ "consanguinity_date" ] -> (
       match Driver.consang_stamp base with
       | Some t ->

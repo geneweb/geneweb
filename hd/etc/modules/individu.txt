@@ -302,20 +302,21 @@
           %if;has_occupation;,%sp;%linked_page.OCCU;%else;%apply;capitalize(linked_page.OCCU)%end;
         %end;</li>%nl;
     %end;
-    %if;(has_consanguinity and b.show_consang!="no")
+    %let;cgy;%consanguinity;%in;
+    %if;(cgy!="" and b.show_consang!="no")
       %define;consang_computed(dd)[*consanguinity computed on %s:::dd]%end;
       <li class="mt-1" title="%if;(consanguinity_date!="")%apply;consang_computed(consanguinity_date)%else;[*consanguinity]%end;">%nn;
         %if;not roglo;<span class="fa-li"><i class="fas fa-percent"></i></span>%end;
         %if;(cancel_links)
-          [*consanguinity][:] %consanguinity;
+          [*consanguinity][:] %cgy;
         %else;
           <a href="%prefix;m=NG&em=R&et=A&ei=%mother.index;&select=%father.index;&spouse=on%if;(e.image!="")&image=%e.image;%end;&long=on"
-             title="[*link between] [the father/the mother/a parent]0 [and] [the father/the mother/a parent]1">[*consanguinity][:] %consanguinity;</a>
+             title="[*link between] [the father/the mother/a parent]0 [and] [the father/the mother/a parent]1">[*consanguinity][:] %cgy;</a>
         %end;
       </li>%nl;
     %end;
-    %if;has_implex;
-      %let;nb;%implex_count;%in;
+    %let;nb;%implex_count;%in;
+    %if;(nb>0)
       <li class="mt-1">%nn;
         %if;not roglo;<span class="fa-li"><i class="fa fa-shuffle"></i></span>%end;
         %if;not cancel_links;<a href="%prefix;%access;&m=A&t=I"
