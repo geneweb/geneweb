@@ -1330,12 +1330,13 @@ let consanguinity conf auth x =
         ^ " %")
   | Some _ | None -> null_val
 
-let lineage_summary conf fmt = function
+let lineage_summary conf key = function
   | Some (n, g) when n > 0 ->
-      let num =
-        Mutil.string_of_int_sep (Util.transl conf "(thousand separator)")
-      in
-      str_val (Util.cftransl conf fmt [ num n; string_of_int g ])
+      let k = if n = 1 then 0 else if g = 1 then 1 else 2 in
+      let n =
+        Mutil.string_of_int_sep (Util.transl conf "(thousand separator)") n
+      and g = string_of_int g in
+      str_val (Util.transl_args ~n:k conf key [ (n, n); (g, g) ])
   | Some _ | None -> null_val
 
 let date_val = function
@@ -2051,11 +2052,13 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       else null_val
   | [ "ancestors_summary" ] ->
       let i = Inbreeding.of_person base (Driver.get_iper a) in
-      lineage_summary conf "%s ancestors over %s generations"
+      lineage_summary conf
+        "%1 ancestor/%1 ancestors/%1 ancestors over %2 generations"
         (Some i.Inbreeding.ancestors)
   | [ "descendants_summary" ] ->
       let i = Inbreeding.of_person base (Driver.get_iper a) in
-      lineage_summary conf "%s descendants over %s generations"
+      lineage_summary conf
+        "%1 descendant/%1 descendants/%1 descendants over %2 generations"
         i.Inbreeding.descendants
   | [ "counts_date" ] -> date_val (Driver.counts_stamp base)
   | [ "consanguinity_date" ] -> date_val (Driver.consang_stamp base)
