@@ -114,6 +114,18 @@ end = struct
   let equal_string_lists base1 base2 l1 l2 =
     List.equal (fun s1 s2 -> Gwdb.sou base1 s1 = Gwdb.sou base2 s2) l1 l2
 
+  let check_first_diff diffs checks =
+    let rec loop = function
+      | [] -> ()
+      | check :: rest -> (
+          match check () with
+          | None -> loop rest
+          | Some msg ->
+              incr diffs;
+              if !diffs <= 10 then Printf.eprintf "  Mismatch %s\n" msg)
+    in
+    loop checks
+
   let compare_single_person base1 base2 i person_diffs =
     let ip = Gwdb.iper_of_int i in
     let p1 = Gwdb.poi base1 ip in
@@ -122,98 +134,170 @@ end = struct
     let fn2 = Gwdb.p_first_name base2 p2 in
     let sn1 = Gwdb.p_surname base1 p1 in
     let sn2 = Gwdb.p_surname base2 p2 in
-    let occ1 = Gwdb.get_occ p1 in
-    let occ2 = Gwdb.get_occ p2 in
-    let sex1 = Gwdb.get_sex p1 in
-    let sex2 = Gwdb.get_sex p2 in
-    let occupation1 = Gwdb.sou base1 (Gwdb.get_occupation p1) in
-    let occupation2 = Gwdb.sou base2 (Gwdb.get_occupation p2) in
-    if
-      fn1 <> fn2 || sn1 <> sn2 || occ1 <> occ2 || sex1 <> sex2
-      || occupation1 <> occupation2
-    then (
-      incr person_diffs;
-      if !person_diffs <= 10 then
-        Printf.eprintf
-          "  Mismatch person %d: '%s %s' (occ=%d, occ='%s') vs '%s %s' \
-           (occ=%d, occ='%s')\n"
-          i fn1 sn1 occ1 occupation1 fn2 sn2 occ2 occupation2)
-    else
-      let birth1 = Gwdb.get_birth p1 in
-      let birth2 = Gwdb.get_birth p2 in
-      let bplace1 = Gwdb.sou base1 (Gwdb.get_birth_place p1) in
-      let bplace2 = Gwdb.sou base2 (Gwdb.get_birth_place p2) in
-      let death1 = Gwdb.get_death p1 in
-      let death2 = Gwdb.get_death p2 in
-      let dplace1 = Gwdb.sou base1 (Gwdb.get_death_place p1) in
-      let dplace2 = Gwdb.sou base2 (Gwdb.get_death_place p2) in
-      if
-        birth1 <> birth2 || bplace1 <> bplace2 || death1 <> death2
-        || dplace1 <> dplace2
-      then (
-        incr person_diffs;
-        if !person_diffs <= 10 then
-          Printf.eprintf "  Mismatch dates/places person %d (%s %s)\n" i fn1 sn1)
-      else
-        let par1 = Gwdb.get_parents p1 in
-        let par2 = Gwdb.get_parents p2 in
-        let fams1 = Gwdb.get_family p1 in
-        let fams2 = Gwdb.get_family p2 in
-        if par1 <> par2 || not (equal_ifams fams1 fams2) then (
-          incr person_diffs;
-          if !person_diffs <= 10 then
-            Printf.eprintf "  Mismatch lineage/unions person %d (%s %s)\n" i fn1
-              sn1)
-        else
+    check_first_diff person_diffs
+      [
+        (fun () ->
+          let occ1 = Gwdb.get_occ p1 in
+          let occ2 = Gwdb.get_occ p2 in
+          let sex1 = Gwdb.get_sex p1 in
+          let sex2 = Gwdb.get_sex p2 in
+          let occupation1 = Gwdb.sou base1 (Gwdb.get_occupation p1) in
+          let occupation2 = Gwdb.sou base2 (Gwdb.get_occupation p2) in
+          if
+            fn1 <> fn2 || sn1 <> sn2 || occ1 <> occ2 || sex1 <> sex2
+            || occupation1 <> occupation2
+          then
+            Some
+              (Printf.sprintf
+                 "person %d: '%s %s' (occ=%d, occ='%s') vs '%s %s' (occ=%d, \
+                  occ='%s')"
+                 i fn1 sn1 occ1 occupation1 fn2 sn2 occ2 occupation2)
+          else None);
+        (fun () ->
+          let pub1 = Gwdb.sou base1 (Gwdb.get_public_name p1) in
+          let pub2 = Gwdb.sou base2 (Gwdb.get_public_name p2) in
+          if pub1 <> pub2 then
+            Some
+              (Printf.sprintf "public name person %d (%s %s): '%s' vs '%s'" i
+                 fn1 sn1 pub1 pub2)
+          else None);
+        (fun () ->
+          let qual1 = Gwdb.get_qualifiers p1 in
+          let qual2 = Gwdb.get_qualifiers p2 in
+          if not (equal_string_lists base1 base2 qual1 qual2) then
+            Some (Printf.sprintf "qualifiers person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let alias1 = Gwdb.get_aliases p1 in
+          let alias2 = Gwdb.get_aliases p2 in
+          if not (equal_string_lists base1 base2 alias1 alias2) then
+            Some (Printf.sprintf "aliases person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let birth1 = Gwdb.get_birth p1 in
+          let birth2 = Gwdb.get_birth p2 in
+          let bplace1 = Gwdb.sou base1 (Gwdb.get_birth_place p1) in
+          let bplace2 = Gwdb.sou base2 (Gwdb.get_birth_place p2) in
+          let death1 = Gwdb.get_death p1 in
+          let death2 = Gwdb.get_death p2 in
+          let dplace1 = Gwdb.sou base1 (Gwdb.get_death_place p1) in
+          let dplace2 = Gwdb.sou base2 (Gwdb.get_death_place p2) in
+          if
+            birth1 <> birth2 || bplace1 <> bplace2 || death1 <> death2
+            || dplace1 <> dplace2
+          then Some (Printf.sprintf "dates/places person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let bap1 = Gwdb.get_baptism p1 in
+          let bap2 = Gwdb.get_baptism p2 in
+          let bapplace1 = Gwdb.sou base1 (Gwdb.get_baptism_place p1) in
+          let bapplace2 = Gwdb.sou base2 (Gwdb.get_baptism_place p2) in
+          if bap1 <> bap2 || bapplace1 <> bapplace2 then
+            Some (Printf.sprintf "baptism person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let bur1 = Gwdb.get_burial p1 in
+          let bur2 = Gwdb.get_burial p2 in
+          let burplace1 = Gwdb.sou base1 (Gwdb.get_burial_place p1) in
+          let burplace2 = Gwdb.sou base2 (Gwdb.get_burial_place p2) in
+          if bur1 <> bur2 || burplace1 <> burplace2 then
+            Some (Printf.sprintf "burial person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let bnote1 = Gwdb.sou base1 (Gwdb.get_birth_note p1) in
+          let bnote2 = Gwdb.sou base2 (Gwdb.get_birth_note p2) in
+          let bsrc1 = Gwdb.sou base1 (Gwdb.get_birth_src p1) in
+          let bsrc2 = Gwdb.sou base2 (Gwdb.get_birth_src p2) in
+          if bnote1 <> bnote2 || bsrc1 <> bsrc2 then
+            Some
+              (Printf.sprintf "birth notes/sources person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let dnote1 = Gwdb.sou base1 (Gwdb.get_death_note p1) in
+          let dnote2 = Gwdb.sou base2 (Gwdb.get_death_note p2) in
+          let dsrc1 = Gwdb.sou base1 (Gwdb.get_death_src p1) in
+          let dsrc2 = Gwdb.sou base2 (Gwdb.get_death_src p2) in
+          if dnote1 <> dnote2 || dsrc1 <> dsrc2 then
+            Some
+              (Printf.sprintf "death notes/sources person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let bapnote1 = Gwdb.sou base1 (Gwdb.get_baptism_note p1) in
+          let bapnote2 = Gwdb.sou base2 (Gwdb.get_baptism_note p2) in
+          let bapsrc1 = Gwdb.sou base1 (Gwdb.get_baptism_src p1) in
+          let bapsrc2 = Gwdb.sou base2 (Gwdb.get_baptism_src p2) in
+          if bapnote1 <> bapnote2 || bapsrc1 <> bapsrc2 then
+            Some
+              (Printf.sprintf "baptism notes/sources person %d (%s %s)" i fn1
+                 sn1)
+          else None);
+        (fun () ->
+          let burnote1 = Gwdb.sou base1 (Gwdb.get_burial_note p1) in
+          let burnote2 = Gwdb.sou base2 (Gwdb.get_burial_note p2) in
+          let bursrc1 = Gwdb.sou base1 (Gwdb.get_burial_src p1) in
+          let bursrc2 = Gwdb.sou base2 (Gwdb.get_burial_src p2) in
+          if burnote1 <> burnote2 || bursrc1 <> bursrc2 then
+            Some
+              (Printf.sprintf "burial notes/sources person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let par1 = Gwdb.get_parents p1 in
+          let par2 = Gwdb.get_parents p2 in
+          let fams1 = Gwdb.get_family p1 in
+          let fams2 = Gwdb.get_family p2 in
+          if par1 <> par2 || not (equal_ifams fams1 fams2) then
+            Some (Printf.sprintf "lineage/unions person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
           let consang1 = Gwdb.get_consang p1 in
           let consang2 = Gwdb.get_consang p2 in
-          if consang1 <> consang2 then (
-            incr person_diffs;
-            if !person_diffs <= 10 then
-              Printf.eprintf "  Mismatch consang person %d (%s %s): %s vs %s\n"
-                i fn1 sn1
-                (string_of_float (Adef.float_of_fix consang1))
-                (string_of_float (Adef.float_of_fix consang2)))
-          else
-            let notes1 = Gwdb.sou base1 (Gwdb.get_notes p1) in
-            let notes2 = Gwdb.sou base2 (Gwdb.get_notes p2) in
-            if notes1 <> notes2 then (
-              incr person_diffs;
-              if !person_diffs <= 10 then
-                Printf.eprintf "  Mismatch notes person %d (%s %s)\n" i fn1 sn1)
-            else
-              let titles1 = Gwdb.get_titles p1 in
-              let titles2 = Gwdb.get_titles p2 in
-              let fna1 = Gwdb.get_first_names_aliases p1 in
-              let fna2 = Gwdb.get_first_names_aliases p2 in
-              let sna1 = Gwdb.get_surnames_aliases p1 in
-              let sna2 = Gwdb.get_surnames_aliases p2 in
-              if
-                (not (equal_title_lists base1 base2 titles1 titles2))
-                || (not (equal_string_lists base1 base2 fna1 fna2))
-                || not (equal_string_lists base1 base2 sna1 sna2)
-              then (
-                incr person_diffs;
-                if !person_diffs <= 10 then
-                  Printf.eprintf "  Mismatch titles/aliases person %d (%s %s)\n"
-                    i fn1 sn1)
-              else
-                let pevents1 = Gwdb.get_pevents p1 in
-                let pevents2 = Gwdb.get_pevents p2 in
-                if not (equal_pevent_lists base1 base2 pevents1 pevents2) then (
-                  incr person_diffs;
-                  if !person_diffs <= 10 then
-                    Printf.eprintf "  Mismatch pevents person %d (%s %s)\n" i
-                      fn1 sn1)
-                else
-                  let acc1 = Gwdb.get_access p1 in
-                  let acc2 = Gwdb.get_access p2 in
-                  if acc1 <> acc2 then (
-                    incr person_diffs;
-                    if !person_diffs <= 10 then
-                      Printf.eprintf
-                        "  Mismatch access person %d (%s %s): %s vs %s\n" i fn1
-                        sn1 (string_of_access acc1) (string_of_access acc2))
+          if consang1 <> consang2 then
+            Some
+              (Printf.sprintf "consang person %d (%s %s): %s vs %s" i fn1 sn1
+                 (string_of_float (Adef.float_of_fix consang1))
+                 (string_of_float (Adef.float_of_fix consang2)))
+          else None);
+        (fun () ->
+          let notes1 = Gwdb.sou base1 (Gwdb.get_notes p1) in
+          let notes2 = Gwdb.sou base2 (Gwdb.get_notes p2) in
+          if notes1 <> notes2 then
+            Some (Printf.sprintf "notes person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let psources1 = Gwdb.sou base1 (Gwdb.get_psources p1) in
+          let psources2 = Gwdb.sou base2 (Gwdb.get_psources p2) in
+          if psources1 <> psources2 then
+            Some (Printf.sprintf "psources person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let titles1 = Gwdb.get_titles p1 in
+          let titles2 = Gwdb.get_titles p2 in
+          let fna1 = Gwdb.get_first_names_aliases p1 in
+          let fna2 = Gwdb.get_first_names_aliases p2 in
+          let sna1 = Gwdb.get_surnames_aliases p1 in
+          let sna2 = Gwdb.get_surnames_aliases p2 in
+          if
+            (not (equal_title_lists base1 base2 titles1 titles2))
+            || (not (equal_string_lists base1 base2 fna1 fna2))
+            || not (equal_string_lists base1 base2 sna1 sna2)
+          then
+            Some (Printf.sprintf "titles/aliases person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let pevents1 = Gwdb.get_pevents p1 in
+          let pevents2 = Gwdb.get_pevents p2 in
+          if not (equal_pevent_lists base1 base2 pevents1 pevents2) then
+            Some (Printf.sprintf "pevents person %d (%s %s)" i fn1 sn1)
+          else None);
+        (fun () ->
+          let acc1 = Gwdb.get_access p1 in
+          let acc2 = Gwdb.get_access p2 in
+          if acc1 <> acc2 then
+            Some
+              (Printf.sprintf "access person %d (%s %s): %s vs %s" i fn1 sn1
+                 (string_of_access acc1) (string_of_access acc2))
+          else None);
+      ]
 
   let compare_persons base1 base2 np =
     let person_diffs = ref 0 in
@@ -245,52 +329,75 @@ end = struct
     let ifam = Gwdb.ifam_of_int i in
     let f1 = Gwdb.foi base1 ifam in
     let f2 = Gwdb.foi base2 ifam in
-    let fath1 = Gwdb.get_father f1 in
-    let fath2 = Gwdb.get_father f2 in
-    let moth1 = Gwdb.get_mother f1 in
-    let moth2 = Gwdb.get_mother f2 in
-    if fath1 <> fath2 || moth1 <> moth2 then (
-      incr family_diffs;
-      if !family_diffs <= 10 then
-        Printf.eprintf "  Mismatch parents family %d\n" i)
-    else
-      let ch1 = Gwdb.get_children f1 in
-      let ch2 = Gwdb.get_children f2 in
-      if not (equal_ipers ch1 ch2) then (
-        incr family_diffs;
-        if !family_diffs <= 10 then
-          Printf.eprintf "  Mismatch children family %d: count %d vs %d\n" i
-            (Array.length ch1) (Array.length ch2))
-      else
-        let mar1 = Gwdb.get_marriage f1 in
-        let mar2 = Gwdb.get_marriage f2 in
-        let mar_place1 = Gwdb.sou base1 (Gwdb.get_marriage_place f1) in
-        let mar_place2 = Gwdb.sou base2 (Gwdb.get_marriage_place f2) in
-        let rel1 = Gwdb.get_relation f1 in
-        let rel2 = Gwdb.get_relation f2 in
-        let div1 = Gwdb.get_divorce f1 in
-        let div2 = Gwdb.get_divorce f2 in
-        if
-          mar1 <> mar2 || mar_place1 <> mar_place2 || rel1 <> rel2
-          || div1 <> div2
-        then (
-          incr family_diffs;
-          if !family_diffs <= 10 then
-            Printf.eprintf "  Mismatch marriage/relation family %d\n" i)
-        else
+    check_first_diff family_diffs
+      [
+        (fun () ->
+          let fath1 = Gwdb.get_father f1 in
+          let fath2 = Gwdb.get_father f2 in
+          let moth1 = Gwdb.get_mother f1 in
+          let moth2 = Gwdb.get_mother f2 in
+          if fath1 <> fath2 || moth1 <> moth2 then
+            Some (Printf.sprintf "parents family %d" i)
+          else None);
+        (fun () ->
+          let ch1 = Gwdb.get_children f1 in
+          let ch2 = Gwdb.get_children f2 in
+          if not (equal_ipers ch1 ch2) then
+            Some
+              (Printf.sprintf "children family %d: count %d vs %d" i
+                 (Array.length ch1) (Array.length ch2))
+          else None);
+        (fun () ->
+          let mar1 = Gwdb.get_marriage f1 in
+          let mar2 = Gwdb.get_marriage f2 in
+          let mar_place1 = Gwdb.sou base1 (Gwdb.get_marriage_place f1) in
+          let mar_place2 = Gwdb.sou base2 (Gwdb.get_marriage_place f2) in
+          let rel1 = Gwdb.get_relation f1 in
+          let rel2 = Gwdb.get_relation f2 in
+          let div1 = Gwdb.get_divorce f1 in
+          let div2 = Gwdb.get_divorce f2 in
+          if
+            mar1 <> mar2 || mar_place1 <> mar_place2 || rel1 <> rel2
+            || div1 <> div2
+          then Some (Printf.sprintf "marriage/relation family %d" i)
+          else None);
+        (fun () ->
+          let mnote1 = Gwdb.sou base1 (Gwdb.get_marriage_note f1) in
+          let mnote2 = Gwdb.sou base2 (Gwdb.get_marriage_note f2) in
+          let msrc1 = Gwdb.sou base1 (Gwdb.get_marriage_src f1) in
+          let msrc2 = Gwdb.sou base2 (Gwdb.get_marriage_src f2) in
+          if mnote1 <> mnote2 || msrc1 <> msrc2 then
+            Some (Printf.sprintf "marriage notes/sources family %d" i)
+          else None);
+        (fun () ->
+          let w1 = Gwdb.get_witnesses f1 in
+          let w2 = Gwdb.get_witnesses f2 in
+          if not (equal_ipers w1 w2) then
+            Some (Printf.sprintf "witnesses family %d" i)
+          else None);
+        (fun () ->
           let comment1 = Gwdb.sou base1 (Gwdb.get_comment f1) in
           let comment2 = Gwdb.sou base2 (Gwdb.get_comment f2) in
-          if comment1 <> comment2 then (
-            incr family_diffs;
-            if !family_diffs <= 10 then
-              Printf.eprintf "  Mismatch comment family %d\n" i)
-          else
-            let fevents1 = Gwdb.get_fevents f1 in
-            let fevents2 = Gwdb.get_fevents f2 in
-            if not (equal_fevent_lists base1 base2 fevents1 fevents2) then (
-              incr family_diffs;
-              if !family_diffs <= 10 then
-                Printf.eprintf "  Mismatch fevents family %d\n" i)
+          if comment1 <> comment2 then
+            Some (Printf.sprintf "comment family %d" i)
+          else None);
+        (fun () ->
+          let orig1 = Gwdb.sou base1 (Gwdb.get_origin_file f1) in
+          let orig2 = Gwdb.sou base2 (Gwdb.get_origin_file f2) in
+          if orig1 <> orig2 then Some (Printf.sprintf "origin_file family %d" i)
+          else None);
+        (fun () ->
+          let fsrc1 = Gwdb.sou base1 (Gwdb.get_fsources f1) in
+          let fsrc2 = Gwdb.sou base2 (Gwdb.get_fsources f2) in
+          if fsrc1 <> fsrc2 then Some (Printf.sprintf "fsources family %d" i)
+          else None);
+        (fun () ->
+          let fevents1 = Gwdb.get_fevents f1 in
+          let fevents2 = Gwdb.get_fevents f2 in
+          if not (equal_fevent_lists base1 base2 fevents1 fevents2) then
+            Some (Printf.sprintf "fevents family %d" i)
+          else None);
+      ]
 
   let compare_families base1 base2 nf =
     let family_diffs = ref 0 in

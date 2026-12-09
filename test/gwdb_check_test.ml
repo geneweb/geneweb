@@ -531,6 +531,200 @@ let test_search_indexes_file_missing () =
       Geneweb_test_utils.Check.bool ~pos:__POS__
         ~msg:"missing index file is caught" true (Result.is_error res))
 
+let test_diff_person_public_name () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                public_name = Gwdb.insert_string base2 "NewPublicName";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"public name diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_qualifiers () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                qualifiers = [ Gwdb.insert_string base2 "TheGreat" ];
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"qualifiers diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_aliases_field () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                aliases = [ Gwdb.insert_string base2 "CustomAlias" ];
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"aliases field diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_baptism () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              let new_bap =
+                Adef.Cdate
+                  (Adef.Dgreg
+                     ( {
+                         Adef.day = 20;
+                         month = 3;
+                         year = 1991;
+                         prec = Adef.Sure;
+                         delta = 0;
+                       },
+                       Adef.Dgregorian ))
+              in
+              { gen_p with baptism = new_bap }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"baptism date diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_baptism_place () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                baptism_place = Gwdb.insert_string base2 "NewBaptismPlace";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"baptism place diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_burial () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              { gen_p with burial = Def.Buried (Adef.Ctext "2050-01-05") }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"burial diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_burial_place () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                burial_place = Gwdb.insert_string base2 "NewBurialPlace";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"burial place diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_birth_note_and_src () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                birth_note = Gwdb.insert_string base2 "NewBirthNote";
+                birth_src = Gwdb.insert_string base2 "NewBirthSrc";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"birth notes/sources diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_death_note_and_src () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                death_note = Gwdb.insert_string base2 "NewDeathNote";
+                death_src = Gwdb.insert_string base2 "NewDeathSrc";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"death notes/sources diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_baptism_note_and_src () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                baptism_note = Gwdb.insert_string base2 "NewBaptismNote";
+                baptism_src = Gwdb.insert_string base2 "NewBaptismSrc";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"baptism notes/sources diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_burial_note_and_src () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              {
+                gen_p with
+                burial_note = Gwdb.insert_string base2 "NewBurialNote";
+                burial_src = Gwdb.insert_string base2 "NewBurialSrc";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"burial notes/sources diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_person_psources () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_p0 base2 (fun _ gen_p ->
+              { gen_p with psources = Gwdb.insert_string base2 "NewPSources" }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"psources diff"
+        ~expected_person_diffs:1 ~expected_family_diffs:0 res)
+
+let test_diff_family_marriage_note_and_src () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_f0 base2 (fun _ gen_f ->
+              {
+                gen_f with
+                marriage_note = Gwdb.insert_string base2 "NewMNote";
+                marriage_src = Gwdb.insert_string base2 "NewMSrc";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"marriage notes/sources diff"
+        ~expected_person_diffs:0 ~expected_family_diffs:1 res)
+
+let test_diff_family_witnesses () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_f0 base2 (fun _ gen_f ->
+              { gen_f with witnesses = [| Gwdb.iper_of_int 0 |] }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"witnesses diff"
+        ~expected_person_diffs:0 ~expected_family_diffs:1 res)
+
+let test_diff_family_origin_file () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_f0 base2 (fun _ gen_f ->
+              {
+                gen_f with
+                origin_file = Gwdb.insert_string base2 "different.gw";
+              }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"origin_file diff"
+        ~expected_person_diffs:0 ~expected_family_diffs:1 res)
+
+let test_diff_family_fsources () =
+  with_two_test_bases (fun bdir1 bdir2 ->
+      Gwdb_check_lib.Io.with_base bdir2 (fun base2 ->
+          patch_f0 base2 (fun _ gen_f ->
+              { gen_f with fsources = Gwdb.insert_string base2 "NewFSources" }));
+      let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
+      check_content_mismatch ~pos:__POS__ ~msg:"fsources diff"
+        ~expected_person_diffs:0 ~expected_family_diffs:1 res)
+
 let v =
   [
     ( "gwdb-check",
@@ -581,5 +775,35 @@ let v =
           test_search_indexes_diverged;
         Alcotest.test_case "search_indexes_file_missing" `Quick
           test_search_indexes_file_missing;
+        Alcotest.test_case "diff_person_public_name" `Quick
+          test_diff_person_public_name;
+        Alcotest.test_case "diff_person_qualifiers" `Quick
+          test_diff_person_qualifiers;
+        Alcotest.test_case "diff_person_aliases_field" `Quick
+          test_diff_person_aliases_field;
+        Alcotest.test_case "diff_person_baptism" `Quick test_diff_person_baptism;
+        Alcotest.test_case "diff_person_baptism_place" `Quick
+          test_diff_person_baptism_place;
+        Alcotest.test_case "diff_person_burial" `Quick test_diff_person_burial;
+        Alcotest.test_case "diff_person_burial_place" `Quick
+          test_diff_person_burial_place;
+        Alcotest.test_case "diff_person_birth_note_and_src" `Quick
+          test_diff_person_birth_note_and_src;
+        Alcotest.test_case "diff_person_death_note_and_src" `Quick
+          test_diff_person_death_note_and_src;
+        Alcotest.test_case "diff_person_baptism_note_and_src" `Quick
+          test_diff_person_baptism_note_and_src;
+        Alcotest.test_case "diff_person_burial_note_and_src" `Quick
+          test_diff_person_burial_note_and_src;
+        Alcotest.test_case "diff_person_psources" `Quick
+          test_diff_person_psources;
+        Alcotest.test_case "diff_family_marriage_note_and_src" `Quick
+          test_diff_family_marriage_note_and_src;
+        Alcotest.test_case "diff_family_witnesses" `Quick
+          test_diff_family_witnesses;
+        Alcotest.test_case "diff_family_origin_file" `Quick
+          test_diff_family_origin_file;
+        Alcotest.test_case "diff_family_fsources" `Quick
+          test_diff_family_fsources;
       ] );
   ]
