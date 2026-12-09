@@ -1319,6 +1319,27 @@ let check_missing_witnesses_names conf get list =
   in
   loop list
 
+let check_own_person conf selves nth keys =
+  let is_self (fn, sn, occ, _, _) =
+    fn <> "" && fn <> "?" && sn <> "?"
+    && List.exists
+         (fun (fn', sn', occ') ->
+           occ = occ'
+           && Name.lower fn = Name.lower fn'
+           && Name.lower sn = Name.lower sn')
+         selves
+  in
+  List.find_opt is_self keys
+  |> Option.map (fun (fn, sn, occ, _, _) ->
+      let occ = if occ = 0 then "" else "." ^ string_of_int occ in
+      let name = fn ^ occ ^ " " ^ sn in
+      UERR
+        (Adef.safe
+           ("<strong>"
+           ^ (Util.escape_html name :> string)
+           ^ "</strong> "
+           ^ transl_nth conf "cannot be his/her own witness" nth)))
+
 let check_greg_day conf d =
   if d.Adef.day > Date.nb_days_in_month d.month d.year then bad_date conf d
 

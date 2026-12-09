@@ -669,12 +669,37 @@ let reconstitute_person conf =
   (p, ext)
 
 let check_person conf base p =
+  let selves =
+    let o = Driver.poi base p.key_index in
+    [
+      (p.first_name, p.surname, p.occ);
+      (Driver.p_first_name base o, Driver.p_surname base o, Driver.get_occ o);
+    ]
+  in
+  let witnesses =
+    List.concat_map
+      (fun e ->
+        Array.to_list (Array.map (fun (k, _, _) -> k) e.epers_witnesses))
+      p.pevents
+  in
+  let related =
+    List.concat_map
+      (fun r -> List.filter_map Fun.id [ r.r_fath; r.r_moth ])
+      p.rparents
+  in
   match Update.check_missing_name base p with
   | Some _ as err -> err
-  | None ->
-      Update.check_missing_witnesses_names conf
-        (fun e -> e.epers_witnesses)
-        p.pevents
+  | None -> (
+      match
+        Update.check_missing_witnesses_names conf
+          (fun e -> e.epers_witnesses)
+          p.pevents
+      with
+      | Some _ as err -> err
+      | None -> (
+          match Update.check_own_person conf selves 0 witnesses with
+          | Some _ as err -> err
+          | None -> Update.check_own_person conf selves 1 related))
 
 let error_person conf err =
   if not conf.api_mode then (

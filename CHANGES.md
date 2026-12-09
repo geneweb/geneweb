@@ -71,6 +71,12 @@
 > witnesses `#godp`, and `gwb2ged` as `ASSO` with `RELA GODP`.
 
 ## Gwd
+- The person form refuses a witness who is the person edited, or a
+  related person (godparent, adoptive or foster parent…) who is the
+  person, and the family form a witness who is one of the spouses, with
+  an explicit message asking to correct the entry: such self-references
+  left godparents gwc and gwfixbase -godparents could not move to the
+  baptism.
 - The names of notes and galleries may contain accented letters and
   other UTF-8 characters (`[[[Séjour_à_Évian]]]`, `m=NOTES&f=Été`).
   A new gallery named with accents used to fail with "the base has

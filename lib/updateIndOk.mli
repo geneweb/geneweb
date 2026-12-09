@@ -60,8 +60,8 @@ val strip_person :
 val check_person :
   config ->
   Geneweb_db.Driver.base ->
-  ( Geneweb_db.Driver.iper,
-    string * string * 'b * 'c * 'd,
-    string )
-  Def.gen_person ->
+  (Geneweb_db.Driver.iper, Update.key, string) Def.gen_person ->
   Update.update_error option
+(** [check_person conf base p] returns the first error of the person [p] of the
+    form: a missing name, a witness with a missing name, a witness or a related
+    person who is [p] itself. *)

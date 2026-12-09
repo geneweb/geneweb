@@ -272,6 +272,18 @@ val check_missing_witnesses_names :
     first name or surname is empty or "?" while the other is given. Witnesses
     with both names empty are ignored. *)
 
+val check_own_person :
+  config ->
+  (string * string * int) list ->
+  int ->
+  key list ->
+  update_error option
+(** [check_own_person conf selves nth keys] returns an error for the first
+    person of [keys] (first name, surname and occurrence number, compared
+    without case and accents) that is one of [selves], the person being edited:
+    a person cannot be its own witness ([nth] 0) or be related to itself ([nth]
+    1). Persons with a "?" or empty name are ignored. *)
+
 val check_missing_name :
   Geneweb_db.Driver.base ->
   (Geneweb_db.Driver.iper, 'b, string) Def.gen_person ->
