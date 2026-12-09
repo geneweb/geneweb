@@ -430,6 +430,16 @@ let () =
       Format.eprintf "Rgpd status: True, files in: %s@." !Gwcomp.rgpd_dir
     else Format.eprintf "Rgpd status: False@.";
   Console.step "Compile";
+  let missing =
+    List.filter (fun { fname; _ } -> not (Sys.file_exists fname)) inputs
+  in
+  if missing <> [] then (
+    List.iter
+      (fun { fname; _ } ->
+        Console.error "File %S not found (current directory: %s).\n" fname
+          (Sys.getcwd ()))
+      missing;
+    exit 2);
   let gwo_files = compile_gw_files ~bname inputs in
   Console.finish (Console.plural (List.length inputs) "file" "files");
   if !just_comp then Console.summary Console.Ok "Done" bname
