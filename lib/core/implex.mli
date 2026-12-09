@@ -1,8 +1,13 @@
 (** Pedigree collapse (implex) and inbreeding structure of an ancestry.
 
     Generations are numbered from the parents (1). Unknown persons, whose first
-    name and surname are both ["?"], are neither counted nor traversed. Results
-    ignore access rights: callers mask persons at display time. *)
+    name and surname are both ["?"], are traversed but not counted: their
+    parents are ancestors. Path counts stop at [max_int] instead of wrapping.
+    Results ignore access rights: callers mask persons at display time. *)
+
+val add : int -> int -> int
+(** [add a b] is the sum of the counts [a] and [b], [max_int] when it overflows.
+*)
 
 type generation = {
   gen : int;  (** Generation number. *)
@@ -26,10 +31,10 @@ type ancestor = {
 
 type profile = { generations : generation list; ancestors : ancestor list }
 
-val profile : Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> profile
-(** [profile base ip] aggregates path counts per distinct ancestor, generation
-    by generation, without enumerating paths. The sum of [paths] minus the sum
-    of [fresh] is the number of repeated positions; the sum of [loops] is the
+val profile : Geneweb_db.Driver.base -> Inbreeding.graph -> profile
+(** [profile base g] aggregates path counts per distinct ancestor, generation by
+    generation, without enumerating paths. The sum of [paths] minus the sum of
+    [fresh] is the number of repeated positions; the sum of [loops] is the
     cyclomatic number of the ancestry graph. *)
 
 type link = {
@@ -94,15 +99,16 @@ type structure = {
 val structure :
   coefficient:(Geneweb_db.Driver.iper -> float option) ->
   Geneweb_db.Driver.base ->
-  Geneweb_db.Driver.iper ->
+  Inbreeding.graph ->
   structure
-(** [structure ~coefficient base ip] pairs the occurrences of each repeated
+(** [structure ~coefficient base g] pairs the occurrences of each repeated
     ancestor met by a breadth-first walk expanding each ancestor once. Each pair
     closes a loop at its junction, the common Sosa prefix of both occurrences.
     Both paths share no other person, so each pair gives an exact term of
     Wright's formula, with the inbreeding coefficients of the ancestors given by
-    [coefficient] ({!Inbreeding.of_ancestry}), zero when unknown. The [nested]
-    ancestors are searched in the parent links kept by the walk, indexed in
-    arrays, without reading the database again. Clusters are the connected
-    components of the graph linking each junction to the ancestors of its links
-    and to its [nested] ancestors. *)
+    [coefficient] ({!Inbreeding.of_ancestry}), zero when unknown. The persons
+    named "? ?" close loops as the others but are left out of [implexes]. The
+    [nested] ancestors are searched in the parent links kept by the walk,
+    indexed in arrays, without reading the database again. Clusters are the
+    connected components of the graph linking each junction to the ancestors of
+    its links and to its [nested] ancestors. *)

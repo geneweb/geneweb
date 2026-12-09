@@ -41,7 +41,10 @@ let make_gradient_level ~unique ~paths =
    - at level:  2^n (ancestors at exactly gen n) *)
 let max_ancestors_cumul gen = if gen >= 61 then 0 else (1 lsl (gen + 1)) - 2
 let max_ancestors_level gen = if gen >= 61 then 0 else 1 lsl gen
-let percent num denom = if denom <= 0 then 0 else min 100 (100 * num / denom)
+
+let percent num denom =
+  if denom <= 0 then 0
+  else min 100 (int_of_float (100. *. float num /. float denom))
 
 (* SI notation for large theoretical counts: k, M, G, T, P, E, Z, Y *)
 let format_si n gen =
@@ -110,7 +113,7 @@ let generation_label conf gen =
 (* Main JSON computation for ancestor menu *)
 let compute_json conf base p =
   let { Implex.generations; _ } =
-    Implex.profile base (Geneweb_db.Driver.get_iper p)
+    Implex.profile base (Inbreeding.graph base (Geneweb_db.Driver.get_iper p))
   in
   let data = Buffer.create 16384 in
   let count n = if n > 0 then string_of_int n else "" in
@@ -119,7 +122,7 @@ let compute_json conf base p =
       (fun (_, unique_prev, paths_prev) g ->
         let { Implex.gen; paths; fresh; period; _ } = g in
         let unique = unique_prev + fresh in
-        let paths_cumul = paths_prev + paths in
+        let paths_cumul = Implex.add paths_prev paths in
         let theo_c = max_ancestors_cumul gen in
         let theo_l = max_ancestors_level gen in
         let pct_uc = percent unique theo_c in
@@ -130,7 +133,7 @@ let compute_json conf base p =
           make_gradient_cumul
             ~prev:(percent unique_prev theo_c)
             ~unique:pct_uc
-            ~implex:(percent (unique_prev + paths) theo_c)
+            ~implex:(percent (Implex.add unique_prev paths) theo_c)
             ~paths:pct_pc
         in
         let gl = make_gradient_level ~unique:pct_ul ~paths:pct_pl in

@@ -8,6 +8,7 @@ type graph = {
   ipers : Driver.iper array;
   father : int array;
   mother : int array;
+  unknown : bool array;
   index : int Iper.Table.t;
 }
 
@@ -25,30 +26,43 @@ let graph base root =
     if Iper.Table.mem index ip then order
     else (
       Iper.Table.replace index ip (-1);
-      match Driver.get_parents (Driver.poi base ip) with
+      let p = Driver.poi base ip in
+      let unknown = is_unknown p in
+      match Driver.get_parents p with
       | Some ifam ->
           let fam = Driver.foi base ifam in
           let father = Driver.get_father fam in
           let mother = Driver.get_mother fam in
-          (ip, Some (father, mother)) :: visit (visit order father) mother
-      | None -> (ip, None) :: order)
+          (ip, unknown, Some (father, mother))
+          :: visit (visit order father) mother
+      | None -> (ip, unknown, None) :: order)
   in
   let order = Array.of_list (visit [] root) in
-  Array.iteri (fun i (ip, _) -> Iper.Table.replace index ip i) order;
+  Array.iteri (fun i (ip, _, _) -> Iper.Table.replace index ip i) order;
   let parent pick =
     Array.map
-      (fun (_, parents) ->
+      (fun (_, _, parents) ->
         match parents with
         | Some parents -> Iper.Table.find index (pick parents)
         | None -> -1)
       order
   in
   {
-    ipers = Array.map fst order;
+    ipers = Array.map (fun (ip, _, _) -> ip) order;
     father = parent fst;
     mother = parent snd;
+    unknown = Array.map (fun (_, unknown, _) -> unknown) order;
     index;
   }
+
+let root g = g.ipers.(0)
+
+let parents g ip =
+  let i = Iper.Table.find g.index ip in
+  if g.father.(i) < 0 then []
+  else [ g.ipers.(g.father.(i)); g.ipers.(g.mother.(i)) ]
+
+let unknown g ip = g.unknown.(Iper.Table.find g.index ip)
 
 let value base entry ip =
   match entry.Index.consang with
@@ -101,24 +115,18 @@ let solver base g =
   in
   ((fun i -> try Some (coefficient i) with Over_budget -> None), fresh)
 
-let count base g =
-  let n = Array.length g.ipers in
-  let met = Array.make n 0 in
+let count g =
+  let children = Array.make (Array.length g.ipers) 0 in
+  let up y = if y >= 0 then children.(y) <- children.(y) + 1 in
+  Array.iteri
+    (fun i f ->
+      up f;
+      up g.mother.(i))
+    g.father;
   let total = ref 0 in
-  met.(0) <- 1;
-  for i = 0 to n - 1 do
-    if met.(i) > 0 then
-      List.iter
-        (fun y ->
-          if y >= 0 then
-            if met.(y) = 0 then
-              met.(y) <-
-                (if is_unknown (Driver.poi base g.ipers.(y)) then -1 else 1)
-            else if met.(y) = 1 then (
-              met.(y) <- 2;
-              incr total))
-        [ g.father.(i); g.mother.(i) ]
-  done;
+  Array.iteri
+    (fun i n -> if n >= 2 && not g.unknown.(i) then incr total)
+    children;
   !total
 
 let known (ip, x) = (ip, fun e -> { e with Index.consang = Index.Known x })
@@ -151,7 +159,7 @@ let of_person base ip =
         match implexes with
         | Some n -> (n, updates)
         | None ->
-            let n = count base g in
+            let n = count g in
             ( n,
               if Array.length g.ipers > 1 then
                 (ip, fun e -> { e with Index.implexes = Some n }) :: updates
@@ -164,7 +172,7 @@ let of_ancestry base root k =
   let g = graph base root in
   let solve, fresh = solver base g in
   let result =
-    k (fun ip -> Option.bind (Iper.Table.find_opt g.index ip) solve)
+    k g (fun ip -> Option.bind (Iper.Table.find_opt g.index ip) solve)
   in
   store base (List.rev_map known !fresh);
   result
