@@ -322,8 +322,13 @@ let reconstitute_death_from d conf birth baptism death_place burial burial_place
       | Some d -> Death (dr, Date.cdate_of_date d)
       | None -> DeadDontKnowWhen)
 
+let reconstitute_legacy_date conf var =
+  match p_getenv conf.env (var ^ "_yyyy") with
+  | Some _ -> Update.reconstitute_date conf var
+  | None -> None
+
 let reconstitute_death conf birth baptism death_place burial burial_place =
-  let d = Update.reconstitute_date conf "death" in
+  let d = reconstitute_legacy_date conf "death" in
   reconstitute_death_from d conf birth baptism death_place burial burial_place
 
 let reconstitute_burial_from d conf burial_place =
@@ -337,7 +342,7 @@ let reconstitute_burial_from d conf burial_place =
   | Some x -> failwith ("bad burial type " ^ x)
 
 let reconstitute_burial conf burial_place =
-  let d = Update.reconstitute_date conf "burial" in
+  let d = reconstitute_legacy_date conf "burial" in
   reconstitute_burial_from d conf burial_place
 
 (* TODO EVENT put this in Event *)
@@ -545,7 +550,7 @@ let reconstitute_person conf =
   in
   let birth =
     if has_pevent_in_env conf "#birt" then None
-    else Update.reconstitute_date conf "birth"
+    else reconstitute_legacy_date conf "birth"
   in
   let legacy key = Option.value ~default:"" (p_getenv conf.env key) in
   let birth_place = only_printable (legacy "birth_place") in
@@ -555,7 +560,7 @@ let reconstitute_person conf =
   let birth_src = only_printable (legacy "birth_src") in
   let bapt =
     if has_pevent_in_env conf "#bapt" then None
-    else Update.reconstitute_date conf "bapt"
+    else reconstitute_legacy_date conf "bapt"
   in
   let bapt_place = only_printable (legacy "bapt_place") in
   let bapt_note =
