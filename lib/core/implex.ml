@@ -75,14 +75,9 @@ type graph = {
   mutable stamp : int;
 }
 
-let is_unknown = Inbreeding.is_unknown
-
-let parents base ip =
-  match Driver.get_parents (Driver.poi base ip) with
-  | Some ifam ->
-      let fam = Driver.foi base ifam in
-      [ Driver.get_father fam; Driver.get_mother fam ]
-  | None -> []
+let add a b =
+  let s = a + b in
+  if s < a then max_int else s
 
 let year cd =
   match Date.od_of_cdate cd with
@@ -117,75 +112,73 @@ type tally = {
   mutable t_levels : int list;
 }
 
-let profile base root =
+let profile base g =
+  let root = Inbreeding.root g in
   let seen = Iper.Table.create 4096 in
-  let unknown = Iper.Table.create 64 in
-  let register gen ip =
+  let met = Iper.Table.create 4096 in
+  Iper.Table.replace met root ();
+  let tally gen ip =
     match Iper.Table.find_opt seen ip with
-    | Some t -> Some (t, false)
-    | None when Iper.Table.mem unknown ip -> None
+    | Some t -> t
     | None ->
-        let p = Driver.poi base ip in
-        if is_unknown p then (
-          Iper.Table.replace unknown ip ();
-          None)
-        else
-          let t =
-            {
-              t_gen = gen;
-              t_span = span p;
-              t_paths = 0;
-              t_weight = 0.;
-              t_levels = [];
-            }
-          in
-          Iper.Table.replace seen ip t;
-          Some (t, true)
+        let t =
+          {
+            t_gen = gen;
+            t_span = span (Driver.poi base ip);
+            t_paths = 0;
+            t_weight = 0.;
+            t_levels = [];
+          }
+        in
+        Iper.Table.replace seen ip t;
+        t
   in
   let rec loop gen curr fresh_prev acc =
     let next = Iper.Table.create (2 * Iper.Table.length curr) in
     let fresh = Iper.Table.create 64 in
     let paths = ref 0 in
+    let present = ref 0 in
+    let fresh_known = ref 0 in
     let edges = ref 0 in
+    let period = ref None in
     Iper.Table.iter
       (fun child n ->
         let from_fresh = Iper.Table.mem fresh_prev child in
         List.iter
           (fun ip ->
-            match register gen ip with
-            | None -> ()
-            | Some (t, is_new) ->
-                if is_new then Iper.Table.replace fresh ip ();
-                if from_fresh then incr edges;
-                paths := !paths + n;
-                t.t_paths <- t.t_paths + n;
-                t.t_weight <- t.t_weight +. ldexp (float n) (-gen);
-                (match t.t_levels with
-                | g :: _ when g = gen -> ()
-                | _ -> t.t_levels <- gen :: t.t_levels);
-                Iper.Table.replace next ip
-                  (n + Option.value ~default:0 (Iper.Table.find_opt next ip)))
-          (parents base child))
+            if not (Iper.Table.mem met ip) then (
+              Iper.Table.replace met ip ();
+              Iper.Table.replace fresh ip ();
+              if not (Inbreeding.unknown g ip) then incr fresh_known);
+            if from_fresh then incr edges;
+            if not (Inbreeding.unknown g ip) then (
+              let t = tally gen ip in
+              if not (Iper.Table.mem next ip) then (
+                incr present;
+                period := merge !period t.t_span);
+              paths := add !paths n;
+              t.t_paths <- add t.t_paths n;
+              t.t_weight <- t.t_weight +. ldexp (float n) (-gen);
+              match t.t_levels with
+              | l :: _ when l = gen -> ()
+              | _ -> t.t_levels <- gen :: t.t_levels);
+            Iper.Table.replace next ip
+              (add n (Option.value ~default:0 (Iper.Table.find_opt next ip))))
+          (Inbreeding.parents g child))
       curr;
     if Iper.Table.length next = 0 then List.rev acc
     else
-      let period =
-        Iper.Table.fold
-          (fun ip _ span -> merge span (Iper.Table.find seen ip).t_span)
-          next None
-      in
-      let fresh_n = Iper.Table.length fresh in
-      let g =
+      let generation =
         {
           gen;
           paths = !paths;
-          present = Iper.Table.length next;
-          fresh = fresh_n;
-          loops = !edges - fresh_n;
-          period;
+          present = !present;
+          fresh = !fresh_known;
+          loops = !edges - Iper.Table.length fresh;
+          period = !period;
         }
       in
-      loop (gen + 1) next fresh (g :: acc)
+      loop (gen + 1) next fresh (generation :: acc)
   in
   let single v =
     let t = Iper.Table.create 1 in
@@ -208,10 +201,10 @@ let profile base root =
   in
   { generations; ancestors }
 
-let walk base root =
+let walk g0 =
+  let root = Inbreeding.root g0 in
   let first = Iper.Table.create 4096 in
   let index = Iper.Table.create 4096 in
-  let unknown = Iper.Table.create 64 in
   let ups = ref [] in
   let add ip s =
     Iper.Table.replace first ip s;
@@ -222,12 +215,8 @@ let walk base root =
     match Iper.Table.find_opt first ip with
     | Some t -> (next, at, (ip, s, t) :: roots)
     | None ->
-        if Iper.Table.mem unknown ip || is_unknown (Driver.poi base ip) then (
-          Iper.Table.replace unknown ip ();
-          (next, at, roots))
-        else (
-          add ip s;
-          ((s, ip) :: next, SosaMap.add s ip at, roots))
+        add ip s;
+        ((s, ip) :: next, SosaMap.add s ip at, roots)
   in
   let rec loop frontier at roots =
     match frontier with
@@ -236,11 +225,11 @@ let walk base root =
         let next, at, roots =
           List.fold_left
             (fun acc (s, ip) ->
-              match parents base ip with
+              match Inbreeding.parents g0 ip with
               | [ father; mother ] as l ->
                   let s = Sosa.twice s in
                   let acc = visit (visit acc s father) (Sosa.inc s 1) mother in
-                  ups := (ip, List.filter (Iper.Table.mem index) l) :: !ups;
+                  ups := (ip, l) :: !ups;
                   acc
               | _ -> acc)
             ([], at, roots) frontier
@@ -265,7 +254,7 @@ let walk base root =
   List.iter
     (fun (ip, l) -> g.up.(pos ip) <- Array.of_list (List.map pos l))
     !ups;
-  (at, roots, unknown, g, pos)
+  (at, roots, g, pos)
 
 let rec junction u v =
   let c = compare (Sosa.gen u) (Sosa.gen v) in
@@ -274,7 +263,7 @@ let rec junction u v =
   else if Sosa.eq u v then u
   else junction (Sosa.half u) (Sosa.half v)
 
-let make_link coefficient base at unknown ip u v =
+let make_link coefficient base at ip u v =
   let family s =
     Driver.get_parents (Driver.poi base (SosaMap.find (Sosa.half s) at))
   in
@@ -307,9 +296,7 @@ let make_link coefficient base at unknown ip u v =
   | Some fu, Some fv when Driver.Ifam.equal fu fv ->
       let fam = Driver.foi base fu in
       let father = Driver.get_father fam in
-      if Iper.equal ip father then emit (Some (Driver.get_mother fam))
-      else if Iper.Table.mem unknown father then emit (Some father)
-      else None
+      if Iper.equal ip father then emit (Some (Driver.get_mother fam)) else None
   | _ -> emit None
 
 let rec fold_pairs f acc = function
@@ -365,9 +352,9 @@ let linked links =
 
 let total links = List.fold_left (fun s l -> s +. l.contribution) 0. links
 
-let structure ~coefficient base root =
+let structure ~coefficient base g =
   let coefficient ip = Option.value ~default:0. (coefficient ip) in
-  let at, roots, unknown, graph, pos = walk base root in
+  let at, roots, graph, pos = walk g in
   let occurrences = Iper.Table.create 256 in
   List.iter
     (fun (ip, s, t) ->
@@ -384,7 +371,7 @@ let structure ~coefficient base root =
       (fun ip l acc ->
         fold_pairs
           (fun acc u v ->
-            match make_link coefficient base at unknown ip u v with
+            match make_link coefficient base at ip u v with
             | Some (j, link) ->
                 SosaMap.update j
                   (fun ls -> Some (link :: Option.value ~default:[] ls))
@@ -505,13 +492,22 @@ let structure ~coefficient base root =
       above = lazy (above graph (List.map pos persons));
     }
   in
+  let known ip = not (Inbreeding.unknown g ip) in
   let rec pair acc = function
     | (s, f, l) :: (s', m, l') :: rest
       when Sosa.even s
            && Sosa.eq s' (Sosa.inc s 1)
            && List.equal Sosa.eq l' (List.map (fun x -> Sosa.inc x 1) l) ->
-        pair (make [ f; m ] l :: acc) rest
-    | (_, ip, l) :: rest -> pair (make [ ip ] l :: acc) rest
+        let acc =
+          match (known f, known m) with
+          | true, true -> make [ f; m ] l :: acc
+          | true, false -> make [ f ] l :: acc
+          | false, true -> make [ m ] l' :: acc
+          | false, false -> acc
+        in
+        pair acc rest
+    | (_, ip, l) :: rest ->
+        pair (if known ip then make [ ip ] l :: acc else acc) rest
     | [] -> List.rev acc
   in
   let implexes =

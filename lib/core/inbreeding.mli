@@ -18,10 +18,27 @@ type t = {
   coefficient : float option;
       (** Kinship of the parents; [None] when it was given up, see {!budget}. *)
   implexes : int;
-      (** Ancestors reached through several children by a walk of the ancestry
-          expanding each ancestor once and ignoring the persons named "? ?",
-          like {!Implex.structure}. *)
+      (** Ancestors reached through several children of the ancestry, the
+          persons named "? ?" excepted, as by {!Implex.structure}. *)
 }
+
+type graph
+(** Ancestry of a person, read once from the base: the person, its ancestors,
+    their parents, and which of them are named "? ?". The persons named "? ?"
+    are part of it: their parents are ancestors. *)
+
+val graph : Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> graph
+(** [graph base ip] reads the ancestry of [ip]. *)
+
+val root : graph -> Geneweb_db.Driver.iper
+(** [root g] is the person whose ancestry [g] is. *)
+
+val parents : graph -> Geneweb_db.Driver.iper -> Geneweb_db.Driver.iper list
+(** [parents g ip] is the father and the mother of [ip], a person of [g], or
+    [[]] when it has no parents. *)
+
+val unknown : graph -> Geneweb_db.Driver.iper -> bool
+(** [unknown g ip] tells whether [ip], a person of [g], is named "? ?". *)
 
 val budget : int
 (** Ancestors that one call may visit ({!Kinship.visited}), all its computations
@@ -45,9 +62,9 @@ val of_person : Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> t
 val of_ancestry :
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.iper ->
-  ((Geneweb_db.Driver.iper -> float option) -> 'a) ->
+  (graph -> (Geneweb_db.Driver.iper -> float option) -> 'a) ->
   'a
-(** [of_ancestry base ip k] calls [k] with the coefficients of [ip] and of its
-    ancestors, computed on the graph of the ancestry of [ip] read once and
+(** [of_ancestry base ip k] calls [k] with the graph of the ancestry of [ip] and
+    the coefficients of [ip] and of its ancestors, computed on this graph and
     stored when [k] returns; [None] for any other person and beyond the
     {!budget}. *)
