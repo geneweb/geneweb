@@ -1195,6 +1195,7 @@ let opendb bname =
       x)
     else npb_init ()
   in
+  let nbp_accumulated_delta = ref 0 in
   let commit_patches ?(write_to_disk = true) () =
     if perm = RDONLY then raise (Def.HttpExn (Forbidden, __LOC__))
     else
@@ -1217,6 +1218,7 @@ let opendb bname =
             with _ -> if not (is_empty_name p) then acc + 1 else acc)
           (snd pending.h_person) 0
       in
+      nbp_accumulated_delta := !nbp_accumulated_delta + nbp_delta;
       (* commit every pending patch into memory *)
       aux patches.h_person pending.h_person;
       aux patches.h_ascend pending.h_ascend;
@@ -1228,7 +1230,8 @@ let opendb bname =
       if write_to_disk then (
         let tm = Unix.time () |> Unix.gmtime |> Ext_unix.sprintf_date in
         (* read real person number (considering pending patches) *)
-        let nbp = nbp_read () + nbp_delta in
+        let nbp = nbp_read () + !nbp_accumulated_delta in
+        nbp_accumulated_delta := 0;
         let tmp_nbp_fname = nbp_fname ^ "_tmp" in
         let oc = Secure.open_out_bin tmp_nbp_fname in
         output_value oc nbp;
@@ -1497,7 +1500,7 @@ let opendb bname =
       commit_patches;
       commit_notes;
       cleanup;
-      nb_of_real_persons = nbp_read;
+      nb_of_real_persons = (fun () -> nbp_read () + !nbp_accumulated_delta);
       iper_exists;
       ifam_exists;
     }

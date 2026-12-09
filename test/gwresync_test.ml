@@ -39,7 +39,40 @@ let test_commit_patches_in_memory () =
           Geneweb_test_utils.Check.bool ~pos:__POS__
             ~msg:"Gwdb.commit_patches in-memory commit retains modified access"
             true
-            (Gwdb.get_access p_after = Def.Private)))
+            (Gwdb.get_access p_after = Def.Private);
+          let initial_nb_real = Gwdb.nb_of_real_persons base in
+          let fn1 = Gwdb.insert_string base "Alice" in
+          let sn1 = Gwdb.insert_string base "New1" in
+          let p1 = Gwdb.empty_person base Gwdb.dummy_iper in
+          let gen_p1 =
+            {
+              (Gwdb.gen_person_of_person p1) with
+              first_name = fn1;
+              surname = sn1;
+            }
+          in
+          let _ip1 =
+            Gwdb.insert_person base gen_p1 Gwdb.no_ascend Gwdb.no_union
+          in
+          Gwdb.commit_patches ~write_to_disk:false base;
+          let fn2 = Gwdb.insert_string base "Bob" in
+          let sn2 = Gwdb.insert_string base "New2" in
+          let p2 = Gwdb.empty_person base Gwdb.dummy_iper in
+          let gen_p2 =
+            {
+              (Gwdb.gen_person_of_person p2) with
+              first_name = fn2;
+              surname = sn2;
+            }
+          in
+          let _ip2 =
+            Gwdb.insert_person base gen_p2 Gwdb.no_ascend Gwdb.no_union
+          in
+          Gwdb.commit_patches ~write_to_disk:true base;
+          let final_nb_real = Gwdb.nb_of_real_persons base in
+          Geneweb_test_utils.Check.int ~pos:__POS__
+            ~msg:"Gwdb.commit_patches accumulates in-memory nbp delta to disk"
+            (initial_nb_real + 2) final_nb_real))
 
 let test_privacy_single_parent () =
   let test_role ~as_mother () =
