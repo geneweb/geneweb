@@ -1464,11 +1464,11 @@ let compile ~bname oc input =
 
 let compile ~bname ~output input =
   line_cnt := 0;
-  Out_channel.with_open_gen
-    [ Open_wronly; Open_creat; Open_trunc; Open_binary ]
-    0o644 output
-  @@ fun oc ->
-  try compile ~bname oc input
+  try
+    Out_channel.with_open_gen
+      [ Open_wronly; Open_creat; Open_trunc; Open_binary ]
+      0o644 output
+    @@ fun oc -> compile ~bname oc input
   with exn ->
     let bt = Printexc.get_raw_backtrace () in
     Mutil.rm output;
