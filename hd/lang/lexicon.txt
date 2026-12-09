@@ -70,6 +70,26 @@ sv: af=afrikaans/ar=arabiska/bg=bulgariska/br=bretonska/ca=katalanska/co=korsika
 tr: af=Afrikaans/ar=Arapça/bg=Bulgarca/br=Bretonca/ca=Katalanca/co=Korsikaca/cs=Çekçe/da=Danca/de=Almanca/en=İngilizce/eo=Esperanto/es=İspanyolca/et=Estonca/fi=Fince/fr=Fransızca/he=İbranice/is=İzlandaca/it=İtalyanca/lt=Litvanca/lv=Letonca/nl=Hollandaca/no=Norveççe/oc=Oksitanca/pl=Lehçe/pt=Portekizce/pt-br=Brezilya Portekizcesi/ro=Romence/ru=Rusça/sk=Slovakça/sl=Slovence/sv=İsveççe/tr=Türkçe/zh=Çince
 zh: af=南非語/ar=阿拉伯语/bg=保加利亚语/br=布列塔尼语/ca=加泰罗尼亚语/co=科西嘉岛/cs=捷克语/da=丹麦语/de=德语/en=英语/eo=世界语/es=西班牙语/et=爱沙尼亚语/fi=芬兰语/fr=法语/he=希伯来语/is=冰岛语/it=意大利语/lt=立陶宛语/lv=拉脱维亚语/nl=荷蘭語/no=挪威语/oc=奥克语/pl=波兰语/pt=葡萄牙語/pt-br= 巴西葡萄牙语/ro=羅馬尼亞語/ru=俄语/sk=斯洛伐克语/sl=斯洛文尼亚语/sv= 瑞典語/tr=土耳其/zh=中文
 
+    %1 ancestor/%1 ancestors/%1 ancestors over %2 generations
+ca: %1 avantpassat/%1 avantpassats/%1 avantpassats en %2 generacions
+de: %1 Vorfahre/%1 Vorfahren/%1 Vorfahren über %2 Generationen
+en: %1 ancestor/%1 ancestors/%1 ancestors over %2 generations
+es: %1 antepasado/%1 antepasados/%1 antepasados en %2 generaciones
+fr: %1 ascendant/%1 ascendants/%1 ascendants sur %2 générations
+it: %1 antenato/%1 antenati/%1 antenati in %2 generazioni
+nl: %1 voorouder/%1 voorouders/%1 voorouders over %2 generaties
+pt: %1 antepassado/%1 antepassados/%1 antepassados em %2 gerações
+
+    %1 descendant/%1 descendants/%1 descendants over %2 generations
+ca: %1 descendent/%1 descendents/%1 descendents en %2 generacions
+de: %1 Nachkomme/%1 Nachkommen/%1 Nachkommen über %2 Generationen
+en: %1 descendant/%1 descendants/%1 descendants over %2 generations
+es: %1 descendiente/%1 descendientes/%1 descendientes en %2 generaciones
+fr: %1 descendant/%1 descendants/%1 descendants sur %2 générations
+it: %1 discendente/%1 discendenti/%1 discendenti in %2 generazioni
+nl: %1 nakomeling/%1 nakomelingen/%1 nakomelingen over %2 generaties
+pt: %1 descendente/%1 descendentes/%1 descendentes em %2 gerações
+
     %1 of %2
 af: %1 van %2
 bg: %1 на :a:%2
@@ -267,16 +287,6 @@ nl: %s %s waarvan de laatste term begint met “%s”
 pt: %s %s cujo último termo começa por «%s»
 sv: %s %s vars sista led börjar med ”%s”
 
-    %s ancestors over %s generations
-ca: %s avantpassats en %s generacions
-de: %s Vorfahren über %s Generationen
-en: %s ancestors over %s generations
-es: %s antepasados en %s generaciones
-fr: %s ascendants sur %s générations
-it: %s antenati in %s generazioni
-nl: %s voorouders over %s generaties
-pt: %s antepassados em %s gerações
-
     %s and %s have several unions
 bg: %s и %s имат няколко обединения
 co: %s è %s anu parechje unioni
@@ -333,16 +343,6 @@ sk: %s bratranci/sesternice
 sl: %s bratranci/sestrične
 sv: %smänningar
 tr: %s kuzenler
-
-    %s descendants over %s generations
-ca: %s descendents en %s generacions
-de: %s Nachkommen über %s Generationen
-en: %s descendants over %s generations
-es: %s descendientes en %s generaciones
-fr: %s descendants sur %s générations
-it: %s discendenti in %s generazioni
-nl: %s nakomelingen over %s generaties
-pt: %s descendentes em %s gerações
 
     %s forbidden char
 co: caratteri difesi (%s) impiegati in casata/nome
