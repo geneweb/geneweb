@@ -358,6 +358,12 @@ let old_enough conf base p =
         let a = Date.time_elapsed d conf.Config.today in
         a.Adef.year > lim || (a.year = lim && (a.month > 0 || a.day > 0))
   in
+  let older_months lim d =
+    match d with
+    | None -> false
+    | Some d ->
+        Date.strictly_after_months (Date.time_elapsed d conf.Config.today) lim
+  in
   let born q =
     match date (Driver.get_birth q) with
     | None -> date (Driver.get_baptism q)
@@ -381,7 +387,7 @@ let old_enough conf base p =
   let py = conf.Config.private_years in
   let bp = born p in
   older py bp
-  || older conf.Config.private_years_death (died p)
+  || older_months conf.Config.private_months_death (died p)
   || married conf.Config.private_years_marriage p
   || Option.is_none bp
      && (Array.exists

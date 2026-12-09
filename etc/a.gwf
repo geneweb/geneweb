@@ -47,9 +47,17 @@
 # For a complete hide of person refer to hide_private_names and use_restrict
 #private_years=150
 
-# TODO need to document why needed in addition to private_years
-# if not set then their default value are private_years.
+# A person dead, or buried, more than private_months_death months ago is
+# visible, whatever her birth: 1 shows her a month after the date of her
+# death or burial, 0 the day after, -1 as soon as it is entered. A date
+# known by its month only counts whole months (March 2026 + 1 month: from
+# 1 May 2026), by its year only whole years (2026 + 1 month: from
+# 1 January 2027).
+# Without private_months_death, the delay is private_years_death years, and
+# without private_years_death private_years years.
+#private_months_death=
 #private_years_death=
+# Same for a married person, in years; private_years if not set.
 #private_years_marriage=
 
 # Access by key, when set to "yes", generates HTML requests with
