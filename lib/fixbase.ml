@@ -763,7 +763,7 @@ let fix_key ?report progress base =
       | [] | _ :: _ -> renumber l)
     groups
 
-let fix_unidecode_keys ~apply conf ?report progress base =
+let migrate_unidecode_keys ~apply conf ?report progress base =
   let report x = Option.iter (fun fn -> fn x) report in
   let nb_ind = Driver.nb_of_persons base in
   let folds = Driver.Istr.Table.create 1024 in
@@ -914,6 +914,21 @@ let fix_unidecode_keys ~apply conf ?report progress base =
     groups;
   if apply && former_db then
     Notes.rebuild_links_db base (GWPARAM.bpath conf.Config.bname)
+
+(* GnWb0027: the file unidecode_keys marks a base migrated to the current
+   folding of the names, as long as the base format (GnWb0026) cannot tell it.
+   With a format GnWb0027 meaning the current folding, migrate a GnWb0026 base
+   once to GnWb0027 instead, then remove this marker (here, ~force in gwc
+   finish_base, and the file in the existing bases). *)
+let unidecode_marker conf =
+  Filename.concat (GWPARAM.bpath conf.Config.bname) "unidecode_keys"
+
+let unidecode_migrated conf = Sys.file_exists (unidecode_marker conf)
+
+let fix_unidecode_keys ~apply ?(force = false) conf ?report progress base =
+  if force || not (unidecode_migrated conf) then (
+    migrate_unidecode_keys ~apply conf ?report progress base;
+    if apply then close_out (open_out_bin (unidecode_marker conf)))
 
 let fix_godparents ?report progress base =
   let nb_ind = Driver.nb_of_persons base in

@@ -79,7 +79,7 @@
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
-  ok    Keys           unchanged                                              <1 s
+  ok    Keys           unchanged (skipped)                                    <1 s
   ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
 
@@ -102,7 +102,7 @@
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
-  ok    Keys           unchanged                                              <1 s
+  ok    Keys           unchanged (skipped)                                    <1 s
   ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
 
@@ -113,7 +113,7 @@
   ok    Save           base and indexes                                       <1 s
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
-  ok    Keys           unchanged                                              <1 s
+  ok    Keys           unchanged (skipped)                                    <1 s
   ok    Godparents     unchanged                                              <1 s
   ok    Done           galichet                                               <1 s
   ../galichet.gwo galichet.gwo differ: char 16, line 1
