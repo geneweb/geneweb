@@ -9,6 +9,10 @@ val add : int -> int -> int
 (** [add a b] is the sum of the counts [a] and [b], [max_int] when it overflows.
 *)
 
+val span : Geneweb_db.Driver.person -> (int * int) option
+(** [span p] is the first and the last years of the life of [p], from its birth
+    or baptism and its death or burial, [None] without any of them. *)
+
 type generation = {
   gen : int;  (** Generation number. *)
   paths : int;  (** Known positions: paths from the root person. *)

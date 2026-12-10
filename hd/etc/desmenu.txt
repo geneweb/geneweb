@@ -1,4 +1,4 @@
-<!-- $Id: desmenu.txt v7.1 26/10/2026 06:45:17 $ -->
+<!-- $Id: desmenu.txt v7.1 10/12/2026 18:00:00 $ -->
 <!-- Copyright (c) 1998-2007 INRIA -->
 <!DOCTYPE html>
 <html lang="%lang;">
@@ -51,121 +51,155 @@
       <input type="hidden" name="i" value="%index;">
     %end;
     <input type="hidden" name="m" value="D">
-    <div class="d-flex flex-column order-1">
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tL" name="t" value="L"
-          onclick="no_options();long_display_options()" checked>
-        <label class="form-check-label" for="tL">
-          <i class="fa fa-align-justify fa-fw me-1"></i>[*long display]%sp;
-          <span class="text-body-secondary">
-            %if;(b.max_desc_level="" and max_desc_level>12)
-              <br>%sp;([maximum] 12 [generation/generations]1)
-            %elseif;(b.max_desc_level!="" and max_desc_level>b.max_desc_level)
-              <br>%sp;([maximum] %b.max_desc_level; [generation/generations]1)
-            %end;
-          </span>
-        </label>
+    <div class="d-flex flex-column">
+      <div class="d-flex flex-column">
+        <div>
+          <label class="visually-hidden" for="v">[*generation/generations]1[:]</label>
+          <select class="form-select" id="v" name="v" required>
+            <option value="" label=" "></option>
+          </select>
+          <div class="invalid-feedback">
+            <i class="fas fa-triangle-exclamation me-1"></i>[*specify::generation/generations]1
+          </div>
+        </div>
+        <div class="d-flex justify-content-between mt-2">
+          <div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="only" name="only">
+              <label class="form-check-label" for="only">[*only the generation selected] <span class="text-primary">✱</span></label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="image" name="im" value="0">
+              <label class="form-check-label" for="image">[*visualize/show/hide/summary]2 [image/images]1 <span class="text-info">✘</span></label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="cgl" name="cgl">
+              <label class="form-check-label" for="cgl">[*cancel GeneWeb links]</label>
+            </div>
+          </div>
+          <div class="align-self-center">
+            <button type="submit" class="btn btn-outline-primary">Ok</button>
+          </div>
+        </div>
       </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tM" name="t" value="M"
-          onclick="no_options();long_display_options()">
-        <label class="form-check-label" for="tM">
-          <i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0
-        </label>
-      </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tF" name="t" value="F"
-          onclick="no_options();long_display_options()">
-        <label class="form-check-label" for="tF">
-          <i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1
-        </label>
-      </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_alwsurn" name="alwsurn" value="yes"%nn;
-            %if;(b.always_surname="yes") checked%end;>
-          <label class="form-check-label" for="ld_alwsurn">[*with::surname/surnames]1</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_parents" name="parents">
-          <label class="form-check-label" for="ld_parents">[*with::sparents]</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_rel" name="rel">
-          <label class="form-check-label" for="ld_rel">[*relation/relations]1</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_src" name="src" checked>
-          <label class="form-check-label" for="ld_src">[*source/sources]1</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_witn" name="witn">
-          <label class="form-check-label" for="ld_witn">
-            [*witness/witnesses]1 <span class="text-body-secondary">([marriage/marriages]1)</span>
-          </label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_notes" name="notes" checked>
-          <label class="form-check-label" for="ld_notes">[*individual notes]</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_comm" name="comm">
-          <label class="form-check-label" for="ld_comm">
-            [*notes on the marriage/notes on the marriages]1<br>[*notes on the family/notes on the families]1
-          </label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="ld_inline" name="inline">
-          <label class="form-check-label" for="ld_inline">[*display notes and sources inline]</label>
-        </div>
       <hr>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tN" name="t" value="N"
-          onclick="no_options()">
-        <label class="form-check-label" for="tN">
-          <i class="fa fa-closed-captioning fa-fw me-1"></i>[*families with encoding]
-        </label>
-      </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tG" name="t" value="G"
-          onclick="no_options()">
-        <label class="form-check-label" for="tG">
-          <i class="fa fa-closed-captioning fa-fw me-1"></i>[*index of the descendants]
-        </label>
-      </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tC" name="t" value="C"
-          onclick="no_options()">
-        <label class="form-check-label" for="tC">
-          <i class="fa fa-arrow-down-a-z fa-fw me-1"></i>[*index of the spouses (non descendants)]
-        </label>
-      </div>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" id="tA" name="t" value="A"
-          onclick="no_options()">
-        <label class="form-check-label" for="tA">
-          <i class="fa fa-arrow-down-a-z fa-fw me-1"></i>D'Aboville%sp;
-          <span class="text-body-secondary">
-            %if;(b.max_desc_level="" and max_desc_level>12)
-              <br>%sp;([maximum] 12 [generation/generations]1)
-            %elseif;(b.max_desc_level!="" and max_desc_level>b.max_desc_level)
-              <br>%sp;([maximum] %b.max_desc_level; [generation/generations]1)
-            %end;
-          </span>
-        </label>
+      <div class="d-flex justify-content-evenly">
+        <div class="d-flex flex-column">
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tL" name="t" value="L"
+              onclick="no_options();long_display_options()" checked>
+            <label class="form-check-label" for="tL">
+              <i class="fa fa-align-justify fa-fw me-1"></i>[*long display]%sp;
+              <span class="text-body-secondary">
+                <span class="desc-max" hidden><br>%sp;([maximum] %if;(b.max_desc_level!="")%b.max_desc_level;%else;12%end; [generation/generations]1)</span>
+              </span>
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tM" name="t" value="M"
+              onclick="no_options();long_display_options()">
+            <label class="form-check-label" for="tM">
+              <i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tF" name="t" value="F"
+              onclick="no_options();long_display_options()">
+            <label class="form-check-label" for="tF">
+              <i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1
+            </label>
+          </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_alwsurn" name="alwsurn" value="yes"%nn;
+                %if;(b.always_surname="yes") checked%end;>
+              <label class="form-check-label" for="ld_alwsurn">[*with::surname/surnames]1</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_parents" name="parents">
+              <label class="form-check-label" for="ld_parents">[*with::sparents]</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_rel" name="rel">
+              <label class="form-check-label" for="ld_rel">[*relation/relations]1</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_src" name="src" checked>
+              <label class="form-check-label" for="ld_src">[*source/sources]1</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_witn" name="witn">
+              <label class="form-check-label" for="ld_witn">
+                [*witness/witnesses]1 <span class="text-body-secondary">([marriage/marriages]1)</span>
+              </label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_notes" name="notes" checked>
+              <label class="form-check-label" for="ld_notes">[*individual notes]</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_comm" name="comm">
+              <label class="form-check-label" for="ld_comm">
+                [*notes on the marriage/notes on the marriages]1<br>[*notes on the family/notes on the families]1
+              </label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ld_inline" name="inline">
+              <label class="form-check-label" for="ld_inline">[*display notes and sources inline]</label>
+            </div>
+        </div>
+        <div class="d-flex flex-column">
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tN" name="t" value="N"
+              onclick="no_options()">
+            <label class="form-check-label" for="tN">
+              <i class="fa fa-closed-captioning fa-fw me-1"></i>[*families with encoding]
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tG" name="t" value="G"
+              onclick="no_options()">
+            <label class="form-check-label" for="tG">
+              <i class="fa fa-closed-captioning fa-fw me-1"></i>[*index of the descendants]
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tC" name="t" value="C"
+              onclick="no_options()">
+            <label class="form-check-label" for="tC">
+              <i class="fa fa-arrow-down-a-z fa-fw me-1"></i>[*index of the spouses (non descendants)]
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="radio" class="form-check-input" id="tA" name="t" value="A"
+              onclick="no_options()">
+            <label class="form-check-label" for="tA">
+              <i class="fa fa-arrow-down-a-z fa-fw me-1"></i>D'Aboville%sp;
+              <span class="text-body-secondary">
+                <span class="desc-max" hidden><br>%sp;([maximum] %if;(b.max_desc_level!="")%b.max_desc_level;%else;12%end; [generation/generations]1)</span>
+              </span>
+            </label>
+          </div>
+          <div class="form-check mt-3">
+            <input type="radio" class="form-check-input" id="tT" name="t" value="T"
+              onclick="no_options()">
+            <label class="form-check-label" for="tT">
+              <i class="fa fa-sitemap fa-fw me-1"></i>[*descendants tree] <span class="text-info">✘</span>%sp;
+              <span class="text-body-secondary">
+                <span class="desc-max-tree" data-max="%if;(b.max_desc_tree!="")%b.max_desc_tree;%else;4%end;" hidden>([maximum] %if;(b.max_desc_tree!="")%b.max_desc_tree;%else;4%end; [generation/generations]1)</span>
+              </span>
+            </label>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="d-flex flex-column order-3">
+    <div class="d-flex flex-column">
       <div class="form-check">
         <input type="radio" class="form-check-input" id="tH" name="t" value="H"
           onclick="no_options();table_options()">
         <label class="form-check-label" for="tH">
           <i class="fa fa-table fa-fw me-1"></i>[*table] <span class="text-primary">✱</span><span class="text-info">✘</span>
           <span class="text-body-secondary">
-            %if;(b.max_desc_level="" and max_desc_level>12)
-              ([maximum] 12 [generation/generations]1)
-            %elseif;(b.max_desc_level!="" and max_desc_level>b.max_desc_level)
-              ([maximum] %b.max_desc_level; [generation/generations]1)
-            %end;
+            <span class="desc-max" hidden>([maximum] %if;(b.max_desc_level!="")%b.max_desc_level;%else;12%end; [generation/generations]1)</span>
           </span>
         </label>
       </div>
@@ -276,70 +310,6 @@
           <label class="form-check-label" for="t_hl">[*highlight gaps/hide highlighting]0</label>
         </div>
       </div>
-    <div class="d-flex flex-column order-2">
-      <div class="order-2">
-        <hr>
-        <div class="form-check">
-          <input type="radio" class="form-check-input" id="tT" name="t" value="T"
-            onclick="no_options()">
-          <label class="form-check-label" for="tT">
-            <i class="fa fa-sitemap fa-fw me-1"></i>[*descendants tree] <span class="text-info">✘</span>%sp;
-            <span class="text-body-secondary">
-              %if;(b.max_desc_tree="" and max_desc_level>=4)
-                ([maximum] 4 [generation/generations]1)
-              %elseif;(b.max_desc_tree!="" and max_desc_level>=b.max_desc_tree)
-                ([maximum] %b.max_desc_tree; [generation/generations]1)
-              %end;
-            </span>
-          </label>
-        </div>
-      </div>
-      <div class="d-flex flex-column order-1">
-        <div class="d-flex order-2 justify-content-between mt-2">
-          <div>
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" id="only" name="only">
-              <label class="form-check-label" for="only">[*only the generation selected] <span class="text-primary">✱</span></label>
-            </div>
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" id="image" name="im" value="0">
-              <label class="form-check-label" for="image">[*visualize/show/hide/summary]2 [image/images]1 <span class="text-info">✘</span></label>
-            </div>
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" id="cgl" name="cgl">
-              <label class="form-check-label" for="cgl">[*cancel GeneWeb links]</label>
-            </div>
-          </div>
-          <div class="align-self-center">
-            <button type="submit" class="btn btn-outline-primary">Ok</button>
-          </div>
-        </div>
-        <div class="order-1">
-          <label class="visually-hidden" for="v">[*generation/generations]1[:]</label>
-          <select class="form-select" id="v" name="v" required>
-            <option value="" disabled selected>[*specify::generation/generations]0…</option>
-            %foreach;descendant_level;
-              %if;(level>0)
-                <option value="%level;">%nn;
-                  %if;(level=1)[*to the children]%nn;
-                  %elseif;(level=2)[*to the grandchildren]%nn;
-                  %elseif;(level=3)[*to the great-grandchildren]%nn;
-                  %else;
-                    %apply;tothegen%with;
-                      %apply;nth([nth (generation)], level)
-                    %end;
-                  %end;
-                  %sp;(%number_of_descendants;)%nn;
-                </option>
-              %end;
-            %end;
-          </select>
-          <div class="invalid-feedback">
-            <i class="fas fa-triangle-exclamation me-1"></i>[*specify::generation/generations]1
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </form>
 %include;trl
@@ -348,6 +318,82 @@
 %include;js
 %query_time;
 <script>
+const descStats = %desc_stats_json;;
+const DESC_I18N = {
+  only:            "[only]",
+  upTo:            "[up to]",
+  dates:           "[date/dates]1",
+  placeholderOnly: "… [specify::generation/generations]0 ([only], max " + descStats.max + ")",
+  placeholderUpTo: "… [specify::generation/generations]0 ([up to], max " + descStats.max + ")"
+};
+const DESC_COLS = %[
+  { label: "+[descendants]", level: true, text: d => '+' + d.n_l },
+  { label: "[descendants]", text: d => '' + d.n }
+%];
+DESC_COLS.forEach(c => {
+  c.width = 1 + descStats.data.reduce((w, d) => Math.max(w, c.text(d).length), c.label.length);
+});
+
+if (descStats.more) {
+  document.querySelectorAll('.desc-max').forEach(e => e.hidden = false);
+}
+document.querySelectorAll('.desc-max-tree').forEach(e => {
+  e.hidden = descStats.max < +e.dataset.max;
+});
+
+let descOnly = document.getElementById('only').checked;
+
+function descRow(cls, label, period, cell) {
+  return '<div class="d-flex justify-content-center ' + cls + '">'
+    + '<span class="text-end text-nowrap" style="width:16rem">' + label + '</span>'
+    + '<span class="text-center text-nowrap ms-3" style="width:7rem">' + period + '</span>'
+    + DESC_COLS.filter(c => !descOnly || c.level).map(c =>
+        '<span class="text-end text-nowrap ms-3" style="width:' + c.width + 'ch">'
+        + cell(c) + '</span>').join('')
+    + '</div>';
+}
+
+function descLegend() {
+  return descRow('ancmenu-legend border-bottom', '', '<small>' + DESC_I18N.dates + '</small>',
+    c => '<small>' + c.label + '</small>');
+}
+
+const tsDesc = new TomSelect('#v', {
+  valueField:   'v',
+  labelField:   't',
+  searchField:  't',
+  options:      descStats.data,
+  maxOptions:   null,
+  controlInput: null,
+  plugins:      { dropdown_header: { html: descLegend } },
+  render: {
+    option: (d, escape) => descRow('',
+      escape((descOnly ? DESC_I18N.only : DESC_I18N.upTo) + ' ' + d.t),
+      escape(d.per), c => c.text(d)),
+    item: (d, escape) => '<div class="d-flex align-items-center">'
+      + '<span>' + escape((descOnly ? DESC_I18N.only : DESC_I18N.upTo) + ' ' + d.t) + '</span>'
+      + '<span class="ms-2">(' + (descOnly ? d.n_l : d.n) + ')</span>'
+      + '</div>'
+  }
+});
+
+function setDescPlaceholder() {
+  const txt = descOnly ? DESC_I18N.placeholderOnly : DESC_I18N.placeholderUpTo;
+  tsDesc.wrapper.style.setProperty('--ts-placeholder', JSON.stringify(txt));
+}
+setDescPlaceholder();
+
+document.getElementById('only').addEventListener('change', function(e) {
+  descOnly = e.target.checked;
+  setDescPlaceholder();
+  const legend = tsDesc.dropdown.querySelector('.ancmenu-legend');
+  if (legend) legend.outerHTML = descLegend();
+  tsDesc.clearCache();
+  tsDesc.refreshOptions(false);
+  const cur = tsDesc.getValue();
+  if (cur) tsDesc.updateOption(cur, tsDesc.options%[cur%]);
+});
+
 function no_options() {
   document.querySelectorAll(
     'input[type="checkbox"]:not([name="only"]):not([name="im"]):not([name="cgl"])'

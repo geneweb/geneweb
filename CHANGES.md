@@ -690,6 +690,11 @@
   the longest line of the base.
 
 ## Templates
+- The menu of the descendants (m=D) walks them once instead of twice and
+  shows, like the menu of the ancestors, for each generation the years of
+  the lives of its descendants, their number and their total, up to the
+  generation or for it only. The maximum number of generations set by the
+  base is shown when the descendants go further.
 - Keys of the person page, as in templm, without modifier and outside
   the fields, by physical key whatever the layout (named on azerty, then
   bépo): 1 to 0, of the top row or the numeric keypad, go to the

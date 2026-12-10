@@ -27,7 +27,7 @@
                      sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS
                      sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
           crossorigin="anonymous" referrerpolicy="no-referrer">
-    %if;((e.m="A" and e.t="") or e.m="MOD_GALLERY")
+    %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.bootstrap5.min.css"
             integrity="sha256-S4GaikZ1f1USLZO9eqLSAY26aoNGZzTFwyMiorQnA1M=
                        sha384-dBBUUG/rOlQcpM3Jp7O/2wgpaufQnBX2k10r4kLhMxxrC0BSdQ3nPe96G5ug24R+
@@ -46,7 +46,7 @@
       <link rel="stylesheet" href="%etc_prefix;css/bootstrap.min.css?version=5.3.9">
     %end;
     <link rel="stylesheet" href="%etc_prefix;css/all.min.css?hash=%apply;hash%with;%etc_prefix;css/all.min.css%end;">
-    %if;((e.m="A" and e.t="") or e.m="MOD_GALLERY")
+    %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <link rel="stylesheet" href="%etc_prefix;css/tom-select.bootstrap5.min.css?version=2.7.0">
     %end;
     %if;(e.m="MEDIA")
