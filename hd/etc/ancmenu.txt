@@ -542,7 +542,6 @@ function missing_events_options() {
 %include;copyr
 </div>
 %include;js
-%query_time;
 <script>
 const ancStats = %anc_stats_json;;
 const maxAncLevel = %max_anc_level;;
@@ -690,5 +689,6 @@ document.getElementById('only').addEventListener('change', function(e) {
   }
 });
 </script>
+%query_time;
 </body>
 </html>
