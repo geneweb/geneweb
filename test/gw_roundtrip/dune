@@ -1,0 +1,3 @@
+(cram
+ (package geneweb)
+ (deps %{bin:gwc} %{bin:gwu} %{bin:gwb2ged} cases.gw))

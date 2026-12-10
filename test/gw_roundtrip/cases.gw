@@ -1,0 +1,96 @@
+encoding: utf-8
+gwplus
+
+fam Lebrun Pierre 1840 #bp Avranches + Leroy Jeanne 1842 #bp Avranches
+fevt
+#marr
+end fevt
+beg
+- m Paul 1865 #bp Avranches
+end
+
+fam Dupont Jean #occu Négociant 1850 #bp Granville #bs AD50 1/1/1920 #dp Granville +12/5/1875 #mp Granville #ms AD50_mariage Martin Marie 1852 #bp Avranches !15/3/1852 #pp Avranches
+wit m: Lebrun Pierre
+fevt
+#marr 12/5/1875 #p Granville #s AD50_mariage
+wit m: Lebrun Pierre
+wit m: #offi Lebrun Paul
+note Mariage célébré à l'église
+end fevt
+beg
+- m Louis 3/2/1876 #bp Granville #bs AD50_1876 k1/1/1950 #dp Paris
+- f Anne 1878 #bp Granville od
+- m Henri 1880 #bp Granville mj
+- f Rose 1882 #bp Granville 1960 #dp Caen #buri 1960 #rp Caen
+- m Jules 1884 #bp Granville 1970 #crem 1970
+end
+
+pevt Dupont Jean
+#birt 1850 #p Granville #s AD50
+#occu #p Granville
+#deat 1/1/1920 #p Granville
+end pevt
+
+pevt Martin Marie
+#birt 1852 #p Avranches
+#bapt 15/3/1852 #p Avranches
+wit m: #godp Lebrun Pierre
+wit f: #godp Leroy Jeanne
+note Baptême à Notre-Dame
+end pevt
+
+pevt Dupont Louis
+#birt 3/2/1876 #p Granville #s AD50_1876
+#deat 1/1/1950 #p Paris
+end pevt
+
+pevt Dupont Anne
+#birt 1878 #p Granville
+#resi 1900 #p Caen
+end pevt
+
+pevt Dupont Rose
+#birt 1882 #p Granville
+#deat 1960 #p Caen
+#buri 1960 #p Caen
+end pevt
+
+pevt Dupont Jules
+#birt 1884 #p Granville
+#deat 1970
+#crem 1970
+end pevt
+
+fam Dupont Louis + Durand Claire 1880
+fevt
+#enga 1899 #p Caen
+#marr
+end fevt
+
+fam Dupont Louis + #noment mf Petit Alice 1885
+fevt
+#div 1920 #p Paris
+end fevt
+
+fam Martin Luc 1960 +2015 #nsckm mm #mp Lyon Bernard Marc 1962
+fevt
+#marr 2015 #p Lyon
+end fevt
+
+fam Martin Paul 1970 +2005 #pacs mf #mp Lyon Roux Julie 1972
+fevt
+#pacs 2005 #p Lyon
+note Contrat chez maître Leblanc
+end fevt
+
+fam Blanc Henri 1860 + #noment mf Noir Lucie 1862
+fevt
+#marr 1885 #p Rouen
+#anul 1886
+end fevt
+
+fam Roux Jean 1740 +1/11/1766 #mp Temple Noir Anne 1745
+fevt
+#marr 1/11/1766 #p Temple
+#marr 19/5/1788 #p Saint-Sauveur #s AD34
+end fevt
