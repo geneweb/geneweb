@@ -577,6 +577,14 @@ let poi base iper =
   if Iper.is_dummy iper then empty_person base iper
   else { base; iper; p = None; a = None; u = None }
 
+let consanguinity base ip =
+  match (consang_index base ip).ConsangIndex.consang with
+  | ConsangIndex.Known x -> Some x
+  | ConsangIndex.Outdated | ConsangIndex.Deferred -> None
+  | ConsangIndex.Unset ->
+      let c = get_consang (poi base ip) in
+      if c = Adef.no_consang then None else Some (Adef.float_of_fix c)
+
 let no_family ifam = { (Mutil.empty_family Istr.empty) with fam_index = ifam }
 let no_couple = Adef.couple Iper.dummy Iper.dummy
 let no_descend = { Def.children = [||] }

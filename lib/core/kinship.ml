@@ -22,7 +22,6 @@ type t = {
 }
 
 let index = Driver.Iper.hash
-let consang_value c = if c = Adef.no_consang then 0.0 else Adef.float_of_fix c
 
 let create ~father ~mother ~rank ~consang =
   let n = Array.length father in
@@ -44,7 +43,7 @@ let create ~father ~mother ~rank ~consang =
     sum = Float.Array.make 1 0.0;
   }
 
-let make base tstab =
+let make base tstab value =
   let n = Driver.nb_of_persons base in
   let father = Array.make n (-1) in
   let mother = Array.make n (-1) in
@@ -55,7 +54,7 @@ let make base tstab =
       let i = index ip in
       let p = Driver.poi base ip in
       rank.(i) <- Collection.Marker.get tstab ip;
-      Float.Array.set consang i (consang_value (Driver.get_consang p));
+      Float.Array.set consang i (value ip);
       match Driver.get_parents p with
       | Some ifam ->
           let cpl = Driver.foi base ifam in
@@ -66,7 +65,7 @@ let make base tstab =
   create ~father ~mother ~rank ~consang
 
 let set_consang_index k i x = Float.Array.set k.consang i x
-let set_consang k ip c = set_consang_index k (index ip) (consang_value c)
+let set_consang k ip x = set_consang_index k (index ip) x
 let visited k = k.visited
 
 let ensure_level k v =

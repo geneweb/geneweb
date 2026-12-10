@@ -1014,8 +1014,8 @@ let print_main_relationship conf base long p1 p2 rel =
          (not all_by_marr)
          && Util.authorized_age conf base p1
          && Util.authorized_age conf base p2
-         && Driver.get_consang a1 != Adef.fix (-1)
-         && Driver.get_consang a2 != Adef.fix (-1)
+         && Driver.consanguinity base (Driver.get_iper a1) <> None
+         && Driver.consanguinity base (Driver.get_iper a2) <> None
        then
          let pct =
            Adef.float_of_fix (Adef.fix_of_float relationship) *. 100.0
