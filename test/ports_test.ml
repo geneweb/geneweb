@@ -38,7 +38,7 @@ let gw_import ?(max_children = 0) filename base_name =
   let state =
     { state with files; force = true; out_file = base_name; max_children }
   in
-  Gwc_lib.make_base ~save_mem:false state;
+  let () = Gwc_lib.make_base ~save_mem:false state in
   Gwdb.open_base base_name
 
 (* -- tests on royal92.ged -- *)
@@ -332,23 +332,30 @@ let test_ged_max_children () =
   in
   let ged_file = Filename.temp_file "test_max_children" ".ged" in
   let oc = open_out ged_file in
-  output_string oc ged_content;
-  close_out oc;
+  let () = output_string oc ged_content in
+  let () = close_out oc in
   let base_name = Filename.concat Filename.current_dir_name "max_child_ged" in
   let base = ged_import ~max_children:2 ged_file base_name in
   let nb_persons = Gwdb.nb_of_real_persons base in
-  (Alcotest.check Alcotest.int) "all 5 persons imported" 5 nb_persons;
-  for i = 0 to nb_persons - 1 do
-    let p = Gwdb.poi base (Gwdb.iper_of_int i) in
-    (Alcotest.check Alcotest.int)
-      "no family unions for parents" 0
-      (Array.length (Gwdb.get_family p));
-    (Alcotest.check (Alcotest.option Alcotest.int))
-      "no parents link for children" None
-      (Option.map Gwdb.int_of_ifam (Gwdb.get_parents p))
-  done;
-  Gwdb.close_base base;
-  Sys.remove ged_file
+  let () =
+    (Alcotest.check Alcotest.int) "all 5 persons imported" 5 nb_persons
+  in
+  let () =
+    for i = 0 to nb_persons - 1 do
+      let p = Gwdb.poi base (Gwdb.iper_of_int i) in
+      let () =
+        (Alcotest.check Alcotest.int)
+          "no family unions for parents" 0
+          (Array.length (Gwdb.get_family p))
+      in
+      (Alcotest.check (Alcotest.option Alcotest.int))
+        "no parents link for children" None
+        (Option.map Gwdb.int_of_ifam (Gwdb.get_parents p))
+    done
+  in
+  let () = Gwdb.close_base base in
+  let () = Sys.remove ged_file in
+  ()
 
 let test_gw_max_children () =
   let gw_content =
@@ -361,25 +368,34 @@ let test_gw_max_children () =
   in
   let gw_file = Filename.temp_file "test_max_children" ".gw" in
   let oc = open_out gw_file in
-  output_string oc gw_content;
-  close_out oc;
+  let () = output_string oc gw_content in
+  let () = close_out oc in
   let base_name = Filename.concat Filename.current_dir_name "max_child_gw" in
   let base = gw_import ~max_children:2 gw_file base_name in
   let nb_persons = Gwdb.nb_of_real_persons base in
-  (Alcotest.check Alcotest.int) "all 5 persons imported" 5 nb_persons;
-  (Alcotest.check Alcotest.int)
-    "0 families created" 0 (Gwdb.nb_of_families base);
-  for i = 0 to nb_persons - 1 do
-    let p = Gwdb.poi base (Gwdb.iper_of_int i) in
+  let () =
+    (Alcotest.check Alcotest.int) "all 5 persons imported" 5 nb_persons
+  in
+  let () =
     (Alcotest.check Alcotest.int)
-      "no family unions for parents" 0
-      (Array.length (Gwdb.get_family p));
-    (Alcotest.check (Alcotest.option Alcotest.int))
-      "no parents link for children" None
-      (Option.map Gwdb.int_of_ifam (Gwdb.get_parents p))
-  done;
-  Gwdb.close_base base;
-  Sys.remove gw_file
+      "0 families created" 0 (Gwdb.nb_of_families base)
+  in
+  let () =
+    for i = 0 to nb_persons - 1 do
+      let p = Gwdb.poi base (Gwdb.iper_of_int i) in
+      let () =
+        (Alcotest.check Alcotest.int)
+          "no family unions for parents" 0
+          (Array.length (Gwdb.get_family p))
+      in
+      (Alcotest.check (Alcotest.option Alcotest.int))
+        "no parents link for children" None
+        (Option.map Gwdb.int_of_ifam (Gwdb.get_parents p))
+    done
+  in
+  let () = Gwdb.close_base base in
+  let () = Sys.remove gw_file in
+  ()
 
 let v =
   [
