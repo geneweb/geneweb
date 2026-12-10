@@ -866,7 +866,11 @@ let fix_unidecode_keys ~apply conf ?report progress base =
               (Notes.update_ind_key conf base own (fn, sn, occ)
                  (first_name, surname, occ'));
           report (Fix_NotesLinks (ip, List.length own)))
-    | Some _ | None -> report (Fix_UnidecodeKey (ip, old_name, new_name, None)));
+    | Some _ | None ->
+        if
+          former_db
+          || Driver.person_of_key base first_name surname occ <> Some ip
+        then report (Fix_UnidecodeKey (ip, old_name, new_name, None)));
     List.iter
       (fun dir ->
         List.iter
