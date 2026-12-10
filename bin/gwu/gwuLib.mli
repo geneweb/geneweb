@@ -14,6 +14,7 @@ val prepare_free_occ :
     (`select p = false`) are ignored. *)
 
 val gwu :
+  ?old_evt_dup:bool ->
   Gwexport.gwexport_opts ->
   bool ->
   Geneweb_db.Driver.base ->
@@ -22,4 +23,9 @@ val gwu :
   (string, (string -> unit) * bool ref * (unit -> unit)) Hashtbl.t ->
   (Geneweb_db.Driver.iper -> bool) * (Geneweb_db.Driver.ifam -> bool) ->
   unit
-(** Prints the `.gw` file. *)
+(** Prints the `.gw` file. The main events (birth, baptism, death, burial or
+    cremation of a person, main union event of a family) are not repeated in the
+    pevt and fevt blocks: only what the person and fam lines cannot hold
+    (witnesses, notes) is written there, which a gwc older than this form does
+    not read. With [~old_evt_dup:true] (default [false]), they are repeated, as
+    before. *)

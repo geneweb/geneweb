@@ -6,10 +6,17 @@ let isolated = ref false
 let bname = ref None
 
 let parse_cmd () =
+  let old_evt_dup = ref false in
   let speclist opts =
-    ( "-odir",
-      Arg.String (fun s -> GwuLib.out_dir := s),
-      "<dir> create files from original name in directory (else on -o file)" )
+    ( "-old_evt_dup",
+      Arg.Set old_evt_dup,
+      " repeat the main events (birth, baptism, death, burial, main union) in \
+       the pevt and fevt blocks, as before: for a gwc older than this version"
+    )
+    :: ( "-odir",
+         Arg.String (fun s -> GwuLib.out_dir := s),
+         "<dir> create files from original name in directory (else on -o file)"
+       )
     :: ( "-isolated",
          Arg.Set isolated,
          " export isolated persons (work only if export all database)." )
@@ -55,12 +62,12 @@ let parse_cmd () =
   | None ->
       Arg.usage (speclist opts) Gwexport.errmsg;
       exit 2
-  | Some bname -> (opts, bname)
+  | Some bname -> (opts, bname, !old_evt_dup)
 
 let ( // ) = Filename.concat
 
 let () =
-  let opts, bname = parse_cmd () in
+  let opts, bname, old_evt_dup = parse_cmd () in
   Secure.set_bases_dir !opts.bases_dir;
   let name =
     if !Gwexport.out_file = "" then !opts.bases_dir // (bname ^ ".gw")
@@ -115,6 +122,6 @@ let () =
   if not !GwuLib.raw_output then oc "encoding: utf-8\n";
   if !GwuLib.old_gw then oc "\n" else oc "gwplus\n\n";
   GwuLib.prepare_free_occ base;
-  GwuLib.gwu opts !isolated base bpath !out_dir src_oc_ht select;
+  GwuLib.gwu ~old_evt_dup opts !isolated base bpath !out_dir src_oc_ht select;
   Hashtbl.iter (fun _ (_, _, close) -> close ()) src_oc_ht;
   close ()
