@@ -194,6 +194,186 @@ let test_preexisting_pending_patches ~fast () =
             ~msg:"persisted family comment from pre-existing patch"
             "Updated marriage comment" comment2))
 
+let test_whitelist_and_blacklist () =
+  with_temp_dir (fun dir ->
+      let bdir = Filename.concat dir "test_lists.gwb" in
+      let db = Geneweb_test_utils.Mock_db.create () in
+      let p_john =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"John"
+          ~surname:"Doe" ~access:Def.Public ()
+      in
+      let p_jane =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Jane"
+          ~surname:"Smith" ~access:Def.Private ()
+      in
+      let base = Geneweb_test_utils.Mock_db.build ~bname:bdir db in
+      Gwdb.close_base base;
+
+      let wfile = Filename.concat dir "whitelist.txt" in
+      let bfile = Filename.concat dir "blacklist.txt" in
+      let oc_w = open_out wfile in
+      output_string oc_w "Jane.0 Smith\n\n";
+      close_out oc_w;
+      let oc_b = open_out bfile in
+      output_string oc_b "John.0 Doe\n";
+      close_out oc_b;
+
+      (* Test with multi-slash bdir path to verify sanitization *)
+      let opts =
+        {
+          Gwresync_lib.default_options with
+          bname = bdir ^ "///";
+          fast = true;
+          whitelist_file = wfile;
+          blacklist_file = bfile;
+          no_consang = true;
+          verbosity = 0;
+        }
+      in
+      Gwresync_lib.execute opts;
+
+      Secure.set_base_dir dir;
+      Secure.add_assets dir;
+      let base2 = Gwdb.open_base bdir in
+      Fun.protect
+        ~finally:(fun () -> Gwdb.close_base base2)
+        (fun () ->
+          let john_iper = Geneweb_test_utils.Mock_db.iper p_john in
+          let jane_iper = Geneweb_test_utils.Mock_db.iper p_jane in
+          let john = Gwdb.poi base2 john_iper in
+          let jane = Gwdb.poi base2 jane_iper in
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"Blacklisted person access set to Private" true
+            (Gwdb.get_access john = Def.Private);
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"Whitelisted person access set to Public" true
+            (Gwdb.get_access jane = Def.Public)))
+
+let test_notes_links_indexing () =
+  with_temp_dir (fun dir ->
+      let bdir = Filename.concat dir "test_notes.gwb" in
+      let db = Geneweb_test_utils.Mock_db.create () in
+      let p_bob =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Bob"
+          ~surname:"Builder" ()
+      in
+      let p_alice =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Alice"
+          ~surname:"Wonderland" ()
+      in
+      let base = Geneweb_test_utils.Mock_db.build ~bname:bdir db in
+      let alice_iper = Geneweb_test_utils.Mock_db.iper p_alice in
+      let _bob_iper = Geneweb_test_utils.Mock_db.iper p_bob in
+      let note_str =
+        Gwdb.insert_string base "References friend [[Bob/Builder/0]] here."
+      in
+      let alice = Gwdb.poi base alice_iper in
+      let gen_alice =
+        { (Gwdb.gen_person_of_person alice) with notes = note_str }
+      in
+      Gwdb.patch_person base alice_iper gen_alice;
+      Gwdb.commit_patches ~write_to_disk:true base;
+      Gwdb.close_base base;
+
+      let opts =
+        {
+          Gwresync_lib.default_options with
+          bname = bdir;
+          fast = true;
+          no_consang = true;
+          verbosity = 0;
+        }
+      in
+      Gwresync_lib.execute opts;
+
+      Secure.set_base_dir dir;
+      Secure.add_assets dir;
+      let base2 = Gwdb.open_base bdir in
+      Fun.protect
+        ~finally:(fun () -> Gwdb.close_base base2)
+        (fun () ->
+          let nldb = Gwdb.read_nldb base2 in
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"NLDB contains indexed note entries" true
+            (List.length nldb > 0);
+          let found_alice_link =
+            List.exists
+              (function
+                | Def.NLDB.PgInd ip, (_pages, persons) ->
+                    Gwdb.eq_iper ip alice_iper
+                    && List.exists
+                         (fun ((fn, sn, _occ), _) ->
+                           fn = "bob" && sn = "builder")
+                         persons
+                | _ -> false)
+              nldb
+          in
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"NLDB indexes Alice reference to Bob" true found_alice_link))
+
+let test_consanguinity_persistence () =
+  with_temp_dir (fun dir ->
+      let bdir = Filename.concat dir "test_consang.gwb" in
+      let db = Geneweb_test_utils.Mock_db.create () in
+      let gp_f =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Grand"
+          ~surname:"Father" ~sex:Def.Male ()
+      in
+      let gp_m =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Grand"
+          ~surname:"Mother" ~sex:Def.Female ()
+      in
+      let sib_f =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Parent"
+          ~surname:"Father" ~sex:Def.Male ()
+      in
+      let sib_m =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Parent"
+          ~surname:"Mother" ~sex:Def.Female ()
+      in
+      let _fam_gp =
+        Geneweb_test_utils.Mock_db.add_family db ~father:gp_f ~mother:gp_m
+          ~children:[ sib_f; sib_m ] ()
+      in
+      let child =
+        Geneweb_test_utils.Mock_db.add_person db ~first_name:"Child"
+          ~surname:"Consang" ()
+      in
+      let _fam_incest =
+        Geneweb_test_utils.Mock_db.add_family db ~father:sib_f ~mother:sib_m
+          ~children:[ child ] ()
+      in
+      let base = Geneweb_test_utils.Mock_db.build ~bname:bdir db in
+      Gwdb.close_base base;
+
+      let opts =
+        {
+          Gwresync_lib.default_options with
+          bname = bdir;
+          fast = true;
+          no_consang = false;
+          verbosity = 0;
+        }
+      in
+      Gwresync_lib.execute opts;
+
+      Secure.set_base_dir dir;
+      Secure.add_assets dir;
+      let base2 = Gwdb.open_base bdir in
+      Fun.protect
+        ~finally:(fun () -> Gwdb.close_base base2)
+        (fun () ->
+          let child_iper = Geneweb_test_utils.Mock_db.iper child in
+          let p = Gwdb.poi base2 child_iper in
+          let cg = Gwdb.get_consang p in
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"Child of siblings has calculated consanguinity" true
+            (cg <> Adef.no_consang);
+          let cg_float = Adef.float_of_fix cg in
+          Geneweb_test_utils.Check.bool ~pos:__POS__
+            ~msg:"Brother-sister offspring consanguinity is approx 0.25" true
+            (abs_float (cg_float -. 0.25) < 0.001)))
+
 let v =
   [
     ( "gwresync",
@@ -202,6 +382,12 @@ let v =
           test_commit_patches_in_memory;
         Alcotest.test_case "Privacy single parent robustness" `Quick
           test_privacy_single_parent;
+        Alcotest.test_case "Whitelist and blacklist overrides" `Quick
+          test_whitelist_and_blacklist;
+        Alcotest.test_case "Notes and wiki links indexing" `Quick
+          test_notes_links_indexing;
+        Alcotest.test_case "Consanguinity calculation and persistence" `Quick
+          test_consanguinity_persistence;
       ] );
     ( "gwresync-disk",
       [
