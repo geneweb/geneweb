@@ -683,7 +683,9 @@
   `consang -counts` also counts the distinct ancestors and descendants of
   every person with the generations of their longest lines, shown on the
   person page with the date of the count; gwd counts the ancestors of a
-  person on demand when the index has none.
+  person on demand when the index has none. It prints the ten persons with
+  the most ancestors and with the most descendants, one per lineage, and
+  the longest line of the base.
 
 ## Templates
 - Keys of the person page, as in templm, without modifier and outside

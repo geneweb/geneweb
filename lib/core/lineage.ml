@@ -141,6 +141,56 @@ let generations next n =
   in
   gen
 
+type record = Driver.iper * int * int
+
+type records = {
+  ancestors : record list;
+  descendants : record list;
+  line : Driver.iper * Driver.iper * int;
+}
+
+let walk l up i f =
+  let mark = start l in
+  let top = ref 0 in
+  let push y =
+    if y >= 0 && l.stamp.(y) <> mark then (
+      l.stamp.(y) <- mark;
+      f y;
+      l.stack.(!top) <- y;
+      incr top)
+  in
+  push i;
+  while !top > 0 do
+    decr top;
+    let u = l.stack.(!top) in
+    if up then (
+      push l.father.(u);
+      push l.mother.(u))
+    else
+      for k = l.first.(u) to l.first.(u + 1) - 1 do
+        push l.children.(k)
+      done
+  done
+
+let leaders l ipers count gen =
+  let n = Array.length count in
+  let order = Array.init n Fun.id in
+  Array.sort (fun a b -> compare count.(b) count.(a)) order;
+  let related = Bytes.make n '\000' in
+  let mark j = Bytes.unsafe_set related j '\001' in
+  let rec pick k left acc =
+    if k = n || left = 0 || count.(order.(k)) = 0 then List.rev acc
+    else
+      let i = order.(k) in
+      if Bytes.get related i = '\001' || not (known l i) then
+        pick (k + 1) left acc
+      else (
+        walk l true i mark;
+        walk l false i mark;
+        pick (k + 1) (left - 1) ((ipers.(i), count.(i), gen i) :: acc))
+  in
+  pick 0 10 []
+
 let compute ?progress base =
   let l = make base in
   let n = Array.length l.father in
@@ -161,6 +211,9 @@ let compute ?progress base =
         !g)
       n
   in
+  let ipers = Array.make n Driver.Iper.dummy in
+  let anc = Array.make n 0 in
+  let desc = Array.make n 0 in
   let families = Driver.ifams base in
   let total = Driver.nb_of_families base + n in
   let done_ = ref 0 in
@@ -181,6 +234,7 @@ let compute ?progress base =
         let g = up i in
         Array.iter
           (fun ip ->
+            anc.(index ip) <- a;
             set ip (fun e ->
                 {
                   e with
@@ -194,6 +248,8 @@ let compute ?progress base =
       step ();
       let i = index ip in
       let d = descendants_of l i in
+      ipers.(i) <- ip;
+      desc.(i) <- d;
       set ip (fun e ->
           let e =
             if l.father.(i) < 0 then
@@ -204,5 +260,22 @@ let compute ?progress base =
               }
             else e
           in
-          { e with descendants = Some (d, down i) }))
-    (Driver.ipers base)
+          { e with Geneweb_db.ConsangIndex.descendants = Some (d, down i) }))
+    (Driver.ipers base);
+  let top = ref 0 in
+  for i = 1 to n - 1 do
+    if known l i && down i > down !top then top := i
+  done;
+  let rec bottom i =
+    let next = ref (-1) in
+    for k = l.first.(i) to l.first.(i + 1) - 1 do
+      let c = l.children.(k) in
+      if 1 + down c = down i then next := c
+    done;
+    if !next < 0 then i else bottom !next
+  in
+  {
+    ancestors = leaders l ipers anc up;
+    descendants = leaders l ipers desc down;
+    line = (ipers.(!top), ipers.(bottom !top), down !top);
+  }
