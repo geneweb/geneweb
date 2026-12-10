@@ -828,7 +828,7 @@ let print_pevents opts base gen ml =
         print_pevents_for_person opts base gen p)
     pl
 
-let print_fevent opts base gen in_comment e =
+let print_fevent ?(summary = false) opts base gen in_comment e =
   let print_sep () =
     if not in_comment then Printf.ksprintf (oc opts) "\n"
     else Printf.ksprintf (oc opts) " "
@@ -848,15 +848,17 @@ let print_fevent opts base gen in_comment e =
   | Efam_Residence -> Printf.ksprintf (oc opts) "#resi"
   | Efam_CivilMarriage -> Printf.ksprintf (oc opts) "#cmar"
   | Efam_Name n -> Printf.ksprintf (oc opts) "#%s" (correct_string base n));
-  let efam_date = Date.od_of_cdate e.efam_date in
-  (match efam_date with
-  | None -> ()
-  | Some _ ->
-      Printf.ksprintf (oc opts) " ";
-      print_date_option opts efam_date);
-  print_if_no_empty opts base "#p" e.efam_place;
+  (if not summary then
+     let efam_date = Date.od_of_cdate e.efam_date in
+     match efam_date with
+     | None -> ()
+     | Some _ ->
+         Printf.ksprintf (oc opts) " ";
+         print_date_option opts efam_date);
+  if not summary then print_if_no_empty opts base "#p" e.efam_place;
   (*print_if_no_empty opts base "#c" e.efam_cause;*)
-  if opts.source = None then print_if_no_empty opts base "#s" e.efam_src;
+  if opts.source = None && not summary then
+    print_if_no_empty opts base "#s" e.efam_src;
   print_sep ();
   Array.iter
     (fun (ip, wk, wnote) ->
@@ -935,8 +937,57 @@ let print_empty_family opts base p =
   print_child opts base string_quest "" "" p;
   Printf.ksprintf (oc opts) "end\n"
 
+(* Main union event of [fam], with its rank: the first one of the kind of the
+   relation, when the summary of [fam] comes from it and matches it. *)
+let family_summary_fevent fam =
+  let fevents = Driver.get_fevents fam in
+  let rel = Event.plain_relation (Driver.get_relation fam) in
+  let rec first i = function
+    | [] -> None
+    | e :: l ->
+        if Event.relation_of_fevent_name e.efam_name = Some rel then Some (i, e)
+        else first (i + 1) l
+  in
+  match first 0 fevents with
+  | None -> None
+  | Some (i, e) ->
+      let (r, date, place, note, src), _, wit =
+        UpdateFamOk.reconstitute_from_fevents false Driver.Istr.empty fevents
+      in
+      let same_istr a b = Driver.Istr.equal a b in
+      if
+        Event.plain_relation r = rel
+        && Date.od_of_cdate date = Date.od_of_cdate e.efam_date
+        && same_istr place e.efam_place
+        && same_istr note e.efam_note && same_istr src e.efam_src
+        && wit = e.efam_witnesses
+        && Date.od_of_cdate (Driver.get_marriage fam)
+           = Date.od_of_cdate e.efam_date
+        && same_istr (Driver.get_marriage_place fam) e.efam_place
+        && same_istr (Driver.get_marriage_src fam) e.efam_src
+      then Some (i, e)
+      else None
+
 let print_family opts base gen m =
   let fam = m.m_fam in
+  let summary_evt =
+    if !old_gw || gen.old_evt_dup then None else family_summary_fevent fam
+  in
+  let summary_has_witnesses =
+    match summary_evt with
+    | Some (_, e) ->
+        Array.exists (fun (ip, _, _) -> gen.per_sel ip) e.efam_witnesses
+    | None -> false
+  in
+  (* the [wit:] lines are not written when the main union event, written in
+     the [fevt] block, has the same witnesses *)
+  let print_fam_witnesses =
+    match summary_evt with
+    | Some (_, e) when summary_has_witnesses ->
+        Driver.get_witnesses fam
+        <> Array.map (fun (ip, _, _) -> ip) e.efam_witnesses
+    | _ -> true
+  in
   let fath, moth =
     if Driver.get_sex m.m_fath = Female && Driver.get_sex m.m_moth = Male then
       (m.m_moth, m.m_fath)
@@ -992,19 +1043,20 @@ let print_family opts base gen m =
   Printf.ksprintf (oc opts) " ";
   print_parent opts base gen moth;
   Printf.ksprintf (oc opts) "\n";
-  Array.iter
-    (fun ip ->
-      if gen.per_sel ip then (
-        let p = Driver.poi base ip in
-        Printf.ksprintf (oc opts) "wit";
-        (match Driver.get_sex p with
-        | Male -> Printf.ksprintf (oc opts) " m"
-        | Female -> Printf.ksprintf (oc opts) " f"
-        | _ -> ());
-        Printf.ksprintf (oc opts) ": ";
-        print_witness opts base gen p;
-        Printf.ksprintf (oc opts) "\n"))
-    (Driver.get_witnesses fam);
+  if print_fam_witnesses then
+    Array.iter
+      (fun ip ->
+        if gen.per_sel ip then (
+          let p = Driver.poi base ip in
+          Printf.ksprintf (oc opts) "wit";
+          (match Driver.get_sex p with
+          | Male -> Printf.ksprintf (oc opts) " m"
+          | Female -> Printf.ksprintf (oc opts) " f"
+          | _ -> ());
+          Printf.ksprintf (oc opts) ": ";
+          print_witness opts base gen p;
+          Printf.ksprintf (oc opts) "\n"))
+      (Driver.get_witnesses fam);
   (match opts.source with
   | None ->
       if Driver.sou base (Driver.get_fsources fam) <> "" then
@@ -1027,9 +1079,47 @@ let print_family opts base gen m =
     | _ -> ""
   in
   print_comment_for_family opts base gen fam;
-  if (not !old_gw) && Driver.get_fevents fam <> [] then (
+  (* Left out, the main union event is rebuilt by gwc from the [fam] line,
+     unless this line is empty and other events are present: it is then kept as
+     a bare tag, as when another event of the same kind follows it. *)
+  let fevents =
+    let fevents = Driver.get_fevents fam in
+    match summary_evt with
+    | None -> List.map (fun e -> (false, e)) fevents
+    | Some (si, se) ->
+        let fam_line_has_data =
+          Date.od_of_cdate (Driver.get_marriage fam) <> None
+          || Driver.sou base (Driver.get_marriage_place fam) <> ""
+          || opts.source = None
+             && Driver.sou base (Driver.get_marriage_src fam) <> ""
+          || print_fam_witnesses
+             && Array.exists gen.per_sel (Driver.get_witnesses fam)
+        in
+        let has_note =
+          opts.no_notes <> `nnn && Driver.sou base se.efam_note <> ""
+        in
+        let same_kind =
+          List.length
+            (List.filter
+               (fun e ->
+                 Event.relation_of_fevent_name e.efam_name
+                 = Event.relation_of_fevent_name se.efam_name)
+               fevents)
+          > 1
+        in
+        let keep =
+          summary_has_witnesses || has_note || same_kind
+          || ((not fam_line_has_data) && List.compare_length_with fevents 1 > 0)
+        in
+        List.filter
+          (fun (summary, _) -> keep || not summary)
+          (List.mapi (fun i e -> (i = si, e)) fevents)
+  in
+  if (not !old_gw) && fevents <> [] then (
     Printf.ksprintf (oc opts) "fevt\n";
-    List.iter (print_fevent opts base gen false) (Driver.get_fevents fam);
+    List.iter
+      (fun (summary, e) -> print_fevent ~summary opts base gen false e)
+      fevents;
     Printf.ksprintf (oc opts) "end fevt\n");
   (match Array.length m.m_chil with
   | 0 -> ()
