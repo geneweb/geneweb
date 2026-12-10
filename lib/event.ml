@@ -186,6 +186,13 @@ let align_fevents l1 l2 =
 let sort_events get_name get_date events =
   List.stable_sort (fun e1 e2 -> compare get_name get_date e1 e2) events
 
+let main_pevent_kind = function
+  | Epers_Birth -> Some 0
+  | Epers_Baptism -> Some 1
+  | Epers_Death -> Some 2
+  | Epers_Burial | Epers_Cremation -> Some 3
+  | _ -> None
+
 type 'a event_item =
   'a event_name
   * Adef.cdate

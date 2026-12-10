@@ -143,7 +143,7 @@ let export conn conf base =
       | `gw ->
           GwuLib.prepare_free_occ ~select:(fst select) base;
           Output.print_sstring conf "encoding: utf-8\n";
-          Output.print_sstring conf "gwplus\n\n";
+          Output.print_sstring conf (GwuLib.gwplus_header false);
           GwuLib.gwu opts isolated base "" "" (Hashtbl.create 0) select);
       Connection.wflush conn;
       true

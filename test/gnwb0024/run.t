@@ -7,7 +7,7 @@ witnesses are pairs; they are read with an empty note.
   $ head -c 8 old.gwb/patches; echo
   GnPa0001
 
-  $ gwu -bd . old -o old.gw
+  $ gwu -old_evt_dup -bd . old -o old.gw
   $ cat old.gw
   encoding: utf-8
   gwplus
@@ -58,7 +58,7 @@ Recompiling the export writes the current format, with the same content.
   $ gwc -bd . old.gw -o new -f > /dev/null 2>&1
   $ head -c 8 new.gwb/base; echo
   GnWb0026
-  $ gwu -bd . new -o new.gw
+  $ gwu -old_evt_dup -bd . new -o new.gw
   $ diff old.gw new.gw
 
 A base of an earlier format is not reindexed: it must be rebuilt.
