@@ -30,8 +30,8 @@
     logs
     logs-syslog
     ptime
+    re
     ipaddr
-    jingoo
     markup
     ounit
     ppx_blob

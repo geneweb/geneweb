@@ -16,7 +16,6 @@
   fmt,
   logs,
   logs-syslog,
-  jingoo,
   markup,
   ounit,
   ppx_blob,
@@ -70,7 +69,6 @@ buildDunePackage {
     fmt
     logs
     logs-syslog
-    jingoo
     markup
     ounit
     ppx_blob
