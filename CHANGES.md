@@ -921,6 +921,8 @@
 - `m=SND_IMAGE`, the page that sent a portrait alone, is removed, with
   its links in the templm templates: the portrait, the coat of arms and
   the images of a person are managed in `m=MEDIA`.
+- The `gwxjg` plugin, which gave the data of a base to Jingoo templates,
+  is removed with the `jingoo` dependency: no template used it.
 
 ## Build system
 The camlp5 dependency has been removed. The GEDCOM date grammar and the stream
