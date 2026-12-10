@@ -1162,7 +1162,7 @@ let read_family ~bname ic fname = function
   (* Block that defines that file use utf-8 encoding *)
   | Some (_, [ "encoding:"; "utf-8" ]) -> F_enc_utf_8
   (* Block that defines that the file uses gwplus syntax *)
-  | Some (_, [ "gwplus" ]) -> F_gw_plus
+  | Some (_, ([ "gwplus" ] | [ "gwplus"; "2" ])) -> F_gw_plus
   (* Family block *)
   | Some (str, "fam" :: l) -> (
       (* read father *)
