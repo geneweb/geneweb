@@ -316,7 +316,6 @@
 %include;copyr
 </div>
 %include;js
-%query_time;
 <script>
 const descStats = %desc_stats_json;;
 const DESC_I18N = {
@@ -437,4 +436,5 @@ function table_spouse_disabled() {
 }
 </script>
 </body>
+%query_time;
 </html>
