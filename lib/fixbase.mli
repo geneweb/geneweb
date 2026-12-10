@@ -231,6 +231,11 @@ val fix_unidecode_keys :
     - its portraits, blasons, carrousel and history file are renamed after the
       new key, unless the target exists.
 
+    A key that changes without renumbering is reported only while the base is
+    not migrated: its notes links database holds former keys, or its index of
+    the names does not find the person by the current key. A migrated base, or
+    one built by gwc with the current folding, reports none.
+
     With [apply], the files and the notes are written, and the notes links
     database is rebuilt if it holds former keys; otherwise only the person
     patches are made, and the rest is reported. The links to a renumbered person
