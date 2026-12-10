@@ -219,6 +219,7 @@ let fix_children_order = aux "Children order" Fixbase.fix_children_order
 let fix_godparents = aux "Godparents" Fixbase.fix_godparents
 
 let fix_unidecode_keys ~apply conf ~v2 base cnt =
+  let skipped = Fixbase.unidecode_migrated conf in
   let keys = ref 0 in
   let moved = ref 0 in
   let files = ref 0 in
@@ -245,7 +246,7 @@ let fix_unidecode_keys ~apply conf ~v2 base cnt =
            else "");
         ]
     with
-    | "" -> "unchanged"
+    | "" -> if skipped then "unchanged (skipped)" else "unchanged"
     | s -> s
   in
   aux ~detail "Folding keys" fix ~v2 base cnt

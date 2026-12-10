@@ -336,6 +336,7 @@ let finish_base bname bpath =
         | Some o -> note (Fixbase.Fix_UpdatedOcc (Driver.get_iper p, o, occ))
         | None -> ())
       (Driver.persons base);
+  let former = !Unidecode.former in
   Unidecode.former := false;
   let keys = ref 0 in
   let moved = ref 0 in
@@ -351,7 +352,10 @@ let finish_base bname bpath =
     | _ -> ());
     note patch
   in
-  Fixbase.fix_unidecode_keys ~apply:true conf ~report (fun _ _ -> ()) base;
+  let skipped = (not former) && Fixbase.unidecode_migrated conf in
+  Fixbase.fix_unidecode_keys ~apply:true ~force:former conf ~report
+    (fun _ _ -> ())
+    base;
   Console.finish
     (match
        Console.join
@@ -363,7 +367,7 @@ let finish_base bname bpath =
             else "");
          ]
      with
-    | "" -> "unchanged"
+    | "" -> if skipped then "unchanged (skipped)" else "unchanged"
     | s -> s);
   Console.step "Godparents";
   let godparents = ref 0 in

@@ -212,8 +212,14 @@ val fix_godparents :
     when the sources of the relation and of the baptism differ. The godparents
     stay related to the person ([related]) as witnesses. *)
 
+val unidecode_migrated : Config.config -> bool
+(** The base has been migrated to the current folding of the names: its folder
+    holds the file [unidecode_keys], created by [fix_unidecode_keys]. To be
+    replaced by a base format GnWb0027 meaning the current folding. *)
+
 val fix_unidecode_keys :
   apply:bool ->
+  ?force:bool ->
   Config.config ->
   ?report:(patch -> unit) ->
   (int -> int -> unit) ->
@@ -230,6 +236,11 @@ val fix_unidecode_keys :
       person keeping the key, which are reported;
     - its portraits, blasons, carrousel and history file are renamed after the
       new key, unless the target exists.
+
+    Once applied, the migration creates the file [unidecode_keys] of the base
+    folder, and is skipped while it exists, unless [force] (a base just linked
+    with the former folding). To be replaced by a base format GnWb0027 meaning
+    the current folding.
 
     A key that changes without renumbering is reported only while the base is
     not migrated: its notes links database holds former keys, or its index of
