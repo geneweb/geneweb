@@ -12,7 +12,7 @@
                        sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu
                        sha512-e+7khtwPXnlvjbSjbxVllU8uzgqxAQhYZ1II5AyKC8G/IGlMsYo+YaUUea4Dnfv6adjq7+dOMPXFKOPTPfHJAQ=="
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    %if;((e.m="A" and e.t="") or e.m="MOD_GALLERY")
+    %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <script src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js"
               integrity="sha256-XBMV/o5ix7k0LL+CxNVFS4Orl9UHoumAPbrvckM0OLw=
                          sha384-6MTvOa3EHHoM7xZpNAMYb7CudHNfwio+DW1LFx1HBz6Udh5eW8hJjh4HKUsg7MoO
@@ -42,7 +42,7 @@
     %end;
   %else;
     <script src="%etc_prefix;js/bootstrap.bundle.min.js?version=5.3.9"></script>
-    %if;((e.m="A" and e.t="") or e.m="MOD_GALLERY")
+    %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <script src="%etc_prefix;js/tom-select.complete.min.js?version=2.7.0"></script>
     %end;
     %if;(e.m="MOD_DATA" and e.s="")

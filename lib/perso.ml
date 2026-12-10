@@ -2039,6 +2039,9 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       eval_anc_paths_cnt conf base env ep Paths true loc sl
   | [ "anc_stats_json" ] ->
       VVstring (AncStatsDisplay.compute_json conf base (fst ep))
+  | [ "desc_stats_json" ] ->
+      VVstring
+        (DescStatsDisplay.compute_json conf base (limit_desc conf) (fst ep))
   | [ "implex_count" ] ->
       let i = Inbreeding.of_person base (Driver.get_iper a) in
       VVstring (string_of_int i.Inbreeding.implexes)
