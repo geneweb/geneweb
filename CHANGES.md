@@ -584,6 +584,17 @@
 - The base cleanup no longer runs `update_nldb` after `gwc`.
 
 ## Gwc, gwu and GEDCOM
+- `gwu` no longer repeats in the `pevt` and `fevt` blocks the main events
+  already written on the person and `fam` lines (birth, baptism, death,
+  burial or cremation; main union event and its witnesses): they are
+  written there only for what these lines cannot hold (witnesses, notes),
+  or as a bare tag when another event of the same kind follows. The `.gw`
+  file is about half the size and opens with `gwplus 2`, which an older
+  `gwc` refuses instead of losing the dates of these events. `gwc` reads
+  both forms; `gwu -old_evt_dup` writes the former, full one.
+- `gwc`: the death of a person marked `od`, `mj` or `0` having other
+  events is now in their event list; main events without any data are no
+  longer kept.
 - In a `.gw` file, a witness line (`wit`) may be followed by `wnote`
   lines holding the witness note, one line of text each. `gwu` writes
   them, or with `-old_gw` writes the note as a plain text paragraph that

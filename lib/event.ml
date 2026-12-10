@@ -193,6 +193,34 @@ let main_pevent_kind = function
   | Epers_Burial | Epers_Cremation -> Some 3
   | _ -> None
 
+let relation_of_fevent_name = function
+  | Efam_Marriage | Efam_CivilMarriage -> Some Married
+  | Efam_NoMarriage -> Some NotMarried
+  | Efam_Engage -> Some Engaged
+  | Efam_NoMention -> Some NoMention
+  | Efam_MarriageBann -> Some MarriageBann
+  | Efam_MarriageContract -> Some MarriageContract
+  | Efam_MarriageLicense -> Some MarriageLicense
+  | Efam_PACS -> Some Pacs
+  | Efam_Residence -> Some Residence
+  | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_Name _ -> None
+
+let fevent_name_of_relation = function
+  | Married | NoSexesCheckMarried -> Efam_Marriage
+  | NotMarried | NoSexesCheckNotMarried -> Efam_NoMarriage
+  | Engaged -> Efam_Engage
+  | NoMention -> Efam_NoMention
+  | MarriageBann -> Efam_MarriageBann
+  | MarriageContract -> Efam_MarriageContract
+  | MarriageLicense -> Efam_MarriageLicense
+  | Pacs -> Efam_PACS
+  | Residence -> Efam_Residence
+
+let plain_relation = function
+  | NoSexesCheckMarried -> Married
+  | NoSexesCheckNotMarried -> NotMarried
+  | r -> r
+
 type 'a event_item =
   'a event_name
   * Adef.cdate
