@@ -94,7 +94,19 @@ let () =
                   | None -> if patched then "none" else "unchanged");
                 if !counts then (
                   Console.step "Counts";
-                  Lineage.compute ~progress:Console.progress base;
+                  let r = Lineage.compute ~progress:Console.progress base in
+                  let name ip = Gutil.designation base (Driver.poi base ip) in
+                  let show kind (ip, n, g) =
+                    Console.diag "%s %s over %s: %s\n" (Console.count n) kind
+                      (Console.plural g "generation" "generations")
+                      (name ip)
+                  in
+                  List.iter (show "ancestors") r.Lineage.ancestors;
+                  List.iter (show "descendants") r.descendants;
+                  let a, b, g = r.line in
+                  Console.diag "longest line over %s: %s to %s\n"
+                    (Console.plural g "generation" "generations")
+                    (name a) (name b);
                   Console.finish "ancestors and descendants");
                 Console.summary Console.Ok "Done" bname
             | exception Sys.Break ->

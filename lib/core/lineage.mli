@@ -18,9 +18,24 @@ val ancestors : t -> Geneweb_db.Driver.iper -> int * int
 val descendants : t -> Geneweb_db.Driver.iper -> int
 (** [descendants l ip] is the number of distinct descendants of [ip]. *)
 
-val compute : ?progress:(int -> int -> unit) -> Geneweb_db.Driver.base -> unit
+type record = Geneweb_db.Driver.iper * int * int
+(** A person, a number of persons and of generations. *)
+
+type records = {
+  ancestors : record list;
+  descendants : record list;
+  line : Geneweb_db.Driver.iper * Geneweb_db.Driver.iper * int;
+}
+(** The ten persons with the most distinct ancestors and descendants, with their
+    generations, and the longest line of the base: its first person, its last
+    one and its number of generations. A person is not retained when it is an
+    ancestor or a descendant of a person retained before it, so that one lineage
+    does not fill a list. The persons named "? ?" are not retained. *)
+
+val compute :
+  ?progress:(int -> int -> unit) -> Geneweb_db.Driver.base -> records
 (** [compute base] writes to the index of the consanguinities the implexes, the
     distinct ancestors and descendants of every person, with the generations of
     their longest lines, and dates the count. The ancestors are counted once per
     family, shared by its children. [progress done total] follows the
-    computation. *)
+    computation. Returns the records of the base. *)
