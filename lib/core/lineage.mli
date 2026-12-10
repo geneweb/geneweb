@@ -25,12 +25,17 @@ type records = {
   ancestors : record list;
   descendants : record list;
   line : Geneweb_db.Driver.iper * Geneweb_db.Driver.iper * int;
+  ancestor_sizes : int array;
+  descendant_sizes : int array;
 }
 (** The ten persons with the most distinct ancestors and descendants, with their
     generations, and the longest line of the base: its first person, its last
     one and its number of generations. A person is not retained when it is an
     ancestor or a descendant of a person retained before it, so that one lineage
-    does not fill a list. The persons named "? ?" are not retained. *)
+    does not fill a list. The persons named "? ?" are not retained.
+    [ancestor_sizes.(k)] and [descendant_sizes.(k)] are the numbers of persons,
+    "? ?" excepted, with from [10^k] to [10^(k+1) - 1] distinct ancestors and
+    descendants. *)
 
 val compute :
   ?progress:(int -> int -> unit) -> Geneweb_db.Driver.base -> records

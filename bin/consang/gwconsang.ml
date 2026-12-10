@@ -106,6 +106,21 @@ let () =
                   Console.diag "longest line over %s: %s to %s\n"
                     (Console.plural g "generation" "generations")
                     (name a) (name b);
+                  let sizes kind t =
+                    let total = ref 0 in
+                    for k = Array.length t - 1 downto 0 do
+                      total := !total + t.(k);
+                      if t.(k) > 0 then
+                        Console.diag "%s persons with %s or more\n"
+                          (Console.count !total)
+                          (Console.plural
+                             (int_of_float (10. ** float k))
+                             (String.sub kind 0 (String.length kind - 1))
+                             kind)
+                    done
+                  in
+                  sizes "ancestors" r.ancestor_sizes;
+                  sizes "descendants" r.descendant_sizes;
                   Console.finish "ancestors and descendants");
                 Console.summary Console.Ok "Done" bname
             | exception Sys.Break ->
