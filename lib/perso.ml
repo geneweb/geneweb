@@ -5945,35 +5945,16 @@ let interp_templ templ_fname conf base p =
         (Lazy.from_fun (fun () ->
              Vint (Cousins.max_ancestor_level conf base (Driver.get_iper p) 0)))
     in
-    let computed_mdl = ref None in
-    let get_mdl () =
-      match !computed_mdl with
-      | Some v -> v
-      | None ->
-          let v =
-            Cousins.max_descendant_level conf base (Driver.get_iper p) 0
-          in
-          computed_mdl := Some v;
-          v
+    let table limit = lazy (make_desc_level_table conf base limit p) in
+    let full = table (limit_desc conf) in
+    let at_v = if emal > 0 then table emal else full in
+    let copy t =
+      lazy
+        (let flevt, counts = Lazy.force t in
+         (Hashtbl.copy flevt, counts))
     in
-    let desc_level_table_l =
-      let dlt () =
-        let limit = if emal > 0 then emal else get_mdl () in
-        make_desc_level_table conf base limit p
-      in
-      Lazy.from_fun dlt
-    in
-    let desc_level_table_m =
-      let dlt () = make_desc_level_table conf base (get_mdl ()) p in
-      Lazy.from_fun dlt
-    in
-    let desc_level_table_l_save =
-      let dlt () =
-        let limit = if emal > 0 then emal else get_mdl () in
-        make_desc_level_table conf base limit p
-      in
-      Lazy.from_fun dlt
-    in
+    let desc_level_table_l = copy at_v in
+    let desc_level_table_l_save = copy at_v in
     let srmal () =
       match Util.find_sosa_ref conf base with
       | Some sosa_ref ->
@@ -5983,7 +5964,7 @@ let interp_templ templ_fname conf base p =
     in
     let mcl () = Vint (Cousins.max_cousin_level conf) in
     let mdl () = Vint (max_descendant_level desc_level_table_l) in
-    let smdl () = Vint (max_descendant_level desc_level_table_m) in
+    let smdl () = Vint (max_descendant_level full) in
     let nldb () =
       let db = Driver.read_nldb base in
       let db = Notes.merge_possible_aliases conf db in
