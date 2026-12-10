@@ -65,6 +65,11 @@ val sort_events :
   ('a -> 'b event_name) -> ('a -> Adef.cdate) -> 'a list -> 'a list
 (** Sort events (both personal and familial) by their date and their name *)
 
+val main_pevent_kind : 'a Def.gen_pers_event_name -> int option
+(** [main_pevent_kind name] is the summary field of a person given by the first
+    event named [name]: [0] birth, [1] baptism, [2] death, [3] burial or
+    cremation; [None] for any other event. *)
+
 val events :
   Config.config ->
   Geneweb_db.Driver.base ->
