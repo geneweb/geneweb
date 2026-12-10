@@ -1,0 +1,6 @@
+(executable
+ (package geneweb)
+ (name gwroundtrip)
+ (public_name gwroundtrip)
+ (modules extSort gwroundtrip)
+ (libraries geneweb geneweb.util str unix))
