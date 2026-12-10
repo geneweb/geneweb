@@ -84,14 +84,13 @@ let () =
               ConsangAll.compute ~verbosity:0 ~progress:Console.progress base
                 !scratch
             with
-            | patched ->
-                (* the consanguinity is in no index *)
-                if patched then Driver.sync ~indexes:false base;
+            | most ->
                 Console.finish
-                  (match ConsangAll.max_consang base with
-                  | Some (c, p) ->
-                      Printf.sprintf "max %g (%s)" c (Gutil.designation base p)
-                  | None -> if patched then "none" else "unchanged");
+                  (match most with
+                  | Some (c, ip) ->
+                      Printf.sprintf "max %g (%s)" c
+                        (Gutil.designation base (Driver.poi base ip))
+                  | None -> "none");
                 if !counts then (
                   Console.step "Counts";
                   let r = Lineage.compute ~progress:Console.progress base in
@@ -110,7 +109,6 @@ let () =
                   Console.finish "ancestors and descendants");
                 Console.summary Console.Ok "Done" bname
             | exception Sys.Break ->
-                Driver.sync ~indexes:false base;
                 Console.finish ~status:Console.Error "interrupted";
                 Console.summary Console.Error "Stopped"
                   (bname ^ ": run consang again to go on");

@@ -22,14 +22,15 @@ val create :
 val make :
   Geneweb_db.Driver.base ->
   (Geneweb_db.Driver.iper, int) Geneweb_db.Collection.Marker.t ->
+  (Geneweb_db.Driver.iper -> float) ->
   t
-(** [make base tstab] reads the parents and the consanguinity of every person of
-    [base] (ascends and couples are best loaded), [tstab] being the topological
-    sort of {!Consang.topological_sort}: the persons are numbered by
-    [Driver.Iper.hash]. *)
+(** [make base tstab consang] reads the parents of every person of [base]
+    (ascends and couples are best loaded), [tstab] being the topological sort of
+    {!Consang.topological_sort}, with its consanguinity [consang ip], 0 when
+    unknown: the persons are numbered by [Driver.Iper.hash]. *)
 
-val set_consang : t -> Geneweb_db.Driver.iper -> Adef.fix -> unit
-(** [set_consang k ip c] records the new consanguinity [c] of [ip]: it counts in
+val set_consang : t -> Geneweb_db.Driver.iper -> float -> unit
+(** [set_consang k ip x] records the new consanguinity [x] of [ip]: it counts in
     the relationship of its descendants. *)
 
 val relationship :

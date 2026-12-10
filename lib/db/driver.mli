@@ -469,6 +469,12 @@ val consang_index : base -> iper -> ConsangIndex.entry
 (** [consang_index base ip] is the record of [ip] in the index of the
     consanguinities of [base]. *)
 
+val consanguinity : base -> iper -> float option
+(** [consanguinity base ip] is the consanguinity of [ip] in the index of the
+    consanguinities, [None] when it is outdated there. A person the index does
+    not have yet takes the value of the base, written by the former versions of
+    [consang]. *)
+
 val update_consang_index :
   ?counts:bool ->
   base ->

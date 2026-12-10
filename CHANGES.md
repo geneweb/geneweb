@@ -675,11 +675,13 @@
   20 times faster (more on deep pedigrees), with less memory.
 - `consang` keeps the inbreeding coefficients unrounded in `consang.dat`,
   an index of the base dated by its last run, with the number of implexes
-  of each ancestry. An edit changing the parents of persons marks them in
-  the journal `consang.todo`: gwd computes their coefficient again on
-  demand, their descendants keep the value of the last run, whose date the
-  person page shows. `consang -changed N` computes only when the ancestry
-  of N persons at least changed since its last run, for a scheduled task.
+  of each ancestry, and no longer rewrites the base: the coefficients are
+  read from this index, from the base only for a person it has not got
+  yet. An edit changing the parents of persons marks them in the journal
+  `consang.todo`: gwd computes their coefficient again on demand, their
+  descendants keep the value of the last run, whose date the person page
+  shows. `consang -changed N` computes only when the ancestry of N persons
+  at least changed since its last run, for a scheduled task.
   `consang -counts` also counts the distinct ancestors and descendants of
   every person with the generations of their longest lines, shown on the
   person page with the date of the count; gwd counts the ancestors of a

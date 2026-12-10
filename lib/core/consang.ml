@@ -213,9 +213,8 @@ let rec insert_branch_len_rec ((len, n, ip) as x) = function
 let insert_branch_len ip lens (len, n, _ipl) =
   insert_branch_len_rec (succ len, n, ip) lens
 
-let consang_of p =
-  if Driver.get_consang p = Adef.no_consang then 0.0
-  else Adef.float_of_fix (Driver.get_consang p)
+let consang_of base ip =
+  Option.value ~default:0.0 (Driver.consanguinity base ip)
 
 let mark = ref 0
 
@@ -310,7 +309,8 @@ let relationship_and_links base ri b ip1 ip2 =
       let tu = Collection.Marker.get reltab u in
       let a = Driver.poi base u in
       let contribution =
-        (tu.weight1 *. tu.weight2) -. (tu.relationship *. (1.0 +. consang_of a))
+        (tu.weight1 *. tu.weight2)
+        -. (tu.relationship *. (1.0 +. consang_of base u))
       in
       if tu.anc_stat1 = IsAnc then decr nb_anc1;
       if tu.anc_stat2 = IsAnc then decr nb_anc2;
