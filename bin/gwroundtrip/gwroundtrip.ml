@@ -96,16 +96,27 @@ let find_exe bin name =
       in
       List.find_map in_dir (Filename.dirname Sys.executable_name :: path)
 
-(* Runs [prog args], its output in [log]. *)
+(* Waits for the process [pid] itself: My_unix.waitpid_noeintr waits for any
+   child (pid -1), which Windows takes for the current process. *)
+let rec wait pid =
+  match Unix.waitpid [] pid with
+  | _, status -> status
+  | exception Unix.Unix_error (Unix.EINTR, _, _) -> wait pid
+
+(* Runs [prog args], with an empty input and its output in [log]. *)
 let run ~log prog args =
+  let null =
+    Unix.openfile (if Sys.win32 then "NUL" else "/dev/null") [ Unix.O_RDONLY ] 0
+  in
   let fd = Unix.openfile log [ Unix.O_WRONLY; O_CREAT; O_TRUNC ] 0o644 in
   let pid =
-    Fun.protect ~finally:(fun () -> Unix.close fd) @@ fun () ->
-    Unix.create_process prog (Array.of_list (prog :: args)) Unix.stdin fd fd
+    Fun.protect ~finally:(fun () ->
+        Unix.close fd;
+        Unix.close null)
+    @@ fun () ->
+    Unix.create_process prog (Array.of_list (prog :: args)) null fd fd
   in
-  match snd (My_unix.waitpid_noeintr [] pid) with
-  | Unix.WEXITED 0 -> true
-  | _ -> false
+  match wait pid with Unix.WEXITED 0 -> true | _ -> false
 
 let relative root path =
   let n = String.length root + 1 in
@@ -257,7 +268,11 @@ let parse_cmd () =
       ( "-x",
         Arg.String
           (fun f ->
-            tolerances := List.rev_append (read_tolerances f) !tolerances),
+            if not (Sys.file_exists f) then
+              raise (Arg.Bad (Printf.sprintf "-x: no file %s" f));
+            match read_tolerances f with
+            | l -> tolerances := List.rev_append l !tolerances
+            | exception Failure msg -> raise (Arg.Bad msg)),
         "<FILE> Tolerated differences: one per line, \"<check> <regexp>\", the \
          check being stability, gedcom, reference or all." );
       ( "-wd",
