@@ -80,9 +80,7 @@ let add a b =
   if s < a then max_int else s
 
 let year cd =
-  match Date.od_of_cdate cd with
-  | Some (Adef.Dgreg (d, _)) -> Some d.Adef.year
-  | _ -> None
+  Option.map (fun d -> d.Adef.year) (Date.cdate_to_gregorian_dmy_opt cd)
 
 let span p =
   let pick a b = match a with Some _ -> a | None -> b in
