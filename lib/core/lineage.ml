@@ -147,7 +147,23 @@ type records = {
   ancestors : record list;
   descendants : record list;
   line : Driver.iper * Driver.iper * int;
+  ancestor_sizes : int array;
+  descendant_sizes : int array;
 }
+
+let sizes l count =
+  let t = Array.make 10 0 in
+  Array.iteri
+    (fun i c ->
+      if c > 0 && known l i then (
+        let k = ref 0 and x = ref c in
+        while !x >= 10 do
+          x := !x / 10;
+          incr k
+        done;
+        t.(!k) <- t.(!k) + 1))
+    count;
+  t
 
 let walk l up i f =
   let mark = start l in
@@ -278,4 +294,6 @@ let compute ?progress base =
     ancestors = leaders l ipers anc up;
     descendants = leaders l ipers desc down;
     line = (ipers.(!top), ipers.(bottom !top), down !top);
+    ancestor_sizes = sizes l anc;
+    descendant_sizes = sizes l desc;
   }

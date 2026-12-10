@@ -686,8 +686,9 @@
   every person with the generations of their longest lines, shown on the
   person page with the date of the count; gwd counts the ancestors of a
   person on demand when the index has none. It prints the ten persons with
-  the most ancestors and with the most descendants, one per lineage, and
-  the longest line of the base.
+  the most ancestors and with the most descendants, one per lineage, the
+  longest line of the base, and how many persons have at least 1, 10,
+  100… ancestors and descendants.
 
 ## Templates
 - The menu of the descendants (m=D) walks them once instead of twice and
