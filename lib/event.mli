@@ -70,6 +70,18 @@ val main_pevent_kind : 'a Def.gen_pers_event_name -> int option
     event named [name]: [0] birth, [1] baptism, [2] death, [3] burial or
     cremation; [None] for any other event. *)
 
+val relation_of_fevent_name :
+  'a Def.gen_fam_event_name -> Def.relation_kind option
+(** [relation_of_fevent_name name] is the relation given by a union event, as in
+    {!UpdateFamOk.reconstitute_from_fevents}; [None] for a divorce, a
+    separation, an annulment or a custom event. *)
+
+val fevent_name_of_relation : Def.relation_kind -> 'a Def.gen_fam_event_name
+(** [fevent_name_of_relation r] is the union event giving the relation [r]. *)
+
+val plain_relation : Def.relation_kind -> Def.relation_kind
+(** [plain_relation r] is [r] without its "no sexes check" variant. *)
+
 val events :
   Config.config ->
   Geneweb_db.Driver.base ->

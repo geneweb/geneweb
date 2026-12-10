@@ -766,21 +766,17 @@ let update_family_with_fevents _gen fam =
     | NoSexesCheckNotMarried | NoSexesCheckMarried -> true
     | _ -> false
   in
-  let is_relation_event evt =
-    match evt.efam_name with
-    | Efam_Marriage | Efam_NoMarriage | Efam_Engage | Efam_NoMention
-    | Efam_MarriageBann | Efam_MarriageContract | Efam_MarriageLicense
-    | Efam_PACS | Efam_Residence | Efam_CivilMarriage ->
-        true
-    | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_Name _ -> false
-  in
   let ( (relation, marriage, marriage_place, marriage_note, marriage_src),
         divorce,
         witnesses ) =
     UpdateFamOk.reconstitute_from_fevents nsck 0 fam.fevents
   in
   let fam =
-    if List.exists is_relation_event fam.fevents then
+    if
+      List.exists
+        (fun e -> Event.relation_of_fevent_name e.efam_name <> None)
+        fam.fevents
+    then
       {
         fam with
         relation;
@@ -798,20 +794,7 @@ let update_family_with_fevents _gen fam =
 let update_fevents_with_family gen fam =
   let empty_string = 0 in
   let evt_marr =
-    let name =
-      match fam.relation with
-      | Married -> Efam_Marriage
-      | NotMarried -> Efam_NoMarriage
-      | Engaged -> Efam_Engage
-      | NoSexesCheckNotMarried -> Efam_NoMarriage
-      | NoMention -> Efam_NoMention
-      | NoSexesCheckMarried -> Efam_Marriage
-      | MarriageBann -> Efam_MarriageBann
-      | MarriageContract -> Efam_MarriageContract
-      | MarriageLicense -> Efam_MarriageLicense
-      | Pacs -> Efam_PACS
-      | Residence -> Efam_Residence
-    in
+    let name = Event.fevent_name_of_relation fam.relation in
     let witnesses =
       Array.map (fun ip -> (ip, Witness, empty_string)) fam.witnesses
     in
@@ -881,6 +864,91 @@ let update_fevents_with_family gen fam =
   in
   { fam with fevents }
 
+(** Complete the events [fevtl] of a non empty [fevt] block from the [fam] line
+    [fo] and its [wit:] lines [witl], before they are sorted. The main union
+    event is the first one of the kind of the line's relation: when missing, it
+    is added if the line carries something; otherwise, if the summary rebuilt
+    from the events does not match the line, its empty fields are completed from
+    the line. *)
+let complete_fevents_with_family witl fo fevtl =
+  let rel = Event.plain_relation fo.relation in
+  let is_main (name, _, _, _, _, _, _) =
+    Event.relation_of_fevent_name name = Some rel
+  in
+  (* a person defined on a [wit:] line is only referred to in the event *)
+  let reference = function
+    | Gwcomp.Undefined _ as w -> w
+    | Gwcomp.Defined p ->
+        Gwcomp.Undefined
+          {
+            Gwcomp.pk_first_name = p.first_name;
+            pk_surname = p.surname;
+            pk_occ = p.occ;
+          }
+  in
+  let fam_witnesses =
+    List.map (fun (w, sex) -> (reference w, sex, Witness, "")) witl
+  in
+  if fevtl = [] then fevtl
+  else if not (List.exists is_main fevtl) then
+    let fam_has_data =
+      Date.od_of_cdate fo.marriage <> None
+      || fo.marriage_place <> "" || fo.marriage_src <> "" || witl <> []
+    in
+    if not fam_has_data then fevtl
+    else
+      (* added first: the events are then sorted by date *)
+      ( Event.fevent_name_of_relation fo.relation,
+        fo.marriage,
+        fo.marriage_place,
+        "",
+        fo.marriage_src,
+        fo.marriage_note,
+        fam_witnesses )
+      :: fevtl
+  else
+    let (r, date, place, _, src), _, wit =
+      UpdateFamOk.reconstitute_from_fevents false ""
+        (List.map
+           (fun (name, date, place, reason, src, note, witl) ->
+             {
+               efam_name = name;
+               efam_date = date;
+               efam_place = place;
+               efam_reason = reason;
+               efam_note = note;
+               efam_src = src;
+               efam_witnesses =
+                 Array.of_list
+                   (List.map (fun (w, _, wk, wnote) -> (w, wk, wnote)) witl);
+             })
+           fevtl)
+    in
+    let matches =
+      Event.plain_relation r = rel
+      && Date.od_of_cdate date = Date.od_of_cdate fo.marriage
+      && place = fo.marriage_place && src = fo.marriage_src
+      && (witl = [] || wit <> [||])
+    in
+    if matches then fevtl
+    else
+      let pick v std = if v = "" then std else v in
+      let rec fill = function
+        | [] -> []
+        | ((name, date, place, reason, src, note, ewitl) as e) :: l ->
+            if is_main e then
+              ( name,
+                (if Date.od_of_cdate date = None then fo.marriage else date),
+                pick place fo.marriage_place,
+                reason,
+                pick src fo.marriage_src,
+                pick note fo.marriage_note,
+                if ewitl = [] then fam_witnesses else ewitl )
+              :: l
+            else e :: fill l
+      in
+      fill fevtl
+
 (** Insert family in the base and modifies all coresponding fields in [gen] and
     returns its entry and entry's index in the base. In details function does:
 
@@ -898,6 +966,8 @@ let update_fevents_with_family gen fam =
     - stores in [gen.g_fam_index] position where person was stored in
       [gen.g_index]. *)
 let insert_family gen co fath_sex moth_sex witl fevtl fo deo =
+  (* complete the events from the [fam] line before [witl] is inserted *)
+  let fevtl = complete_fevents_with_family witl fo fevtl in
   let fath, ifath, moth, imoth =
     match
       ( insert_somebody gen (Adef.father co),
