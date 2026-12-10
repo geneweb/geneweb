@@ -735,16 +735,6 @@ let treat_request =
            | "CHG_CHN_OK" ->
                w_wizard @@ w_lock @@ w_base
                @@ Geneweb.ChangeChildrenDisplay.print_ok
-           | "CHG_EVT_IND_ORD" ->
-               w_wizard @@ w_base @@ Geneweb.UpdateInd.print_change_event_order
-           | "CHG_EVT_IND_ORD_OK" ->
-               w_wizard @@ w_lock @@ w_base
-               @@ Geneweb.UpdateIndOk.print_change_event_order
-           | "CHG_EVT_FAM_ORD" ->
-               w_wizard @@ w_base @@ Geneweb.UpdateFam.print_change_event_order
-           | "CHG_EVT_FAM_ORD_OK" ->
-               w_wizard @@ w_lock @@ w_base
-               @@ Geneweb.UpdateFamOk.print_change_event_order
            | "CHG_FAM_ORD" ->
                w_wizard @@ w_base @@ Geneweb.UpdateFam.print_change_order
            | "CHG_FAM_ORD_OK" ->
@@ -766,24 +756,10 @@ let treat_request =
                match Geneweb.Util.p_getenv conf.env "v" with
                | Some f -> Geneweb.SrcfileDisplay.print conf base f
                | None -> incorrect_request conf base)
-           | "HIST" -> w_base @@ Geneweb.History.print
-           | "HIST_CLEAN" ->
-               w_wizard @@ w_base
-               @@ fun conf _ -> Geneweb.HistoryDiffDisplay.print_clean conf
-           | "HIST_CLEAN_OK" ->
-               w_wizard @@ w_base
-               @@ fun conf _ -> Geneweb.HistoryDiffDisplay.print_clean_ok conf
            | "HIST_DIFF" -> w_base @@ Geneweb.HistoryDiffDisplay.print
-           | "HIST_SEARCH" -> w_base @@ Geneweb.History.print_search
            | "IM" -> w_base @@ Geneweb.ImageDisplay.print
            | "IMH" ->
                w_base @@ fun conf _ -> Geneweb.ImageDisplay.print_html conf
-           | "INV_FAM" -> w_wizard @@ w_base @@ Geneweb.UpdateFam.print_inv
-           | "INV_FAM_OK" ->
-               w_wizard @@ w_lock @@ w_base @@ Geneweb.UpdateFamOk.print_inv
-           | "KILL_ANC" ->
-               w_wizard @@ w_lock @@ w_base
-               @@ Geneweb.MergeIndDisplay.print_kill_ancestors
            | "LD" when conf.wizard || conf.friend ->
                w_base @@ Geneweb.BirthDeathDisplay.print_death
            | "LINKED" -> w_base @@ w_person @@ Geneweb.Perso.print_what_links
@@ -848,15 +824,6 @@ let treat_request =
            | "NOTES" -> w_base @@ Geneweb.NotesDisplay.print
            | "PS" -> w_base @@ Geneweb.PlaceDisplay.print_all_places_surnames
            | "R" -> w_base @@ w_person @@ relation_print
-           | "REQUEST" ->
-               w_wizard @@ fun _ _ ->
-               Geneweb.Output.status conf Def.OK;
-               Geneweb.Output.header conf "Content-type: text";
-               List.iter
-                 (fun s ->
-                   Geneweb.Output.print_sstring conf s;
-                   Geneweb.Output.print_sstring conf "\n")
-                 conf.Geneweb.Config.request
            | "RL" -> w_base @@ Geneweb.RelationLink.print
            | "RLM" -> w_base @@ Geneweb.RelationDisplay.print_multi
            | "S" ->
@@ -866,11 +833,6 @@ let treat_request =
                    specify conf base name
                      (List.map (to_unsafe_person ~conf ~base) persons))
                  unknown
-           | "SRC" -> (
-               w_base @@ fun conf base ->
-               match Geneweb.Util.p_getenv conf.env "v" with
-               | Some f -> Geneweb.SrcfileDisplay.print_source conf base f
-               | None -> incorrect_request conf base)
            | "STAT" ->
                w_base @@ fun conf _ ->
                Geneweb.BirthDeathDisplay.print_statistics conf

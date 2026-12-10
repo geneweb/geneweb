@@ -35,15 +35,6 @@ val merge :
     @raise Different_sexes if [p1] and [p2] have different, defined sexes.
     @raise Error_loop if [p1] is an ancestor of [p2] or vice versa. *)
 
-val kill_ancestors :
-  Config.config ->
-  Gwdb.base ->
-  bool ->
-  Gwdb.person ->
-  int ref ->
-  int ref ->
-  unit
-
 val compatible_strings : Gwdb.istr -> Gwdb.istr -> bool
 (** [compatible_strings s1 s2] returns [true] if string references [s1] and [s2]
     are equal or if either is empty. *)

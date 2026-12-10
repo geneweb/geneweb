@@ -962,22 +962,6 @@ let effective_add conf base nsck sfam scpl sdes =
   Update.update_related_pointers base (Adef.father ncpl) [] nl;
   (fi, nfam, ncpl, ndes)
 
-let effective_inv conf base ip u ifam =
-  let rec loop = function
-    | ifam1 :: ifam2 :: ifaml ->
-        if ifam2 = ifam then ifam2 :: ifam1 :: ifaml
-        else ifam1 :: loop (ifam2 :: ifaml)
-    | _ ->
-        Hutil.incorrect_request conf;
-        raise
-        @@ Update.ModErr
-             (Update.UERR (__FILE__ ^ " " ^ string_of_int __LINE__ |> Adef.safe))
-  in
-  let u =
-    { Def.family = Array.of_list (loop (Array.to_list (Gwdb.get_family u))) }
-  in
-  Gwdb.patch_union base ip u
-
 (* ************************************************************************ *)
 (*  [Fonc] effective_chg_order : base -> iper -> person -> ifam -> int -> unit        *)
 
@@ -1128,12 +1112,6 @@ let print_mod_ok conf base (wl, ml) cpl des =
          " " Name.forbidden_char);
     Output.print_sstring conf "</h3>\n";
     List.iter (Output.printf conf "<p>%s</p>") !removed_string);
-  print_family conf base (wl, ml) cpl des;
-  Hutil.trailer conf
-
-let print_change_event_order_ok conf base (wl, ml) cpl des =
-  Hutil.header conf @@ print_title conf "family modified";
-  Hutil.print_link_to_welcome conf true;
   print_family conf base (wl, ml) cpl des;
   Hutil.trailer conf
 
@@ -1427,24 +1405,6 @@ let print_mod o_conf base =
   in
   print_mod_aux conf base callback
 
-let print_inv conf base =
-  match
-    (Util.p_getenv conf.Config.env "i", Util.p_getenv conf.Config.env "f")
-  with
-  | Some ip, Some ifam ->
-      let ip = Gwdb.iper_of_string ip in
-      let ifam = Gwdb.ifam_of_string ifam in
-      let p = Gwdb.poi base ip in
-      effective_inv conf base (Gwdb.get_iper p) p ifam;
-      Util.commit_patches conf base;
-      let changed =
-        let gen_p = Gwdb.gen_person_of_person p in
-        Def.U_Invert_family (gen_p, ifam)
-      in
-      History.record conf base changed "if";
-      print_inv_ok conf base p
-  | _ -> Hutil.incorrect_request conf
-
 let print_change_order_ok conf base =
   match
     ( Util.p_getenv conf.Config.env "i",
@@ -1464,66 +1424,3 @@ let print_change_order_ok conf base =
       History.record conf base changed "if";
       print_inv_ok conf base p
   | _ -> Hutil.incorrect_request conf
-
-let print_change_event_order conf base =
-  match Util.p_getenv conf.Config.env "i" with
-  | None -> Hutil.incorrect_request conf
-  | Some s ->
-      let ifam = Gwdb.ifam_of_string s in
-      let fam = Gwdb.foi base ifam in
-      let o_f = Gwdb.gen_family_of_family fam in
-      (* TODO_EVENT use Event.sorted_event *)
-      let ht = Hashtbl.create 50 in
-      let () =
-        ignore
-        @@ List.fold_left
-             (fun id evt ->
-               Hashtbl.add ht id evt;
-               succ id)
-             1 (Gwdb.get_fevents fam)
-      in
-      let sorted_fevents =
-        List.sort
-          (fun (_, pos1) (_, pos2) -> compare pos1 pos2)
-          (Update_util.reconstitute_sorted_events conf 1)
-      in
-      let fevents =
-        List.fold_right
-          (fun (id, _) accu ->
-            match Hashtbl.find_opt ht id with
-            | Some event -> Gwdb.gen_fevent_of_fam_event event :: accu
-            | None -> failwith "Sorting event")
-          sorted_fevents []
-      in
-      let fam = Gwdb.gen_family_of_family fam in
-      let fam = { fam with fevents } in
-      let fam = update_family_with_fevents conf base fam in
-      Gwdb.patch_family base fam.fam_index fam;
-      let a = Gwdb.foi base fam.fam_index in
-      let cpl = Adef.parent (Gwdb.get_parent_array a) in
-      let des = { Def.children = Gwdb.get_children a } in
-      let wl =
-        let wl = ref [] in
-        let warning w = wl := w :: !wl in
-        let nfam = Gwdb.family_of_gen_family base (fam, cpl, des) in
-        CheckItem.family base warning fam.fam_index nfam;
-        List.iter
-          (function
-            | Warning.ChangedOrderOfFamilyEvents (ifam, _, after) ->
-                Gwdb.patch_family base ifam { fam with fevents = after }
-            | _ -> ())
-          !wl;
-        List.rev !wl
-      in
-      Util.commit_patches conf base;
-      let changed =
-        let ip =
-          match Util.p_getenv conf.Config.env "ip" with
-          | Some i -> Gwdb.iper_of_string i
-          | None -> Gwdb.dummy_iper
-        in
-        let p = Gwdb.gen_person_of_person (Gwdb.poi base ip) in
-        Def.U_Modify_family (p, o_f, fam)
-      in
-      History.record conf base changed "mf";
-      print_change_event_order_ok conf base (wl, []) cpl des

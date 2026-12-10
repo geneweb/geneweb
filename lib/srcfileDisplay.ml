@@ -313,9 +313,7 @@ let rec stream_line (strm__ : _ Stream.t) =
       String.make 1 c ^ stream_line strm__
   | _ -> raise Stream.Failure
 
-type src_mode = Lang | Source
-
-let rec copy_from_stream conf base strm mode =
+let rec copy_from_stream conf base strm =
   let echo = ref true in
   let no_tables = Util.browser_doesnt_have_tables conf in
   let push_echo, pop_echo =
@@ -364,7 +362,7 @@ let rec copy_from_stream conf base strm mode =
   try
     while true do
       match Stream.next strm with
-      | '[' -> src_translate conf base true strm echo mode
+      | '[' -> src_translate conf base true strm echo
       | '<' when no_tables && !echo -> (
           let c = Stream.next strm in
           let slash, c = if c = '/' then ("/", Stream.next strm) else ("", c) in
@@ -396,7 +394,7 @@ let rec copy_from_stream conf base strm mode =
           | 'P' ->
               let _ = Stream.next strm in
               ()
-          | 'r' -> copy_from_file conf base (stream_line strm) mode
+          | 'r' -> copy_from_file conf base (stream_line strm)
           | 'u' ->
               let lang =
                 let rec loop len =
@@ -413,13 +411,13 @@ let rec copy_from_stream conf base strm mode =
                   (List.assoc_opt (get_variable strm) conf.Config.base_env)
                   ~default:""
               in
-              copy_from_string conf base txt mode
+              copy_from_string conf base txt
           | c -> Output.print_string conf (macro conf base c))
       | c -> if !echo then Output.printf conf "%c" c
     done
   with Stream.Failure -> ()
 
-and src_translate conf base nomin strm echo mode =
+and src_translate conf base nomin strm echo =
   let c = Stream.next strm in
   if c = '\n' then
     let s =
@@ -437,47 +435,37 @@ and src_translate conf base nomin strm echo mode =
         (macro conf base : char -> Adef.safe_string :> char -> string)
         s
     in
-    if not !echo then ()
-    else copy_from_stream conf base (Stream.of_string s) mode
+    if not !echo then () else copy_from_stream conf base (Stream.of_string s)
   else
     let s = lexicon_translate conf base nomin strm c in
     if !echo then Output.print_sstring conf s
 
-and copy_from_file conf base name mode =
-  let fname =
-    match mode with
-    | Lang -> any_lang_file_name name
-    | Source -> source_file_name conf name
-  in
+and copy_from_file conf base name =
+  let fname = any_lang_file_name name in
   match try Some (Secure.open_in fname) with Sys_error _ -> None with
-  | Some ic -> copy_from_channel conf base ic mode
+  | Some ic -> copy_from_channel conf base ic
   | None ->
       Output.printf conf "<em>... file not found: \"%s.txt\"</em><br>" name
 
-and copy_from_channel conf base ic mode =
-  copy_from_stream conf base (Stream.of_channel ic) mode;
+and copy_from_channel conf base ic =
+  copy_from_stream conf base (Stream.of_channel ic);
   close_in ic
 
-and copy_from_string conf base str mode =
-  copy_from_stream conf base (Stream.of_string str) mode
+and copy_from_string conf base str =
+  copy_from_stream conf base (Stream.of_string str)
 
-let gen_print mode conf base fname =
+let gen_print conf base fname =
   let channel =
-    match mode with
-    | Lang -> (
-        try Some (Secure.open_in (lang_file_name conf fname))
-        with Sys_error _ -> (
-          try Some (Secure.open_in (any_lang_file_name fname))
-          with Sys_error _ -> None))
-    | Source -> (
-        try Some (Secure.open_in (source_file_name conf fname))
-        with Sys_error _ -> None)
+    try Some (Secure.open_in (lang_file_name conf fname))
+    with Sys_error _ -> (
+      try Some (Secure.open_in (any_lang_file_name fname))
+      with Sys_error _ -> None)
   in
   match channel with
   | Some ic ->
       let title _ = Output.print_string conf (Util.escape_html fname) in
       Hutil.header_without_page_title conf title ();
-      copy_from_channel conf base ic mode;
+      copy_from_channel conf base ic;
       Hutil.trailer conf
   | _ ->
       let title _ = Output.print_sstring conf "Error" in
@@ -486,8 +474,6 @@ let gen_print mode conf base fname =
       Output.print_string conf (Util.escape_html fname);
       Output.print_sstring conf ".txt\"</ul>";
       Hutil.trailer conf
-
-let print_source = gen_print Source
 
 (* welcome page *)
 
@@ -606,4 +592,4 @@ let print conf base fname =
         Templ.print_foreach = print_foreach conf;
       }
       [] ()
-  else gen_print Lang conf base fname
+  else gen_print conf base fname
