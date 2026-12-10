@@ -41,12 +41,12 @@ val walk_folder : ?recursive:bool -> (entry -> 'a -> 'a) -> string -> 'a -> 'a
 
     The iterator yields:
     - [File path] for each regular file,
-    - [Dir path] for each subdirectory, where [path] is the relative path to the
-      item within [dir].
+    - [Dir path] for each subdirectory, where [path] is [dir] followed by the
+      path of the item within [dir] ([Filename.concat]).
 
     If an exception is raised while accessing an entry, the iterator yields
     [Exn { path; exn; bt }] where:
-    - [path] is the relative path of the entry,
+    - [path] is the directory being read,
     - [exn] is the raised exception,
     - [bt] is the raw backtrace associated with this exception,
 
