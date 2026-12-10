@@ -543,14 +543,14 @@ end = struct
       Printf.eprintf "--- database notes\n";
       flush stderr);
     let list = notes_links (Gwdb.base_notes_read base "") in
-    if list <> ([], []) then
-      db := Geneweb.NotesLinks.add_in_db !db Def.NLDB.PgNotes list;
+    if list <> ([], []) then db := (Def.NLDB.PgNotes, list) :: !db;
     if verbosity >= 1 then (
       Printf.eprintf "--- wizard notes\n";
       flush stderr);
     (try
        let wiznotes_dir = Filename.concat bdir (Gwdb.base_wiznotes_dir base) in
        let files = Sys.readdir wiznotes_dir in
+       Array.sort String.compare files;
        for i = 0 to Array.length files - 1 do
          let file = files.(i) in
          if Filename.check_suffix file ".txt" then
@@ -558,9 +558,7 @@ end = struct
            let wfile = Filename.concat wiznotes_dir file in
            let content = Mutil.read_file_content wfile in
            let list = notes_links content in
-           if list <> ([], []) then
-             db :=
-               Geneweb.NotesLinks.add_in_db !db (Def.NLDB.PgWizard wizid) list
+           if list <> ([], []) then db := (Def.NLDB.PgWizard wizid, list) :: !db
        done
      with Sys_error _ -> ());
     if verbosity >= 1 then (
@@ -571,6 +569,7 @@ end = struct
       try
         let cdir = Filename.concat ndir dir in
         let files = Sys.readdir cdir in
+        Array.sort String.compare files;
         for i = 0 to Array.length files - 1 do
           let file = files.(i) in
           if Filename.check_suffix file ".txt" then (
@@ -584,9 +583,7 @@ end = struct
                   Printf.sprintf "%s%c%s" name Geneweb.NotesLinks.char_dir_sep
                     fnotes
               in
-              db :=
-                Geneweb.NotesLinks.add_in_db !db (Def.NLDB.PgMisc entry_name)
-                  list)
+              db := (Def.NLDB.PgMisc entry_name, list) :: !db)
           else
             loop (Filename.concat dir file)
               (if name = "" then file
@@ -598,9 +595,12 @@ end = struct
     in
     loop Filename.current_dir_name "";
     let buffer = Buffer.create 1024 in
+    let has_bracket = ref false in
     let add_string istr =
       if not (Gwdb.is_empty_string istr) then (
-        Buffer.add_string buffer (Gwdb.sou base istr);
+        let s = Gwdb.sou base istr in
+        if (not !has_bracket) && String.contains s '[' then has_bracket := true;
+        Buffer.add_string buffer s;
         Buffer.add_char buffer ' ')
     in
     if verbosity >= 2 then (
@@ -612,6 +612,7 @@ end = struct
       (fun i p ->
         if verbosity >= 2 then ProgrBar.run i nb_ind;
         Buffer.reset buffer;
+        has_bracket := false;
         add_string (Gwdb.get_notes p);
         add_string (Gwdb.get_occupation p);
         add_string (Gwdb.get_birth_note p);
@@ -628,14 +629,10 @@ end = struct
             add_string (Gwdb.get_pevent_note pe);
             add_string (Gwdb.get_pevent_src pe))
           (Gwdb.get_pevents p);
-        if Buffer.length buffer > 0 then
+        if !has_bracket && Buffer.length buffer > 0 then
           match notes_links (Buffer.contents buffer) with
           | [], [] -> ()
-          | list ->
-              db :=
-                Geneweb.NotesLinks.add_in_db !db
-                  (Def.NLDB.PgInd (Gwdb.get_iper p))
-                  list)
+          | list -> db := (Def.NLDB.PgInd (Gwdb.get_iper p), list) :: !db)
       (Gwdb.persons base);
     if verbosity >= 2 then (
       ProgrBar.finish ();
@@ -646,6 +643,7 @@ end = struct
       (fun i fam ->
         if verbosity >= 2 then ProgrBar.run i nb_fam;
         Buffer.reset buffer;
+        has_bracket := false;
         add_string (Gwdb.get_comment fam);
         add_string (Gwdb.get_fsources fam);
         add_string (Gwdb.get_marriage_note fam);
@@ -655,14 +653,10 @@ end = struct
             add_string (Gwdb.get_fevent_note fe);
             add_string (Gwdb.get_fevent_src fe))
           (Gwdb.get_fevents fam);
-        if Buffer.length buffer > 0 then
+        if !has_bracket && Buffer.length buffer > 0 then
           match notes_links (Buffer.contents buffer) with
           | [], [] -> ()
-          | list ->
-              db :=
-                Geneweb.NotesLinks.add_in_db !db
-                  (Def.NLDB.PgFam (Gwdb.get_ifam fam))
-                  list)
+          | list -> db := (Def.NLDB.PgFam (Gwdb.get_ifam fam), list) :: !db)
       (Gwdb.families base);
     if verbosity >= 2 then ProgrBar.finish ();
     Gwdb.write_nldb base !db
@@ -691,13 +685,16 @@ let default_options =
 
 let execute (opts : options) =
   let clean_bname =
-    let s = opts.bname in
-    if String.length s > 1 && String.ends_with ~suffix:"/" s then
-      String.sub s 0 (String.length s - 1)
-    else s
+    let rec strip s =
+      if String.length s > 1 && String.ends_with ~suffix:"/" s then
+        strip (String.sub s 0 (String.length s - 1))
+      else s
+    in
+    strip opts.bname
   in
   let opts = { opts with bname = clean_bname } in
   Secure.set_base_dir (Filename.dirname opts.bname);
+  Secure.add_assets (Filename.dirname opts.bname);
   Lock.control_retry (Files.lock_file opts.bname)
     ~onerror:Lock.print_error_and_exit (fun () ->
       let base = Gwdb.open_base opts.bname in
