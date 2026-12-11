@@ -75,29 +75,27 @@ let person_selected conn conf base p =
       in
       Perso.print conf base p
 
-let person_selected_with_redirect conn conf base p =
-  match p_getenv conf.senv "em" with
-  | Some "R" | None ->
-      Connection.http_redirect_temporarily conn
-        (commd conf ^^^ Util.acces conf base p :> string)
-  | Some _ -> request_issue conn conf base ~key:"incorrect em value"
-
-(* Print “Not found” page *)
-let unknown conf n =
-  let title _ =
-    transl conf "not found" |> Utf8.capitalize_fst |> Output.print_sstring conf;
-    Output.print_sstring conf (transl conf ":");
-    Output.print_sstring conf {| "|};
-    Output.print_string conf (Util.escape_html n);
-    Output.print_sstring conf {|"|}
+(* The search of the home page (m=S) for the forms naming a person to
+   compute a relationship, or to open: [renames] gives the fields of the
+   form read as pn, p and n. *)
+let search_as_home conn conf base renames =
+  let fields =
+    List.filter_map
+      (fun (src, dst) ->
+        match p_getenv conf.env src with
+        | Some s when String.trim s <> "" -> Some (dst, Mutil.encode s)
+        | _ -> None)
+      renames
   in
-  Output.status conf Code.Not_Found;
-  Hutil.header ~error:true conf title;
-  Hutil.trailer conf
-
-let redirect_or_specify conn =
-  PersonLookup.redirect_or_specify ~not_found:unknown
-    ~redirect_to_person:(person_selected_with_redirect conn)
+  let env =
+    List.filter
+      (fun (k, _) ->
+        k <> "m" && not (List.exists (fun (s, d) -> k = s || k = d) renames))
+      conf.env
+  in
+  SearchName.print conn
+    { conf with env = (("m", Mutil.encode "S") :: fields) @ env }
+    base Some.specify
 
 let make_henv _conn conf base =
   (* Collect henv extensions in reverse, prepend to conf.henv at the end. *)
@@ -876,40 +874,11 @@ let treat_request =
                  in
                  let conf = { conf with env } in
                  match p_getenv conf.env "select" with
-                 | Some "input" | None -> (
-                     (* Read non-empty search input fields *)
-                     let real_input label =
-                       match p_getenv conf.env label with
-                       | Some s -> if s = "" then None else Some s
-                       | None -> None
-                     in
-                     match real_input "v" with
-                     | Some n -> redirect_or_specify conn conf base n
-                     | None -> (
-                         match (real_input "fn", real_input "sn") with
-                         | Some fn, Some sn ->
-                             redirect_or_specify conn conf base (fn ^ " " ^ sn)
-                         | Some fn, None ->
-                             let conf =
-                               {
-                                 conf with
-                                 env = ("p", Mutil.encode fn) :: conf.env;
-                               }
-                             in
-                             SearchName.print conn conf base Some.specify
-                         | None, Some sn ->
-                             let conf =
-                               {
-                                 conf with
-                                 env = ("sn", Mutil.encode sn) :: conf.env;
-                               }
-                             in
-                             let alias_cache = Some.AliasCache.create () in
-                             Some.search_surname_print conf base alias_cache
-                               unknown sn
-                         | None, None ->
-                             request_issue conn conf base
-                               ~key:"missing fn and sn for search"))
+                 | Some "input" | None ->
+                     search_as_home conn conf base
+                       (match p_getenv conf.env "v" with
+                       | Some v when String.trim v <> "" -> [ ("v", "pn") ]
+                       | _ -> [ ("fn", "p"); ("sn", "n") ])
                  | Some i ->
                      let p = pget conf base (Driver.Iper.of_string i) in
                      Connection.http_redirect_temporarily conn
@@ -978,35 +947,8 @@ let treat_request =
              | "PLACES" -> w_base @@ PlaceDisplay.print_all_places_surnames
              | "R" -> (
                  w_base @@ fun conf base ->
-                 let r_not_found conf q =
-                   let title = transl conf "not found" |> Utf8.capitalize_fst in
-                   Notif.warning ~title
-                     (Printf.sprintf "%s: \"%s\"" title
-                        (Util.escape_html q :> string));
-                   let conf = Notif.inject_pending conf in
-                   match find_person_in_env_pref conf base "e" with
-                   | Some p -> RelationDisplay.print conf base p None
-                   | None -> SrcfileDisplay.print_welcome conf base
-                 in
-                 let lookup =
-                   PersonLookup.redirect_or_specify ~not_found:r_not_found
-                     ~redirect_to_person:(person_selected_with_redirect conn)
-                 in
                  match p_getenv conf.env "select" with
-                 | Some "input" -> (
-                     let c = SearchName.extract_name_components conf base in
-                     match p_getenv conf.env "v" with
-                     | Some n -> lookup conf base n
-                     | None -> (
-                         match (c.first_name, c.surname, c.person_name) with
-                         | Some fn, Some sn, _ ->
-                             lookup conf base (fn ^ " " ^ sn)
-                         | Some fn, None, _ -> lookup conf base fn
-                         | None, Some sn, _ -> lookup conf base sn
-                         | None, None, Some pn -> lookup conf base pn
-                         | None, None, None ->
-                             request_issue conn conf base
-                               ~key:"missing p and n for relation"))
+                 | Some "input" -> search_as_home conn conf base []
                  | Some i when Option.is_some (int_of_string_opt i) ->
                      RelationDisplay.print conf base
                        (pget conf base (Driver.Iper.of_string i))
