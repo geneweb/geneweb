@@ -1621,6 +1621,23 @@ a {
   backdrop-filter: brightness(1.02); /* Légère luminosité */
 }
 
+/* Items of the navigation bar: a border and a plain background when hovered,
+   focused or opened, visible whatever the background of the page (b.body_prop
+   may give it an image) */
+.navbar-nav .nav-link {
+  border: var(--bs-border-width) solid transparent;
+  border-radius: var(--bs-border-radius);
+}
+.navbar-nav .nav-link.active {
+  border-color: var(--bs-border-color);
+}
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus-visible,
+.navbar-nav .nav-link.show {
+  border-color: var(--bs-primary);
+  background-color: var(--bs-body-bg) !important;
+}
+
 #banner {
   background-color: transparent; /* Fond transparent par défaut */
   transition: background-color 0.15s ease; /* Transition fluide */
