@@ -5834,7 +5834,7 @@ de: Standesbeamter/Standesbeamter/Standesbeamter
 en: civil registrar/civil registrar/civil registrar
 es: oficial del registro civil/oficial del registro civil/oficial del registro civil
 fi: siviilirekisterin pitäjä/siviilirekisterin pitäjä/siviilirekisterin pitäjä
-fr: officier d’état-civil/officière d’état-civil/officier d’état-civil
+fr: officier d’état civil/officière d’état civil/officier d’état civil
 it: ufficiale dell’anagrafe/ufficiale dell’anagrafe/ufficiale dell’anagrafe
 nl: burgerlijk celebrant/burgerlijk celebrant/burgerlijk celebrant
 no: sivilregistrator/sivilregistrator/sivilregistrator
@@ -19259,7 +19259,7 @@ tr: hassaslık
 
     present/present/present
 de: Anwesende/Anwesende/Anwesende
-en: present/present/present  
+en: present/present/present
 es: presente/presente/presente
 fi: läsnäolijat/läsnäolijana/läsnäolijat
 fr: présent/présente/présent(e)
