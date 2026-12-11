@@ -179,7 +179,7 @@ let string_of_related conf base ip related : Adef.safe_string =
           loop (Driver.get_rparents c)
         in
         (Utf8.capitalize_fst (rel : Adef.safe_string :> string)
-        ^<^ transl conf ":" ^<^ p)
+        ^<^ transl conf ":" ^<^ " " ^<^ p)
         :: acc)
     related []
   |> (fun s -> String.concat ", " (s :> string list))
@@ -200,10 +200,11 @@ let string_of_rparents conf base rparents : Adef.safe_string =
           let moth = person_of_iper conf base ip2 in
           match ((fath :> string), (moth :> string)) with
           | "", "" -> accu
-          | _, "" -> (rel ^<^ transl conf ":" ^<^ fath) :: accu
-          | "", _ -> (rel ^<^ transl conf ":" ^<^ moth) :: accu
-          | _, _ -> (rel ^<^ transl conf ":" ^<^ fath ^^^ ", " ^<^ moth) :: accu
-          )
+          | _, "" -> (rel ^<^ transl conf ":" ^<^ " " ^<^ fath) :: accu
+          | "", _ -> (rel ^<^ transl conf ":" ^<^ " " ^<^ moth) :: accu
+          | _, _ ->
+              (rel ^<^ transl conf ":" ^<^ " " ^<^ fath ^^^ ", " ^<^ moth)
+              :: accu)
       | Some ip, None ->
           let p = person_of_iper conf base ip in
           if (p :> string) = "" then accu
@@ -212,7 +213,7 @@ let string_of_rparents conf base rparents : Adef.safe_string =
                (Util.relation_type_text conf rp.r_type 2
                  : Adef.safe_string
                  :> string)
-            ^<^ transl conf ":" ^<^ p)
+            ^<^ transl conf ":" ^<^ " " ^<^ p)
             :: accu
       | None, Some ip ->
           let p = person_of_iper conf base ip in
@@ -222,7 +223,7 @@ let string_of_rparents conf base rparents : Adef.safe_string =
                (Util.relation_type_text conf rp.r_type 2
                  : Adef.safe_string
                  :> string)
-            ^<^ transl conf ":" ^<^ p)
+            ^<^ transl conf ":" ^<^ " " ^<^ p)
             :: accu
       | None, None -> accu)
     rparents []
@@ -259,8 +260,11 @@ let string_of_event_witness conf base witnesses =
           (Driver.get_sex @@ Driver.poi base ip)
           wk
       in
-      if (witn :> string) = "" then (kind ^^^ transl conf ":" ^<^ witn) :: accu
-      else accu)
+      if (witn :> string) = "" then accu
+      else
+        (Utf8.capitalize_fst (kind :> string)
+        ^<^ transl conf ":" ^<^ " " ^<^ witn)
+        :: accu)
     witnesses []
   |> fun s ->
   String.concat ", " (s : Adef.safe_string list :> string list) |> Adef.safe
