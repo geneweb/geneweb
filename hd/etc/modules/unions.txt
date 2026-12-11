@@ -71,7 +71,7 @@
   %end;
 %end;
 %define;picture(xxx,yyy)
-  %if;not cancel_links;<a href="%xxx.yyy_url;" class="align-self-start" target="_blank">%end;
+  %if;not cancel_links;<a href="%xxx.yyy_url;" class="d-flex align-self-start" target="_blank">%end;
     %if;xxx.is_visible;
     <img class="%if;("xxx"="spouse")big%else;small%end;_image fade_image mx-1 rounded" src="%xxx.yyy_url;" alt="[xxx/xxxs]0 [yyy/yyys]0"
       title="%if;("xxx"="spouse")%xxx; ([spouse/spouses]0)
@@ -366,8 +366,8 @@
               <div class="d-inline-flex flex-row ms-1%if;(not is_first) mt-1%end;">
                 %if;witness.has_image;
                   %if;(not cancel_links)
-                    <a href="%witness.image_url;" class="align-self-center" target="_blank">
-                      <img class="small_image rounded align-self-center" src="%witness.image_url;" alt="[image/images]0" title="%witness; ([witness/witnesses]0)">
+                    <a href="%witness.image_url;" class="d-flex align-self-center" target="_blank">
+                      <img class="small_image rounded" src="%witness.image_url;" alt="[image/images]0" title="%witness; ([witness/witnesses]0)">
                     </a>
                   %else;
                     <img class="small_image rounded align-self-center" src="%witness.image_url;" alt="[image/images]0" title="%witness; ([witness/witnesses]0)">
@@ -378,7 +378,7 @@
                   <span class="small_image noimage rounded align-self-center display-3 text-center text-body-secondary ms-2 pb-2">&nbsp;</span>%)
                 %end;
                 <div class="ms-2 align-self-center">%nn;
-                  %apply;person_tree_box("witness")%if;(witness_kind!="") (%witness_kind;)%end;<br>
+                  %apply;person_tree_box("witness")%if;(witness_kind!="") (%witness_kind;)%end;
                 </div>
               </div>
             %end;
