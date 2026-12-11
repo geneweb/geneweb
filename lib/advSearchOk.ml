@@ -178,23 +178,28 @@ let advanced_search conf base max_answers =
   (* Check if the date matches with the person event. *)
   let match_date p x df empty_default_value =
     let d1, d2 = getd x in
+    let dmy () =
+      match df () with
+      | Some (Adef.Dgreg (d, cal)) -> Some (Date.approx_gregorian ~from:cal d)
+      | _ -> None
+    in
     authorized_age conf base p
     &&
     match (d1, d2) with
     | Some (Adef.Dgreg (d1, _)), Some (Adef.Dgreg (d2, _)) -> (
-        match df () with
-        | Some (Adef.Dgreg (d, _)) ->
+        match dmy () with
+        | Some d ->
             Date.compare_dmy_period d d1 >= 0
             && Date.compare_dmy_period d d2 <= 0
-        | _ -> false)
+        | None -> false)
     | Some (Dgreg (d1, _)), _ -> (
-        match df () with
-        | Some (Dgreg (d, _)) -> Date.compare_dmy_period d d1 >= 0
-        | _ -> false)
+        match dmy () with
+        | Some d -> Date.compare_dmy_period d d1 >= 0
+        | None -> false)
     | _, Some (Dgreg (d2, _)) -> (
-        match df () with
-        | Some (Dgreg (d, _)) -> Date.compare_dmy_period d d2 <= 0
-        | _ -> false)
+        match dmy () with
+        | Some d -> Date.compare_dmy_period d d2 <= 0
+        | None -> false)
     | _ -> empty_default_value
   in
 
@@ -382,25 +387,31 @@ let advanced_search conf base max_answers =
           else false)
         (Driver.get_family p)
     in
+    let marriage_date fam =
+      match Date.od_of_cdate (Driver.get_marriage fam) with
+      | Some (Dgreg (d, cal)) ->
+          Some (Adef.Dgreg (Date.approx_gregorian ~from:cal d, Dgregorian))
+      | _ -> None
+    in
     match (d1, d2) with
     | Some d1, Some d2 ->
         test_date_place (fun fam ->
-            match Date.od_of_cdate (Driver.get_marriage fam) with
-            | Some (Dgreg (_, _) as d) ->
+            match marriage_date fam with
+            | Some d ->
                 if Date.compare_date_period d d1 < 0 then false
                 else if Date.compare_date_period d2 d < 0 then false
                 else true
             | _ -> false)
     | Some d1, _ ->
         test_date_place (fun fam ->
-            match Date.od_of_cdate (Driver.get_marriage fam) with
-            | Some (Dgreg (_, _) as d) when authorized_age conf base p ->
+            match marriage_date fam with
+            | Some d when authorized_age conf base p ->
                 if Date.compare_date_period d d1 < 0 then false else true
             | _ -> false)
     | _, Some d2 ->
         test_date_place (fun fam ->
-            match Date.od_of_cdate (Driver.get_marriage fam) with
-            | Some (Dgreg (_, _) as d) when authorized_age conf base p ->
+            match marriage_date fam with
+            | Some d when authorized_age conf base p ->
                 if Date.compare_date_period d d2 > 0 then false else true
             | _ -> false)
     | _ ->
