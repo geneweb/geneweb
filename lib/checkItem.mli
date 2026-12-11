@@ -115,8 +115,10 @@ val sort_children :
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.iper array ->
   (Geneweb_db.Driver.iper array * Geneweb_db.Driver.iper array) option
-(** Sort array of children by their birth date from oldest to youngest. Returns
-    old array and sorted version. *)
+(** Sort array of children by their birth date (else baptism date) from oldest
+    to youngest, in place. The undated children keep their order among the
+    children of their sex when possible, else their places. Returns old array
+    and sorted version, [None] when the order is unchanged. *)
 
 val check_other_fields :
   Geneweb_db.Driver.base ->
