@@ -104,7 +104,7 @@
               %if;(rng=1)data-url="%url_set.i_p_n_oc_file_rnd;" title="[*stay on the current tool]"%end;>%nn;
               <i class="fa fa-user-plus me-2" aria-hidden="true"></i>[*person picker title]%nn;
             </button>
-            <button type="submit" class="btn btn-primary">%nn;
+            <button type="submit" class="btn btn-primary" id="hs_submit">%nn;
               <i class="fa fa-magnifying-glass me-2" aria-hidden="true"></i>[*search/case sensitive]0%nn;
             </button>
           </div>
@@ -130,6 +130,9 @@
       document.head.appendChild(script);
     }, { once: true });
     bootstrap.Modal.getInstance(search).hide();
+  });
+  document.getElementById('hs_submit').addEventListener('click', e => {
+    e.currentTarget.form.target = e.ctrlKey || e.metaKey ? '_blank' : '';
   });
   </script>
 %end;
