@@ -252,7 +252,8 @@ let check_difference_age_between_cpl warning fath moth =
  *       and G and B begin resp. girls boys without dates
  *     if order is ... B2 B B B G1 ... it becomes ... G1 B2 B B B ...
  *     if order is ... B2 G G G G1 ... it becomes ... G G G G1 B2 ...
- *     if order is ... B2 G B G G1 ... no change (a warning appears).
+ *     if order is ... B2 G B G G1 ... no change by the semi sort, the dated
+ *       children are then sorted among their own places: G1 G B G B2.
  *)
 
 let semi_sort base a before comp di =
@@ -334,11 +335,43 @@ let semi_sort base a before comp di =
   in
   loop
 
+let sort_dated base a before =
+  let date ip =
+    let p = Driver.poi base ip in
+    match od_of_cdate (Driver.get_birth p) with
+    | Some d -> Some d
+    | None -> od_of_cdate (Driver.get_baptism p)
+  in
+  let slots =
+    Array.of_list
+      (List.filter_map
+         (fun i -> Option.map (fun d -> (i, d)) (date a.(i)))
+         (List.init (Array.length a) Fun.id))
+  in
+  let v = Array.map (fun (i, d) -> (a.(i), d)) slots in
+  for k = 1 to Array.length v - 1 do
+    let x = v.(k) in
+    let j = ref k in
+    while !j > 0 && strictly_after (snd v.(!j - 1)) (snd x) do
+      v.(!j) <- v.(!j - 1);
+      decr j
+    done;
+    v.(!j) <- x
+  done;
+  if
+    Array.exists2
+      (fun (i, _) (ip, _) -> not (Driver.Iper.equal a.(i) ip))
+      slots v
+  then (
+    if Option.is_none !before then before := Some (Array.copy a);
+    Array.iteri (fun k (i, _) -> a.(i) <- fst v.(k)) slots)
+
 let sort_children base children =
   let before = ref None in
   semi_sort base children before strictly_before 1 1;
   semi_sort base children before strictly_after ~-1 1;
   semi_sort base children before strictly_before 1 1;
+  sort_dated base children before;
   match !before with Some b -> Some (b, children) | None -> None
 
 let changed_marriages_order base warning p =
