@@ -1610,6 +1610,10 @@ a {
   word-wrap: break-word
 }
 
+/* btn-link marks a control, not a hyperlink: never underlined, whatever
+   underline_hyperlink, as .btn and .nav-link */
+.btn-link { text-decoration: none; }
+
 /* Welcome language dropdown scrollable */
 .scrollable-lang {
   height: auto;

@@ -114,7 +114,7 @@
    of rows from 2. %)
 %define;card_header_add(xx,yy,xkind,xlabel,xtools)
   <h3 class="card-header position-relative p-1 text-center" id="xx">%nn;
-    <button type="button" class="btn btn-link link-body-emphasis text-decoration-none fs-4 p-0 stretched-link"
+    <button type="button" class="btn btn-link link-body-emphasis fs-4 p-0 stretched-link"
       data-section aria-expanded="true">%nn;
       <span class="position-absolute top-50 start-0 translate-middle-y ms-2" aria-hidden="true">%nn;
         <i class="fa fa-chevron-down fa-2xs fa-fw"></i></span>yy<span data-section-count></span></button>
