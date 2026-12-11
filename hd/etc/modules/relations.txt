@@ -61,21 +61,20 @@
 %foreach;event_witness_relation;%incr_count;%end;
 %let;rel_nbr;%count;%in;
 
+%reset_count;
 %if;(op_m=1 and has_relations)
-  %reset_count;
   %foreach;relation;%if;(has_relation_him or has_relation_her)%incr_count;%end;%end;
   %foreach;related;%incr_count;%end;
   %foreach;event_witness_relation;%incr_count;%end;
-  %let;cnt;%count;%in;
+%end;
+%if;(op_m=1 and count>0)
   %let;l_ref;%if;browsing_with_sosa_ref;%sosa_ref.index;%else;%index;%end;%in;
   <div class="dup-box">
   <h2 class="h3">[*relation/relations]1%nn;
-    %if;(cnt>0)
-      %if;(not cancel_links)
-        <a data-dup="rlm" %apply;relations_tree(l_ref)>%nn;
-          <img class="ms-2 mb-1" src="%images_prefix;gui_create.png" height="18" alt="Tree">%nn;
-        </a>%nn;
-      %end;
+    %if;(not cancel_links)
+      <a data-dup="rlm" %apply;relations_tree(l_ref)>%nn;
+        <img class="ms-2 mb-1" src="%images_prefix;gui_create.png" height="18" alt="Tree">%nn;
+      </a>%nn;
     %end;
   </h2>
   <ul class="ps-4">
