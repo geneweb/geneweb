@@ -108,7 +108,8 @@ let rec reconstitute_events conf ext cnt =
               let c = (fn, sn, occ, create, var) in
               let witness_note =
                 match p_getenv conf.env (key ^ "_note") with
-                | Some n -> n
+                | Some n ->
+                    only_printable_or_nl (Mutil.strip_all_trailing_spaces n)
                 | None -> ""
               in
               let c =

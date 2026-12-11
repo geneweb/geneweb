@@ -5058,7 +5058,7 @@ let print_foreach conf base print_ast eval_expr =
               let wk_r = Util.string_of_witness_kind_raw wk in
               let wnote =
                 match get_note conf base p_auth wnote with
-                | Templ.VVstring s -> s
+                | Templ.VVstring s -> String.trim s
                 | _ -> ""
               in
               let env =
@@ -5113,7 +5113,7 @@ let print_foreach conf base print_ast eval_expr =
             match Array.find_opt (fun (ip, _, _) -> ip = self_ip) wl with
             | Some (_, _, wnote) -> (
                 match get_note conf base (authorized_age conf base p) wnote with
-                | Templ.VVstring s -> s
+                | Templ.VVstring s -> String.trim s
                 | _ -> "")
             | None -> ""
           in
