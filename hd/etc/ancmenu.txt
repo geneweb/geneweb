@@ -581,17 +581,19 @@ function gradientLevel(gl) {
     + ANC_COLORS.empty + ' ' + paths  + '%)';
 }
 
+%( Groups the digits of a count by three, with a narrow no-break space. %)
+const fmtInt = n => n == null ? '' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const ANC_COLS = %[
   { label: "+[ancestor/ancestors]1", color: ANC_COLORS.uniq, level: ANC_COLORS.level,
-    text: d => '+' + d.noa_l },
+    text: d => '+' + fmtInt(d.noa_l) },
   { label: "+[implex/implexes]1", color: ANC_COLORS.path, level: ANC_COLORS.path,
-    text: d => d.path_l && '+' + d.path_l, implex: true },
+    text: d => d.path_l && '+' + fmtInt(d.path_l), implex: true },
   { label: "[ancestor/ancestors]1",
     color: 'linear-gradient(90deg,' + ANC_COLORS.prev + ' 50%,' + ANC_COLORS.uniq + ' 50%)',
-    text: d => d.noa },
+    text: d => fmtInt(d.noa) },
   { label: "[implex/implexes]1",
     color: 'linear-gradient(90deg,' + ANC_COLORS.path + ' 50%,' + ANC_COLORS.implex + ' 50%)',
-    text: d => d.path, implex: true }
+    text: d => fmtInt(d.path), implex: true }
 %];
 ANC_COLS.forEach(c => {
   c.width = 1 + ancStats.data.reduce((w, d) => Math.max(w, c.text(d).length), c.label.length);
@@ -642,7 +644,7 @@ const tsAnc = new TomSelect('#v', {
       const bg   = onlyMode ? gradientLevel(data.gl) : gradientCumul(data.gc);
       const noa  = onlyMode ? data.noa_l : data.noa;
       const path = onlyMode ? data.path_l : data.path;
-      const title = noa + (path ? '+' + path : '') + ((onlyMode ? data.pp_l : data.pp) || '');
+      const title = fmtInt(noa) + (path ? '+' + fmtInt(path) : '') + ((onlyMode ? data.pp_l : data.pp) || '');
       return ancRow(data.v > maxAncLevel ? 'text-body-secondary' : '',
         (bg ? ' style="background:' + bg + '"' : '') + ' title="' + escape(title) + '"',
         escape((onlyMode ? I18N.only : I18N.upTo) + ' ' + (data.t || '')),
@@ -654,8 +656,8 @@ const tsAnc = new TomSelect('#v', {
       const prefix = onlyMode ? I18N.only : I18N.upTo;
       const noa    = onlyMode ? (data.noa_l  || 0) : (data.noa  || 0);
       const path   = onlyMode ? (data.path_l || 0) : (data.path || 0);
-      const implex = path ? '<span class="ancmenu-implex">+' + path + '</span>' : '';
-      const noaHtml = noa ? ' (' + noa + implex + ')' : '';
+      const implex = path ? '<span class="ancmenu-implex">+' + fmtInt(path) + '</span>' : '';
+      const noaHtml = noa ? ' (' + fmtInt(noa) + implex + ')' : '';
 
       return '<div class="d-flex align-items-center">'
         + '<span class="onlycheck">' + escape(prefix) + '</span>'
