@@ -249,7 +249,8 @@
   %reset_count2;
   %let;after_birth;%apply;date_key("birth_date")4%in;
   %let;after_death;%apply;date_key("death_date")4%in;
-  %( events of self: an undated event takes the key of the event before it %)
+  %( events of self: an undated event takes the key of the event before it,
+     an undated death the last key %)
   %apply;set_chrono_key("0")
   %foreach;event;
     %incr_count2;
@@ -260,7 +261,8 @@
         and ek<after_death)%after_death;%nn;
       %else;%ek;%end;%nn;
     %in;
-    %if;event.has_date;%apply;set_chrono_key(sk)%end;
+    %if;event.has_date;%apply;set_chrono_key(sk)
+    %elseif;(event.name=[death])%apply;set_chrono_key("999999999")%end;
     %apply;add_in_sorted_list%with;%get_var.chrono_key;%nn;
       %and;%count2;%nn;
       %and;%if;event.has_date;%event.date;%else;([missing date]0)%end;%nn;
