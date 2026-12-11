@@ -18819,13 +18819,13 @@ nl: deze persoon kiezen
 pt: escolher esta pessoa
 
     person picker placeholder
-de: Nachname/Vornamen Jahr oder Wiki-Schlüssel
-en: surname/first names year or wiki key
-es: apellido/nombres año o clave wiki
-fr: patronyme/prénoms année ou clé wiki
-it: cognome/nomi anno o chiave wiki
-nl: familienaam/voornamen jaar of wikisleutel
-pt: apelido/nomes ano ou chave wiki
+de: Nachname/Vornamen/Nummer Jahr oder Wiki-Schlüssel
+en: surname/first names/number year or wiki key
+es: apellido/nombres/número año o clave wiki
+fr: patronyme/prénoms/numéro année ou clé wiki
+it: cognome/nomi/numero anno o chiave wiki
+nl: familienaam/voornamen/nummer jaar of wikisleutel
+pt: apelido/nomes/número ano ou chave wiki
 
     person picker see
 de: die Seite in einem neuen Tab öffnen
