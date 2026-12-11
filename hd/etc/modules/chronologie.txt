@@ -10,13 +10,19 @@
   %end;
 %end;
 
-%define;tl_toggle(p_key,p_icon,p_lbl)
-  <button type="button" class="btn btn-outline-primary btn-sm border-0 px-0%if;(e.p_key!="on") text-body-secondary%end;"
-    data-tl-toggle="p_key" aria-pressed="%if;(e.p_key="on")true%else;false%end;"
-    data-show="[*visualize/show/hide/summary]1 p_lbl" data-hide="[*visualize/show/hide/summary]2 p_lbl"
-    title="%if;(e.p_key="on")[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; p_lbl">%nn;
-    <i class="fa p_icon fa-fw"></i>%nn;
-  </button>
+%define;tl_toggle(p_key,p_on,p_lbl)
+  <li>
+    <label class="dropdown-item d-flex align-items-center gap-2">%nn;
+      <input class="form-check-input mt-0" type="checkbox" data-tl-toggle="p_key"%if;("p_on"="on") checked%end;>%nn;
+      p_lbl%nn;
+    </label>
+  </li>
+%end;
+
+%define;tl_witness_toggle(p_kind,p_lbl)
+  %reset_count;
+  %foreach;event_witness_relation;%if;(witness_kind="p_kind")%incr_count;%end;%end;
+  %if;(count>0)%apply;tl_toggle%with;wk-p_kind%and;on%and;p_lbl%end;%end;
 %end;
 
 %define;event_tree()
@@ -205,7 +211,8 @@
 
 %reset_count;
 %foreach;event_witness_relation;%incr_count;%end;
-%if;(has_event or (count>0 and b.has_events!="never"))
+%let;nb_witnessed;%count;%in;
+%if;(has_event or (nb_witnessed>0 and b.has_events!="never"))
   %let;evarmas;%if;(e.ma_s!="" and e.ma_s="on")1%else;0%end;%in; %(marriage siblings %)
   <div id="timeline">
   <div class="d-flex justify-content-between">
@@ -219,10 +226,29 @@
       %end;%nn;
     </h2>%nn;
     %if;not cancel_links;
-      <div class="d-inline-flex align-items-center gap-1">
-        %apply;tl_toggle%with;allmar%and;fa-shuffle%and;[marriage/marriages]1 [spouse/spouses]1 & [child/children]1%end;
-        %apply;tl_toggle%with;allevt%and;fa-graduation-cap%and;[event/events]1 [parents] & [siblings]%end;
-        %apply;tl_toggle%with;dup%and;fa-clone%and;[duplicates shown in the time line]%end;
+      <div class="dropdown">
+        <button type="button" class="btn btn-outline-primary btn-sm border-0" data-bs-toggle="dropdown"
+          data-bs-auto-close="outside" aria-expanded="false" title="[*options]">%nn;
+          <i class="fa fa-sliders fa-fw"></i>%nn;
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          %apply;tl_toggle%with;allmar%and;%e.allmar;%and;[*visualize/show/hide/summary]1 [marriage/marriages]1 [spouse/spouses]1 & [child/children]1%end;
+          %apply;tl_toggle%with;allevt%and;%e.allevt;%and;[*visualize/show/hide/summary]1 [event/events]1 [parents] & [siblings]%end;
+          %apply;tl_toggle%with;dup%and;%e.dup;%and;[*visualize/show/hide/summary]1 [duplicates shown in the time line]%end;
+          %if;(nb_witnessed>0)
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header">[*witness roles]</h6></li>
+            %apply;tl_witness_toggle%with;offi%and;[*civil registrar/civil registrar/civil registrar]s%end;
+            %apply;tl_witness_toggle%with;notr%and;[*notary/notary/notaries]s%end;
+            %apply;tl_witness_toggle%with;reli%and;[*parrish registrar/parrish registrar/parrish registrar]s%end;
+            %apply;tl_witness_toggle%with;godp%and;[*godfather/godmother/godparents]s%end;
+            %apply;tl_witness_toggle%with;%and;[*witness/witness/witnesses]s%end;
+            %apply;tl_witness_toggle%with;ment%and;[*mentioned/mentioned/mentioned]s%end;
+            %apply;tl_witness_toggle%with;atte%and;[*present/present/present]s%end;
+            %apply;tl_witness_toggle%with;info%and;[*informant/informant/informant]s%end;
+            %apply;tl_witness_toggle%with;othe%and;[*other/other/other]s%end;
+          %end;
+        </ul>
       </div>
     %end;
   </div>
@@ -299,6 +325,7 @@
       %and;%event_witness_relation_note;
       %and;%apply;age_marker("age_at_witnessed_event")
       %and;w%event_witness_relation.person.index;
+      %and;wk-%witness_kind;
     %end;
   %end;
 
