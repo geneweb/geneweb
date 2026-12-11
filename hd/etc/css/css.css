@@ -39,6 +39,7 @@ input[list]:placeholder-shown {
   cursor: not-allowed;
 }
 
+#timeline td:nth-child(2) [title] { cursor: help; }
 /* a date of another calendar gives its gregorian date on a second line */
 #timeline .tl-date {
   white-space: nowrap;

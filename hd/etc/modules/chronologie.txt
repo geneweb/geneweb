@@ -165,7 +165,7 @@
   %( no test for his_birth_date <= my_death_date here %)
   %apply;add_in_sorted_list%with;%apply;sort_key("ccc.birth_date")
     %and;%count2;
-    %and;%if;(ccc.birth_date!="")%ccc.birth_date;%else;([missing date]0)%end;
+    %and;%ccc.birth_date;
     %and;%apply;a_of_b%with;[birth/births]0%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")
     %and;
     %and;
@@ -180,7 +180,7 @@
   %if;(ccc.is_dead and his_death_date<=my_death_date)
     %apply;add_in_sorted_list%with;%apply;sort_key("ccc.death_date")
       %and;%count2;
-      %and;%if;(ccc.death_date!="")%ccc.death_date;%else;([missing date]0)%end;
+      %and;%ccc.death_date;
       %and;%apply;a_of_b%with;[death]%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")%if;(ccc.computable_death_age)%sp;(%ccc.death_age.short;)%end;
       %and;
       %and;
@@ -197,7 +197,7 @@
       %if;(his_marriage_date<=my_death_date)
         %apply;add_in_sorted_list%with;%apply;sort_key("ccc.marriage_date")
           %and;%count2;
-          %and;%if;(ccc.marriage_date!="")%ccc.marriage_date;%else;([missing date]0)%end;
+          %and;%ccc.marriage_date;
           %and;%apply;a_of_b%with;[marriage/marriages]0%and;%if;(ccc.public_name!="")%ccc.public_name;%else;%ccc.first_name;%end; [with] %apply;person_name_dates("ccc.spouse")%end;
           %and;
           %and;
@@ -280,7 +280,7 @@
     %elseif;(event.name=[death])%apply;set_chrono_key("999999999")%end;
     %apply;add_in_sorted_list%with;%get_var.chrono_key;%nn;
       %and;%count2;%nn;
-      %and;%if;event.has_date;%event.date;%else;([missing date]0)%end;%nn;
+      %and;%if;event.has_date;%event.date;%end;%nn;
       %and;self_evt%nn;
       %and;%event.place;%nn;
       %and;%event.note;%nn;
@@ -310,7 +310,7 @@
     %incr_count2;
     %apply;add_in_sorted_list%with;%apply;sort_key("event_witness_relation.event.date")
       %and;%count2;
-      %and;%if;(event_witness_relation.event.date!="")%event_witness_relation.event.date;%else;([missing date]0)%end;
+      %and;%event_witness_relation.event.date;
       %and;%nn;
         %if;(event_witness_relation.event.name_at!="")
           %apply;witness_at_event(event_witness_relation_kind,event_witness_relation.event.name_at)%sp;
@@ -332,7 +332,7 @@
   %if;has_parents;
     %apply;add_in_sorted_list%with;%apply;sort_key("father.birth_date")
       %and;%count2;
-      %and;%if;(father.birth_date!="")%father.birth_date;%else;([missing date]0)%end;%nn;
+      %and;%father.birth_date;%nn;
       %and;[birth of the father/birth of the mother]0 %apply;person_name_dates("father")
       %and;
       %and;
@@ -341,7 +341,7 @@
     %end;
     %apply;add_in_sorted_list%with;%apply;sort_key("mother.birth_date")
       %and;%count2;
-      %and;%if;(mother.birth_date!="")%mother.birth_date;%else;([missing date]0)%end;%nn;
+      %and;%mother.birth_date;%nn;
       %and;[birth of the father/birth of the mother]1 %apply;person_name_dates("mother")
       %and;
       %and;
@@ -362,7 +362,7 @@
     %if;father.is_dead;
       %apply;add_in_sorted_list%with;%apply;sort_key("father.death_date")
         %and;%count2;
-        %and;%if;(father.death_date!="")%father.death_date;%else;([missing date]0)%end;%nn;
+        %and;%father.death_date;%nn;
         %and;[death of the father/death of the mother]0 %apply;person_name_dates("father")%if;(father.computable_death_age)%sp;(%father.death_age.short;)%end;
         %and;
         %and;
@@ -373,7 +373,7 @@
     %if;mother.is_dead;
       %apply;add_in_sorted_list%with;%apply;sort_key("mother.death_date")
         %and;%count2;
-        %and;%if;(mother.death_date!="")%mother.death_date;%else;([missing date]0)%end;
+        %and;%mother.death_date;
         %and;[death of the father/death of the mother]1 %apply;person_name_dates("mother")%if;(mother.computable_death_age)%sp;(%mother.death_age.short;)%end;
         %and;
         %and;
@@ -408,7 +408,7 @@
       %if;(spouse.is_dead)
         %apply;add_in_sorted_list%with;%apply;sort_key("spouse.death_date")
           %and;%count2;
-          %and;%if;(spouse.death_date!="")%spouse.death_date;%else;([missing date]0)%end;%nn;
+          %and;%spouse.death_date;%nn;
           %and;%apply;a_of_b%with;[death]%and;%if;spouse.is_male;[the spouse]0%else;[the spouse]1%end;%end; %apply;person_name_dates("spouse")%if;(spouse.computable_death_age)%sp;(%spouse.death_age.short;)%end;%nn;
           %and;%nn;
           %and;%nn;
