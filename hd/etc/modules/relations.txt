@@ -3,7 +3,7 @@
 %( op_m=2 Relations complete (events) %)
 %let;op_m;%if;(op_m!="")%op_m;%else;1%end;%in;
 
-%define;relations_tree(z1)
+%define;relations_tree()
   %( relations, related, witness at his event %)
   %reset_count;
   href="%prefix;m=RLM&%nn;
@@ -11,29 +11,24 @@
       %if;(has_relation_him)
         %incr_count;i%count;=%relation_him.index;&%nn;
         t%count;=%relation_him.type;&%nn;
-        %incr_count;i%count;=z1&%nn;
       %end;
       %if;(has_relation_her)
         %incr_count;i%count;=%relation_her.index;&%nn;
         t%count;=%relation_her.type;&%nn;
-        %incr_count;i%count;=z1&%nn;
       %end;
     %end;
     %foreach;related;
       %incr_count;i%count;=%related.index;&%nn;
       t%count;=%related_type;&%nn;
-      %incr_count;i%count;=z1&%nn;
     %end;
     %foreach;event_witness_relation;
       %incr_count;i%count;=%event_witness_relation.person.index;&%nn;
       t%count;=%event_witness_relation.event.name;&%nn;
-      %incr_count;i%count;=z1&%nn;
     %end;
     %foreach;event;
       %foreach;event_witness;%nn;
         %incr_count;i%count;=%event_witness.index;&%nn;
         t%count;=%event.name;&%nn;
-        %incr_count;i%count;=z1&%nn;
       %end;%nn;
     %end;
     %incr_count;i%count;=%index;&%nn;
@@ -68,11 +63,10 @@
   %foreach;event_witness_relation;%incr_count;%end;
 %end;
 %if;(op_m=1 and count>0)
-  %let;l_ref;%if;browsing_with_sosa_ref;%sosa_ref.index;%else;%index;%end;%in;
   <div class="dup-box">
   <h2 class="h3">[*relation/relations]1%nn;
     %if;(not cancel_links)
-      <a data-dup="rlm" %apply;relations_tree(l_ref)>%nn;
+      <a data-dup="rlm" %apply;relations_tree()>%nn;
         <img class="ms-2 mb-1" src="%images_prefix;gui_create.png" height="18" alt="Tree">%nn;
       </a>%nn;
     %end;
@@ -122,10 +116,9 @@
 
 %( relation_complete includes witness of his events and witness at other's events %)
 %elseif;(op_m=2 and rel_nbr>0)
-  %let;l_ref;%if;browsing_with_sosa_ref;%sosa_ref.index;%else;%index;%end;%in;
   <h2  class="h3" id="relations" >[*relation/relations]1
   %if;(not cancel_links)
-    <a data-dup="rlm" %apply;relations_tree(l_ref)>%nn;
+    <a data-dup="rlm" %apply;relations_tree()>%nn;
     <img src="%images_prefix;gui_create.png" height="20" alt="Tree">
     </a>
   %end;

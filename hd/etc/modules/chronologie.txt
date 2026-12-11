@@ -19,9 +19,9 @@
   </button>
 %end;
 
-%define;event_tree(z1)
+%define;event_tree()
   %reset_count;
-  href="%prefix;spouse=on;m=RLM;image=%e.image;&%nn;
+  href="%prefix;spouse=on&m=RLM&image=%e.image;&%nn;
     %foreach;event_witness;
       %let;enamex;%if;(event_witness_kind=[officer/officer/officers]0)
                     %if;(event_witness.sex=1)[officer/officer/officers]1%nn;
@@ -32,31 +32,26 @@
                   %end;
       %in;
       %incr_count;i%count;=%event_witness.index;&%nn;
-      t%count;=%enamex;;%nn;
-      %incr_count;i%count;=z1;%nn;
+      t%count;=%enamex;&%nn;
     %end;
     %if;has_relations;
       %foreach;relation;
         %if;(has_relation_him and has_relation_her)
           %if;(relation_type=[godfather/godmother/godparents]2 and event.name=[baptism])
             %incr_count;i%count;=%relation_him.index;&%nn;
-            t%count;=[godfather/godmother/godparents]0;%nn;
-            %incr_count;i%count;=z1;%nn;
+            t%count;=[godfather/godmother/godparents]0&%nn;
             %incr_count;i%count;=%relation_her.index;&%nn;
-            t%count;=[godfather/godmother/godparents]1;%nn;
-            %incr_count;i%count;=z1;%nn;
+            t%count;=[godfather/godmother/godparents]1&%nn;
           %end;
         %elseif;has_relation_him;
           %if;(relation_type=[godfather/godmother/godparents]0 and event.name=[baptism])
             %incr_count;i%count;=%relation_him.index;&%nn;
-            t%count;=[godfather/godmother/godparents]0;%nn;
-            %incr_count;i%count;=z1;%nn;
+            t%count;=[godfather/godmother/godparents]0&%nn;
           %end;
         %elseif;has_relation_her;
           %if;(relation_type=[godfather/godmother/godparents]1 and event.name=[baptism])
             %incr_count;i%count;=%relation_her.index;&%nn;
-            t%count;=[godfather/godmother/godparents]1;%nn;
-            %incr_count;i%count;=z1;%nn;
+            t%count;=[godfather/godmother/godparents]1&%nn;
           %end;
         %end;
       %end;
@@ -66,48 +61,43 @@
   t%count;=%if;(sex=0)[him/her]0%elseif;(sex=1)[him/her]1%else;0%end;&%nn;
   %if;browsing_with_sosa_ref;
     %incr_count;i%count;=%sosa_ref.index;&%nn;
-    t%count;=sosa_1;%nn;
+    t%count;=sosa_1&%nn;
   %end;
-  "%if;(count < 3) style="display:none;"%end; title="[*witness tree]"%nn;
+  " title="[*witness tree]"%nn;
   %reset_count;
 %end;
 
-%define;relations_tree(z1)
+%define;relations_tree()
   %reset_count;
-  href="%prefix;spouse=on;m=RLM;image=%e.image;&%nn;
+  href="%prefix;spouse=on&m=RLM&image=%e.image;&%nn;
     %foreach;relation;
       %if;(has_relation_him)
         %incr_count;i%count;=%relation_him.index;&%nn;
         t%count;=%relation_him.type;&%nn;
-        %incr_count;i%count;=z1;%nn;
       %end;
       %if;(has_relation_her)
         %incr_count;i%count;=%relation_her.index;&%nn;
         t%count;=%relation_her.type;&%nn;
-        %incr_count;%nn;i%count;=z1;%nn;
       %end;
     %end;
     %foreach;related;
       %incr_count;i%count;=%related.index;&%nn;
       t%count;=%related_type;&%nn;
-      %incr_count;i%count;=z1;%nn;
     %end;
     %foreach;event_witness_relation;
       %incr_count;i%count;=%event_witness_relation.person.index;&%nn;
       t%count;=%event_witness_relation.event.name;&%nn;
-      %incr_count;i%count;=z1;%nn;
     %end;
     %foreach;event;
       %foreach;event_witness;
         %incr_count;i%count;=%event_witness.index;&%nn;
         t%count;=%event.name;&%nn;
-        %incr_count;i%count;=z1;%nn;
       %end;
     %end;
     %incr_count;i%count;=%index;&%nn;
     t%count;=%if;(sex=0)[him/her]0%elseif;(sex=1)[him/her]1%else;0%end;&%nn;
     %if;browsing_with_sosa_ref;
-      %incr_count;i%count;=%sosa_ref.index;&t%count;=sosa_1;%nn;
+      %incr_count;i%count;=%sosa_ref.index;&t%count;=sosa_1&%nn;
     %end;
   " class="ms-2" title="[*relations and witnesses tree]"
    %reset_count;
@@ -217,12 +207,11 @@
 %foreach;event_witness_relation;%incr_count;%end;
 %if;(has_event or (count>0 and b.has_events!="never"))
   %let;evarmas;%if;(e.ma_s!="" and e.ma_s="on")1%else;0%end;%in; %(marriage siblings %)
-  %let;l_ref;%if;browsing_with_sosa_ref;%sosa_ref.index;%else;%index;%end;%in;
   <div id="timeline">
   <div class="d-flex justify-content-between">
     <h2 class="h3 my-1" id="c">[*time line]%nn;
       %if;(not cancel_links)
-        <a data-dup="rlm" %apply;relations_tree(l_ref)>%nn;
+        <a data-dup="rlm" %apply;relations_tree()>%nn;
           <img src="%images_prefix;gui_create.png" class="ms-1 mb-1" height="18" alt="Tree">
         </a>%nn;
       %else;
@@ -430,7 +419,7 @@
                 %apply;capitalize(event.name)
                 %if;event.has_spouse;%sp;[with] <span class="text-nowrap">%apply;person_name_dates%with;event.spouse%end;</span>%end;
                 %if;event.has_witnesses;
-                  %if;not cancel_links;<a %apply;event_tree(index)><img src="%images_prefix;gui_create.png" class="ms-2 mb-1" height="16" alt="Tree"></a>%end;
+                  %if;not cancel_links;<a %apply;event_tree()><img src="%images_prefix;gui_create.png" class="ms-2 mb-1" height="16" alt="Tree"></a>%end;
                 %end;
                 %if;(item.5!="")<div class="text-body-secondary">%item.5;</div>%end;
                 %if;(event.name=[baptism] and has_relations)
