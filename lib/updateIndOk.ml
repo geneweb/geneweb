@@ -831,7 +831,6 @@ let effective_mod ?prerr ?skip_conflict conf base sp =
       sp
   in
   List.iter (Notes.update_notes_links_person ~old_text:"" conf base) !created_p;
-  let np = { np with related = Driver.get_related op } in
   let ol_rparents = rparents_of (Driver.get_rparents op) in
   let nl_rparents = rparents_of np.rparents in
   let ol_pevents = pwitnesses_of (Driver.get_pevents op) in
@@ -840,7 +839,12 @@ let effective_mod ?prerr ?skip_conflict conf base sp =
   let nl = List.append nl_rparents nl_pevents in
   let pi = np.key_index in
   Update.update_related_pointers base pi ol nl;
-  np
+  let related =
+    List.filter
+      (fun ip -> not (Driver.Iper.equal ip pi))
+      (Driver.get_related (Driver.poi base pi))
+  in
+  { np with related }
 
 let update_relations_of_related base ip old_related =
   List.iter
