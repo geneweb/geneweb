@@ -1036,6 +1036,7 @@ p {
    min-width: 100px;
    max-width: 550px;
    white-space: normal;
+   overflow-wrap: anywhere;
    text-align: start;
    opacity: 1 !important;
    padding: 10px 14px;
@@ -1043,6 +1044,10 @@ p {
    background-color: #faf8f3;
    color: #2c2c2c;
    border: 1px solid #d4c5b0;
+}
+
+.tooltip-inner pre {
+  white-space: pre-wrap;
 }
 
 .tooltip.show {
