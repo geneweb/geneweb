@@ -187,7 +187,7 @@
      t  titre principal, avant les dates
      d  dates en italique, lien de modification (magicien), âge en infobulle
      D  dates sans lien
-     T  titre principal après les dates, précédé d'une virgule
+     T  titre principal dans le lien, après le nom, précédé d'une virgule
      b  « joyeux anniversaire »
    Raccourcis : person_name, person_name_dates, person_name_dates_icon,
    person_name_dates_plain, person_firstname_dates.
@@ -228,16 +228,18 @@
   %end;
 %end;
 
-%( Nom affiché : %xx;, ou le prénom seul (option f) %)
+%( Nom affiché : %xx;, ou le prénom seul (option f), suivi du titre
+   (option T) %)
 %define;person_label(xx, p_opt)%nn;
   %if;("f" in "p_opt" and b.always_surname!="yes" and xx.surname=father.surname)%nn;
     %if;(xx.public_name!="")%xx.public_name;%else;%xx.first_name;%end;%nn;
   %else;%xx;%nn;
-  %end;
+  %end;%nn;
+  %if;("T" in "p_opt" and xx.title!=""), %xx.title;%end;%nn;
 %end;
 
 %( Nom de la personne, avec un lien vers sa fiche sauf si les liens sont
-   désactivés ou si la personne est restreinte. Options c, u et f. %)
+   désactivés ou si la personne est restreinte. Options c, u, f et T. %)
 %define;person_link(xx, p_opt)%nn;
   %if;("c" in "p_opt" and xx.index=central_index)%nn;
     <b>%apply;person_label("xx", "p_opt")</b>%nn;
@@ -265,14 +267,13 @@
   %if;("t" in "p_opt")%xx.title;%end;
   %if;("d" in "p_opt")%apply;person_dates_mod("xx")%end;%nn;
   %if;("D" in "p_opt")<span class="text-nowrap">%xx.dates;</span>%end;%nn;
-  %if;("T" in "p_opt" and xx.title!=""), %xx.title;%end;%nn;
   %if;("b" in "p_opt" and xx.birthday) ([happy birthday to you!])%end;%nn;
 %end;
 
 %( Icône du sexe, Sosa et nom (personne centrale en gras) %)
 %define;person_name(xx)%apply;person("xx", "isc")%end;
 
-%( Sosa, nom coloré selon le sexe, dates (modifiables) et titre %)
+%( Sosa, nom coloré selon le sexe et titre, dates (modifiables) %)
 %define;person_name_dates(xx)%apply;person("xx", "scudT")%end;
 
 %( Icône du sexe, Sosa, nom, titre, dates et anniversaire %)
