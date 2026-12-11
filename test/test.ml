@@ -23,6 +23,7 @@ let () =
          French_divisions_test.v;
          Godparents_test.v;
          Merge_test.v;
+         Consang_all_test.v;
          Notes_corpus_test.v;
          Notes_rename_test.v;
          Notes_search_test.v;

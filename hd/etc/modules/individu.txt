@@ -302,15 +302,42 @@
           %if;has_occupation;,%sp;%linked_page.OCCU;%else;%apply;capitalize(linked_page.OCCU)%end;
         %end;</li>%nl;
     %end;
-    %if;(has_consanguinity and b.show_consang!="no")
-      <li class="mt-1" title="[*consanguinity]">%nn;
+    %let;cgy;%consanguinity;%in;
+    %if;(cgy!="" and b.show_consang!="no")
+      %define;consang_computed(dd)[*consanguinity computed on %s:::dd]%end;
+      <li class="mt-1" title="%if;(consanguinity_date!="")%apply;consang_computed(consanguinity_date)%else;[*consanguinity]%end;">%nn;
         %if;not roglo;<span class="fa-li"><i class="fas fa-percent"></i></span>%end;
         %if;(cancel_links)
-          [*consanguinity][:] %consanguinity;
+          [*consanguinity][:] %cgy;
         %else;
           <a href="%prefix;m=NG&em=R&et=A&ei=%mother.index;&select=%father.index;&spouse=on%if;(e.image!="")&image=%e.image;%end;&long=on"
-             title="[*link between] [the father/the mother/a parent]0 [and] [the father/the mother/a parent]1">[*consanguinity][:] %consanguinity;</a>
+             title="[*link between] [the father/the mother/a parent]0 [and] [the father/the mother/a parent]1">[*consanguinity][:] %cgy;</a>
         %end;
+      </li>%nl;
+    %end;
+    %let;nb;%implex_count;%in;
+    %if;(nb>0)
+      <li class="mt-1">%nn;
+        %if;not roglo;<span class="fa-li"><i class="fa fa-shuffle"></i></span>%end;
+        %if;not cancel_links;<a href="%prefix;%access;&m=A&t=I"
+          title="[*implex/implexes]1, [consanguinity]">%end;
+          %nb; %if;(nb=1)[implex/implexes]0%else;[implex/implexes]1%end;
+       %if;not cancel_links;</a>%end;
+      </li>%nl;
+    %end;
+    %let;asum;%ancestors_summary;%in;
+    %if;(asum!="")
+      <li class="mt-1">%nn;
+        %if;not roglo;<span class="fa-li"><i class="fa fa-sitemap fa-rotate-180"></i></span>%end;
+        %if;not cancel_links;<a href="%prefix;%access;&m=A">%end;%asum;%if;not cancel_links;</a>%end;
+      </li>%nl;
+    %end;
+    %let;dsum;%descendants_summary;%in;
+    %if;(dsum!="")
+      %define;counts_computed(dd)[*counted on %s:::dd]%end;
+      <li class="mt-1"%if;(counts_date!="") title="%apply;counts_computed(counts_date)"%end;>%nn;
+        %if;not roglo;<span class="fa-li"><i class="fa fa-sitemap"></i></span>%end;
+        %if;not cancel_links;<a href="%prefix;%access;&m=D">%end;%dsum;%if;not cancel_links;</a>%end;
       </li>%nl;
     %end;
     %if;not cancel_links;

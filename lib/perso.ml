@@ -1317,6 +1317,34 @@ let bool_val x = Templ.VVbool x
 let str_val x = Templ.VVstring x
 let null_val = Templ.VVstring ""
 
+let has_consanguinity auth x =
+  auth && match x with Some x -> x > 0. | None -> false
+
+let consanguinity conf auth x =
+  match x with
+  | Some x when auth ->
+      let pct = 100. *. x in
+      str_val
+        (string_of_decimal_num conf
+           (if pct >= 0.01 then round_2_dec pct else pct)
+        ^ " %")
+  | Some _ | None -> null_val
+
+let lineage_summary conf key = function
+  | Some (n, g) when n > 0 ->
+      let k = if n = 1 then 0 else if g = 1 then 1 else 2 in
+      let n =
+        Mutil.string_of_int_sep (Util.transl conf "(thousand separator)") n
+      and g = string_of_int g in
+      str_val (Util.transl_args ~n:k conf key [ (n, n); (g, g) ])
+  | Some _ | None -> null_val
+
+let date_val = function
+  | Some t ->
+      let d = (Mutil.sprintf_date (Unix.localtime t) :> string) in
+      str_val (String.sub d 0 16)
+  | None -> null_val
+
 let safe_val (x : [< `encoded | `escaped | `safe ] Adef.astring) =
   Templ.VVstring ((x :> Adef.safe_string) :> string)
 
@@ -2011,6 +2039,35 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       eval_anc_paths_cnt conf base env ep Paths true loc sl
   | [ "anc_stats_json" ] ->
       VVstring (AncStatsDisplay.compute_json conf base (fst ep))
+  | [ "desc_stats_json" ] ->
+      VVstring
+        (DescStatsDisplay.compute_json conf base (limit_desc conf) (fst ep))
+  | [ "implex_count" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      VVstring (string_of_int i.Inbreeding.implexes)
+  | [ "has_implex" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      VVbool (i.Inbreeding.implexes > 0)
+  | [ "consanguinity" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      if has_consanguinity (snd ep) i.Inbreeding.coefficient then
+        consanguinity conf (snd ep) i.Inbreeding.coefficient
+      else null_val
+  | [ "ancestors_summary" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      lineage_summary conf
+        "%1 ancestor/%1 ancestors/%1 ancestors over %2 generations"
+        (Some i.Inbreeding.ancestors)
+  | [ "descendants_summary" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      lineage_summary conf
+        "%1 descendant/%1 descendants/%1 descendants over %2 generations"
+        i.Inbreeding.descendants
+  | [ "counts_date" ] -> date_val (Driver.counts_stamp base)
+  | [ "consanguinity_date" ] -> date_val (Driver.consang_stamp base)
+  | [ "has_consanguinity" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      VVbool (has_consanguinity (snd ep) i.Inbreeding.coefficient)
   | "desc_paths_cnt_raw" :: sl ->
       eval_desc_paths_cnt conf base env ep Paths_cnt_raw false loc sl
   | "desc_paths_cnt" :: sl ->
@@ -3583,9 +3640,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
             (fun ifam -> [||] <> Driver.get_children (Driver.foi base ifam))
             (Driver.get_family p))
   | "has_consanguinity" ->
-      p_auth
-      && Driver.get_consang p != Adef.fix (-1)
-      && Driver.get_consang p >= Adef.fix_of_float 0.0001
+      has_consanguinity p_auth (Inbreeding.stored base (Driver.get_iper p))
   | "has_cremation_date" ->
       if p_auth then
         match Driver.get_burial p with
@@ -3908,12 +3963,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       else if force_surname then gen_person_text conf base p |> safe_val
       else gen_person_text ~sn:false conf base p |> safe_val
   | "consanguinity" ->
-      if p_auth then
-        string_of_decimal_num conf
-          (round_2_dec (Adef.float_of_fix (Driver.get_consang p) *. 100.0))
-        ^ " %"
-        |> str_val
-      else null_val
+      consanguinity conf p_auth (Inbreeding.stored base (Driver.get_iper p))
   | "cremation_place" ->
       if p_auth then
         Driver.get_burial_place p |> Driver.sou base
@@ -5898,35 +5948,16 @@ let interp_templ templ_fname conf base p =
         (Lazy.from_fun (fun () ->
              Vint (Cousins.max_ancestor_level conf base (Driver.get_iper p) 0)))
     in
-    let computed_mdl = ref None in
-    let get_mdl () =
-      match !computed_mdl with
-      | Some v -> v
-      | None ->
-          let v =
-            Cousins.max_descendant_level conf base (Driver.get_iper p) 0
-          in
-          computed_mdl := Some v;
-          v
+    let table limit = lazy (make_desc_level_table conf base limit p) in
+    let full = table (limit_desc conf) in
+    let at_v = if emal > 0 then table emal else full in
+    let copy t =
+      lazy
+        (let flevt, counts = Lazy.force t in
+         (Hashtbl.copy flevt, counts))
     in
-    let desc_level_table_l =
-      let dlt () =
-        let limit = if emal > 0 then emal else get_mdl () in
-        make_desc_level_table conf base limit p
-      in
-      Lazy.from_fun dlt
-    in
-    let desc_level_table_m =
-      let dlt () = make_desc_level_table conf base (get_mdl ()) p in
-      Lazy.from_fun dlt
-    in
-    let desc_level_table_l_save =
-      let dlt () =
-        let limit = if emal > 0 then emal else get_mdl () in
-        make_desc_level_table conf base limit p
-      in
-      Lazy.from_fun dlt
-    in
+    let desc_level_table_l = copy at_v in
+    let desc_level_table_l_save = copy at_v in
     let srmal () =
       match Util.find_sosa_ref conf base with
       | Some sosa_ref ->
@@ -5936,7 +5967,7 @@ let interp_templ templ_fname conf base p =
     in
     let mcl () = Vint (Cousins.max_cousin_level conf) in
     let mdl () = Vint (max_descendant_level desc_level_table_l) in
-    let smdl () = Vint (max_descendant_level desc_level_table_m) in
+    let smdl () = Vint (max_descendant_level full) in
     let nldb () =
       let db = Driver.read_nldb base in
       let db = Notes.merge_possible_aliases conf db in

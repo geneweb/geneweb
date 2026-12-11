@@ -1661,18 +1661,6 @@ let output_command_line bpath =
   Printf.fprintf oc "\n";
   close_out oc
 
-let max_consang base =
-  match
-    Geneweb_db.Collection.fold
-      (fun ((c, _) as m) p ->
-        let c' = Adef.float_of_fix (Driver.get_consang p) in
-        if c' > c then (c', Some p) else m)
-      (0., None) (Driver.persons base)
-  with
-  | c, Some p ->
-      Printf.sprintf "max %g (%s)" c (Geneweb_db.Gutil.designation base p)
-  | _, None -> "none"
-
 (** Link .gwo files and create a database. *)
 let link ?(no_warn = false) next_family_fun bpath =
   Console.step "Link";
@@ -1788,10 +1776,15 @@ let link ?(no_warn = false) next_family_fun bpath =
         anomalies;
       if !do_consang then (
         Console.step "Consanguinity";
-        match ConsangAll.compute ~verbosity:0 base true with
-        | _ ->
-            Driver.sync ~indexes:false base;
-            Console.finish (max_consang base)
+        (* a new base: every consanguinity is still unknown *)
+        match
+          ConsangAll.compute ~verbosity:0 ~progress:Console.progress base false
+        with
+        | Some (c, ip) ->
+            Console.finish
+              (Printf.sprintf "max %g (%s)" c
+                 (Geneweb_db.Gutil.designation base (Driver.poi base ip)))
+        | None -> Console.finish "none"
         | exception Consang.TopologicalSortError p ->
             Console.error "Loop in database, %s is his/her own ancestor."
               (Geneweb_db.Gutil.designation base p);

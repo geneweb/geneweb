@@ -125,6 +125,15 @@ let find_string base s = base.func.Dbdisk.find_string @@ Mutil.normalize_utf_8 s
 let commit_patches ?write_to_disk base =
   base.func.Dbdisk.commit_patches ?write_to_disk ()
 
+let consang_index base ip = ConsangIndex.get base.data.consang ip
+
+let update_consang_index ?counts base k =
+  ConsangIndex.update ?counts base.data.consang k
+
+let cache_consang_index base k = ConsangIndex.cache base.data.consang k
+let consang_stamp base = ConsangIndex.stamp base.data.consang
+let counts_stamp base = ConsangIndex.counts_stamp base.data.consang
+let consang_pending base = ConsangIndex.pending base.data.consang
 let commit_notes base s = base.func.Dbdisk.commit_notes s
 let commit_wiznotes base s = base.func.Dbdisk.commit_wiznotes s
 let person_of_key base = base.func.Dbdisk.person_of_key
@@ -567,6 +576,14 @@ let ifam_exists base = base.func.ifam_exists
 let poi base iper =
   if Iper.is_dummy iper then empty_person base iper
   else { base; iper; p = None; a = None; u = None }
+
+let consanguinity base ip =
+  match (consang_index base ip).ConsangIndex.consang with
+  | ConsangIndex.Known x -> Some x
+  | ConsangIndex.Outdated | ConsangIndex.Deferred -> None
+  | ConsangIndex.Unset ->
+      let c = get_consang (poi base ip) in
+      if c = Adef.no_consang then None else Some (Adef.float_of_fix c)
 
 let no_family ifam = { (Mutil.empty_family Istr.empty) with fam_index = ifam }
 let no_couple = Adef.couple Iper.dummy Iper.dummy

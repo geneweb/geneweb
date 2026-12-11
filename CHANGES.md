@@ -658,8 +658,44 @@
   base of the first pass, which it rebuilt in full before.
 - `cache_files` no longer suggests `?`, the name of the unknown persons, in
   the datalists of first names and surnames.
+- `consang` and `gwc -cg` compute the consanguinity in one pass over the
+  persons, the ancestors of each before it, instead of a pass per
+  generation. `gwc -cg -prog` shows the progress of this step. `consang`
+  prints its step, the highest consanguinity found and its duration as
+  `gwc`, with a progress bar (`-q`: none, `-qq`: only the errors);
+  interrupted (Ctrl-C), it keeps what is done and says so: run it again
+  without `-scratch` to go on. Without `-scratch`, it now also computes
+  again the descendants of a person whose parents were changed in gwd:
+  they kept a consanguinity computed with the former ancestors.
+  `gwfixbase -families-children` sets to unknown the consanguinity of a
+  child to which it adds its missing parents, so that `consang` computes
+  it again with its descendants.
+- `consang` and `gwc -cg` compute the relationship of the parents on flat
+  arrays, without allocation per ancestor visited: the same results, 5 to
+  20 times faster (more on deep pedigrees), with less memory.
+- `consang` keeps the inbreeding coefficients unrounded in `consang.dat`,
+  an index of the base dated by its last run, with the number of implexes
+  of each ancestry, and no longer rewrites the base: the coefficients are
+  read from this index, from the base only for a person it has not got
+  yet. An edit changing the parents of persons marks them in the journal
+  `consang.todo`: gwd computes their coefficient again on demand, their
+  descendants keep the value of the last run, whose date the person page
+  shows. `consang -changed N` computes only when the ancestry of N persons
+  at least changed since its last run, for a scheduled task.
+  `consang -counts` also counts the distinct ancestors and descendants of
+  every person with the generations of their longest lines, shown on the
+  person page with the date of the count; gwd counts the ancestors of a
+  person on demand when the index has none. It prints the ten persons with
+  the most ancestors and with the most descendants, one per lineage, the
+  longest line of the base, and how many persons have at least 1, 10,
+  100… ancestors and descendants.
 
 ## Templates
+- The menu of the descendants (m=D) walks them once instead of twice and
+  shows, like the menu of the ancestors, for each generation the years of
+  the lives of its descendants, their number and their total, up to the
+  generation or for it only. The maximum number of generations set by the
+  base is shown when the descendants go further.
 - Keys of the person page, as in templm, without modifier and outside
   the fields, by physical key whatever the layout (named on azerty, then
   bépo): 1 to 0, of the top row or the numeric keypad, go to the
@@ -891,6 +927,8 @@
 - `m=SND_IMAGE`, the page that sent a portrait alone, is removed, with
   its links in the templm templates: the portrait, the coat of arms and
   the images of a person are managed in `m=MEDIA`.
+- The `gwxjg` plugin, which gave the data of a base to Jingoo templates,
+  is removed with the `jingoo` dependency: no template used it.
 
 ## Build system
 The camlp5 dependency has been removed. The GEDCOM date grammar and the stream
