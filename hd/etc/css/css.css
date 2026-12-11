@@ -1651,7 +1651,7 @@ pre {
 pre a:hover{
   background-color: #FAFA9A;
 }
-pre a:link, a:visited, a:hover, a:active, a:focus{
+pre a:link, pre a:visited, pre a:hover, pre a:active, pre a:focus{
   text-decoration: none;
 }
 
