@@ -773,6 +773,10 @@ let default_prerr conf base = function
       Output.print_sstring conf "</li></ul>";
       Update.print_return conf;
       Update.print_continue conf "nsck" (Adef.encoded "on")
+  | Update.UERR_sex_incoherent _ as err ->
+      Update.prerr conf err @@ fun () ->
+      Output.print_string conf (Update.string_of_error conf err);
+      Update.print_return conf
   | _ -> assert false
 
 let check_sex_married ?(prerr = default_prerr) conf base sp op =
@@ -785,6 +789,21 @@ let check_sex_married ?(prerr = default_prerr) conf base sp op =
            || (sp.sex = Female && sp.key_index <> Driver.get_mother fam))
          (Driver.get_family op)
   then prerr conf base (Update.UERR_sex_married op)
+
+let check_relations_sex ?(prerr = default_prerr) conf base old rparents =
+  let check sex = function
+    | Some ip when not (List.mem ip old) ->
+        let p = Driver.poi base ip in
+        let s = Driver.get_sex p in
+        if s <> sex && s <> Neuter then
+          prerr conf base (Update.UERR_sex_incoherent (base, p))
+    | Some _ | None -> ()
+  in
+  List.iter
+    (fun r ->
+      check Male r.r_fath;
+      check Female r.r_moth)
+    rparents
 
 let rparents_of rparents =
   List.fold_left
@@ -833,6 +852,7 @@ let effective_mod ?prerr ?skip_conflict conf base sp =
   in
   List.iter (Notes.update_notes_links_person ~old_text:"" conf base) !created_p;
   let ol_rparents = rparents_of (Driver.get_rparents op) in
+  check_relations_sex ?prerr conf base ol_rparents np.rparents;
   let nl_rparents = rparents_of np.rparents in
   let ol_pevents = pwitnesses_of (Driver.get_pevents op) in
   let nl_pevents = pwitnesses_of np.pevents in
