@@ -58,6 +58,10 @@
         const pick = node.querySelector('.pp-pick');
         const isSelf = self !== null && String(p.i) === self;
         pick.ariaLabel = pick.title + ', ' + p.name;
+        // the key of the person heads the tooltips: its occurrence number
+        // tells homonyms apart, the URL often showing only the index
+        const key = p.fn === undefined ? '' : p.fn + '.' + p.oc + ' ' + p.sn + '\n';
+        pick.title = key + pick.title;
         // a relative without key fields cannot be picked, nor any person
         // when browsing (no callback), nor the person edited, greyed and
         // marked by an asterisk
@@ -72,11 +76,15 @@
         const name = node.querySelector('.pp-name');
         name.textContent = isSelf ? p.name + ' *' : p.name;
         name.href = url(p.acc);
+        name.title = key + name.title;
         const dates = node.querySelector('.pp-dates');
         if (!p.dates) dates.remove();
         else {
             dates.textContent = p.dates;
-            if (dates.tagName === 'A') dates.href = url('m=MOD_IND&i=' + p.i);
+            if (dates.tagName === 'A') {
+                dates.href = url('m=MOD_IND&i=' + p.i);
+                dates.title = key + dates.title;
+            }
         }
         return node;
     }
@@ -199,10 +207,13 @@
         inputs.forEach(el =>
             el.addEventListener('focusout', () => run(true)));
         if (gate) gate.addEventListener('change', e => run(e.isTrusted));
-        // the surname and first names typed as query, else the last one
+        // the surname, first names and occurrence number typed as query,
+        // else the last one
         if (pick) pick.addEventListener('click', () => {
             const s = sn.value.trim();
-            open(s ? s + '/' + fn.value.trim() : undefined, p => {
+            const o = oc.value.trim();
+            open(s ? s + '/' + fn.value.trim() + (o && o !== '0' ? '/' + o : '')
+                : undefined, p => {
                 fn.value = p.fn;
                 sn.value = p.sn;
                 oc.value = p.oc;

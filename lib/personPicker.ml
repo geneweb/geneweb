@@ -86,13 +86,14 @@ let particle_key particles s =
 
 let search conf base ~limit q =
   let q, year = split_year (String.trim q) in
-  let sn, fn =
-    match String.index_opt q '/' with
-    | Some i ->
-        ( String.trim (String.sub q 0 i),
-          String.sub q (i + 1) (String.length q - i - 1) )
-    | None -> (String.trim q, "")
+  let sn, fn, oc =
+    match String.split_on_char '/' q with
+    | [ sn ] -> (sn, "", None)
+    | [ sn; fn ] -> (sn, fn, None)
+    | sn :: fn :: oc :: _ -> (sn, fn, int_of_string_opt (String.trim oc))
+    | [] -> (q, "", None)
   in
+  let sn = String.trim sn in
   let ws = words fn in
   let particles = Driver.base_particles base in
   let d, prefix =
@@ -120,6 +121,7 @@ let search conf base ~limit q =
     | Some p
       when pickable conf base p
            && first_names_match ws (Driver.p_first_name base p)
+           && Option.fold ~none:true ~some:(( = ) (Driver.get_occ p)) oc
            && year_matches conf base year p ->
         Some p
     | Some _ | None -> None
