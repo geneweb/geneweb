@@ -1,0 +1,16 @@
+# Differences tolerated by gwroundtrip (-x) between the export of gwu and the
+# former, full one (gwu -old_evt_dup), where the main events are repeated:
+# gwroundtrip -ref_gwu -old_evt_dup -x test/gw_roundtrip/evt_dup.tolerated <base>
+# Lines "<check> <regexp>" (Str syntax).
+
+# Main events with no data at all are no longer kept.
+gedcom ^1 \(BIRT\|BAPM\|CHR\|DEAT\|BURI\|CREM\|MARR\|ENGA\) Y$
+reference ^#\(birt\|bapt\|deat\|buri\|crem\|marr\|cmar\|nmar\|nmen\|enga\|marb\|marc\|marl\|pacs\|resi\)$
+# ... nor the frame of a pevt or fevt block left empty.
+reference ^\(pevt .*\|fevt\|end pevt\|end fevt\)$
+
+# A family witness written both on the wit: line and on the union event in the
+# full export is linked twice to the family; once in the export of gwu.
+gedcom ^1 ASSO @@$
+gedcom ^2 TYPE FAM$
+gedcom ^2 RELA witness$

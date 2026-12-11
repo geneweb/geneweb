@@ -881,6 +881,138 @@ let update_fevents_with_family gen fam =
   in
   { fam with fevents }
 
+(** Relation kind given by a union event, as in
+    [UpdateFamOk.reconstitute_from_fevents]; [None] for the other events. *)
+let relation_of_fevent_name = function
+  | Efam_Marriage | Efam_CivilMarriage -> Some Married
+  | Efam_NoMarriage -> Some NotMarried
+  | Efam_Engage -> Some Engaged
+  | Efam_NoMention -> Some NoMention
+  | Efam_MarriageBann -> Some MarriageBann
+  | Efam_MarriageContract -> Some MarriageContract
+  | Efam_MarriageLicense -> Some MarriageLicense
+  | Efam_PACS -> Some Pacs
+  | Efam_Residence -> Some Residence
+  | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_Name _ -> None
+
+(** Relation kind without the "no sex check" variants. *)
+let plain_relation = function
+  | NoSexesCheckMarried -> Married
+  | NoSexesCheckNotMarried -> NotMarried
+  | r -> r
+
+let fevent_name_of_relation = function
+  | Married | NoSexesCheckMarried -> Efam_Marriage
+  | NotMarried | NoSexesCheckNotMarried -> Efam_NoMarriage
+  | Engaged -> Efam_Engage
+  | NoMention -> Efam_NoMention
+  | MarriageBann -> Efam_MarriageBann
+  | MarriageContract -> Efam_MarriageContract
+  | MarriageLicense -> Efam_MarriageLicense
+  | Pacs -> Efam_PACS
+  | Residence -> Efam_Residence
+
+(** Complete the events [fevtl] of a [fevt] block with the summary given on the
+    [fam] line ([fo]: relation, marriage date, place and source) and its [wit:]
+    lines ([witl]), before they are sorted.
+
+    gwu no longer repeats in the [fevt] block what the [fam] line already says.
+    The main union event is the first event of [fevtl] of the kind of the [fam]
+    line's relation (gwu uses the same rule):
+    - when there is none, it is added from the [fam] line, unless the [fam] line
+      carries nothing and other union events are present (then, as before, the
+      summary comes from those events);
+    - when there is one but the summary rebuilt from the events does not match
+      the [fam] line, its empty fields (date, place, source, note, witnesses)
+      are completed from the [fam] line.
+
+    Old .gw files repeat the same data in both places: the rebuilt summary
+    matches and [fevtl] is kept unchanged. A block without any event is kept
+    empty: {!update_fevents_with_family} then creates the events. *)
+let complete_fevents_with_family witl fo fevtl =
+  let rel = plain_relation fo.relation in
+  let is_main (name, _, _, _, _, _, _) =
+    relation_of_fevent_name name = Some rel
+  in
+  (* a person defined on a [wit:] line is only referred to in the event *)
+  let reference = function
+    | Gwcomp.Undefined _ as w -> w
+    | Gwcomp.Defined p ->
+        Gwcomp.Undefined
+          {
+            Gwcomp.pk_first_name = p.first_name;
+            pk_surname = p.surname;
+            pk_occ = p.occ;
+          }
+  in
+  let fam_witnesses =
+    List.map (fun (w, sex) -> (reference w, sex, Witness, "")) witl
+  in
+  if fevtl = [] then fevtl
+  else if not (List.exists is_main fevtl) then
+    let fam_has_data =
+      Date.od_of_cdate fo.marriage <> None
+      || fo.marriage_place <> "" || fo.marriage_src <> "" || witl <> []
+    in
+    let has_union_event =
+      List.exists
+        (fun (name, _, _, _, _, _, _) -> relation_of_fevent_name name <> None)
+        fevtl
+    in
+    if has_union_event && not fam_has_data then fevtl
+    else
+      (* added first: the events are then sorted by date *)
+      ( fevent_name_of_relation fo.relation,
+        fo.marriage,
+        fo.marriage_place,
+        "",
+        fo.marriage_src,
+        fo.marriage_note,
+        fam_witnesses )
+      :: fevtl
+  else
+    let (r, date, place, _, src), _, wit =
+      UpdateFamOk.reconstitute_from_fevents false ""
+        (List.map
+           (fun (name, date, place, reason, src, note, witl) ->
+             {
+               efam_name = name;
+               efam_date = date;
+               efam_place = place;
+               efam_reason = reason;
+               efam_note = note;
+               efam_src = src;
+               efam_witnesses =
+                 Array.of_list
+                   (List.map (fun (w, _, wk, wnote) -> (w, wk, wnote)) witl);
+             })
+           fevtl)
+    in
+    let matches =
+      plain_relation r = rel
+      && Date.od_of_cdate date = Date.od_of_cdate fo.marriage
+      && place = fo.marriage_place && src = fo.marriage_src
+      && (witl = [] || wit <> [||])
+    in
+    if matches then fevtl
+    else
+      let pick v std = if v = "" then std else v in
+      let rec fill = function
+        | [] -> []
+        | ((name, date, place, reason, src, note, ewitl) as e) :: l ->
+            if is_main e then
+              ( name,
+                (if Date.od_of_cdate date = None then fo.marriage else date),
+                pick place fo.marriage_place,
+                reason,
+                pick src fo.marriage_src,
+                pick note fo.marriage_note,
+                if ewitl = [] then fam_witnesses else ewitl )
+              :: l
+            else e :: fill l
+      in
+      fill fevtl
+
 (** Insert family in the base and modifies all coresponding fields in [gen] and
     returns its entry and entry's index in the base. In details function does:
 
@@ -898,6 +1030,8 @@ let update_fevents_with_family gen fam =
     - stores in [gen.g_fam_index] position where person was stored in
       [gen.g_index]. *)
 let insert_family gen co fath_sex moth_sex witl fevtl fo deo =
+  (* complete the events from the [fam] line before [witl] is inserted *)
+  let fevtl = complete_fevents_with_family witl fo fevtl in
   let fath, ifath, moth, imoth =
     match
       ( insert_somebody gen (Adef.father co),
@@ -1213,103 +1347,133 @@ let insert_syntax fname gen = function
   | Bnotes (nfname, str) -> insert_bnotes fname gen nfname str
   | Wnotes (wizid, str) -> insert_wiznote gen wizid str
 
-(** Update person by looking up information inferred from person events *)
+(** Index shared by the main personal events: birth, baptism, death and
+    burial/cremation (one summary field each in the person's record). *)
+let main_pevent_kind = function
+  | Epers_Birth -> Some 0
+  | Epers_Baptism -> Some 1
+  | Epers_Death -> Some 2
+  | Epers_Burial | Epers_Cremation -> Some 3
+  | _ -> None
+
+(** Update person by looking up information inferred from person events.
+
+    Only the first event of each main kind (birth, baptism, death,
+    burial/cremation) is used. Its empty fields (date, place, note, source) are
+    completed from the person's summary fields (as given on the person's line of
+    the .gw file), then the summary fields are set from the completed event,
+    which replaces the original one in [p.pevents]; the order of the events is
+    kept.
+
+    Since gwu no longer repeats in the [pevt] block what is already written on
+    the person's line, the event may come without date, place or source. Old .gw
+    files, where both carry the same data, give the same result as before. *)
 let update_person_with_pevents p =
-  let found_birth = ref false in
-  let found_baptism = ref false in
-  let found_death = ref false in
-  let found_burial = ref false in
+  let empty_string = 0 in
   let death_std_fields = p.death in
   let death_reason_std_fields =
     match death_std_fields with Death (dr, _) -> dr | _ -> Unspecified
   in
-  let rec loop pevents p =
-    match pevents with
-    | [] -> p
-    | evt :: l -> (
-        match evt.epers_name with
-        | Epers_Birth ->
-            if !found_birth then loop l p
-            else
-              let p =
-                {
-                  p with
-                  birth = evt.epers_date;
-                  birth_place = evt.epers_place;
-                  birth_note = evt.epers_note;
-                  birth_src = evt.epers_src;
-                }
-              in
-              let () = found_birth := true in
-              loop l p
-        | Epers_Baptism ->
-            if !found_baptism then loop l p
-            else
-              let p =
-                {
-                  p with
-                  baptism = evt.epers_date;
-                  baptism_place = evt.epers_place;
-                  baptism_note = evt.epers_note;
-                  baptism_src = evt.epers_src;
-                }
-              in
-              let () = found_baptism := true in
-              loop l p
-        | Epers_Death ->
-            if !found_death then loop l p
-            else
-              let death =
-                match Date.od_of_cdate evt.epers_date with
-                | Some d -> Death (death_reason_std_fields, Date.cdate_of_date d)
-                | None -> (
-                    match death_std_fields with
-                    | OfCourseDead -> OfCourseDead
-                    | DeadYoung -> DeadYoung
-                    | _ -> DeadDontKnowWhen)
-              in
-              let p =
-                {
-                  p with
-                  death;
-                  death_place = evt.epers_place;
-                  death_note = evt.epers_note;
-                  death_src = evt.epers_src;
-                }
-              in
-              let () = found_death := true in
-              loop l p
-        | Epers_Burial ->
-            if !found_burial then loop l p
-            else
-              let p =
-                {
-                  p with
-                  burial = Buried evt.epers_date;
-                  burial_place = evt.epers_place;
-                  burial_note = evt.epers_note;
-                  burial_src = evt.epers_src;
-                }
-              in
-              let () = found_burial := true in
-              loop l p
-        | Epers_Cremation ->
-            if !found_burial then loop l p
-            else
-              let p =
-                {
-                  p with
-                  burial = Cremated evt.epers_date;
-                  burial_place = evt.epers_place;
-                  burial_note = evt.epers_note;
-                  burial_src = evt.epers_src;
-                }
-              in
-              let () = found_burial := true in
-              loop l p
-        | _ -> loop l p)
+  let fill evt date place note src =
+    let pick v std = if v = empty_string then std else v in
+    let epers_date =
+      if Date.od_of_cdate evt.epers_date = None then date else evt.epers_date
+    in
+    {
+      evt with
+      epers_date;
+      epers_place = pick evt.epers_place place;
+      epers_note = pick evt.epers_note note;
+      epers_src = pick evt.epers_src src;
+    }
   in
-  loop p.pevents p
+  let found = Array.make 4 false in
+  let p, rev_pevents =
+    List.fold_left
+      (fun (p, rev_pevents) evt ->
+        match main_pevent_kind evt.epers_name with
+        | Some k when not found.(k) -> (
+            found.(k) <- true;
+            match evt.epers_name with
+            | Epers_Birth ->
+                let evt =
+                  fill evt p.birth p.birth_place p.birth_note p.birth_src
+                in
+                ( {
+                    p with
+                    birth = evt.epers_date;
+                    birth_place = evt.epers_place;
+                    birth_note = evt.epers_note;
+                    birth_src = evt.epers_src;
+                  },
+                  evt :: rev_pevents )
+            | Epers_Baptism ->
+                let evt =
+                  fill evt p.baptism p.baptism_place p.baptism_note
+                    p.baptism_src
+                in
+                ( {
+                    p with
+                    baptism = evt.epers_date;
+                    baptism_place = evt.epers_place;
+                    baptism_note = evt.epers_note;
+                    baptism_src = evt.epers_src;
+                  },
+                  evt :: rev_pevents )
+            | Epers_Death ->
+                let std_date =
+                  match death_std_fields with
+                  | Death (_, cd) -> cd
+                  | _ -> Date.cdate_None
+                in
+                let evt =
+                  fill evt std_date p.death_place p.death_note p.death_src
+                in
+                let death =
+                  match Date.od_of_cdate evt.epers_date with
+                  | Some d ->
+                      Death (death_reason_std_fields, Date.cdate_of_date d)
+                  | None -> (
+                      match death_std_fields with
+                      | OfCourseDead -> OfCourseDead
+                      | DeadYoung -> DeadYoung
+                      | _ -> DeadDontKnowWhen)
+                in
+                ( {
+                    p with
+                    death;
+                    death_place = evt.epers_place;
+                    death_note = evt.epers_note;
+                    death_src = evt.epers_src;
+                  },
+                  evt :: rev_pevents )
+            | _ ->
+                (* Epers_Burial | Epers_Cremation *)
+                let std_date =
+                  match p.burial with
+                  | Buried cd | Cremated cd -> cd
+                  | UnknownBurial -> Date.cdate_None
+                in
+                let evt =
+                  fill evt std_date p.burial_place p.burial_note p.burial_src
+                in
+                let burial =
+                  if evt.epers_name = Epers_Cremation then
+                    Cremated evt.epers_date
+                  else Buried evt.epers_date
+                in
+                ( {
+                    p with
+                    burial;
+                    burial_place = evt.epers_place;
+                    burial_note = evt.epers_note;
+                    burial_src = evt.epers_src;
+                  },
+                  evt :: rev_pevents ))
+        | _ -> (p, evt :: rev_pevents))
+      (p, []) p.pevents
+  in
+  { p with pevents = List.rev rev_pevents }
 
 (** Update person's event list by looking up inferred personal information. *)
 let update_pevents_with_person p =
@@ -1474,6 +1638,61 @@ let update_pevents_with_person p =
   in
   { p with pevents }
 
+(** Insert a main event (birth, baptism, death, burial/cremation) missing from
+    [pevents] without changing the order of the existing events: birth first,
+    baptism after the leading births, death before the first funeral, burial,
+    cremation, exhumation, urn deposit or ashes scattering, burial/cremation
+    before the first exhumation, urn deposit or ashes scattering, otherwise
+    last. *)
+let insert_main_pevent pevents e =
+  let rec insert_before pred = function
+    | [] -> [ e ]
+    | x :: l as all -> if pred x then e :: all else x :: insert_before pred l
+  in
+  match e.epers_name with
+  | Epers_Birth -> e :: pevents
+  | Epers_Baptism ->
+      insert_before (fun x -> x.epers_name <> Epers_Birth) pevents
+  | Epers_Death ->
+      insert_before
+        (fun x ->
+          match x.epers_name with
+          | Epers_Funeral | Epers_Burial | Epers_Cremation | Epers_Exhumation
+          | Epers_UrnDeposit | Epers_AshesScattering ->
+              true
+          | _ -> false)
+        pevents
+  | _ ->
+      (* Epers_Burial | Epers_Cremation *)
+      insert_before
+        (fun x ->
+          match x.epers_name with
+          | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering -> true
+          | _ -> false)
+        pevents
+
+(** Reconcile a person having a [pevt] block with its summary fields: the main
+    events of the block are completed from the person's line (see
+    {!update_person_with_pevents}), and the main events given only on the
+    person's line (birth, baptism, death, burial/cremation without anything more
+    in the [pevt] block) are added to the event list with {!insert_main_pevent}.
+    The order of the events read from the [pevt] block is kept. *)
+let complete_person_and_pevents p =
+  let p = update_person_with_pevents p in
+  let present k =
+    List.exists (fun e -> main_pevent_kind e.epers_name = Some k) p.pevents
+  in
+  let missing =
+    List.filter
+      (fun e ->
+        match main_pevent_kind e.epers_name with
+        | Some k -> not (present k)
+        | None -> false)
+      (update_pevents_with_person { p with pevents = [] }).pevents
+  in
+  if missing = [] then p
+  else { p with pevents = List.fold_left insert_main_pevent p.pevents missing }
+
 (** Returns list of persons from [min_person list] where some absent information
     was extracted from file [per_ic]. Adjusts person with inffered information
     from events or inversely. *)
@@ -1549,7 +1768,7 @@ let convert_persons per_index_ic per_ic persons =
         }
       in
       (* Si on a trouvé des évènements, on mets à jour *)
-      if p.pevents <> [] then update_person_with_pevents p
+      if p.pevents <> [] then complete_person_and_pevents p
       else update_pevents_with_person p)
     persons
 
