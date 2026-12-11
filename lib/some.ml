@@ -961,8 +961,8 @@ let specify conf base alias_cache n pl1 pl2 pl3 =
      not the full query string. *)
   let query_fn =
     (* search_fn is set by SearchName.handle_search_results from the parsed
-       query; the pn re-parsing below is kept for other callers
-       (PersonLookup). *)
+       query; the pn re-parsing below is kept for a query without a parsed
+       first name. *)
     match p_getenv conf.env "search_fn" with
     | Some fn when fn <> "" -> Name.lower fn
     | _ -> (
