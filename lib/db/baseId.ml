@@ -7,7 +7,12 @@ let read bpath =
   | exception Sys_error _ -> None
 
 let renew bpath =
-  let id = Printf.sprintf "%.6f-%d" (Unix.gettimeofday ()) (Unix.getpid ()) in
+  let old = read bpath in
+  let rec fresh () =
+    let id = Printf.sprintf "%.6f-%d" (Unix.gettimeofday ()) (Unix.getpid ()) in
+    if Some id = old then fresh () else id
+  in
+  let id = fresh () in
   let tmp = file bpath ^ ".tmp" in
   Secure.with_open_out_bin tmp (fun oc -> output_string oc (id ^ "\n"));
   Sys.rename tmp (file bpath);
