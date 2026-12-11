@@ -5076,6 +5076,7 @@ let print_foreach conf base print_ast eval_expr =
   in
   let print_foreach_event_witness_relation env al ((p, p_auth) as ep) =
     let self_ip = Driver.get_iper p in
+    let self_sex = Driver.get_sex p in
     let related = List.sort_uniq compare (Driver.get_related p) in
     let events_witnesses =
       let l = ref [] in
@@ -5084,9 +5085,9 @@ let print_foreach conf base print_ast eval_expr =
              let c = pget conf base ic in
              List.iter
                (fun ((name, _, _, _, _, wl, _) as evt) ->
-                 match Util.array_mem_witn conf base (Driver.get_iper p) wl with
+                 match Array.find_opt (fun (ip, _, _) -> ip = self_ip) wl with
                  | None -> ()
-                 | Some wk -> (
+                 | Some (_, wk, _) -> (
                      match name with
                      | Event.Pevent _ -> l := (c, wk, evt) :: !l
                      | Event.Fevent _ ->
@@ -5123,7 +5124,10 @@ let print_foreach conf base print_ast eval_expr =
               |> add "event_witness_relation" (Vevent (p, evt))
               |> add "event_witness_relation_note" (Vstring wnote)
               |> add "event_witness_relation_kind"
-                   (Vstring (wk : Adef.safe_string :> string)))
+                   (Vstring
+                      (Util.string_of_witness_kind conf self_sex wk :> string))
+              |> add "witness_kind"
+                   (Vstring (Util.string_of_witness_kind_raw wk :> string)))
           in
           List.iter (print_ast env ep) al)
       events_witnesses

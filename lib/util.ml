@@ -3248,18 +3248,6 @@ let record_visited conf ip =
 (**/**)
 
 (* TODO OCaml 4.13 : use Array.find_opt *)
-let array_mem_witn conf base x a =
-  let rec loop i =
-    if i = Array.length a then None
-    else
-      let wip, wk, _ = a.(i) in
-      if x = wip then
-        Some
-          (string_of_witness_kind conf (Driver.get_sex @@ Driver.poi base x) wk)
-      else loop (i + 1)
-  in
-  loop 0
-
 let select_masc conf base ips =
   let poi = if conf.wizard || conf.friend then Driver.poi else pget conf in
   let fam = Hashtbl.create 1024 in

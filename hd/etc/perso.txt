@@ -136,26 +136,41 @@ function hideTimelineDuplicates() {
   });
 }
 hideTimelineDuplicates();
-%( The time line toggles show or hide their rows in place and keep the
-   state in the URL, so that a reload gives the same rows. %)
+%( The checkboxes of the time line menu show or hide their rows in place.
+   Their state is saved in the local storage, so that every page opens
+   with it; the toggles other than the witness roles (wk-) also keep it
+   in the URL, so that a reload gives the same rows. %)
 function setupTimelineToggles() {
-  document.querySelectorAll('%[data-tl-toggle%]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.tlToggle;
-      const on = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', on);
-      btn.classList.toggle('text-body-secondary', !on);
-      btn.title = on ? btn.dataset.hide : btn.dataset.show;
-      document.querySelectorAll(`#timeline tr%[data-tl="${key}"%]`).forEach(tr => {
-        tr.hidden = !on;
-      });
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('gw-timeline')) || {}; } catch (e) {}
+  const apply = box => {
+    const key = box.dataset.tlToggle;
+    document.querySelectorAll(`#timeline tr%[data-tl="${key}"%]`).forEach(tr => {
+      tr.hidden = !box.checked;
+    });
+    if (!key.startsWith('wk-')) {
       const url = new URL(location.href);
-      if (on) url.searchParams.set(key, 'on');
+      if (box.checked) url.searchParams.set(key, 'on');
       else url.searchParams.delete(key);
       history.replaceState(null, '', url);
+    }
+  };
+  let restored = false;
+  document.querySelectorAll('%[data-tl-toggle%]').forEach(box => {
+    const key = box.dataset.tlToggle;
+    if (key in saved && saved%[key%] !== box.checked) {
+      box.checked = saved%[key%];
+      apply(box);
+      restored = true;
+    }
+    box.addEventListener('change', () => {
+      apply(box);
+      saved%[key%] = box.checked;
+      try { localStorage.setItem('gw-timeline', JSON.stringify(saved)); } catch (e) {}
       hideTimelineDuplicates();
     });
   });
+  if (restored) hideTimelineDuplicates();
 }
 setupTimelineToggles();
 </script>

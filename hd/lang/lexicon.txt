@@ -9997,6 +9997,10 @@ pt: o endereço da imagem foi colocado no campo URL
 ru: адрес изображения помещён в поле URL
 sv: bildens adress har lagts i URL-fältet
 
+    duplicates shown in the time line
+en: the duplicates of the time line
+fr: les doublons de la chronologie
+
     duration
 de: Dauer
 en: duration
@@ -25629,6 +25633,10 @@ sk: svedok na svadbe %s a %s
 sl: priča pri poroki med %s in %s
 sv: vittne vid äktenskap mellan %s och %s
 tr: %s ve %s evliliğinde tanık
+
+    witness roles
+en: witness roles
+fr: rôles de témoin
 
     witness tree
 co: arburu di i testimoni
