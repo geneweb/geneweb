@@ -184,7 +184,8 @@ let rec reconstitute_pevents conf ext cnt =
               let key_c = key ^ "_kind" in
               let witness_note =
                 match p_getenv conf.env (key ^ "_note") with
-                | Some n -> n
+                | Some n ->
+                    only_printable_or_nl (Mutil.strip_all_trailing_spaces n)
                 | None -> ""
               in
               let c =
