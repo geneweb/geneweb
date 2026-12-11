@@ -166,43 +166,41 @@ function missing_events_options() {
     %end;
     <input type="hidden" name="m" value="A">
     <div class="d-flex flex-column">
-      <div class="d-flex flex-column">
-        <div class="d-flex flex-column">
-          <label class="visually-hidden" for="v">[*specify::generation/generations]0[:]</label>
-          <select class="form-select" id="v" name="v" required
-            title="[up to] 2^n-2 / [only] 2^(n-1)">
-            <option value="" label=" "></option>
-          </select>
-          <div class="invalid-feedback ms-1">
-            <i class="fas fa-triangle-exclamation me-1"></i>[*specify::generation/generations]0
+      <div>
+        <label class="visually-hidden" for="v">[*specify::generation/generations]0[:]</label>
+        <select class="form-select" id="v" name="v" required
+          title="[up to] 2^n-2 / [only] 2^(n-1)">
+          <option value="" label=" "></option>
+        </select>
+        <div class="invalid-feedback ms-1">
+          <i class="fas fa-triangle-exclamation me-1"></i>[*specify::generation/generations]0
+        </div>
+      </div>
+      <div class="d-flex justify-content-end mt-2">
+        <div class="me-5">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="only" name="only">
+            <label class="form-check-label" for="only">[*only the generation selected]<span class="text-primary ms-1">✱</span></label>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="image" name="im" value="0">
+            <label class="form-check-label" for="image">[*visualize/show/hide/summary]2 [image/images]1<span class="text-info ms-1">✘</span></label>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="cgl" name="cgl">
+            <label class="form-check-label" for="cgl">[*cancel GeneWeb links]</label>
           </div>
         </div>
-        <div class="d-flex justify-content-end mt-2">
-          <div class="me-5">
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" id="only" name="only">
-              <label class="form-check-label" for="only">[*only the generation selected]<span class="text-primary ms-1">✱</span></label>
-            </div>
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" id="image" name="im" value="0">
-              <label class="form-check-label" for="image">[*visualize/show/hide/summary]2 [image/images]1<span class="text-info ms-1">✘</span></label>
-            </div>
-            <div class="form-check">
-              <input type="checkbox" class="form-check-input" id="cgl" name="cgl">
-              <label class="form-check-label" for="cgl">[*cancel GeneWeb links]</label>
-            </div>
-          </div>
-          <div class="align-self-center mx-4">
-            <button type="submit" class="btn btn-outline-primary">OK</button>
-          </div>
+        <div class="align-self-center mx-4">
+          <button type="submit" class="btn btn-outline-primary">OK</button>
         </div>
       </div>
       <div class="d-flex column-gap-4">
         <div>
           <hr>
           <div class="form-check text-nowrap">
-            <input type="radio" class="form-check-input" id="tN" name="t" value="N" checked onclick="no_options()">
-            <label class="form-check-label" for="tN"><i class="fa fa-align-left fa-fw me-1"></i>[*short display] <span class="text-primary">✱</span></label>
+            <input type="radio" class="form-check-input" id="tN" name="t" value="N" checked data-options="no_options">
+            <label class="form-check-label" for="tN"><i class="fa fa-align-left fa-fw me-1"></i>[*short display]<span class="text-primary ms-1">✱</span></label>
           </div>
           %( Positionne directement l'affiche du numéro sosa en base 10
           <div>
@@ -213,8 +211,8 @@ function missing_events_options() {
           </div>
           %)
           <div class="form-check text-nowrap">
-            <input type="radio" class="form-check-input" id="tG" name="t" value="G" onclick="long_display_options()">
-            <label class="form-check-label" for="tG"><i class="fa fa-align-justify fa-fw me-1"></i>[*long display] <span class="text-primary">✱</span></label>
+            <input type="radio" class="form-check-input" id="tG" name="t" value="G" data-options="long_display_options">
+            <label class="form-check-label" for="tG"><i class="fa fa-align-justify fa-fw me-1"></i>[*long display]<span class="text-primary ms-1">✱</span></label>
           </div>
           <div class="ms-4">
             <div class="form-check">
@@ -250,8 +248,8 @@ function missing_events_options() {
         <div>
           <hr>
           <div class="form-check text-nowrap">
-            <input type="radio" class="form-check-input" id="tP" name="t" value="P" onclick="book_of_ascendants_options()">
-            <label class="form-check-label" for="tP"><i class="far fa-address-book fa-fw me-1"></i>[*book of ascendants] <span class="text-primary">✱</span><span class="text-info">✘</span></label>
+            <input type="radio" class="form-check-input" id="tP" name="t" value="P" data-options="book_of_ascendants_options">
+            <label class="form-check-label" for="tP"><i class="far fa-address-book fa-fw me-1"></i>[*book of ascendants]<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span></label>
           </div>
           <div class="ms-4">
             <div class="form-check">
@@ -295,8 +293,8 @@ function missing_events_options() {
         <div>
           <hr>
           <div class="form-check text-nowrap">
-            <input type="radio" class="form-check-input" id="tY" name="t" value="Y" onclick="couple_table_options()">
-            <label class="form-check-label" for="tY"><i class="fa fa-table fa-fw me-1"></i>[*table] [by couple]0 <span class="text-primary">✱</span><span class="text-info">✘</span></label>
+            <input type="radio" class="form-check-input" id="tY" name="t" value="Y" data-options="couple_table_options">
+            <label class="form-check-label" for="tY"><i class="fa fa-table fa-fw me-1"></i>[*table] [by couple]0<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span></label>
           </div>
           <div class="ms-4">
             <div class="form-check">
@@ -309,8 +307,8 @@ function missing_events_options() {
             </div>
           </div>
           <div class="form-check text-nowrap">
-            <input type="radio" class="form-check-input" id="tZ" name="t" value="Z" onclick="table_options()">
-            <label class="form-check-label" for="tZ"><i class="fa fa-table fa-fw me-1"></i>[*table] <span class="text-primary">✱</span><span class="text-info">✘</span></label>
+            <input type="radio" class="form-check-input" id="tZ" name="t" value="Z" data-options="table_options">
+            <label class="form-check-label" for="tZ"><i class="fa fa-table fa-fw me-1"></i>[*table]<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span></label>
           </div>
           <div class="ms-4">
             <div>
@@ -418,20 +416,18 @@ function missing_events_options() {
       </div>
     </div>
     <div>
-      %( <input type="radio" class="form-check-input" name="t1" value="x" onclick="no_options()"><i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0
-      <input type="radio" class="form-check-input" name="t1" value="m" onclick="no_options()"><i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0 %)
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tA" name="t" value="A" onclick="tree_options()">
-        <label class="form-check-label" for="tA"><i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0 <span class="text-info">✘</span></label>
+        <input type="radio" class="form-check-input" id="tA" name="t" value="A" data-options="tree_options">
+        <label class="form-check-label" for="tA"><i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0<span class="text-info ms-1">✘</span></label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tC" name="t" value="C" onclick="tree_options()">
-        <label class="form-check-label" for="tC"><i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1 <span class="text-info">✘</span></label>
+        <input type="radio" class="form-check-input" id="tC" name="t" value="C" data-options="tree_options">
+        <label class="form-check-label" for="tC"><i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1<span class="text-info ms-1">✘</span></label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tT" name="t" value="T" onclick="tree_options()">
+        <input type="radio" class="form-check-input" id="tT" name="t" value="T" data-options="tree_options">
         <label class="form-check-label" for="tT">
-          <i class="fa fa-sitemap fa-rotate-180 fa-fw me-1"></i>[*ascendants tree] <span class="text-info">✘</span>%nn;
+          <i class="fa fa-sitemap fa-rotate-180 fa-fw me-1"></i>[*ascendants tree]<span class="text-info ms-1">✘</span>%nn;
           <span class="d-block text-body-secondary ms-4">%nn;
             %if;(bvar.max_anc_tree="" and max_anc_level>=7)
               ([maximum] 7 [generation/generations]1)
@@ -452,9 +448,9 @@ function missing_events_options() {
         </div>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tH" name="t" value="H" onclick="tree_options()">
+        <input type="radio" class="form-check-input" id="tH" name="t" value="H" data-options="tree_options">
         <label class="form-check-label" for="tH">
-          <i class="fa fa-code-branch fa-rotate-90 fa-fw me-1"></i>[*horizontal tree] <span class="text-info">✘</span>%nn;
+          <i class="fa fa-code-branch fa-rotate-90 fa-fw me-1"></i>[*horizontal tree]<span class="text-info ms-1">✘</span>%nn;
           <span class="d-block text-body-secondary ms-4">%nn;
             %if;(bvar.max_anc_level = "" and max_anc_level >= 8)
               ([maximum] 8 [generation/generations]1)
@@ -466,7 +462,7 @@ function missing_events_options() {
       </div>
       <hr>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tL" name="t" value="L" onclick="no_options()">
+        <input type="radio" class="form-check-input" id="tL" name="t" value="L" data-options="no_options">
         <label class="form-check-label" for="tL"><i class="fa fa-share-nodes fa-fw me-1"></i>[*list/list (ancestors)]1%sp;
           <span class="text-body-secondary">%nn;
             %if;(bvar.max_anc_level = "" and max_anc_level >= 8)
@@ -478,21 +474,21 @@ function missing_events_options() {
         </label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tE" name="t" value="E" onclick="no_options()">
+        <input type="radio" class="form-check-input" id="tE" name="t" value="E" data-options="no_options">
         <label class="form-check-label" for="tE"><i class="fa fa-table fa-fw me-1"></i>[*list eclair]</label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tF" name="t" value="F" onclick="no_options()">
+        <input type="radio" class="form-check-input" id="tF" name="t" value="F" data-options="no_options">
         <label class="form-check-label" for="tF"><i class="fa fa-table fa-fw me-1"></i>[*surnames branch]</label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tI" name="t" value="I" onclick="no_options()">
+        <input type="radio" class="form-check-input" id="tI" name="t" value="I" data-options="no_options">
         <label class="form-check-label" for="tI"><i class="fa fa-shuffle fa-fw me-1"></i>[*implex/implexes]1, [consanguinity]</label>
       </div>
       <hr>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tM" name="t" value="M" onclick="missing_ancestors_options()">
-        <label class="form-check-label" for="tM"><i class="fa fa-question fa-fw me-1"></i>[*missing ancestors] <span class="text-primary">✱</span></label>
+        <input type="radio" class="form-check-input" id="tM" name="t" value="M" data-options="missing_ancestors_options">
+        <label class="form-check-label" for="tM"><i class="fa fa-question fa-fw me-1"></i>[*missing ancestors]<span class="text-primary ms-1">✱</span></label>
       </div>
       <div class="ms-4">
         <div class="form-check">
@@ -513,8 +509,8 @@ function missing_events_options() {
           <input type="text" name="before" size="4" maxlength="4" value=""%/>%)
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tMevt" name="t" value="M" onclick="missing_events_options()">
-        <label class="form-check-label" for="tMevt"><i class="fa fa-question fa-fw me-1"></i>[*missing events] <span class="text-primary">✱</span></label>
+        <input type="radio" class="form-check-input" id="tMevt" name="t" value="M" data-options="missing_events_options">
+        <label class="form-check-label" for="tMevt"><i class="fa fa-question fa-fw me-1"></i>[*missing events]<span class="text-primary ms-1">✱</span></label>
       </div>
       <input type="hidden" name="evt" value="on" disabled>
       <div class="ms-4">
@@ -687,6 +683,13 @@ document.getElementById('only').addEventListener('change', function(e) {
   if (cur) {
     tsAnc.updateOption(cur, tsAnc.options[cur]);
   }
+});
+%( Each display radio button resets the options and checks its defaults,
+   through the functions named in its data-options. %)
+const T_OPTIONS = { no_options, long_display_options, book_of_ascendants_options, couple_table_options, table_options, tree_options, missing_ancestors_options, missing_events_options };
+document.querySelectorAll('input%[name="t"%]%[data-options%]').forEach(r => {
+  r.addEventListener('change', () =>
+    r.dataset.options.split(' ').forEach(f => T_OPTIONS%[f%]()));
 });
 </script>
 %query_time;
