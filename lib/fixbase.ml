@@ -1124,6 +1124,21 @@ let write_note conf base origin patches =
             else List.map (( ^ ) "* ") lines)
      in
      let previous = String.trim (Driver.base_notes_read base "gwfixbase") in
+     let conf =
+       {
+         conf with
+         Config.today =
+           {
+             Adef.day = tm.Unix.tm_mday;
+             month = tm.Unix.tm_mon + 1;
+             year = tm.Unix.tm_year + 1900;
+             prec = Adef.Sure;
+             delta = 0;
+           };
+         today_wd = tm.Unix.tm_wday;
+         time = (tm.Unix.tm_hour, tm.Unix.tm_min, tm.Unix.tm_sec);
+       }
+     in
      Notes.commit_notes conf base "gwfixbase"
        (String.concat "\n"
           ((if previous = "" then "TITLE=gwfixbase" else previous)
