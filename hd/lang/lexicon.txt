@@ -2605,6 +2605,14 @@ en: alias/aliases
 es: alias/alias
 fr: alias/alias
 
+    align spouses to the top
+de: Ehepartner oben ausrichten
+en: align spouses at the top
+es: alinear los cónyuges arriba
+fr: aligner les conjoints en haut
+it: allineare i coniugi in alto
+nl: echtgenoten bovenaan uitlijnen
+
     alive
 af: in die lewe
 bg: жив/жива/жив(а)

@@ -1,14 +1,15 @@
-<!-- $Id: buttons_rel.txt v7.1 10/03/2026 06:20:49 $ -->
-%( Boutons de configurations et d'options pour les calculs de relations %)
+<!-- $Id: buttons_rel.txt v7.1 11/12/2026 $ -->
+%( Boutons de configurations et d’options pour les calculs de relations %)
 %let;e_sp;%if;(e.sp!="")0%else;1%end;%in;
 %let;e_im;%if;(e.im!="")0%else;1%end;%in;
-<div class="btn-toolbar my-3 ms-5" role="toolbar"
+%let;btn;btn btn-sm btn-outline-primary border-0%in;
+<div class="btn-toolbar gap-3 my-3 mx-5" role="toolbar"
   aria-label="config buttons toolbar">
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-1">
   %( ATTENTION p=fn et n=sn avec le nom du conjoint ne fonctionne pas %)
     %if;is_printed_by_template;
       %( because of person_index and link_next %)
-      <a class="%if;(link_next="") disabled%end;%if;(e.et="S") border rounded%end;"
+      <a class="%btn;%if;(link_next="") disabled%end;%if;(e.et="S") active%end;"
         href="%if;(link_next!="")%link_next;%nn;
           %else;%nn;
             %prefix_clear.m.em.et.i;m=R&em=R&et=S%nn;
@@ -21,11 +22,11 @@
           %if;(e_sp=0)&sp=0%end;%nn;
           %if;(e.bd!="")&bd=%e.bd;%end;%nn;
           %if;(e.color!="")&color=%e.color;%end;"
-        title="[*shortest path]%if;(is_printed_by_template and link_next!=""), [visualize/show/hide/summary]1
-         [next relationship path]%end;" accesskey=">">%nn;
-        <i class="fas fa-bezier-curve fa-fw"></i>%if;(link_next!="")<i class="fas fa-arrow-right fa-fw"></i>%end;%nn;
+        %if;(link_next="") aria-disabled="true"%end; accesskey=">">%nn;
+        <i class="fas fa-bezier-curve fa-fw"></i>%nn;
+        %if;(link_next!="")<i class="fas fa-arrow-right fa-fw"></i> [*next relationship path]%else; [*shortest path]%end;%nn;
       </a>
-      <a %if;(e.et="A")class="border rounded"%end;
+      <a class="%btn;%if;(e.et="A") active%end;"
         href="%prefix_clear.m.em.et.i;m=R&em=R&et=A%nn;
           %if;(e.i!="" and e.ei!="")&i=%e.i;&ei=%e.ei;%nn;
           %elseif;(person_index.1!="" and person_index.2!="")&i=%person_index.1;&ei=%person_index.2;%nn;
@@ -35,12 +36,12 @@
           %if;(e_im=0)&im=0%end;%nn;
           %if;(e_sp=0)&sp=0%end;%nn;
           %if;(e.bd!="")&bd=%e.bd;%end;%nn;
-          %if;(e.color!="")&color=%e.color;%end;%nn;"
-        title="[*relationship link/relationship links]1" accesskey="^">%nn;
-        <i class="fa fa-user-group fa-fw"></i>%nn;
+          %if;(e.color!="")&color=%e.color;%end;"
+        accesskey="^">%nn;
+        <i class="fa fa-user-group fa-fw"></i> [*relationship link/relationship links]1%nn;
       </a>
-      <a %if;(e.et="M")class="border rounded"%end;
-        href="%prefix_clear.m.em.et.i;m=R&em=R&et=M
+      <a class="%btn;%if;(e.et="M") active%end;"
+        href="%prefix_clear.m.em.et.i;m=R&em=R&et=M%nn;
           %if;(e.i!="" and e.ei!="")&i=%e.i;&ei=%e.ei;%nn;
           %elseif;(person_index.1!="" and person_index.2!="")&i=%person_index.1;&ei=%person_index.2;%nn;
           %elseif;(e.p!="" or e.n!="")&p=%e.p;&n=%e.n;%if;(e.occ!="")&oc=%e.occ;%end;%nn;
@@ -50,57 +51,58 @@
           %if;(e_sp=0)&sp=0%end;%nn;
           %if;(e.bd!="")&bd=%e.bd;%end;%nn;
           %if;(e.color!="")&color=%e.color;%end;"
-        title="[*relationship by marriage]" accesskey="-">%nn;
-        <i class="fa fa-ring fa-fw"></i>%nn;
+        accesskey="-">%nn;
+        <i class="fa fa-ring fa-fw"></i> [*relationship by marriage]%nn;
       </a>
     %elseif;(e.m!="RL")
-      <span%if;(e.et="S") class="border rounded"%end;
-        title="[*shortest path]" aria-disabled="true">%nn;
-        <i class="fas fa-bezier-curve fa-fw text-muted"></i>%nn;
+      <span class="%btn; disabled%if;(e.et="S") active%end;" aria-disabled="true">%nn;
+        <i class="fas fa-bezier-curve fa-fw"></i> [*shortest path]%nn;
       </span>
     %end;
     %if;(e.et="A" or e.et="M")
-      <a class="ms-3"
-        href="%if;(e.long!="on")%url_set.long.on;%else;%url_set.long;%end;"
-        title="%if;(e.long!="on")[*long display]1%else;
-            [*visualize/show/hide/summary]2 [long display]%end; ">%nn;
-        <i class="fa fa-chevron-%if;(e.long="on")up%else;down%end; fa-fw"></i></a>
-    %else;
-      <span class="invisible"><i class="fa fa-chevron-up fa-fw"></i></span>
+      <a class="%btn;%if;(e.long="on") active%end;" role="button"
+        aria-pressed="%if;(e.long="on")true%else;false%end;"
+        href="%if;(e.long!="on")%url_set.long.on;%else;%url_set.long;%end;">%nn;
+        <i class="fa fa-chevron-%if;(e.long="on")up%else;down%end; fa-fw"></i> [*long display]%nn;
+      </a>
     %end;
   </div>
-  <div class="d-flex col-5 ms-5 gap-2">
-    <a href="%if;(e_im=1)%url_set.im.0;%else;%url_set.im;%end;"
-      %if;(e.dag="on" and e.m!="RL") class="disabled"%end;
-      title="%if;(e_im=1)[*visualize/show/hide/summary]2%else;
-          [*visualize/show/hide/summary]1%end; [image/images]0">
-      <i class="far fa-image fa-lg%if;(e_im=0) text-danger%end;"></i></a>
-    <a href="%if;(e_sp=1)%url_set.sp.0;%else;%url_set.sp;%end;"
-       %if;(e.dag="on" and e.m!="RL") class="disabled"%end;
-       title="%if;(e_sp=1)[*visualize/show/hide/summary]2%else;
-          [*visualize/show/hide/summary]1%end; [spouse/spouses]1">
-      <i class="fa fa-user male p-0"></i>%if;(e.sp!="")<i class="fa fa-user female p-0"></i>%end;</a>
+  <div class="d-flex flex-wrap gap-1">
+    <a class="%btn;%if;(e_im=1) active%end;%if;(e.dag="on" and e.m!="RL") disabled%end;"
+      role="button" aria-pressed="%if;(e_im=1)true%else;false%end;"
+      href="%if;(e_im=1)%url_set.im.0;%else;%url_set.im;%end;">%nn;
+      <i class="far fa-image fa-fw"></i> [*image/images]1%nn;
+    </a>
+    <a class="%btn;%if;(e_sp=1) active%end;%if;(e.dag="on" and e.m!="RL") disabled%end;"
+      role="button" aria-pressed="%if;(e_sp=1)true%else;false%end;"
+      href="%if;(e_sp=1)%url_set.sp.0;%else;%url_set.sp;%end;">%nn;
+      <i class="fa fa-venus-mars fa-fw"></i> [*spouse/spouses]1%nn;
+    </a>
+    <a class="%btn;%if;(e.dag="on") active%end;" role="button"
+      aria-pressed="%if;(e.dag="on")true%else;false%end;"
+      href="%if;(e.dag!="on")%url_set.dag.on;%else;%url_set.dag;%end;">%nn;
+      <i class="fa fa-shuffle fa-fw"></i> [*dag]%nn;
+    </a>
+    <a class="%btn;%if;(e.top="1") active%end;" role="button"
+      aria-pressed="%if;(e.top="1")true%else;false%end;"
+      href="%if;(e.top!="1")%url_set.top.1;%else;%url_set.top;%end;">%nn;
+      <i class="fa fa-arrow-up fa-fw"></i> [*align spouses to the top]%nn;
+    </a>
     %if;(e.i!="" and e.ei!="")
-      <a href="%apply;url_set%with;i/ei%and;%e.ei;/%e.i;%end;"
-        title="[*invert] [person/persons]1">
-        <i class="fa fa-people-arrows fa-fw"></i></a>
+      <a class="%btn;" href="%apply;url_set%with;i/ei%and;%e.ei;/%e.i;%end;">%nn;
+        <i class="fa fa-people-arrows fa-fw"></i> [*invert] [person/persons]1%nn;
+      </a>
     %elseif;(evar.i1!="" and evar.i2!="")
-      <a href="%apply;url_set%with;i1/i2/pn%and;%evar.i2;/%evar.i1;%end;"
-        title="[*invert] [person/persons]1">
-        <i class="fas fa-people-arrows fa-lg fa-fw"></i></a>
+      <a class="%btn;" href="%apply;url_set%with;i1/i2/pn%and;%evar.i2;/%evar.i1;%end;">%nn;
+        <i class="fa fa-people-arrows fa-fw"></i> [*invert] [person/persons]1%nn;
+      </a>
     %end;
-    <a href="%if;(e.dag!="on")%url_set.dag.on;%else;%url_set.dag;%end;">
-      <i class="fa fa-shuffle fa-fw" title="[*dag]"></i></a>
-    <a href="%if;(e.top!="1")%url_set.top.1;%else;%url_set.top;%end;">
-      <i class="fa fa-arrow-%if;(e.top="1")down%else;up%end; fa-fw"
-        title="align not inlined couple to the top or center"></i></a>
-    <a href="%url_set.cgl.on;" target="_blank">
-      <i class="fa fa-link-slash fa-fw" title="[*cancel GeneWeb links]"></i></a>
-      
+    <a class="%btn;" href="%url_set.cgl.on;" target="_blank">%nn;
+      <i class="fa fa-link-slash fa-fw"></i> [*cancel GeneWeb links]%nn;
+    </a>
     %if;(e.m="RLM")
-      <a class="ms-2" title="[*add/clear/show/edit the graph]3"
-          href="%apply;url_set%with;m/v%and;TP/upd%e.m;%end;">
-        <i class="far fa-pen-to-square fa-lg fa-fw"></i>
+      <a class="%btn;" href="%apply;url_set%with;m/v%and;TP/upd%e.m;%end;">%nn;
+        <i class="far fa-pen-to-square fa-fw"></i> [*add/clear/show/edit the graph]3%nn;
       </a>
     %end;
   </div>
