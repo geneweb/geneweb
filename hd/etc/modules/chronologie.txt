@@ -407,7 +407,7 @@
       <tr class="align-top%if;(item.4!="self_evt")%if;(item.8!="") tl-role%else; tl-kin%end;%end;"%if;(item.8!="") data-dup="%item.8;"%end;%nn;
         %if;(item.9!="") data-tl="%item.9;"%if;((item.9="allmar" and e.allmar!="on") or (item.9="allevt" and e.allevt!="on")) hidden%end;%end;>
       %(<td class="align-middle">%item.1;</td>%)
-        <td class="align-middle text-end text-nowrap">%item.3;</td>
+        <td class="align-middle text-end tl-date">%item.3;</td>
         <td class="align-middle text-center text-nowrap px-2%nn;
           %if;(has_known_death=1 and item.1>my_death_sort) age-posthumous%end;">%item.7;</td>
         <td class="align-middle">

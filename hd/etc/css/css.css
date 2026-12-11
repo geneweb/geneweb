@@ -39,6 +39,12 @@ input[list]:placeholder-shown {
   cursor: not-allowed;
 }
 
+/* a date of another calendar gives its gregorian date on a second line */
+#timeline .tl-date {
+  white-space: nowrap;
+  white-space-collapse: preserve-breaks;
+  text-wrap-mode: nowrap;
+}
 #timeline .tl-role > td:nth-child(2) { --bs-table-bg: var(--bs-secondary-bg); }
 #timeline .tl-kin > td:last-child {
   padding-left: .5rem;
