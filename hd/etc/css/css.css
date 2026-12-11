@@ -1605,6 +1605,38 @@ a.male-underline:hover { border-bottom: 1px solid #318CE7; }
 a.female-underline:hover { border-bottom: 1px solid #F653A6; }
 a.neuter-underline:hover { border-bottom: 1px solid grey; }
 
+/* li_mark: a line left of the item, its color the sex; double without
+   union, solid with a union, a light dot inside when the union has no
+   child */
+.li-mark {
+  list-style: none;
+  position: relative;
+  margin-left: -.75rem;
+  margin-bottom: .125rem;
+  padding-left: .875rem;
+}
+.li-mark::before {
+  content: "";
+  position: absolute;
+  inset: .15em auto .15em 0;
+  border-left: .3125rem double var(--li-sex);
+}
+.li-mark:is(.li-union, .li-desc)::before { border-left-style: solid; }
+.li-mark.li-union::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: .0625rem;
+  width: .1875rem;
+  height: .1875rem;
+  border-radius: 50%;
+  background: var(--bs-body-bg);
+  transform: translateY(-50%);
+}
+.li-sex-0 { --li-sex: #318CE7; }
+.li-sex-1 { --li-sex: #F653A6; }
+.li-sex-2 { --li-sex: var(--bs-gray-500); }
+
 /* Fix noword-wrap on long a href */
 a {
   word-wrap: break-word

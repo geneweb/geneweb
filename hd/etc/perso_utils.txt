@@ -616,15 +616,24 @@
 %( ======================================================================
    Fratrie et descendance
    ====================================================================== %)
+%( Puce deux-en-un de templm, un trait à gauche de l’élément : sa
+   couleur donne le sexe, sa forme la famille (double : sans union, plein :
+   avec union, un point clair au milieu quand elle est sans enfant) %)
+%define;li_mark(xx)
+  %reset_count3;
+  %foreach;xx.family;%if;(nb_children>0)%incr_count3;%end;%end;
+  <li class="li-mark li-sex-%xx.sex;%if;(count3>0) li-desc%elseif;xx.has_families; li-union%end;">%nn;
+%end;
+
 %define;sibling_item()
-  %apply;li_desc("child")%nn;
-    %apply;person_name_dates("child")
+  %apply;li_mark("child")%nn;
+    %apply;person("child", "scud")
   </li>
 %end;
 
 %define;sibling_item_firstname()
-  %apply;li_desc("child")
-    %apply;person_firstname_dates("child")%nn;
+  %apply;li_mark("child")
+    %apply;person("child", "scfd")%nn;
   </li>
 %end;
 
