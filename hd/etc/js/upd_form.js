@@ -324,6 +324,21 @@
     else label.removeAttribute('href');
   }
 
+  /** After a link or create choice, focus on the first field of the person
+   * left to fill: its sex (number field of sex_occ) while unknown, then its
+   * first name, then its surname. */
+  function personFocus(sel) {
+    const pre = sel.id.slice(0, -'_p_selct'.length);
+    const field = suffix => document.getElementById(pre + suffix);
+    const sex = field('_sex');
+    const empty = el => el && !el.value.trim();
+    const target = sex?.tagName === 'SELECT' && sex.value === 'N' ? field('_occ')
+      : empty(field('_fn')) ? field('_fn')
+      : empty(field('_sn')) ? field('_sn')
+      : null;
+    target?.focus();
+  }
+
   /** Placeholder of the number field of a sex_occ group: the sex letters
    * while the sex is unknown, then the default number. */
   function sexPlaceholder(select) {
@@ -643,7 +658,10 @@
     if (el.matches(PEVENT_TYPE)) setEvt(el);
     if (el.matches(EVENT_TYPE)) showEventLabel(el);
     if (el.matches('[data-evt-select]')) evtName(el);
-    if (el.matches(PERSON_MODE)) personMode(el);
+    if (el.matches(PERSON_MODE)) {
+      personMode(el);
+      personFocus(el);
+    }
     if (el.matches(SEX_SELECT)) sexPlaceholder(el);
     if (el.matches('select[id$="_cal"]')) changeCalendar(el);
   });
