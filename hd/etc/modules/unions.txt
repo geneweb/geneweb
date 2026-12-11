@@ -5,18 +5,17 @@
 %( op_m=4 complete: evolved up to grand-children %)
 %( op_m=5 photos: complete with photos of spouse and children %)
 %let;op_m;%if;(op_m!="")%op_m;%else;1%end;%in;
-%define;relations_tree(z1)
+%define;relations_tree()
     %reset_count;
-    href="%prefix;spouse=on;m=RLM;image=%e.image;&%nn;
+    href="%prefix;spouse=on&m=RLM&image=%e.image;&%nn;
       %foreach;witness;
         %incr_count;i%count;=%witness.index;&%nn;
-        t%count;=[marriage event];%nn;
-        %incr_count;i%count;=z1;%nn;
+        t%count;=[marriage event]&%nn;
       %end;
       %incr_count;i%count;=%index;&%nn;
-      t%count;=%if;(sex=0)[him/her]0%elseif;(sex=1)[him/her]1%else;0%end;%nn;
+      t%count;=%if;(sex=0)[him/her]0%elseif;(sex=1)[him/her]1%else;0%end;&%nn;
       %if;browsing_with_sosa_ref;
-        %incr_count;i%count;=%sosa_ref.index;&t%count;=sosa_1;%nn;
+        %incr_count;i%count;=%sosa_ref.index;&t%count;=sosa_1&%nn;
       %end;
     " title="[*relations tree]"
 %end;
@@ -170,7 +169,7 @@
             %apply;person_name_dates("witness")%if;(witness_kind!="") (%witness_kind;)%end;%nn;
           %end;
           %if;(not cancel_links)
-            <a %apply;relations_tree(index)>%nn;
+            <a %apply;relations_tree()>%nn;
               <img class="ms-1 mb-1" src="%images_prefix;gui_create.png" height="16" alt="tree">%nn;
             </a>%nn;
           %else;
