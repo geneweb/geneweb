@@ -180,7 +180,7 @@ let print_contexts conf (e : PlaceTerms.entry) ~first ~cls =
           Output.printf conf
             "<li><input type=\"checkbox\" class=\"form-check-input ctx%d%s \
              me-2\" name=\"%s\" value=\"on\" checked>%s <span \
-             class=\"text-muted\">(%d)</span>%s</li>\n"
+             class=\"text-body-secondary\">(%d)</span>%s</li>\n"
             ci cls
             (PlaceRename.occurrence_key (p.istr, depth))
             (mark_html conf inverted e c p.raw)
@@ -279,7 +279,8 @@ let print_clusters conf base =
             (String.concat ", "
                (List.map
                   (fun (e : PlaceTerms.entry) ->
-                    Printf.sprintf "%s <span class=\"text-muted\">(%d)</span>"
+                    Printf.sprintf
+                      "%s <span class=\"text-body-secondary\">(%d)</span>"
                       (term_link conf e.term) e.uses)
                   l))
             (sum (fun (e : PlaceTerms.entry) -> e.nb_places))
@@ -314,7 +315,7 @@ let print_cluster conf entries key =
             "<div class=\"form-check\"><input class=\"form-check-input\" \
              type=\"radio\" name=\"ntc\" id=\"ntc%d\" value=\"%s\"%s><label \
              class=\"form-check-label\" for=\"ntc%d\"><code>%s</code> <span \
-             class=\"text-muted\">(%d)</span></label></div>\n"
+             class=\"text-body-secondary\">(%d)</span></label></div>\n"
             i (esc e.term)
             (if i = 0 then " checked" else "")
             i (vis conf e.term) e.uses)
@@ -338,7 +339,8 @@ let print_cluster conf entries key =
              Output.printf conf
                "<h3 class=\"h5 mt-4\"><input type=\"checkbox\" \
                 class=\"form-check-input ctx-all me-2\" data-ctx=\"t%d\" \
-                checked>%s <span class=\"text-muted small\">%s</span></h3>\n"
+                checked>%s <span class=\"text-body-secondary \
+                small\">%s</span></h3>\n"
                i (term_link conf e.term) (counts_html conf e);
              ( i + 1,
                print_contexts conf e ~first ~cls:(Printf.sprintf " ctxt%d" i) ))
@@ -412,10 +414,9 @@ let kind_html ?(section = Places) conf (k : PlaceRename.kind) =
   match k with
   | New_place -> badge "bg-success" "C" (transl conf ("new " ^ n))
   | Merge_existing _ ->
-      badge "bg-warning text-dark" "M"
-        (transl conf ("merged into an existing " ^ n))
+      badge "text-bg-warning" "M" (transl conf ("merged into an existing " ^ n))
   | Merge_batch ->
-      badge "bg-warning text-dark" "M"
+      badge "text-bg-warning" "M"
         (transl conf ("merged with another renamed " ^ n))
 
 (* back to the term page, or to the cluster page for several terms *)
@@ -428,7 +429,7 @@ let back_href conf terms =
 (* the terms separated by a bare "/": no space added, so that the spaces and
    invisible characters shown are those of the data *)
 let terms_html conf terms =
-  String.concat "<span class=\"text-muted\">/</span>"
+  String.concat "<span class=\"text-body-secondary\">/</span>"
     (List.map (fun t -> "<code>" ^ vis conf t ^ "</code>") terms)
 
 let invalid_new_term conf terms nt =
@@ -536,7 +537,7 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
      a line edited gets checked, and the submit button asks for a
      confirmation of the lines checked (placeFix.js, table.plan-keys) *)
   if keys then
-    Output.printf conf "<p class=\"text-muted small\">%s</p>\n"
+    Output.printf conf "<p class=\"text-body-secondary small\">%s</p>\n"
       (esc
          (transl conf
             "↑ ↓ Return: previous or next line · Shift+Space: check or uncheck \
@@ -607,7 +608,7 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
         Output.printf conf
           "<tr%s><td><input type=\"checkbox\" class=\"form-check-input\" \
            name=\"%s\" value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td \
-           class=\"text-end text-muted\">%d</td><td>%s</td><td \
+           class=\"text-end text-body-secondary\">%d</td><td>%s</td><td \
            class=\"text-end\"><button type=\"button\" class=\"btn btn-sm \
            btn-outline-secondary place-ref\" aria-expanded=\"false\"><i \
            class=\"fa fa-globe\"></i></button></td></tr>\n"
@@ -700,8 +701,8 @@ let group_href conf g =
     (Driver.Istr.to_string (PlaceGroups.key g))
 
 let place_html conf (p : PlaceTerms.place) =
-  Printf.sprintf "%s <span class=\"text-muted\">(%d)</span>" (vis conf p.raw)
-    p.uses
+  Printf.sprintf "%s <span class=\"text-body-secondary\">(%d)</span>"
+    (vis conf p.raw) p.uses
 
 let print_groups conf groups =
   let ok = ListBar.begins_ok conf in
@@ -785,8 +786,7 @@ let print_group conf groups key =
             (if ambiguous then "" else " checked")
             (place_html conf p)
             (if ambiguous then
-               Printf.sprintf
-                 " <span class=\"badge bg-warning text-dark\">%s</span>"
+               Printf.sprintf " <span class=\"badge text-bg-warning\">%s</span>"
                  (esc (Printf.sprintf (ftransl conf "in %d groups") n))
              else "")
             (place_edit_link conf p.raw))
@@ -911,7 +911,8 @@ let mark_spans conf raw (spans : SourceTerms.span list) =
   Buffer.contents buf
 
 let spelling_html conf (sp : SourceTerms.spelling) =
-  Printf.sprintf "<code>%s</code> <span class=\"text-muted\">(%d · %d)</span>"
+  Printf.sprintf
+    "<code>%s</code> <span class=\"text-body-secondary\">(%d · %d)</span>"
     (vis conf sp.text) sp.strings sp.uses
 
 (* The pages of the sources and of the occupations: their spellings are
@@ -1079,7 +1080,7 @@ let print_spans_preview conf base pg terms nt ~items =
               "<tr><td>%s</td><td>→</td><td><input type=\"text\" \
                class=\"form-control form-control-sm\" name=\"%s\" value=\"%s\" \
                size=\"%d\"></td><td class=\"text-end \
-               text-muted\">%d</td><td>%s</td></tr>\n"
+               text-body-secondary\">%d</td><td>%s</td></tr>\n"
               (mark_spans conf it.old_s spans)
               (new_key it) (esc it.new_s)
               (max 20 (min 80 (Utf8.length it.new_s + 2)))

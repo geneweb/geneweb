@@ -8,7 +8,7 @@ body {
 %end;
 
 .navbar.fixed-top {
-  background-color: rgba(255, 255, 255, 0.95); /* Slightly transparent background */
+  background-color: rgba(var(--bs-body-bg-rgb), .95); /* Slightly transparent background */
   backdrop-filter: blur(5px); /* Blur effect for content underneath */
   box-shadow: 0 1px 4px rgba(0,0,0,0.1);
 }
@@ -16,11 +16,11 @@ body {
 /* Navigation elements */
 .nav-link {
   padding: 0.5rem 0.75rem;
-  color: #495057;
+  color: var(--bs-secondary-color);
 }
 
 .nav-link:hover {
-  color: #0056b3;
+  color: var(--bs-link-hover-color);
 }
 
 /* Dropdown menus */
@@ -73,7 +73,7 @@ body {
   position: absolute;
   bottom: -1px;
   height: 1px;
-  background: #dee2e6;
+  background: var(--bs-border-color);
   z-index: 1;
 }
 
@@ -98,7 +98,7 @@ body {
   white-space: nowrap;
 }
 </style>
-<nav id="nav-note" class="container navbar navbar-expand-lg bg-light%if;("NOTES" in e.m) fixed-top%end; px-2 py-0">
+<nav id="nav-note" class="container navbar navbar-expand-lg bg-body-tertiary%if;("NOTES" in e.m) fixed-top%end; px-2 py-0">
   <div class="container">
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
       data-bs-target="#toolbarCollapse" aria-controls="toolbarCollapse"

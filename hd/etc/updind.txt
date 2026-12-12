@@ -267,7 +267,7 @@
 %if;roglo;
   %if;is_semi_public;
     <h2>
-    <span style="color:red">ATTENTION</span>
+    <span class="text-danger">ATTENTION</span>
     </h2>
     Vous vous apprétez à modifier les données concernant un Ami.<br>
     Si vous changez son patronyme, son prénom ou son numéro d'occurrence sans prévenir l'administration de Roglo,<br>

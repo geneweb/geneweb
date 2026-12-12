@@ -340,7 +340,7 @@ and print_term_places conf base e =
       (fun i (raw, uses) ->
         if i < ListBar.page_size ~gwf_key conf then
           Output.printf conf
-            "<li>%s <span class=\"text-muted\">(%d)</span>%s</li>\n"
+            "<li>%s <span class=\"text-body-secondary\">(%d)</span>%s</li>\n"
             (mark_term_html conf e raw)
             uses (place_edit_link conf raw))
       places;

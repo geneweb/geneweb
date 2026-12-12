@@ -20,7 +20,7 @@
       class="form-control upd-occ d-none ms-3" min="0" max="99999" step="1"
       title="[*occ]0" aria-label="[*occ]0">%end;
     <span class="fw-light small">%dates;</span>
-    %if;wizard;<button type="button" class="btn p-0 ms-0 text-muted upd-wand"%nn;
+    %if;wizard;<button type="button" class="btn p-0 ms-0 text-body-secondary upd-wand"%nn;
       title="[*edit mode]" aria-label="[*edit mode]"><i class="fa fa-wand-magic-sparkles fa-sm"></i>%nn;
       </button>%end;
   </h1>

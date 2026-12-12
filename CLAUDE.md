@@ -235,7 +235,12 @@ Load a tool's JS only where it is used, or at first use (`p_mod.js`).
   base is not overridden by the browser language.
 - **Styles**: a class in `css.css` rather than `style="…"`; vertical
   spacing with `mt-*`, not `mb-*`; a literal U+00A0, not `&nbsp;`.
-  Closing punctuation and prepositions stay outside link text.
+  Closing punctuation and prepositions stay outside link text. A rule
+  goes in the section of its tool and follows the conventions of the
+  header of `css.css`: a Bootstrap class first, a component tuned by its
+  `--bs-*` variables, colors as `--bs-*` or `--gw-*` variables valid in
+  the light and dark themes, adaptive classes (`bg-body-tertiary`, not
+  `bg-light`), no CSS nesting nor `color-mix()` (Chrome 109).
 - **Roglo**: `%if;roglo;` (base_env `roglo=yes`) only for what is
   really specific to Roglo; an improvement for all bases is not
   guarded. Grey out (`disabled`) an unwanted option rather than hide

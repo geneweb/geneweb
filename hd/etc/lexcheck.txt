@@ -24,7 +24,7 @@
 <div><i class="fa-solid fa-users fa-fw text-secondary" title="pl"></i> [cousins.xx.yy]1</div>
 <div class="border-top mt-1 pt-1"><i class="fa-solid fa-mars fa-fw text-primary" title="m"></i> [cousin.xx.yy:::½-]0</div>
 <div><i class="fa-solid fa-venus fa-fw text-danger" title="f"></i> [cousin.xx.yy:::½-]1</div>
-<div><i class="fa-solid fa-genderless fa-fw text-dark" title="n"></i> [cousin.xx.yy:::½-]2</div>
+<div><i class="fa-solid fa-genderless fa-fw text-body" title="n"></i> [cousin.xx.yy:::½-]2</div>
 <div class="border-top mt-1 pt-1"><i class="fa-solid fa-circle-info fa-fw text-warning-emphasis" title="tt"></i> [cousins.xx.yy tt]</div>
 %end;
 </td>
@@ -38,7 +38,7 @@
     v1 &rarr; colonnes (montee), v2 &darr; lignes (descente), diagonale grisee &middot;
     <i class="fa-solid fa-user fa-fw text-secondary"></i> index 0
     <i class="fa-solid fa-users fa-fw text-secondary"></i> index 1
-    <i class="fa-solid fa-mars fa-fw text-primary"></i><i class="fa-solid fa-venus fa-fw text-danger"></i><i class="fa-solid fa-genderless fa-fw text-dark"></i> cousin index 0/1/2
+    <i class="fa-solid fa-mars fa-fw text-primary"></i><i class="fa-solid fa-venus fa-fw text-danger"></i><i class="fa-solid fa-genderless fa-fw text-body"></i> cousin index 0/1/2
     <i class="fa-solid fa-circle-info fa-fw text-warning-emphasis"></i> tt
   </caption>
   <thead>

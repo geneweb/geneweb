@@ -182,7 +182,7 @@
         </div>
         <div class="modal-body pt-2">
           <div class="d-flex justify-content-center small text-body-secondary
-                      bg-white rounded-2 px-2 py-1 mx-3 mb-2">
+                      bg-body rounded-2 px-2 py-1 mx-3 mb-2">
             <i class="sortcuricon"></i>
             <span class="me-1">[*sorted by]</span>
             <span class="sortcurlabel"></span>

@@ -92,7 +92,7 @@
 <div class="col-xl-10 col-lg-11">
 
   <div class="card mb-3 border-success">
-    <div class="card-header bg-light py-2 px-3">
+    <div class="card-header bg-body-tertiary py-2 px-3">
       <span class="fw-bold text-success">[*gregorian/julian/french/hebrew]0</span>
       <span class="small text-body-secondary fw-normal d-none d-sm-inline ms-2">&mdash; 1582</span>
     </div>
@@ -104,7 +104,7 @@
   </div>
 
   <div class="card mb-3 border-primary">
-    <div class="card-header bg-light py-2 px-3">
+    <div class="card-header bg-body-tertiary py-2 px-3">
       <span class="fw-bold text-primary">[*gregorian/julian/french/hebrew]1</span>
       <span class="small text-body-secondary fw-normal d-none d-sm-inline ms-2">&mdash; 45 BC / Old Style</span>
     </div>
@@ -116,7 +116,7 @@
   </div>
 
   <div class="card mb-3 border-danger">
-    <div class="card-header bg-light py-2 px-3">
+    <div class="card-header bg-body-tertiary py-2 px-3">
       <span class="fw-bold text-danger">[*gregorian/julian/french/hebrew]2</span>
       <span class="small text-body-secondary fw-normal d-none d-sm-inline ms-2">&mdash; An I (1792) &ndash; XIV (1805)</span>
     </div>
@@ -128,7 +128,7 @@
   </div>
 
   <div class="card mb-3 border-warning">
-    <div class="card-header bg-light py-2 px-3">
+    <div class="card-header bg-body-tertiary py-2 px-3">
       <span class="fw-bold text-warning">[*gregorian/julian/french/hebrew]3</span>
       <span class="small text-body-secondary fw-normal d-none d-sm-inline ms-2">&mdash; Hillel II (~358) / 19y Metonic</span>
     </div>

@@ -609,7 +609,7 @@ let print_warning conf base = function
             let p = Driver.poi base p in
             Output.print_sstring conf "<li";
             if diff_arr.(i) then
-              Output.print_sstring conf {| style="background:pink"|};
+              Output.print_sstring conf {| class="bg-danger-subtle"|};
             Output.print_sstring conf ">";
             Output.print_sstring conf "\n";
             if
@@ -654,7 +654,7 @@ let print_warning conf base = function
             let sp = Driver.poi base sp in
             Output.print_sstring conf "<li";
             if diff_arr.(i) then
-              Output.print_sstring conf {| style="background:pink"|};
+              Output.print_sstring conf {| class="bg-danger-subtle"|};
             Output.print_sstring conf ">\n";
             print_first_name conf base p;
             Output.print_sstring conf "  &amp;";
@@ -675,7 +675,7 @@ let print_warning conf base = function
             let name = Util.string_of_fevent_name conf base evt.efam_name in
             Output.print_sstring conf "<li";
             if diff_arr.(i) then
-              Output.print_sstring conf {| style="background:pink"|};
+              Output.print_sstring conf {| class="bg-danger-subtle"|};
             Output.print_sstring conf ">";
             Output.print_string conf name;
             Output.print_sstring conf "</li>")
@@ -693,7 +693,7 @@ let print_warning conf base = function
             let name = Util.string_of_pevent_name conf base evt.epers_name in
             Output.print_sstring conf "<li";
             if diff_arr.(i) then
-              Output.print_sstring conf {| style="background:pink"|};
+              Output.print_sstring conf {| class="bg-danger-subtle"|};
             Output.print_sstring conf ">";
             Output.print_string conf name;
             Output.print_sstring conf "</li>")

@@ -105,7 +105,7 @@
         o.classList.toggle('d-none', !this.active));
       document.querySelectorAll('.upd-wand').forEach(w => {
         w.classList.toggle('text-success', this.active);
-        w.classList.toggle('text-muted', !this.active);
+        w.classList.toggle('text-body-secondary', !this.active);
       });
     },
     open(el) {

@@ -145,7 +145,7 @@
           %end;
           %( SELF button %)
           <li class="nav-item">
-            <a class="nav-link %if;(e.m="")active bg-light" aria-current="page%end;" id="self"
+            <a class="nav-link %if;(e.m="")active" aria-current="page%end;" id="self"
               href="%prefix;%access;" title="%first_name;%if;(occ!=0).%occ%end; %surname;">%nn;
               <i class="fa fa-user-large fa-fw %sexcolor;" aria-hidden="true"></i>
               <span class="visually-hidden">%first_name;%if;(occ!=0).%occ%end; %surname;</span></a>

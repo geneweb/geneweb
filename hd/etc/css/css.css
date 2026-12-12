@@ -7,9 +7,12 @@
    - A Bootstrap class first, utility or component; a rule here only for
      what Bootstrap lacks. A Bootstrap component is tuned through its
      variables (--bs-*), not by overriding its properties.
-   - The colors of GeneWeb are the --gw-* variables of section 1; the
-     neutral colors are those of Bootstrap (--bs-body-bg,
-     --bs-border-color...).
+   - Colors from the theme, so that a page follows data-bs-theme="dark"
+     as Bootstrap does: the neutral colors are those of Bootstrap
+     (--bs-body-bg, --bs-border-color...), the other ones the --gw-*
+     variables of section 1, light then dark; a color written in a rule
+     is one that suits both themes (a highlighter mark, a fixed palette,
+     white on a colored background).
    - One section per tool, headed by its templates and modes; a section
      needs no rule of another one, but those of sections 1 to 4, so that
      it can move to its own file, loaded by css.txt for its mode only.
@@ -62,6 +65,56 @@
   --gw-invisible-border: #e65100;
   /* arrow of a field with a datalist, as the one of .form-select */
   --gw-datalist-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23495057' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+  /* tooltips on a paper-like background */
+  --gw-tooltip-bg: #faf8f3;
+  --gw-tooltip-color: #2c2c2c;
+  --gw-tooltip-border: #d4c5b0;
+  /* words put forward, titles of sections, years of an age */
+  --gw-highlight: #2f6400;
+  --gw-subtitle: #844404;
+  --gw-age-years: #0066cc;
+  /* hovered link of a tree drawn with characters, hovered cell */
+  --gw-pre-link-hover-bg: #fafa9a;
+  --gw-cell-hover-bg: ivory;
+  /* headers of the ancestor and descendant tables */
+  --gw-table-head-bg: khaki;
+  --gw-table-head-hover-bg: #f5f5dc;
+  /* tint of the book of the ancestors and of the missing ancestors, its
+     green text */
+  --gw-tint: #f0eced;
+  --gw-book-text: #00794a;
+  /* empty field of a form, error edited in place (CHK_DATA) */
+  --gw-empty-field-bg: #f2f2f2;
+  --gw-editing-bg: #f0f8ff;
+  /* every other source of a list, initials of a dictionary */
+  --gw-zebra-bg: #e4f5df;
+  --gw-initial-bg: #cff9ffb0;
+  /* diagonal of the relationship matrix */
+  --gw-rm-diag-bg: #bcd3eb;
+}
+
+[data-bs-theme="dark"] {
+  --gw-male-hover: #8bb9fe;
+  --gw-female-hover: #ff7aa8;
+  --gw-incomplete-rgb: 133 100 4;
+  --gw-datalist-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+  --gw-tooltip-bg: #2b2a26;
+  --gw-tooltip-color: #ece8df;
+  --gw-tooltip-border: #6b6253;
+  --gw-highlight: #8fce5a;
+  --gw-subtitle: #c57b3a;
+  --gw-age-years: #6ea8fe;
+  --gw-pre-link-hover-bg: #4d4a12;
+  --gw-cell-hover-bg: #34342a;
+  --gw-table-head-bg: #4f4a24;
+  --gw-table-head-hover-bg: #625c33;
+  --gw-tint: #3a3536;
+  --gw-book-text: #5fcf9d;
+  --gw-empty-field-bg: #2b3035;
+  --gw-editing-bg: #1b2a3a;
+  --gw-zebra-bg: #253a2a;
+  --gw-initial-bg: #0e4f5ab0;
+  --gw-rm-diag-bg: #2c4a6e;
 }
 
 
@@ -69,10 +122,11 @@
    2. Bootstrap and libraries
    ========================================================================== */
 
-/* Text black rather than dark grey */
-body,
-.form-control {
-  color: black !important;
+/* Text black rather than the dark grey of Bootstrap, in the light theme */
+:root:not([data-bs-theme="dark"]),
+[data-bs-theme="light"] {
+  --bs-body-color: #000;
+  --bs-body-color-rgb: 0, 0, 0;
 }
 
 /* Lighter headings than those of Bootstrap */
@@ -122,27 +176,87 @@ input[list]:placeholder-shown {
   --bs-backdrop-bg: #808080;
 }
 
+[data-bs-theme="dark"] .modal-backdrop {
+  --bs-backdrop-bg: #000;
+}
+
 /* Tooltips: wide, opaque, on a paper-like background; their text wraps
-   anywhere and may hold preformatted lines */
-.tooltip.show {
-  opacity: 1;
+   anywhere and may hold preformatted lines. Bootstrap colors the box and
+   its arrow with --bs-tooltip-bg (Popper only places them) */
+.tooltip {
+  --bs-tooltip-max-width: 550px;
+  --bs-tooltip-padding-x: 14px;
+  --bs-tooltip-padding-y: 10px;
+  --bs-tooltip-color: var(--gw-tooltip-color);
+  --bs-tooltip-bg: var(--gw-tooltip-bg);
+  --bs-tooltip-opacity: 1;
 }
 
 .tooltip-inner {
   min-width: 100px;
-  max-width: 550px;
-  padding: 10px 14px;
   line-height: 1.5;
-  color: #2c2c2c;
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
-  background-color: #faf8f3;
-  border: 1px solid #d4c5b0;
+  border: 1px solid var(--gw-tooltip-border);
 }
 
 .tooltip-inner pre {
   white-space: pre-wrap;
+}
+
+/* The arrow bordered as the box, as the one of the popovers: ::before in
+   the color of the border against the box, ::after in the color of the
+   background one pixel inward, over the border of the box */
+.tooltip .tooltip-arrow::after {
+  position: absolute;
+  content: "";
+  border-color: transparent;
+  border-style: solid;
+}
+
+:is(.bs-tooltip-top, .bs-tooltip-auto[data-popper-placement^="top"]) .tooltip-arrow::before {
+  top: 0;
+  border-top-color: var(--gw-tooltip-border);
+}
+
+:is(.bs-tooltip-top, .bs-tooltip-auto[data-popper-placement^="top"]) .tooltip-arrow::after {
+  top: -1px;
+  border-width: var(--bs-tooltip-arrow-height) calc(var(--bs-tooltip-arrow-width) * .5) 0;
+  border-top-color: var(--bs-tooltip-bg);
+}
+
+:is(.bs-tooltip-end, .bs-tooltip-auto[data-popper-placement^="right"]) .tooltip-arrow::before {
+  right: 0;
+  border-right-color: var(--gw-tooltip-border);
+}
+
+:is(.bs-tooltip-end, .bs-tooltip-auto[data-popper-placement^="right"]) .tooltip-arrow::after {
+  right: -1px;
+  border-width: calc(var(--bs-tooltip-arrow-width) * .5) var(--bs-tooltip-arrow-height) calc(var(--bs-tooltip-arrow-width) * .5) 0;
+  border-right-color: var(--bs-tooltip-bg);
+}
+
+:is(.bs-tooltip-bottom, .bs-tooltip-auto[data-popper-placement^="bottom"]) .tooltip-arrow::before {
+  bottom: 0;
+  border-bottom-color: var(--gw-tooltip-border);
+}
+
+:is(.bs-tooltip-bottom, .bs-tooltip-auto[data-popper-placement^="bottom"]) .tooltip-arrow::after {
+  bottom: -1px;
+  border-width: 0 calc(var(--bs-tooltip-arrow-width) * .5) var(--bs-tooltip-arrow-height);
+  border-bottom-color: var(--bs-tooltip-bg);
+}
+
+:is(.bs-tooltip-start, .bs-tooltip-auto[data-popper-placement^="left"]) .tooltip-arrow::before {
+  left: 0;
+  border-left-color: var(--gw-tooltip-border);
+}
+
+:is(.bs-tooltip-start, .bs-tooltip-auto[data-popper-placement^="left"]) .tooltip-arrow::after {
+  left: -1px;
+  border-width: calc(var(--bs-tooltip-arrow-width) * .5) 0 calc(var(--bs-tooltip-arrow-width) * .5) var(--bs-tooltip-arrow-height);
+  border-left-color: var(--bs-tooltip-bg);
 }
 
 .popover {
@@ -238,7 +352,7 @@ pre a {
 }
 
 pre a:hover {
-  background-color: #fafa9a;
+  background-color: var(--gw-pre-link-hover-bg);
 }
 
 dl {
@@ -307,7 +421,7 @@ dl {
 }
 
 .neuter:hover {
-  color: black;
+  color: var(--bs-emphasis-color);
 }
 
 a.male-underline:hover {
@@ -345,10 +459,10 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
 /* a word put forward (book of the ancestors, notes editor) */
 .highlight {
   font-weight: bold;
-  color: #2f6400;
+  color: var(--gw-highlight);
 }
 
-/* a word found by a search in the notes */
+/* a word found by a search in the notes, as by a highlighter */
 .found {
   font-weight: bold;
   color: black;
@@ -357,13 +471,13 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
 
 /* the title of a section (notes, lists of names, dictionaries) */
 .subtitle {
-  border-bottom: 1px solid #844404;
+  border-bottom: 1px solid var(--gw-subtitle);
 }
 
 /* a date linking to the calendar (DateDisplay), or the cell of a table
    linking to a form: as the text around */
 a.date {
-  color: black;
+  color: inherit;
   text-decoration: none;
 }
 
@@ -400,7 +514,7 @@ a.date {
 }
 
 .table_big_cell:hover {
-  background-color: ivory;
+  background-color: var(--gw-cell-hover-bg);
 }
 
 .table_big_anchor {
@@ -482,10 +596,12 @@ a.date {
 /* --- Characters in fault: invisible ones (nbsp, nnbsp, ic, zw) and the
    other errors of CHK_DATA (#cd), invisible ones of the place tools
    (.inv-hl, placeFixDisplay.ml, placeTermsDisplay.ml); mx for mixed
-   scripts --- */
+   scripts; as marked by a highlighter, black on a light color in both
+   themes --- */
 
 #cd :is(.nbsp, .nnbsp, .ic, .bc, .zw, .ms, .mt, .mj, .he, .sc, .fo, .rw, .nl),
 .inv-hl :is(.ic, .zw) {
+  color: #000;
   background-color: var(--gw-invisible-bg);
   border-right: 1px dashed var(--gw-invisible-border);
   border-bottom: 1px dashed var(--gw-invisible-border);
@@ -499,6 +615,7 @@ a.date {
 }
 
 #cd .mx {
+  color: #000;
   background-color: #ff9999;
   border: 1px solid #cc0000;
 }
@@ -524,12 +641,12 @@ a.date {
   z-index: 3;
   padding: 0 3px;
   font-size: 12px;
-  color: #6c757d;
+  color: var(--bs-secondary-color);
   pointer-events: none;
   background: var(--bs-body-bg);
   border-top: 1px solid var(--bs-border-color);
   border-radius: 5px;
-  box-shadow: 1px 0 2px -1px rgba(0, 123, 255, .7);
+  box-shadow: 1px 0 2px -1px rgba(var(--bs-primary-rgb), .7);
   opacity: 0;
 }
 
@@ -859,22 +976,22 @@ input.row-valid-flash {
 /* the age of the person at the event, its unit given by its color, pale
    after the death */
 .age-years {
-  color: #0066cc;
+  color: var(--gw-age-years);
 }
 
 .age-months {
-  color: #000;
+  color: var(--bs-emphasis-color);
 }
 
 .age-days,
 .age-muted {
-  color: #888;
+  color: var(--bs-secondary-color);
 }
 
 .age-posthumous .age-years,
 .age-posthumous .age-months,
 .age-posthumous .age-days {
-  color: #aaa;
+  color: var(--bs-tertiary-color);
   cursor: not-allowed;
 }
 
@@ -1170,7 +1287,7 @@ body.upd-edit [data-updfield] a {
 }
 
 .desc-gen > li:hover {
-  background-color: rgba(0, 123, 255, .05);
+  background-color: rgba(var(--bs-primary-rgb), .05);
   border-radius: .25rem;
   transition: background-color .2s ease;
 }
@@ -1213,7 +1330,7 @@ ul.missing_ancestors_sort > li {
 }
 
 table.display_search {
-  border: 2px solid #f0eced;
+  border: 2px solid var(--gw-tint);
 }
 
 /* anctree.txt */
@@ -1232,7 +1349,7 @@ table.display_search {
 }
 
 .asc-desc-table thead {
-  --bs-table-bg: khaki;
+  --bs-table-bg: var(--gw-table-head-bg);
 }
 
 .asc-desc-table th.gen-row {
@@ -1270,12 +1387,12 @@ table.display_search {
    far right and down) */
 #anctable.asc-desc-table thead th:hover:not(.no-hover),
 #destable.asc-desc-table thead th:hover:not(.no-hover) {
-  background-color: #f5f5dc;
-  box-shadow: 0 0 0 1px black;
+  background-color: var(--gw-table-head-hover-bg);
+  box-shadow: 0 0 0 1px var(--bs-emphasis-color);
 }
 
 .gen-row:hover {
-  background-color: white;
+  background-color: var(--bs-body-bg);
 }
 
 /* the empty cells, and the incomplete data (e.hl=1) highlighted */
@@ -1481,16 +1598,16 @@ span:is(.notecolor, .sourcecolor, .notesourcecolor) {
 .table_content_relations > td {
   padding: 2px;
   padding-left: 0;
-  border-top: 1px solid #f0eced;
+  border-top: 1px solid var(--gw-tint);
 }
 
 .fp_half_siblings {
   font-weight: bold;
-  background-color: #f0eced;
+  background-color: var(--gw-tint);
 }
 
 .table_content_odd > td {
-  background-color: #f0eced;
+  background-color: var(--gw-tint);
 }
 
 .fp_marriage_notes td {
@@ -1499,12 +1616,12 @@ span:is(.notecolor, .sourcecolor, .notesourcecolor) {
 
 .fp_marriage_notes td,
 .fp_notes {
-  background-color: #f0edee;
+  background-color: var(--gw-tint);
 }
 
 .fp_marriage_notes span {
   font-weight: bold;
-  color: #00794a;
+  color: var(--gw-book-text);
 }
 
 .fp_family_separator {
@@ -1589,7 +1706,7 @@ table hr.right {
 
 #dag .dag-date {
   font-size: .8em;
-  color: var(--bs-secondary);
+  color: var(--bs-secondary-color);
 }
 
 #dag-svg-overlay a.dag-link line {
@@ -1639,7 +1756,7 @@ table hr.right {
    cousmenu.txt, cousins.js
    ========================================================================== */
 
-/* palette read by cousins.js */
+/* palette read by cousins.js when the page loads */
 #cousins-root {
   --c-aged: rgba(245, 231, 216, .9);
   --c-aged-strong: rgba(245, 231, 216, 1);
@@ -1647,6 +1764,17 @@ table hr.right {
   --c-live: rgba(255, 255, 255, 1);
   --c-dead: rgba(245, 245, 235, 1);
   --c-fade: rgba(248, 249, 250, 0);
+  --c-linen: linen;
+}
+
+[data-bs-theme="dark"] #cousins-root {
+  --c-aged: rgba(92, 72, 52, .9);
+  --c-aged-strong: rgba(92, 72, 52, 1);
+  --c-aged-soft: rgba(104, 82, 58, 1);
+  --c-live: rgba(33, 37, 41, 1);
+  --c-dead: rgba(48, 46, 40, 1);
+  --c-fade: rgba(43, 48, 53, 0);
+  --c-linen: #3b342c;
 }
 
 /* the table of the relationship degrees, hidden until filled */
@@ -1688,9 +1816,9 @@ table hr.right {
    the range */
 .lvl-active {
   font-weight: 700;
-  color: #fff;
+  color: var(--bs-body-bg);
   pointer-events: none;
-  background-color: var(--bs-dark);
+  background-color: var(--bs-emphasis-color);
 }
 
 .high-lev {
@@ -1707,7 +1835,7 @@ table hr.right {
 }
 
 .bg-linen {
-  background-color: linen;
+  background-color: var(--c-linen);
 }
 
 .mh-alive-swatch {
@@ -1715,7 +1843,7 @@ table hr.right {
   width: .5em;
   height: 1.2em;
   vertical-align: -.1em;
-  background-color: rgba(245, 231, 216, .9);
+  background-color: var(--c-aged);
 }
 
 .cous-cols {
@@ -1793,7 +1921,7 @@ table hr.right {
 }
 
 .rm-diag {
-  --bs-table-bg: #bcd3eb;
+  --bs-table-bg: var(--gw-rm-diag-bg);
   min-width: 60px;
   font-weight: bold;
   color: white;
@@ -1825,14 +1953,18 @@ table hr.right {
   text-align: right;
 }
 
+.rm-tooltip {
+  --bs-tooltip-max-width: 300px;
+  --bs-tooltip-padding-x: 12px;
+  --bs-tooltip-padding-y: 8px;
+  --bs-tooltip-font-size: 13px;
+  --bs-tooltip-color: var(--bs-emphasis-color);
+  --bs-tooltip-bg: var(--bs-body-bg);
+  --gw-tooltip-border: var(--bs-border-color);
+}
+
 .rm-tooltip .tooltip-inner {
-  max-width: 300px !important;
-  padding: 8px 12px !important;
-  font-size: 13px !important;
-  color: black !important;
-  text-align: left !important;
-  background-color: var(--bs-body-bg) !important;
-  border: 1px solid #ddd !important;
+  text-align: left;
 }
 
 /* --- The dialog of a cell: as wide as its content up to the screen;
@@ -1892,7 +2024,7 @@ table hr.right {
 }
 
 .rm-debug summary {
-  color: #6c757d;
+  color: var(--bs-secondary-color);
   cursor: pointer;
 }
 
@@ -1949,15 +2081,15 @@ table hr.right {
   }
 }
 
-/* Empty fields greyed, to see them, white again when focused */
+/* Empty fields greyed, to see them, plain again when focused */
 #updform textarea:placeholder-shown,
 #updform input:placeholder-shown {
-  background-color: #f2f2f2;
+  background-color: var(--gw-empty-field-bg);
 }
 
 #updform input:not(.form-check-input):focus,
 #updform textarea:focus {
-  background-color: white !important;
+  background-color: var(--bs-body-bg) !important;
 }
 
 /* Navigation bar of the forms: the collapse button, the links centered,
@@ -2284,7 +2416,7 @@ table hr.right {
 
 /* a list of sources, every other line tinted */
 .src-list-bg li:nth-child(even) {
-  background-color: #e4f5df;
+  background-color: var(--gw-zebra-bg);
 }
 
 /* the spaces of an entry, underlined */
@@ -2361,6 +2493,11 @@ table hr.right {
   background-color: #b4df8c99 !important;
 }
 
+/* dark theme: black text on their light colors, but hovered or focused */
+[data-bs-theme="dark"] :is(.arab-char, .armn-char, .cyrl-char, .ethi-char, .geor-char, .grek-char, .hebr-char, .khmr-char):not(:hover, :focus-visible) {
+  color: #000 !important;
+}
+
 /* --- The entries: hovered, focused or current; a heading before each
    last term in the book of the places ordered from the last term
    (country, region...) --- */
@@ -2411,7 +2548,7 @@ table hr.right {
 
 .sup-char {
   color: var(--bs-body-color);
-  background-color: #cff9ffb0;
+  background-color: var(--gw-initial-bg);
 }
 
 #book-index a {
@@ -2684,7 +2821,7 @@ li:focus-within > .ps-act {
   padding: .5rem;
   overflow-wrap: break-word;
   background-color: var(--bs-body-bg);
-  border: 1px solid #00000020;
+  border: 1px solid var(--bs-border-color-translucent);
   transition: opacity .3s ease, transform .1s ease;
 }
 
@@ -2694,7 +2831,7 @@ li:focus-within > .ps-act {
 
 #cd .err.editing {
   align-items: stretch;
-  background-color: #f0f8ff;
+  background-color: var(--gw-editing-bg);
 }
 
 #cd .err.disabled {
@@ -2761,7 +2898,7 @@ li:focus-within > .ps-act {
 }
 
 #cd button:hover {
-  background-color: rgba(0, 123, 255, .1);
+  background-color: rgba(var(--bs-primary-rgb), .1);
   transition: background-color .15s ease-in-out;
 }
 
@@ -2780,7 +2917,7 @@ li:focus-within > .ps-act {
 
 #cd .s2:focus,
 #cd button:focus {
-  outline: 2px solid #007bff;
+  outline: 2px solid var(--bs-primary);
 }
 
 #cd .s2:active {
@@ -2788,15 +2925,15 @@ li:focus-within > .ps-act {
 }
 
 #cd .err:has(.s2:focus) {
-  border-color: #80bdff;
-  box-shadow: 0 0 0 .2rem rgba(0, 123, 255, .25);
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
   transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
 
 #cd .err.disabled .s2,
 #cd .err.validated .s2 {
-  background-color: #28a745;
-  border-color: #28a745;
+  background-color: var(--bs-success);
+  border-color: var(--bs-success);
   opacity: 1 !important;
 }
 

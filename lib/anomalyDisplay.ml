@@ -405,7 +405,7 @@ let print_no_report conf msg =
 
 let print_report_info conf st =
   let r = st.report in
-  Output.printf conf {|<p class="text-muted">%s|}
+  Output.printf conf {|<p class="text-body-secondary">%s|}
     (esc
        (Printf.sprintf
           (Util.ftransl conf "ANOMALY analysis of %s by %s")
@@ -451,7 +451,7 @@ let print_wizard_filter conf st items link =
       (link wiz) label
       (match n with
       | Some n ->
-          Printf.sprintf {| <span class="badge bg-light text-dark">%d</span>|} n
+          Printf.sprintf {| <span class="badge text-bg-light">%d</span>|} n
       | None -> "")
   in
   if top <> [] || unknown_count > 0 || st.wiz <> None then (
@@ -616,7 +616,7 @@ let print_recent_filter conf st ~months ~recent_count ~total link =
   if total > recent_count then
     let btn recent label n =
       Printf.sprintf
-        {|<a class="btn btn-sm %s me-1 mb-1" href="%s">%s <span class="badge bg-light text-dark">%d</span></a>|}
+        {|<a class="btn btn-sm %s me-1 mb-1" href="%s">%s <span class="badge text-bg-light">%d</span></a>|}
         (if st.recent = recent then "btn-primary" else "btn-outline-secondary")
         (link recent) label n
     in
@@ -786,7 +786,7 @@ let print_item ?(with_kind = false) conf base resolve ~entry ~resp a =
   Output.printf conf {|<li class="list-group-item%s">|}
     (if verified then " list-group-item-success" else "");
   if with_kind then
-    Output.printf conf {|<div class="small text-muted">%s</div>|}
+    Output.printf conf {|<div class="small text-body-secondary">%s</div>|}
       (esc (kind_label conf (kind a)));
   print_message conf base resolve a;
   Output.print_sstring conf {|<div class="small mt-1">|};
@@ -826,7 +826,7 @@ let print_item ?(with_kind = false) conf base resolve ~entry ~resp a =
              else "ANOMALY mark as verified")));
   (match resp with
   | Some r ->
-      Output.printf conf {|<span class="text-muted ms-2">· %s</span>|}
+      Output.printf conf {|<span class="text-body-secondary ms-2">· %s</span>|}
         (esc (responsible_text conf r))
   | None -> ());
   Output.print_sstring conf "</div></li>\n"
@@ -1005,7 +1005,7 @@ let print_ok_file conf base =
             (url conf [ ("m", "OK_FOLD") ])
             (esc (ctr conf "ANOMALY consolidate")));
       if entries = [] then
-        Output.printf conf {|<p class="text-muted">%s</p>|}
+        Output.printf conf {|<p class="text-body-secondary">%s</p>|}
           (esc (ctr conf "ANOMALY no verified anomaly yet"))
       else (
         list_open conf;

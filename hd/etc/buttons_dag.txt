@@ -63,7 +63,7 @@
  aria-pressed="%if;(e.xxx!=0)true%else;false%end;" role="button"%nn;
 %end;
 %if;(not cancel_links and (e.m="A" or e.m="D"))
-<nav class="navbar fixed-bottom bg-light justify-content-center py-0" data-bs-theme="light">
+<nav class="navbar fixed-bottom bg-body-tertiary justify-content-center py-0">
   <div class="btn-toolbar align-items-center%if;(e.m="D" or e.dag="on") mt-1%end;" role="toolbar" aria-label="asc/dsc button group">
     <div class="btn-group border rounded me-1" role="group" aria-label="ascendant tree button group">
       <a href="%prefix_base_password;m=A&t=A%foreach;env_binding;%if;(env.key!="m" and env.key!="t" and env.key!="dag")&%env.key=%env.val;%end;%end;"

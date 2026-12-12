@@ -438,7 +438,7 @@ window.Cousins = (function () {
       const headerEl = modalEl.querySelector('.mh-header');
       if (headerEl) {
         const dead = (cnt.dist | 0) - (cnt.alive | 0);
-        headerEl.classList.toggle('bg-light', dead > 0);
+        headerEl.classList.toggle('bg-body-tertiary', dead > 0);
         headerEl.classList.toggle('bg-linen', dead === 0);
       }
 

@@ -531,7 +531,8 @@ let print_hits conf base q hits =
           let event =
             if (h.event :> string) = "" then ""
             else
-              Printf.sprintf {|<span class="text-muted ms-2">%s</span>|}
+              Printf.sprintf
+                {|<span class="text-body-secondary ms-2">%s</span>|}
                 (h.event :> string)
           in
           let count =
@@ -541,7 +542,7 @@ let print_hits conf base q hits =
                 {|<span class="badge text-bg-light ms-2">%d</span>|} h.count
           in
           Output.printf conf
-            {|<li class="list-group-item"><div>%s%s%s</div><div class="small text-muted">%s</div></li>|}
+            {|<li class="list-group-item"><div>%s%s%s</div><div class="small text-body-secondary">%s</div></li>|}
             (subject_html conf base hl h.subject)
             event count h.snippet)
         l;
@@ -580,7 +581,8 @@ let search_corpus conf base q =
     | NotesCorpus.Available corpus ->
         let ((ch_p, ch_f) as changes) = NotesCorpus.changes bname corpus in
         let n = Driver.Iper.Set.cardinal ch_p + Driver.Ifam.Set.cardinal ch_f in
-        Output.printf conf {|<p class="small text-muted mt-3">%s%s</p>|}
+        Output.printf conf
+          {|<p class="small text-body-secondary mt-3">%s%s</p>|}
           (Printf.sprintf
              (Util.ftransl conf "notes search index date %s")
              (date_text corpus.built)

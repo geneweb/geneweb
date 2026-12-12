@@ -175,7 +175,7 @@
             %apply;ancestors_grid(level)
           %end;
         </div>
-        <div class="modal-footer py-1 bg-light">
+        <div class="modal-footer py-1 bg-body-tertiary">
           <small class="text-body-secondary w-100 text-center">
             <i class="fa fa-hand-pointer fa-fw"></i>
             %define;navwith(xx)[*navigate with someone:::xx]%end;
