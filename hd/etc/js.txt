@@ -270,12 +270,10 @@ function implexCharts(box) {
 document.addEventListener('DOMContentLoaded', () => {
   const box = document.getElementById('implex-chart');
   if (!box) return;
-  box.addEventListener('show.bs.collapse', () => {
-    const script = document.createElement('script');
-    script.src = '%if;(bvar.use_cdn="yes")https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js%else;%etc_prefix;js/chart.umd.min.js?version=4.6.2%end;';
-    script.onload = () => implexCharts(box);
-    document.head.appendChild(script);
-  }, { once: true });
+  const script = document.createElement('script');
+  script.src = '%if;(bvar.use_cdn="yes")https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js%else;%etc_prefix;js/chart.umd.min.js?version=4.6.2%end;';
+  script.onload = () => implexCharts(box);
+  document.head.appendChild(script);
 });
 </script>
 %end;
