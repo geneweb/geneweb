@@ -30,22 +30,20 @@ let compute_json conf base limit p =
   in
   let data = Buffer.create 4096 in
   let rec loop v total level =
-    if v > limit then (v - 1, next level <> [])
-    else
-      match next level with
-      | [] -> (v - 1, false)
-      | level ->
-          let n = List.length level in
-          let total = total + n in
-          if v > 1 then Buffer.add_char data ',';
-          Printf.bprintf data {|{"v":%d,"t":"%s","n":%d,"n_l":%d,"per":"%s"}|} v
-            (AncStatsDisplay.generation_label conf v)
-            total n
-            (match period level with
-            | Some (a, b) -> Printf.sprintf "%d-%d" a b
-            | None -> "-");
-          loop (v + 1) total level
+    match next level with
+    | [] -> v - 1
+    | level ->
+        let n = List.length level in
+        let total = total + n in
+        if v > 1 then Buffer.add_char data ',';
+        Printf.bprintf data {|{"v":%d,"t":"%s","n":%d,"n_l":%d,"per":"%s"}|} v
+          (AncStatsDisplay.generation_label conf v)
+          total n
+          (match period level with
+          | Some (a, b) -> Printf.sprintf "%d-%d" a b
+          | None -> "-");
+        loop (v + 1) total level
   in
-  let max, more = loop 1 0 [ root ] in
-  Printf.sprintf {|{"max":%d,"limit":%d,"more":%b,"data":[%s]}|} max limit more
+  let max = loop 1 0 [ root ] in
+  Printf.sprintf {|{"max":%d,"limit":%d,"data":[%s]}|} max limit
     (Buffer.contents data)
