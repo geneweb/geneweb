@@ -22,7 +22,7 @@
 #hi-tree1 {position:relative;left:10px;}
 #hi-tree1 tt{position:absolute;line-height:10pt;font-family:monospace;}
 #hi-tree1 span{position:absolute;line-height:10pt;margin:%if;((evarv<9 and evarcpl!="on") or (evarv<10 and evarcpl="on"))8px 12px%else;0px 4px%end;}
-#hi-tree1 a{position:absolute;line-height:10pt;}
+#hi-tree1 a{position:absolute;line-height:10pt;white-space:nowrap;}
 </style>
 <script>
   function over1(xx)

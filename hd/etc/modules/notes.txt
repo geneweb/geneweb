@@ -25,7 +25,7 @@
     %if;(has_linked_page.BNOTE and linked_page.BNOTE!="")
       <div class="ms-3">%apply;capitalize(linked_page.BNOTE)</div>
     %end;
-    <div class="ms-4 ind-notes">
+    <div class="ms-4">
       %notes;
     </div>
     %if;(has_linked_page.NOTE and linked_page.NOTE!="")
@@ -66,7 +66,7 @@
     %end;
     %if;has_notes;
       <h2 class="h3">[*individual notes]</h2>
-      <blockquote class="ind-notes">%notes;</blockquote>
+      <blockquote>%notes;</blockquote>
     %end;
     %if;(has_linked_page.NOTE and linked_page.NOTE!="")
       <ul class="ps-4">%linked_page.NOTE;</ul>

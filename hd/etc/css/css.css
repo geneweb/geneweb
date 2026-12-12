@@ -297,26 +297,9 @@ input[list]:placeholder-shown {
    3. Elements and links
    ========================================================================== */
 
-/* Links do not wrap, but those of these tools, a link with an icon, and
-   the cells of the ancestor and descendant tables */
+/* Links wrap as the text around them, a long word too */
 a {
-  white-space: pre;
   overflow-wrap: break-word;
-}
-
-#destable a,
-#anctable a,
-#anctableX a {
-  white-space: unset;
-}
-
-a:has(i),
-.deslist a,
-.ind-notes a,
-.toast-body a,
-.list-columns a,
-.book-single a {
-  white-space: normal;
 }
 
 /* btn-link marks a control, not a hyperlink: never underlined, whatever
@@ -1283,6 +1266,11 @@ body.upd-edit [data-updfield] a {
 .anclist_hr {
   font-size: 1rem;
   line-height: 1.1rem;
+}
+
+/* anclist.txt: a tree drawn with characters, its names unbroken */
+.anclist_hr a {
+  white-space: nowrap;
 }
 
 /* deslist.txt: the number of a generation in bold, the generation
