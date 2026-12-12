@@ -51,24 +51,26 @@ function updateRadios(changed) {
     %else;
       %apply;no_diff(person)
     %end;
-    <table class="table table-hover table-sm">
-      <tr class="text-center">
+    <table class="table table-striped table-hover table-sm">
+      <thead><tr class="text-center">
         <th>[*compare]</th>
         <th>[*date/dates]0</th>
         <th>[*wizard/wizards/friend/friends/exterior]0</th>
-      </tr>
+      </tr></thead>
+      <tbody>
       %foreach;history_line;
         <tr>
-          <td %if;(line % 2 != 0) class="odd" %end;>
+          <td>
             <div>
               <input type="radio" class="form-check-input" name="old" value="%line;" onclick="updateRadios('old')" %if;(line = 0)style="visibility: hidden"%elseif;(line = 1)checked%end;%/>
               <input type="radio" class="form-check-input ms-2" name="new" value="%line;" onclick="updateRadios('new')" %if;(line = 0)checked%elseif;(line = history_len - 1)style="visibility: hidden"%end;%/>
             </div>
           </td>
-          <td %if;(line % 2 != 0) class="odd" %end;><span class="gw-hist-time" data-epoch="%date_epoch;">%apply;transl_date%with;%date;%end;</span></td>
-          <td %if;(line % 2 != 0) class="odd" %end;>%wizard;</td>
+          <td><span class="gw-hist-time" data-epoch="%date_epoch;">%apply;transl_date%with;%date;%end;</span></td>
+          <td>%wizard;</td>
         </tr>
       %end;
+      </tbody>
     </table>
   </form>
 %end;

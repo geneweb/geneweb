@@ -56,14 +56,6 @@ input[list]:placeholder-shown {
 }
 
 /* Notifications */
-.notif-ctr {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  z-index: 1080;
-  max-width: 330px;
-}
-
 code {
   font-size: 1rem;
 }
@@ -118,24 +110,6 @@ a:has(i), .deslist a, .ind-notes a, .toast-body a, .list-columns a, .book-single
 
 .fa-li {
   width: 2.3em;
-}
-
-/* Recherche patronyme liste alphabétique */
-.sn-details-cta {
-  padding: 1rem;
-  background: rgba(23, 162, 184, 0.1);
-  border-left: 4px solid #17a2b8;
-  border-radius: 0.25rem;
-}
-
-.sn-details-cta strong {
-  font-size: 1.1rem;
-  color: #495057;
-}
-
-.sn-details-cta small {
-  color: #6c757d;
-  font-size: 0.9rem;
 }
 
 /* Styles pour les modals de relationMatrix m=RM */
@@ -222,10 +196,6 @@ td .rm-cell {
   min-width: 0;
 }
 
-.text-small {
-  font-size: .875em;
-}
-
 #quickrel.pre-hydrate {
   visibility: hidden;
 }
@@ -263,17 +233,8 @@ td .rm-cell {
   gap: 0.2rem;
 }
 
-.overflow-y-scroll {
-  overflow-y: scroll
-}
-
 .bg-linen {
   background-color: linen
-}
-
-.modal-title-font-size {
-  font-size: 2rem;
-  font-weight: 300;
 }
 
 .h-10p {
@@ -282,10 +243,6 @@ td .rm-cell {
 
 .h-4 {
   height: 4rem;
-}
-
-.z-index1 {
-  z-index:1;
 }
 
 .mh-alive-swatch {
@@ -977,12 +934,6 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
   font-size:1rem;
 }
 
-.unselectable {
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-}
-
 /* Affichage long deslist */
 .desc-gen > li::marker { /* Numérotation de liste en gras */
   font-weight: bold;
@@ -1178,10 +1129,6 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
    .fade_image:hover {
       opacity: 0.7;
       }
-
-.lh_implex {
-  line-height: 1;
-}
 
 .pb-6 {
   padding-bottom: 4.5rem;
@@ -1584,16 +1531,6 @@ pre a:link, pre a:visited, pre a:hover, pre a:active, pre a:focus{
 {
   color: #2f6400;
   font-weight: bold;
-}
-
-.error
-{
-  color: #9c1117;
-}
-
-.odd
-{
-  background-color: #FBFBFB;
 }
 
 
@@ -2043,10 +1980,6 @@ span.notesourcecolor {
     max-width: 40%;
 }
 
-#welcome .flex-wrap {
-  gap: 0.25rem;
-}
-
 #welcome a:has(> i:only-child) {
   display: inline-flex;
   align-items: center;
@@ -2429,6 +2362,7 @@ body.upd-edit [data-updfield] a {
 li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 .ps-head { display: flow-root; background: var(--bs-tertiary-bg); }
 .ps-head .ps-search { max-width: 32rem; flex: 1 1 18rem; }
+.input-group > .ps-rlm { flex: 0 0 4.5rem; width: 4.5rem; }
 /* m=PS: the French regions and departments, on the right of the page */
 .ps-geo { float: right; margin: 0 0 .5rem 1rem; }
 .ps-geo > details[open] { width: 22rem; }

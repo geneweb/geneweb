@@ -151,12 +151,12 @@
               </div>
               <div class="d-flex flex-column mx-auto text-center align-items-center">
                 <a role="button" href="#"
-                   class="mh-title h2 display-4 stretched-link ms-2 modal-title-font-size"
+                   class="mh-title h2 fw-light stretched-link ms-2"
                    data-bs-toggle="tooltip" data-bs-html="true" title=""></a>
                 <small class="mh-extra text-body-secondary"></small>
                 <span class="mh-span h4"></span>
               </div>
-              <div class="d-flex justify-content-end align-items-end mx-2 z-index1">
+              <div class="d-flex justify-content-end align-items-end mx-2 z-1">
                 <div class="d-inline-flex align-self-center gap-2">
                   <div class="mh-nav-up d-inline-flex align-items-end mb-2"></div>
                   <div class="mh-nav-down d-inline-flex flex-column justify-content-center gap-1"></div>

@@ -20,7 +20,7 @@
   %if;(level!=0 and ancestor.same="" and (ancestor.first_name!="?" and ancestor.surname!="?"))%incr_count;%end;
 %( Sosa %)
   %if;(e.num="on")
-    <td class="align-middle text-center%if;(ancestor.anc_sosa!=1) table_big_cell%end; lh_implex"%rowspan;>%nn;
+    <td class="align-middle text-center%if;(ancestor.anc_sosa!=1) table_big_cell%end; lh-1"%rowspan;>%nn;
       %if;(ancestor.anc_sosa!=1 and not cancel_links)
         %if;ancestor.has_parents;
           <a class="table_big_anchor" title="[*navigation] [with] %ancestor;%nn;

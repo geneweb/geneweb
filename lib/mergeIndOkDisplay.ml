@@ -45,7 +45,7 @@ let print_mod_merge_ok conf base wl p pgl1 ofn1 osn1 oocc1 pgl2 ofn2 osn2 oocc2
     Output.printf conf (ftransl conf "name changed. updated linked pages");
     Output.print_sstring conf "</div>";
     let aux n txt ofn osn oocc =
-      Output.print_sstring conf {|<span class="unselectable float-start">|};
+      Output.print_sstring conf {|<span class="user-select-none float-start">|};
       transl conf txt |> Utf8.capitalize_fst |> Output.print_sstring conf;
       if n <> "" then (
         Output.print_sstring conf " ";

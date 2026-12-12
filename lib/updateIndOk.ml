@@ -968,7 +968,7 @@ let print_mod_ok conf base wl pgl ~remains changed p ofn osn oocc =
   Hutil.header conf @@ print_title conf "person modified";
   (* Si on a supprimé des caractères interdits *)
   if List.length !removed_string > 0 then (
-    Output.print_sstring conf "<h3 class=\"error\">";
+    Output.print_sstring conf "<h3 class=\"text-danger\">";
     Output.printf conf
       (fcapitale (ftransl conf "%s forbidden char"))
       (List.fold_left
@@ -1035,7 +1035,7 @@ let print_mod_ok conf base wl pgl ~remains changed p ofn osn oocc =
     let soocc = if oocc <> 0 then Printf.sprintf "/%d" oocc else "" in
     let snocc = if nocc <> 0 then Printf.sprintf "/%d" nocc else "" in
     Output.printf conf
-      "<span class=\"unselectable float-start\">%s%s</span>\n\
+      "<span class=\"user-select-none float-start\">%s%s</span>\n\
        <span class=\"float-start ms-1\">%s/%s%s</span>\n\
        <br>"
       (Utf8.capitalize_fst (transl conf "old name"))
@@ -1044,7 +1044,7 @@ let print_mod_ok conf base wl pgl ~remains changed p ofn osn oocc =
       (Util.escape_html osn :> string)
       soocc;
     Output.printf conf
-      "<span class=\"unselectable float-start\">%s%s</span>\n\
+      "<span class=\"user-select-none float-start\">%s%s</span>\n\
        <span class=\"float-start ms-1\">%s/%s%s</span>\n\
        <br>"
       (Utf8.capitalize_fst (transl conf "new name"))

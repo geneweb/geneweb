@@ -305,7 +305,7 @@ en: Around the tree
 fr: Autour de l’arbre
 ]%nn;
     %else;[*tools]%end;</h2>
-  <div class="d-flex flex-wrap justify-content-center">
+  <div class="d-flex flex-wrap justify-content-center gap-1">
     <div class="btn-group" role="group" aria-label="[*note/notes]1">
       %if;base.has_notes;
         <a class="btn btn-outline-primary" href="%prefix;m=NOTES">%nn;
@@ -456,7 +456,7 @@ fr: Autour de l’arbre
   <section class="col-12 col-md-11 col-xl-10 mx-auto px-2 mt-3" aria-labelledby="welcome-roglo">
     <h2 class="h5 section-title mb-1" id="welcome-roglo">%nn;
       <span><img src="%images_prefix;logo-roglo.png" alt="" width="24" class="me-2">Association Roglo</span></h2>
-    <div class="d-flex flex-wrap justify-content-center">
+    <div class="d-flex flex-wrap justify-content-center gap-1">
       %if;((wizard or friend) and b.alt_serv_base!="" and not cgi)
         <a class="btn btn-outline-primary"%sp;
           href="%if;(b.alt_serv_adr!="")%b.alt_serv_adr;%end;%b.alt_serv_base?w=%nn;

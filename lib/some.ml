@@ -1449,10 +1449,10 @@ let print_several_possible_surnames x conf base _alias_cache (_, surname_groups)
   Output.printf conf
     {|
   <div class="d-flex justify-content-center">
-    <div class="sn-details-cta d-flex justify-content-center align-items-center">
+    <div class="d-flex justify-content-center align-items-center p-3 bg-info-subtle border-start border-4 border-info rounded-1">
       <div class="flex-grow-1">
         <strong>%s</strong><br>
-        <small>%s</small>
+        <small class="text-body-secondary">%s</small>
       </div>
       <a href="%sm=SN&n=%s" class="btn btn-info btn-sm ms-3">
         <i class="fa fa-list-ul me-1"></i>%s

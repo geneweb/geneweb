@@ -25,7 +25,7 @@ var notifIcons={
   %end;
   if(!items.length)return;
   var c=document.createElement('div');
-  c.className='notif-ctr';
+  c.className='toast-container position-fixed top-0 end-0 p-2';
   document.body.appendChild(c);
   items.forEach(function(x){
     var ti=x.title||notifLabels%[x.level%],

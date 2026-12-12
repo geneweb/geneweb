@@ -67,7 +67,7 @@
       <div class="input-group input-group-sm w-auto" title="[*max nbr title]">
         <label class="input-group-text" for="rlm">
           <i class="fa fa-bezier-curve me-1" aria-hidden="true"></i>[*max nbr]</label>
-        <input type="number" class="form-control ps-rlm" style="flex:0 0 4.5rem;width:4.5rem" name="rlm" id="rlm"
+        <input type="number" class="form-control ps-rlm" name="rlm" id="rlm"
           min="1" max="100" data-default="%rlm_default;"
           value="%if;(evar.rlm!="")%evar.rlm;%elseif;(evar.max_rlm_nbr!="")%evar.max_rlm_nbr;%else;%rlm_default;%end;">
       </div>

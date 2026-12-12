@@ -1108,7 +1108,7 @@ let print_mod_ok ?with_parents conf base changed (wl, ml) cpl des =
   Hutil.header conf @@ print_title conf "family modified";
   (* Si on a supprimé des caractères interdits *)
   if List.length !removed_string > 0 then (
-    Output.print_sstring conf "<h3 class=\"error\">";
+    Output.print_sstring conf "<h3 class=\"text-danger\">";
     Output.printf conf
       (fcapitale (ftransl conf "%s forbidden char"))
       (List.fold_left
@@ -1126,7 +1126,7 @@ let print_add_ok ?with_parents conf base (wl, ml) cpl des =
   Hutil.header conf @@ print_title conf "family added";
   (* Si on a supprimé des caractères interdits *)
   if List.length !removed_string > 0 then (
-    Output.printf conf "<h2 class=\"error\">%s</h2>\n"
+    Output.printf conf "<h2 class=\"text-danger\">%s</h2>\n"
       (Utf8.capitalize_fst (transl conf "forbidden char"));
     List.iter
       (fun s -> Output.printf conf "<p>%s</p>" (Util.escape_html s :> string))
