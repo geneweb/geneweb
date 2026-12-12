@@ -511,7 +511,7 @@
     </div>
   %end;
   %if;(e_v!=0)
-    <h3><em>%apply;capitalize%with;%apply;gen("v")%end;.</em></h3>
+    <h3><em>%apply;capitalize%with;%apply;gen(e.v)%end;.</em></h3>
   %end;
   %foreach;ancestor_level;
     %if;(e_v!="" and level=e_v)
