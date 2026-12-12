@@ -85,6 +85,15 @@
     %end;
   %if;not cancel_links;</a>%end;
 %end;
+%( Child of op_m=2, after the bullet of the siblings (li_mark) and its
+   number among the children of all the families %)
+%define;child_name()
+  %if;(bvar.always_surname="yes")
+    %apply;person_name_dates("child")
+  %else;
+    %apply;person("child", "scfd")
+  %end;
+%end;
 %( ATTENTION: on n'utilise pas max_desc_level parce que c'est extremement
    gourmand sur les gros arbre puisqu'on calcule toute la descendance.
    or on n’a besoin de seulement savoir s’il y a des arrière-petits-
@@ -216,17 +225,18 @@
     %end;
   </ul>
 %elseif;(op_m=2 and has_families)
-  %reset_count;%reset_count2;
+  %( count: family, count1: child of all the families, count2: images of the family %)
+  %reset_count;%reset_count1;%reset_count2;
   %foreach;family;
     %incr_count;
     %let;marr_note;%if;((wizard or friend or bvar.no_note_for_visitor!="yes")and has_marriage_note)<div class="border-start border-3 ps-2 mt-3 mb-2" data-dup="f%spouse.index;">[*notes on the marriage/notes on the marriages]0[:] %marriage_note;</div>%end;%in;
-    %reset_count1;
-    %if;(spouse.has_image or spouse.has_blason)%incr_count1;%end;
-    %foreach;spouse.parent;%if;(parent.has_image or parent.has_blason)%incr_count1;%end;%end;
-    %let;sp_img;%if;(count1>0)1%end;%in;
-    %reset_count1;
-    %foreach;witness;%if;witness.has_image;%incr_count1;%end;%end;
-    %let;w_img;%if;(count1>0)1%end;%in;
+    %reset_count3;
+    %if;(spouse.has_image or spouse.has_blason)%incr_count3;%end;
+    %foreach;spouse.parent;%if;(parent.has_image or parent.has_blason)%incr_count3;%end;%end;
+    %let;sp_img;%if;(count3>0)1%end;%in;
+    %reset_count3;
+    %foreach;witness;%if;witness.has_image;%incr_count3;%end;%end;
+    %let;w_img;%if;(count3>0)1%end;%in;
     %if;(sp_img!="" or w_img!="")%incr_count2;%end;
     %foreach;child;
       %if;(child.has_image)%incr_count2;%end;
@@ -263,15 +273,11 @@
     %if;(count2=0)
       %marr_note;
       %if;(marr_note!="" and has_children)<span data-dup="f%spouse.index;">%apply;capitalize%with;%apply;havingchildren(nb_children)%end;[:]</span>%end;
-      %foreach;child;
-        <ul>
-          %apply;li_desc("child")%nn;
-          %if;(bvar.always_surname="yes")
-            %apply;person_name_dates("child")
-          %else;
-            %apply;person_firstname_dates("child")
+      %if;has_children;
+        <ul class="ps-4 mb-0">
+          %foreach;child;
+            %apply;li_mark("child")%incr_count1;%count1;.%sp;%apply;child_name()</li>
           %end;
-          </li>
         </ul>
       %end;
     %end;
@@ -323,38 +329,38 @@
         %marr_note;
         %if;has_children;
           %let;prev_count;%count;%in;%( on garde la précédente valeur de count %)
-            <div class="d-flex flex-column align-content-start ms-2 mt-1">
+            <div class="d-flex flex-column align-content-start mt-1">
               %if;(sp_img!="" or marr_note!="")<div class="w-100"%if;(sp_img="") data-dup="f%spouse.index;"%end;>%if;(marr_note="")%apply;havingchildren(nb_children)%else;%apply;capitalize%with;%apply;havingchildren(nb_children)%end;%end;[:]</div>%end;
-              %reset_count1;
-              %foreach;child;
-                %incr_count1;
-                <div class="d-flex flex-row mt-1">%count1;.
-                  %if;child.has_image;
-                    %apply;picture("child","image")
-                  %elseif;child.has_blason_self;
-                    %apply;picture("child","blason")
-                  %elseif;(b.default_image="yes")
-                    <img class="small_image align-self-center rounded ms-2" src="%images_prefix;img_unknown_%if;(is_female)wo%elseif;(is_male)%else;u_%end;man.png" alt="[missing image]"
-                      title="%if;child.is_male;[son/daughter/child]0%elseif;child.is_female;[son/daughter/child]1%else;[son/daughter/child]2%end;">%nn;
-                  %end;
-                  <div class="ms-2 align-self-center">
-                    %if;(count2=0)<ul>%apply;li_desc("child")%end;%nn;
-                      %apply;person_firstname_dates("child")<br>
-                      %if;(child.public_name!="" and child.public_name!=child.first_name)
-                        %if;wizard;<span data-index="%child.index;" data-updfield="first_name">%end;%child.first_name;%nn;
-                        %if;wizard;</span>%end;<br>
+              <ul class="ps-4 mb-0">
+                %foreach;child;
+                  %apply;li_mark("child")%incr_count1;
+                    <div class="d-flex mt-1">%count1;.
+                      %if;child.has_image;
+                        %apply;picture("child","image")
+                      %elseif;child.has_blason_self;
+                        %apply;picture("child","blason")
+                      %elseif;(b.default_image="yes")
+                        <img class="small_image align-self-center rounded ms-2" src="%images_prefix;img_unknown_%if;(child.is_female)wo%elseif;(child.is_male)%else;u_%end;man.png" alt="[missing image]"
+                          title="%if;child.is_male;[son/daughter/child]0%elseif;child.is_female;[son/daughter/child]1%else;[son/daughter/child]2%end;">%nn;
                       %end;
-                      %if;(child.birth_date!="")%if;(child.sex=0) [*born]0%else;[*born]1%end; %child.on_birth_date;%end;
-                      %if;(child.birth_place!="") %in_place;%sp;
-                        <span data-updfield="birth_place"
-                          %if;wizard; data-index="%child.index;"
-                            %if;(child.birth_place_raw!=child.birth_place) data-updraw="%child.birth_place_raw;"%end;
-                          %end;>%child.birth_place;</span>
-                      %end;
-                    %if;(count2=0)</li></ul>%end;
-                  </div>
-                </div>
-              %end;
+                      <div class="ms-2 align-self-center">
+                        %apply;child_name()<br>
+                        %if;(child.public_name!="" and child.public_name!=child.first_name)
+                          %if;wizard;<span data-index="%child.index;" data-updfield="first_name">%end;%child.first_name;%nn;
+                          %if;wizard;</span>%end;<br>
+                        %end;
+                        %if;(child.birth_date!="")%if;(child.sex=0) [*born]0%else;[*born]1%end; %child.on_birth_date;%end;
+                        %if;(child.birth_place!="") %in_place;%sp;
+                          <span data-updfield="birth_place"
+                            %if;wizard; data-index="%child.index;"
+                              %if;(child.birth_place_raw!=child.birth_place) data-updraw="%child.birth_place_raw;"%end;
+                            %end;>%child.birth_place;</span>
+                        %end;
+                      </div>
+                    </div>
+                  </li>
+                %end;
+              </ul>
             </div>
             %apply;init_count(prev_count)%( on rétablie l'ancienne valeur de count %)
           %end;
