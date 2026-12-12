@@ -789,6 +789,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+<script>
+%( Theme toggle of the menu of the modules (menubar.txt), kept in localStorage; css.txt applies it before the page is drawn. %)
+(() => {
+  const btn = document.getElementById('theme_toggle');
+  if (!btn) return;
+  const root = document.documentElement;
+  const sync = () => btn.setAttribute('aria-pressed', root.dataset.bsTheme === 'dark');
+  sync();
+  btn.addEventListener('click', () => {
+    const dark = root.dataset.bsTheme !== 'dark';
+    root.dataset.bsTheme = dark ? 'dark' : 'light';
+    try {
+      if (dark) localStorage.setItem('gw-theme', 'dark');
+      else localStorage.removeItem('gw-theme');
+    } catch (e) {}
+    sync();
+  });
+})();
+</script>
 %if;("_TERMS" in e.m)
 <script>
 %( spellings to group (m=PLACE_TERMS, SOURCE_TERMS, OCCU_TERMS):

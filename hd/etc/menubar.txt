@@ -92,6 +92,10 @@
                         title="%if;(e.wide="on")[*user/password/cancel]2 [full width/columns]0 %else;[*full width/columns]0%end;">%nn;
                         <i class="fa fa-desktop fa-fw" aria-hidden="true"></i>%nn;
                         <span class="visually-hidden">%if;(e.wide="on")[*user/password/cancel]2 [full width/columns]0 %else;[*full width/columns]0%end;</span></a>
+                      <button type="button" class="btn btn-outline-primary ms-2" id="theme_toggle" aria-pressed="false" title="[*dark theme]">%nn;
+                        <i class="fa fa-moon fa-fw gw-theme-light" aria-hidden="true"></i>%nn;
+                        <i class="fa fa-sun fa-fw gw-theme-dark" aria-hidden="true"></i>%nn;
+                        <span class="visually-hidden">[*dark theme]</span></button>
                     </div>
                   </div>
                   <div class="mx-2 mt-2">[*select module]</div>

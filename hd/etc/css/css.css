@@ -860,6 +860,13 @@ input.row-valid-flash {
   width: auto;
 }
 
+/* Theme toggle of the menu of the modules: the moon in the light theme,
+   the sun in the dark one */
+:root:not([data-bs-theme="dark"]) .gw-theme-dark,
+[data-bs-theme="dark"] .gw-theme-light {
+  display: none;
+}
+
 /* Home buttons fixed at the top of the page (home.txt) */
 .fix_top {
   position: fixed;

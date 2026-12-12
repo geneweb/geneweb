@@ -888,10 +888,11 @@
   of Bootstrap utilities replaced by them; it is ordered by tool, each
   section headed by its templates and modes, and commented. Its colors
   are variables (`--bs-*`, `--gw-*`) that follow the dark theme of
-  Bootstrap 5.3 (`<html data-bs-theme="dark">`, no switch yet). For the
-  users with poor sight: contrasts of at least 4.5:1 for text, sizes in
-  `rem`, readable heading weights, focus always visible, reduced motion
-  on demand, links wrapping as the text around them.
+  Bootstrap 5.3, chosen with a toggle of the menu of the modules and
+  kept by the browser. For the users with poor sight: contrasts of at
+  least 4.5:1 for text, sizes in `rem`, readable heading weights, focus
+  always visible, reduced motion on demand, links wrapping as the text
+  around them.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

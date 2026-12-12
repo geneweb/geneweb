@@ -1,5 +1,7 @@
   <!-- $Id: css.txt v7.1 23/05/2026 18:51:27 $ -->
 <meta name="format-detection" content="telephone=no">
+%( The theme chosen with the toggle of the menu of the modules (menubar.txt, js.txt), set before the page is drawn %)
+<script>try{if(localStorage.getItem('gw-theme')==='dark')document.documentElement.setAttribute('data-bs-theme','dark');}catch(e){}</script>
 %( Put here only properties that uses variables %)
 %let;fanchart;%if;(e.m="A" and e.t="FC")1%end;%in;
 %if;(e.m="MISC_NOTES")

@@ -8618,6 +8618,23 @@ pt: exibir gráfico acíclico orientado (DAG)/ocultar gráfico acíclico orienta
 sv: visa implex/dölj implex
 tr: dag (grafik) göster/dag (grafik) gizle
 
+    dark theme
+ca: tema fosc
+cs: tmavý motiv
+da: mørkt tema
+de: dunkles Farbschema
+en: dark theme
+es: tema oscuro
+fi: tumma teema
+fr: thème sombre
+it: tema scuro
+nl: donker thema
+no: mørkt tema
+pl: ciemny motyw
+pt: tema escuro
+ru: тёмная тема
+sv: mörkt tema
+
     data quality
 de: Datenqualität
 en: data quality
@@ -21852,14 +21869,14 @@ es: Seleccione cada módulo pulsando en el botón correspondiente (máx. 15).
 fr: Sélectionnez les modules en cliquant sur le bouton correspondant (max 15).
 
     select p_mod
-co: selezziunà i muduli persunalizati
-de: personalisierte Module auswählen
-en: select personalized modules
-es: seleccionar los módulos personalizados
-fr: selectionner les modules personnalisés
-pt: seleccionar os módulos personalizados (por defeito zz)
-sv: välj anpassad modul
-tr: kişiselleştirilmiş modülleri seçin
+co: muduli persunalizati
+de: personalisierte Module
+en: personalized modules
+es: módulos personalizados
+fr: modules personnalisés
+pt: módulos personalizados
+sv: anpassade moduler
+tr: kişiselleştirilmiş modüller
 
     select person to compute relationship
 co: selezziunate a persona cù quella ci vole à fà un calculu di parentia
