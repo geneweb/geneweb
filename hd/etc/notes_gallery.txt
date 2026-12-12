@@ -33,12 +33,12 @@ html { scrollbar-gutter: stable; }
   <p id="chronicle" class="ms-3 mb-0 text-body-secondary d-none"></p>
   <div id="index-wall" class="flex-wrap mt-2 ms-3 gap-2 d-none"></div>
   <div id="album-nav" class="d-none justify-content-center">
-    <div class="p-2 bd-highlight"><a id="home" href="#" onclick="loadIndex(); return false;" title="[*gallery index]"><i class="fa-solid fa-house"></i></a></div>
-    <div class="p-2 bd-highlight"><a id="first" href="#" title="[*first]" onclick="loadFirstImage(); return false;"><i class="fa-solid fa-backward"></i></a></div>
-    <div class="p-2 bd-highlight"><a id="previous" href="#" title="[*previous]" onclick="loadPreviousImage(); return false;"><i class="fa-solid fa-caret-left"></i></a></div>
-    <div class="p-2 bd-highlight"><span id="current"></span> / <span id="imageCount"></span></div>
-    <div class="p-2 bd-highlight"><a id="next" href="#" title="[*next]" onclick="loadNextImage(); return false;"><i class="fa-solid fa-caret-right"></i></a></div>
-    <div class="p-2 bd-highlight"><a id="last" href="#" title="[*last]" onclick="loadLastImage(); return false;"><i class="fa-solid fa-forward"></i></a></div>
+    <div class="p-2"><a id="home" href="#" onclick="loadIndex(); return false;" title="[*gallery index]"><i class="fa-solid fa-house"></i></a></div>
+    <div class="p-2"><a id="first" href="#" title="[*first]" onclick="loadFirstImage(); return false;"><i class="fa-solid fa-backward"></i></a></div>
+    <div class="p-2"><a id="previous" href="#" title="[*previous]" onclick="loadPreviousImage(); return false;"><i class="fa-solid fa-caret-left"></i></a></div>
+    <div class="p-2"><span id="current"></span> / <span id="imageCount"></span></div>
+    <div class="p-2"><a id="next" href="#" title="[*next]" onclick="loadNextImage(); return false;"><i class="fa-solid fa-caret-right"></i></a></div>
+    <div class="p-2"><a id="last" href="#" title="[*last]" onclick="loadLastImage(); return false;"><i class="fa-solid fa-forward"></i></a></div>
   </div>
   <div id="gallery-view" class="ms-3">
     <map id="imap-notes" name="imap-notes"></map>

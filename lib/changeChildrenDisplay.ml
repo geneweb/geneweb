@@ -23,7 +23,7 @@ let print_child_person conf base p =
     | Some i -> i
     | None -> Driver.get_occ p
   in
-  Output.print_sstring conf {|<table class="m1-2"><tbody><tr align="|};
+  Output.print_sstring conf {|<table><tbody><tr align="|};
   Output.print_sstring conf conf.left;
   Output.print_sstring conf {|"><td>|};
   Output.print_sstring conf {|<label for="|};

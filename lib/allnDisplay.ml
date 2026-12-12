@@ -66,7 +66,7 @@ let print_alphabetic_big conf base is_surnames ini list len too_big =
   let title _ = print_title conf base is_surnames ini len in
   let mode = if is_surnames then Adef.encoded "N" else Adef.encoded "P" in
   Hutil.header conf title;
-  Output.print_sstring conf {|<p class="search_name">|};
+  Output.print_sstring conf {|<p>|};
   List.iter
     (fun ini_k ->
       if ini_k = ini then (
@@ -129,7 +129,7 @@ let print_alphabetic_all conf base is_surnames ini list len =
   let title _ = print_title conf base is_surnames ini len in
   let mode = Adef.encoded (if is_surnames then "N" else "P") in
   Hutil.header conf title;
-  Output.print_sstring conf {|<p class="search_name">|};
+  Output.print_sstring conf {|<p>|};
   List.iter
     (fun (ini_k, _) ->
       Output.print_sstring conf "<a href=\"#a";

@@ -667,7 +667,7 @@ let print_solution_ancestor conf base long p1 p2 pp1 pp2 x1 x2 list =
 let print_solution_not_ancestor conf base long p1 p2 sol =
   let img = Util.get_opt conf "im" true in
   let pp1, pp2, (x1, x2, list), reltab = sol in
-  Output.print_sstring conf {|<ul class="li_relationship"><li>|};
+  Output.print_sstring conf {|<ul><li>|};
   Util.transl conf "indeed" |> Utf8.capitalize_fst |> Output.print_sstring conf;
   Output.print_sstring conf (Util.transl conf ":");
   Output.print_sstring conf "<ul>";

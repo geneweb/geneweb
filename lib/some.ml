@@ -862,8 +862,7 @@ let print_branch conf base psn ~names_set ~primary_set names =
              | Some (_, false) -> ()
              | None ->
                  if Array.length children <> 0 then
-                   Output.print_sstring conf
-                     {|<ul class="posterity"><li>...</li></ul>|});
+                   Output.print_sstring conf {|<ul><li>...</li></ul>|});
              Output.print_sstring conf "</li>";
              false)
            true family_list

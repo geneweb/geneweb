@@ -605,7 +605,7 @@ let print_plan ?(keys = false) ?range ?(size = preview_max) conf _base u items
     (fun i (it : PlaceRename.item) ->
       if i < size then
         Output.printf conf
-          "<tr%s><td><input type=\"checkbox\" class=\"form-check-input ctx0\" \
+          "<tr%s><td><input type=\"checkbox\" class=\"form-check-input\" \
            name=\"%s\" value=\"on\"%s></td><td>%s</td><td>→</td><td>%s</td><td \
            class=\"text-end text-muted\">%d</td><td>%s</td><td \
            class=\"text-end\"><button type=\"button\" class=\"btn btn-sm \
@@ -779,7 +779,7 @@ let print_group conf groups key =
           let n = PlaceGroups.count_groups groups p.istr in
           let ambiguous = n > 1 in
           Output.printf conf
-            "<li><input type=\"checkbox\" class=\"form-check-input ctx0 me-2\" \
+            "<li><input type=\"checkbox\" class=\"form-check-input me-2\" \
              name=\"%s\" value=\"on\"%s>%s%s%s</li>\n"
             (PlaceRename.place_key p.istr)
             (if ambiguous then "" else " checked")

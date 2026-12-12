@@ -38,10 +38,10 @@
     <h2 class="h3 mt-2">%if;(count2>1)[*notes on the family/notes on the families]1%else;[*notes on the family/notes on the families]0%end;</h2>
     %if;(nb_families=1)
       %foreach;family;
-        <div class="ms-4 fam-notes" id="note-wed-1">%comment;</div>
+        <div class="ms-4" id="note-wed-1">%comment;</div>
       %end;
     %else;
-      <div class="fam-notes">
+      <div>
         <ul class="ps-0">
           %foreach;family;
             %incr_count;

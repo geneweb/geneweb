@@ -60,7 +60,7 @@ function updateRadios(changed) {
       %foreach;history_line;
         <tr>
           <td %if;(line % 2 != 0) class="odd" %end;>
-            <div class="form-inline">
+            <div>
               <input type="radio" class="form-check-input" name="old" value="%line;" onclick="updateRadios('old')" %if;(line = 0)style="visibility: hidden"%elseif;(line = 1)checked%end;%/>
               <input type="radio" class="form-check-input ms-2" name="new" value="%line;" onclick="updateRadios('new')" %if;(line = 0)checked%elseif;(line = history_len - 1)style="visibility: hidden"%end;%/>
             </div>

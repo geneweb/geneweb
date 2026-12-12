@@ -297,7 +297,6 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
         path.setAttribute('stroke', stroke);
         path.setAttribute('stroke-width', '1');
         path.setAttribute('stroke-dasharray', '4 3');
-        path.classList.add('dag-spouse-link');
         svg.appendChild(path);
         lowest = Math.max(lowest, (a.y + b.y) / 4 + cy * 3 / 4);
       }

@@ -98,7 +98,7 @@ body {
   white-space: nowrap;
 }
 </style>
-<nav id="nav-note" class="container navbar navbar-expand-lg navbar-light bg-light%if;("NOTES" in e.m) fixed-top%end; px-2 py-0">
+<nav id="nav-note" class="container navbar navbar-expand-lg bg-light%if;("NOTES" in e.m) fixed-top%end; px-2 py-0">
   <div class="container">
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
       data-bs-target="#toolbarCollapse" aria-controls="toolbarCollapse"

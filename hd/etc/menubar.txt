@@ -238,10 +238,10 @@
               %(Copy wikitext button %)
               %if;(self!="? ?" and (is_visible or friend))
                 <div class="dropdown-divider"></div>
-                <button class="dropdown-item simple-copy" type="button" title="[*copy link %s:::wiki]"
+                <button class="dropdown-item" type="button" title="[*copy link %s:::wiki]"
                    data-wikilink="%[%[%first_name;/%surname;%if;(occ!="0")/%occ;%end;%]%]">%nn;<i class="far fa-clipboard fa-fw me-2" aria-hidden="true"></i>%nn;
                    %[%[%first_name;/%surname;%if;(occ!="0")/%occ;%end;%]%]</button>
-                <button class="dropdown-item full-copy" type="button" title="[*copy link %s:::wikitext]"
+                <button class="dropdown-item" type="button" title="[*copy link %s:::wikitext]"
                   data-wikilink="%[%[%first_name;/%surname;/%occ;/%first_name; %surname;%]%]"><i class="far fa-clipboard fa-fw me-2" aria-hidden="true"></i>%[%[%first_name;/%surname;/%occ;/%first_name; %surname;%]%]</button>
               %end;
               %( Geneanet/Insee search button %)

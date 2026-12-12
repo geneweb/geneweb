@@ -133,11 +133,9 @@
             %foreach;child.event;
               <tr>
                 <td class="align-top text-nowrap">
-                  <span class="edate">
                     %if;event.has_date;%event.date; :
                     %else;--- :
                     %end;
-                  </span>
                 </td>
                 <td valign="top">
                   <span>
@@ -200,11 +198,9 @@
                       %foreach;ancestor.event;
                         <tr>
                           <td class="align-top text-nowrap" width="1%">
-                            <span class="edate">
                               %if;event.has_date;%event.date; :
                               %else;--- :
                               %end;
-                            </span>
                           </td>
                           <td class="align-top">
                             <span>
@@ -307,11 +303,9 @@
             %foreach;ancestor.event;
               <tr>
                 <td class="align-top text-nowrap">
-                  <span class="edate">
                     %if;event.has_date;%event.date; :
                     %else;--- :
                     %end;
-                  </span>
                 </td>
                 <td valign="top">
                   <span>
@@ -381,11 +375,9 @@
               %foreach;child.event;
                 <tr>
                   <td class="align-top text-nowrap" style="width:1%%">
-                    <span class="edate">
                       %if;event.has_date;%event.date; :
                       %else;--- :
                       %end;
-                    </span>
                   </td>
                   <td class="align-top">
                     <span>

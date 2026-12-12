@@ -133,9 +133,9 @@
       %reset_count;
       %foreach;ancestor;
         %incr_count;
-        %if;(count%2!=0)<div class="row mb-1 couple-row">%end;
+        %if;(count%2!=0)<div class="row mb-1">%end;
           %let;unknown;%if;(ancestor.first_name="?" and ancestor.surname="?")1%end;%in;
-          <div class="col-6 p%if;(count%2=0)s%else;e%end;-2 d-flex align-content">
+          <div class="col-6 p%if;(count%2=0)s%else;e%end;-2 d-flex">
             <a role="button" class="btn btn-outline-%if;(count%2!=0)primary%else;success%end; btn-sm w-100 d-flex
               %if;(unknown=1) border-secondary disabled" tabindex="-1" aria-disabled="true"
               %else;" title="[*select] %ancestor;"

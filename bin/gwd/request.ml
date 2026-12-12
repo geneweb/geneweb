@@ -1068,14 +1068,12 @@ let treat_request =
           if conf.cgi then
             Printf.sprintf
               {|
-            <input type="text" class="form-control" name="w"
+            <input type="text" class="form-control" id="w" name="w"
               title="%s/%s %s" placeholder="%s:%s"
               aria-label="password input"
               aria-describedby="username:password" autofocus>
-            <label for="w" class="sr-only">%s:%s</label>
-            <div class="input-group-append">
-              <button type="submit" class="btn btn-primary">OK</button>
-            </div>|}
+            <label for="w" class="visually-hidden">%s:%s</label>
+            <button type="submit" class="btn btn-primary">OK</button>|}
               (transl_nth conf "wizard/wizards/friend/friends/exterior" 2)
               (transl_nth conf "wizard/wizards/friend/friends/exterior" 0)
               passwd user passwd user passwd
@@ -1104,7 +1102,7 @@ let treat_request =
         Output.print_sstring conf
           (Printf.sprintf
              {|
-        <form class="form-inline" method="post" action="%s">
+        <form method="post" action="%s">
           <div class="input-group mt-1">
             <input type="hidden" name="b" value="%s">
             %s

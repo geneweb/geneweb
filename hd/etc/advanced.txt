@@ -139,7 +139,7 @@
         <div class="col-3">
           <h4>[*person/persons]0</h4>
         </div>
-        <div class="form-inline col">
+        <div class="col">
           <span class="col-form-label me-2">[*sex]</span>
           <div class="form-check form-check-inline">
             <input type="radio" class="form-check-input" name="sex" id="sexM" value="M">

@@ -280,7 +280,7 @@ const RelationMatrix = (() => {
 
     const modalBody = document.getElementById('rmModalBody');
 
-    let htmlContent = '<div class="rm-modal-container">';
+    let htmlContent = '<div>';
     htmlContent += renderAllLevels(data, url);
 
     // Section debug compacte, uniquement si &debug en URL

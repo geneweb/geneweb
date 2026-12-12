@@ -890,7 +890,7 @@ window.Cousins = (function () {
               '<ul class="list-unstyled m-0 d-flex flex-column gap-2">'
               + items + '</ul>');
             rlm.innerHTML =
-              '<span class="badge rounded-pill badge-sm text-bg-light">'
+              '<span class="badge rounded-pill text-bg-light">'
               + group.paths.length + '</span>';
           }
         }

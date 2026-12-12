@@ -137,11 +137,9 @@
     %foreach;xx.event;
       <tr>
         <td class="align-top text-nowrap" style="width: 1%">
-          <span class="edate">
             %if;event.has_date;%event.date;[:]
             %else;---[:]
             %end;
-          </span>
         </td>
         <td class="align-top">
           <span>
@@ -242,11 +240,7 @@
 %end;
 
 %define;symbol1(xx)
-  %if;(evar.v < 5 and xx.has_sosa)
-    <span class="color_sosa">%apply;symbol2("xx")</span>%nn;
-  %else;
-    %apply;symbol2("xx")
-  %end;
+  %apply;symbol2("xx")
 %end;
 
 %define;symbol(xx)
@@ -258,7 +252,7 @@
 %end;
 
 %define;descendants_by_list(xx, yy, curlev, maxlev, famlev, ctr)
-  <b class="person-entry" id="person-%ctr;">%nn;
+  <b id="person-%ctr;">%nn;
     %if;(e.cgl="on" or xx.is_restricted)%yy;
     %else;<a href="%prefix;%xx.access;">%yy;</a>%end;
   </b>%nn;
@@ -283,7 +277,7 @@
         </div>
       %end;
     </div>
-    <b class="person-entry" id="person-%ctr;%apply;letter(family_cnt)">
+    <b id="person-%ctr;%apply;letter(family_cnt)">
       %apply;person_link("spouse", "")
     </b>%nn;
     %apply;somebody_long_info("spouse")
@@ -306,7 +300,7 @@
           <div class="mt-2">
             %apply;havingchildren(nb_children)[:]
             %family.set_infinite_desc_level;
-            <ol class="desc-gen desc-gen-%expr(curlev%4) mt-1 %if;(curlev=0) ps-4%end;">
+            <ol class="desc-gen mt-1%if;(curlev=0) ps-4%end;">
               %foreach;child;
                 <li>
                   %if;(e.alwsurn="yes")

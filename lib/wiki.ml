@@ -402,8 +402,7 @@ let syntax_links conf wi s =
             | Some w -> Printf.sprintf " style=\"max-width:%s\"" (escape w)
           in
           let t =
-            Printf.sprintf {|<img src="%s" alt="%s"%s class="notes-image">|} src
-              (escape alt) style
+            Printf.sprintf {|<img src="%s" alt="%s"%s>|} src (escape alt) style
           in
           Buffer.add_string buff t;
           loop ?stop_at_brace quot_lev next_pos j
@@ -972,13 +971,13 @@ let print_mod_view_editor conf can_edit sub_part is_new_note =
   in
   Output.printf conf
     {|</div>
-  <div class="row editor-container">
+  <div class="row">
     <div class="d-flex flex-column col-9">
       <textarea name="notes" id="notes_comments" rows="25" tabindex="5"
         class="form-control insert-character-target%s"%s%s>%s</textarea>
       %s
     </div>
-    <div class="col mx-2 pl-0 pr-3 py-0">|}
+    <div class="col mx-2 ps-0 pe-3 py-0">|}
     (if is_new_note then " no-clear-button" else "")
     (if can_edit then "" else {| readonly="readonly"|})
     (if is_new_note then " placeholder=\"" ^ note_lbl ^ "\"" else "")

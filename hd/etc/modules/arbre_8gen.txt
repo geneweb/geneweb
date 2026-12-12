@@ -106,7 +106,7 @@
 %if;((evar.t = "T" and evar.t1="m") or p_mod="a7")[*htree 8 gen] (☐)
 %end;</h2><br>
 %if;not cancel_links;
-  <div class="form-inline">
+  <div>
     <div class="mx-2">
         <a href="%prefix_base_password;%if;(evar.image!="off")image=off;%end;%nn;
           %foreach;env_binding;%if;(env.key!="image")%env.key=%env.val;&%end;%end;"

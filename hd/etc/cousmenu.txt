@@ -127,7 +127,7 @@
       </tr>
     %end;
   </table>
-  <div class="d-flex flex-column justify-items-center order-4 mt-2">
+  <div class="d-flex flex-column order-4 mt-2">
     <span><i class="fa-solid fa-dna fa-sm me-1"></i>[coefficient of relationship]</span>
     <span><i class="fa-solid fa-user fa-sm me-1"></i>[one ancestor counted]</span>
     <span><i class="fa-solid fa-triangle-exclamation fa-sm text-danger me-1"></i>[multiple relations]</span>
@@ -189,7 +189,7 @@
           </div>
           <div id="cousins-modal-cols" class="column-gap-3">
             <ul id="cousins-modal-list"
-                class="list-group list-unstyled bg-transparent listitems"></ul>
+                class="list-group list-unstyled bg-transparent"></ul>
           </div>
         </div>
       </div>
@@ -218,9 +218,9 @@
       <div class="d-flex justify-content-center mt-1">
         <div class="me-4 h5">
           <i class="fa-solid fa-arrow-up-right-dots fa-fw"></i>
-          <span class="fw-heavy tip-i"></span>
+          <span class="fw-bold tip-i"></span>
           <i class="fa-solid fa-arrow-down-long"></i>
-          <span class="fw-heavy ms-1 tip-k"></span>
+          <span class="fw-bold ms-1 tip-k"></span>
         </div>
         <div class="ms-4 h5">
           <i class="fa-solid fa-dna fa-fw"></i>

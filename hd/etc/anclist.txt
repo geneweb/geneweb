@@ -176,7 +176,7 @@
         %and;%ancestor.nb_events;
       %end;
     %end;
-    <div class="not_printable">
+    <div class="d-print-none">
       %if;(not cancel_links)
         <div class="d-inline-flex align-items-center">
           [*sort by/date begin/alphabetic order/nb individuals/nb events]0
@@ -204,7 +204,7 @@
     </div>
     <table class="list_eclair_table table table-bordered table-hover mt-2">
       <thead>
-      <tr class="list_eclair_table_header">
+      <tr>
         <th>[*surname/surnames]0</th>
         <th>[*place/places]0</th>
         <th class="text-center">[*date begin]</th>

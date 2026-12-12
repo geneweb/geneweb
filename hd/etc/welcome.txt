@@ -82,7 +82,7 @@
       %end;
     </div>
   </div>
-  <div class="col-12 col-md-3 order-1 order-md-3 ms-md-2 px-0 mt-xs-2 mt-lg-0 align-self-center">
+  <div class="col-12 col-md-3 order-1 order-md-3 ms-md-2 px-0 mt-lg-0 align-self-center">
     <div id="gw-login" class="d-flex flex-column col-md-10 ps-1 pe-0">
       %if;not (roglo or wizard or friend)
         <form class="d-flex" method="post" action="%action;">
@@ -217,7 +217,7 @@ fr: Les <strong>droits des magiciens</strong> sont actuellement <strong>suspendu
   <div id="welcome-search" class="col-12 col-md-10 col-xl-8 mx-auto m-3 px-2">
     <form id="main-search" method="get" action="%prefix;">
       %hidden_no_senv;
-      <input type="hidden" name="m" value="S" class="has_validation">
+      <input type="hidden" name="m" value="S">
       <label for="fullname" class="visually-hidden">[*search/case sensitive]0 [person/persons]0</label>
       <input type="search" id="fullname" class="form-control form-control-lg" autofocus
         name="pn" placeholder="[*search/case sensitive]0 [person/persons]0, [surname/surnames]0, [public name], [alias], [key]0%if;browsing_with_sosa_ref;, [n° Sosa]%end;"

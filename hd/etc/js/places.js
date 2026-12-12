@@ -235,7 +235,7 @@
       ? C.prefix + g.s[0][2] : C.prefix + "m=L&data=place" + d;
     var open = opened.has("s" + d);
     return {
-      html: '<span class="text-body-secondary ms-1">(<a class="ps-sn-toggle"'
+      html: '<span class="text-body-secondary ms-1">(<a'
         + ' data-ps-key="s' + esc(d) + '" data-ps-g="' + gkey(S, ids, true)
         + '" aria-expanded="' + open + '" href="'
         + C.prefix + "m=PLACES" + opt(S) + d + '&snl=on" title="'

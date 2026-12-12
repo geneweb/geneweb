@@ -259,7 +259,7 @@ Person:            Child1     Child2          Child3
 %let;evarv;%expr(e_v+1)%in;
 %apply;nb_column(evarv+1)
 %let;icount;%expr(2*count-1)%in;
-<table class="destree_table mt-3 mx-auto">
+<table class="mt-3 mx-auto">
 %for;v;0;evarv;
   %( For each level, display all 6 kinds of data (except hbarc and vbar at level 0) %)
   %if;(v!=0)

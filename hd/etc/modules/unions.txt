@@ -153,7 +153,7 @@
   </h2>
 %end;
 %if;(op_m=1 and has_families)
-  <ul class="marriage_perso">
+  <ul>
     %( On remet les compteurs à zéro et on commence à compter à 1 - synchro with notes.txt %)
     %reset_count;
     %foreach;family;
@@ -398,7 +398,7 @@
     %reset_count2;
   %end;
 %elseif;(op_m=3 and has_families)
-  <ul class="marriage_perso">
+  <ul>
     %( On remet les compteurs à zéro et on commence à compter à 1 %)
     %reset_count;
     %foreach;family;
@@ -457,7 +457,7 @@
     %end;
   </ul>
 %elseif;(op_m=4 and has_families)
-  <ul class="marriage_perso">
+  <ul>
     %( On remet les compteurs à zéro et on commence à compter à 1 %)
     %reset_count;
     %foreach;family;

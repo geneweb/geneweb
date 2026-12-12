@@ -68,7 +68,7 @@
       <div class="progress mt-1">
         <div class="progress-bar" data-dz-uploadprogress></div>
       </div>
-      <div class="upload-error text-danger mt-1" data-dz-errormessage></div>
+      <div class="text-danger mt-1" data-dz-errormessage></div>
     </div>
     <button type="button" class="btn-close ms-2" data-dz-remove
       aria-label="[*delete]" title="[*delete]"></button>

@@ -95,7 +95,7 @@
     <h3 class="legend-title">[*age]</h3>
     <button class="legend-close" title="[*close]">×</button>
   </div>
-  <div class="legend-section ages-section">
+  <div class="legend-section">
     <h4 class="section-label"><i class="fas fa-user" aria-hidden="true"></i>[*person/persons]1</h4>
     <ul class="legend-list" role="list">
       %apply;age_li_item("age",0,"0-39")
@@ -105,7 +105,7 @@
       %apply;age_li_item("age",4,"85+")
     </ul>
   </div>
-  <div class="legend-section marriages-section">
+  <div class="legend-section">
     <h4 class="section-label"><i class="fas fa-heart" aria-hidden="true"></i>[*marriage/marriages]1</h4>
     <ul class="legend-list" role="list">
       %apply;age_li_item("marr",0,"0-9")
@@ -211,7 +211,7 @@
 %end;
 <div id="container" style="position: relative;">
   <svg id="fanchart" class="bi ba ma de bu" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>
-  <div id="person-panel" class="identity-panel"></div>
+  <div id="person-panel"></div>
 </div>
 
 <!-- Panneau des lieux -->
