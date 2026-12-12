@@ -42,7 +42,7 @@
         <ul class="nav nav-tabs">
           %( P_MOD SELECT dropdown menu %)
           <li class="nav-item dropdown">
-            <a id="load_once_p_mod" class="nav-link dropdown-toggle text-secondary dropdown-toggle-split"
+            <a id="load_once_p_mod" class="nav-link dropdown-toggle text-body-secondary dropdown-toggle-split"
               data-bs-toggle="dropdown" data-bs-auto-close="outside"
               href="#" role="button" aria-expanded="false" title="[*module]1">%nn;
               <i class="fas fa-address-card fa-fw me-1" aria-hidden="true"></i>%nn;
@@ -116,7 +116,7 @@
           %if;has_sosa;
             %if;(sosa_prev.index!="")
               <li class="nav-item">
-                <a class="nav-link text-secondary"
+                <a class="nav-link text-body-secondary"
                   href="%if;(b.access_by_key="yes" and sosa_prev!="? ?")%apply;url_set%with;m/i/p/n/oc%and;//%sosa_prev.first_name_key;/%sosa_prev.surname_key;/%sosa_prev.occ;%end;%else;
                   %apply;url_set%with;m/i/p/n/oc%and;/%sosa_prev.index;%end;%end;"
                   title="[Sosa] %sosa_prev.sosa;[:] %sosa_prev; %sosa_prev.dates_notag;"><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="visually-hidden">[Sosa] %sosa_prev.sosa;[:] %sosa_prev;</span></a>%nn;
@@ -129,7 +129,7 @@
                 </li>
               %end;
               <li class="nav-item">
-                <a class="nav-link text-secondary"
+                <a class="nav-link text-body-secondary"
                   href="%if;(b.access_by_key="yes" and sosa_next!="? ?")%apply;url_set%with;m/i/p/n/oc%and;//%sosa_next.first_name_key;/%sosa_next.surname_key;/%sosa_next.occ;%end;%else;
                   %apply;url_set%with;m/i/p/n/oc%and;/%sosa_next.index;%end;%end;"
                   title="[Sosa] %sosa_next.sosa;[:] %sosa_next; %sosa_next.dates_notag;"><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden">[Sosa] %sosa_next.sosa;[:] %sosa_next;</span></a>
@@ -164,7 +164,7 @@
           %end;
           %( IND dropdown menu %)
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle text-secondary %if;(e.m="MEDIA" or e.m="MRG" or e.m="DEL_IND")active%end;"
+            <a class="nav-link dropdown-toggle text-body-secondary %if;(e.m="MEDIA" or e.m="MRG" or e.m="DEL_IND")active%end;"
                data-bs-toggle="dropdown" data-bs-auto-close="outside" href="#" role="button" aria-expanded="false" title="[*tools] [person/persons]0">%nn;
               <i class="fa fa-user-gear %visib_color;" aria-hidden="true"></i>%nn;
               <span class="visually-hidden">[*tools] [person/persons]0, [visibility] (%apply;nth%with;[iftitles/public/semipublic/private]%and;%visib;%end;)</span></a>
@@ -302,7 +302,7 @@
               %end;
               %( Family dropdown menu %)
               <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-secondary
+                <a class="nav-link dropdown-toggle text-body-secondary
                    %if;(e.m="ADD_FAM" or e.m="ADD_FAM_OK" or e.m="DEL_FAM" or e.m="MRG_FAM"
                      or e.m="MRG_FAM_OK" or e.m="MRG_MOD_FAM_OK" or e.m="MRG_DUP_FAM_Y_N" or e.m="CHG_CHN") active%end;"
                    data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false"
@@ -352,7 +352,7 @@
           %( m=A ascendant dropdown menu %)
           %if;has_parents;
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle text-secondary%if;(e.m="A") active%end;" data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*ancestor/ancestors]1">%nn;
+              <a class="nav-link dropdown-toggle text-body-secondary%if;(e.m="A") active%end;" data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*ancestor/ancestors]1">%nn;
                 <i class="fa fa-code-fork fa-fw" aria-hidden="true"></i>%nn;
                 <span class="visually-hidden">[*ancestor/ancestors]1</span></a>
               <div class="dropdown-menu dropdown-menu-transl">
@@ -379,7 +379,7 @@
           %if;has_children;
             %let;dmax;%if;(b.max_desc_level!="")%b.max_desc_level;%else;16%end;%in;
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle text-secondary%if;(e.m="D") active%end;" data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*descendants]">%nn;
+              <a class="nav-link dropdown-toggle text-body-secondary%if;(e.m="D") active%end;" data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*descendants]">%nn;
                 <i class="fa fa-sitemap fa-fw" aria-hidden="true"></i>%nn;
                 <span class="visually-hidden">[*descendants]</span></a>
               <div class="dropdown-menu dropdown-menu-transl">
@@ -397,7 +397,7 @@
           %end;
           %( m=R relation dropdown menu %)
           <li class="nav-item dropdown">
-            <a id="load_once_rlm_builder" class="nav-link dropdown-toggle text-secondary%if;(e.m="R" or e.m="F" or (e.m="C" and e.t="AN")) active%end;"
+            <a id="load_once_rlm_builder" class="nav-link dropdown-toggle text-body-secondary%if;(e.m="R" or e.m="F" or (e.m="C" and e.t="AN")) active%end;"
               data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*relationship]">%nn;
               <i class="fa fa-user-group" aria-hidden="true"></i>%nn;
               <span class="visually-hidden">[*relationship]</span></a>
@@ -447,7 +447,7 @@
           %( MEDIA carrousel button: portrait, blason and images %)
           %if;(has_portrait or has_blason or carrousel_img_nbr>0)
             <li class="nav-item">
-              <a class="nav-link text-secondary" href="#" role="button" data-bs-toggle="modal" data-bs-target="#carousel_modal"
+              <a class="nav-link text-body-secondary" href="#" role="button" data-bs-toggle="modal" data-bs-target="#carousel_modal"
                 title="[*display carrousel]">%nn;
                 <i class="far fa-image fa-fw me-1" aria-hidden="true"></i>%nn;
                 %if;(carrousel_img_nbr>0)<sup class="small">%carrousel_img_nbr;</sup>%end;%nn;
@@ -456,7 +456,7 @@
           %end;
           %if;(wizard and not has_portrait and not has_blason and carrousel_img_nbr=0)
             <li class="nav-item">
-              <a class="nav-link text-secondary" href="%prefix;m=MEDIA&%access;" %laI;>%nn;
+              <a class="nav-link text-body-secondary" href="%prefix;m=MEDIA&%access;" %laI;>%nn;
                 <i class="fa fa-image fa-fw" aria-hidden="true"></i>%nn;
                 <span class="visually-hidden">[*add]/[delete::image/images]1</span></a>
             </li>
@@ -464,7 +464,7 @@
           %( Linked notes bouton with count %)
           %if;has_linked_pages;
             <li class="nav-item">
-              <a class="nav-link text-secondary" href="%url_set.m.LINKED;"
+              <a class="nav-link text-body-secondary" href="%url_set.m.LINKED;"
                 title="[*linked pages help]">%nn;
                 <i class="fa fa-file-lines fa-fw" aria-hidden="true"></i>%nn;
                 <sup class="small">%linked_pages_nbr;</sup>%nn;
@@ -472,7 +472,7 @@
             </li>
             %if;(nb_linked_pages_type.gallery>0)
               <li class="nav-item">
-                <a class="nav-link text-secondary" href="%url_set.m_type.LINKED_gallery"
+                <a class="nav-link text-body-secondary" href="%url_set.m_type.LINKED_gallery"
                    title="[*linked galleries help]">
                   <i class="fa fa-images fa-fw me-1" aria-hidden="true"></i>
                   <sup class="small">%nb_linked_pages_type.gallery;</sup>
