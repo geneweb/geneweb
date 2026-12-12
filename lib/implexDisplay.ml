@@ -213,8 +213,8 @@ let print_chart conf generations =
   let series f = "[" ^ String.concat "," (List.map f generations) ^ "]" in
   let count f = series (fun g -> string_of_int (f g)) in
   Output.printf conf
-    {|<button type="button" class="btn btn-sm btn-outline-secondary mt-3" data-bs-toggle="collapse" data-bs-target="#implex-chart" aria-expanded="false" aria-controls="implex-chart"><i class="fa fa-chart-bar fa-fw"></i> %s</button>
-<div class="collapse" id="implex-chart" data-series='{"gen":%s,"fresh":%s,"repeated":%s,"theoretical":%s,"known":%s,"distinct":%s}'
+    {|<button type="button" class="btn btn-sm btn-outline-secondary mt-3" data-bs-toggle="collapse" data-bs-target="#implex-chart" aria-expanded="true" aria-controls="implex-chart"><i class="fa fa-chart-bar fa-fw"></i> %s</button>
+<div class="collapse show" id="implex-chart" data-series='{"gen":%s,"fresh":%s,"repeated":%s,"theoretical":%s,"known":%s,"distinct":%s}'
 data-label-gen="%s" data-label-fresh="%s" data-label-repeated="%s"
 data-label-theoretical="%s" data-label-known="%s" data-label-distinct="%s"
 data-title-progression="%s" data-title-collapse="%s">
