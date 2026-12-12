@@ -956,6 +956,14 @@ input.row-valid-flash {
    perso.ml, notes.ml, updateField.js
    ========================================================================== */
 
+/* --- Civil status (modules/individu.txt): an event with notes or
+   sources (perso_utils.txt, ns<event>) as wide as its text, so that the
+   tooltip and its arrow point at the text, not at the middle of the line --- */
+
+li[data-bs-toggle="tooltip"] {
+  width: fit-content;
+}
+
 /* --- Timeline (modules/chronologie.txt) --- */
 
 #timeline td:nth-child(2) [title] {
