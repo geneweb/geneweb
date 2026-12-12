@@ -883,6 +883,15 @@
   form offers the civil marriage.
 - The person form offers the exhumation, the urn deposit and the
   scattering of ashes.
+- The style sheet of the default template (`css.css`) is revised: its
+  rules without use are removed, the broken ones fixed, the custom copies
+  of Bootstrap utilities replaced by them; it is ordered by tool, each
+  section headed by its templates and modes, and commented. Its colors
+  are variables (`--bs-*`, `--gw-*`) that follow the dark theme of
+  Bootstrap 5.3 (`<html data-bs-theme="dark">`, no switch yet). For the
+  users with poor sight: contrasts of at least 4.5:1 for text, sizes in
+  `rem`, readable heading weights, focus always visible, reduced motion
+  on demand, links wrapping as the text around them.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt
@@ -929,6 +938,12 @@
   the images of a person are managed in `m=MEDIA`.
 - The `gwxjg` plugin, which gave the data of a base to Jingoo templates,
   is removed with the `jingoo` dependency: no template used it.
+- The templates and `gwd` no longer print the classes that no style
+  sheet nor script used (`edate`, `fam-notes`, `marriage_perso`,
+  `person-entry`, `search_name`, `ind-notes`…), and `css.css` loses the
+  rules of the old welcome and person pages (`#trl`, `#title`, `#acces`,
+  `#search`, `#misc`, `#tools`, `#navigation`, `.bg1` to `.bg6`…): the
+  style sheet of a base (`css_prop`) using them must be updated.
 
 ## Build system
 The camlp5 dependency has been removed. The GEDCOM date grammar and the stream
