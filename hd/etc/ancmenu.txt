@@ -620,6 +620,8 @@ function ancLegend() {
       + c.label + '</small>');
 }
 
+%( The generations beyond the limit of the base are listed, greyed and disabled %)
+ancStats.data.forEach(d => { if (d.v > maxAncLevel) d.disabled = true; });
 const tsAnc = new TomSelect('#v', {
   valueField:  'v',
   labelField:  't',
