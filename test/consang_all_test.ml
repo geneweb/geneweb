@@ -1,6 +1,7 @@
 open Alcotest
 open Def
 module Driver = Geneweb_db.Driver
+module ConsangIndex = Geneweb_db.ConsangIndex
 
 let empty_string = 0
 let quest_string = 1
@@ -69,8 +70,14 @@ let test_descendants () =
     { parents = Some (ifam 1); consang = Adef.no_consang };
   Driver.patch_descend base (ifam 1) (descend [| iper s; iper g |]);
   Driver.commit_patches base;
+  (check int) "journal" 1 (Driver.consang_pending base);
+  (check bool) "g outdated" true
+    ((Driver.consang_index base (iper g)).ConsangIndex.consang
+   = ConsangIndex.Outdated);
   ignore
     (ConsangAll.compute ~verbosity:0 base false : (float * Driver.iper) option);
+  (check int) "journal done" 0 (Driver.consang_pending base);
+  (check bool) "index dated" true (Driver.consang_stamp base <> None);
   (check (float 1e-6)) "k, descendant of the changed g" 0.125 (consang base k);
   (check (float 0.)) "g" 0. (consang base g);
   ignore
