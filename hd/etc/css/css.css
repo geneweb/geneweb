@@ -1,3 +1,663 @@
+/* GeneWeb style sheet of the default template (hd/etc).
+
+   css.txt loads it on every page but the fan chart, after Bootstrap 5.3,
+   Font Awesome and the styles of the libraries of the page (Tom Select,
+   Dropzone); a base may add its own sheet with the variable css_prop.
+
+   - A Bootstrap class first, utility or component; a rule here only for
+     what Bootstrap lacks. A Bootstrap component is tuned through its
+     variables (--bs-*), not by overriding its properties.
+   - The colors of GeneWeb are the --gw-* variables of section 1; the
+     neutral colors are those of Bootstrap (--bs-body-bg,
+     --bs-border-color...).
+   - One section per tool, headed by its templates and modes; a section
+     needs no rule of another one, but those of sections 1 to 4, so that
+     it can move to its own file, loaded by css.txt for its mode only.
+   - The browsers of Bootstrap 5.3, down to Chrome 109, the last one on
+     Windows 7: no nesting, no color-mix(), no light-dark().
+
+    1. Variables
+    2. Bootstrap and libraries
+    3. Elements and links
+    4. Shared components
+    5. Page frame: skip link, navigation bar, home buttons, footer
+    6. Welcome page
+    7. Person page and its modules
+    8. Lists of names
+    9. Ancestors and descendants
+   10. Cousins (m=C)
+   11. Relationship matrix (m=RM)
+   12. Person and family forms
+   13. Person picker
+   14. Dictionaries (m=MOD_DATA)
+   15. Places (m=PS)
+   16. Data check (m=CHK_DATA)
+   17. Revision history (m=HIST_DIFF)
+   18. Media (m=MEDIA)
+   19. Notes, galleries and their editor
+   20. Statistics and calendar */
+
+
+/* ==========================================================================
+   1. Variables
+   ========================================================================== */
+
+:root {
+  /* sex of a person: icons, marks, borders */
+  --gw-male: #318ce7;
+  --gw-male-hover: #014c8c;
+  --gw-female: #f653a6;
+  --gw-female-hover: #f00;
+  --gw-neuter: #808080;
+  /* corners of the cells having notes, sources, or both (tables) */
+  --gw-note: #87cefa;
+  --gw-source: #ffd700;
+  --gw-note-source: #90ee90;
+  /* implexes of the menus of the ancestors */
+  --gw-implex: #ff882e;
+  /* incomplete data highlighted in the tables (red green blue) */
+  --gw-incomplete-rgb: 255 238 186;
+  /* invisible or suspicious characters shown (CHK_DATA, places) */
+  --gw-invisible-bg: #ffeb3b;
+  --gw-invisible-border: #e65100;
+  /* arrow of a field with a datalist, as the one of .form-select */
+  --gw-datalist-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23495057' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+
+/* ==========================================================================
+   2. Bootstrap and libraries
+   ========================================================================== */
+
+/* Text black rather than dark grey */
+body,
+.form-control {
+  color: black !important;
+}
+
+/* Lighter headings than those of Bootstrap */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: lighter !important;
+}
+
+@media (max-width: 767px) {
+  h1 {
+    font-size: 2.2rem;
+  }
+}
+
+/* Cards on a pale background */
+.card-body {
+  background-color: var(--bs-tertiary-bg);
+}
+
+/* Checkboxes and radios: a border contrasted on a light background */
+.form-check-input {
+  border-color: var(--bs-secondary-color);
+}
+
+/* A focused field above its neighbours (input groups, clear button) */
+input:focus,
+select:focus {
+  z-index: 1;
+}
+
+/* The placeholder fades out when its field takes the focus */
+[placeholder]:focus::placeholder {
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+/* A field with a datalist (input list=...) shows the arrow of a select
+   while it is empty */
+input[list]:placeholder-shown {
+  padding-right: 2.25rem;
+  background-image: var(--gw-datalist-arrow);
+  background-repeat: no-repeat;
+  background-position: right .75rem center;
+  background-size: 16px 12px;
+}
+
+.modal-backdrop {
+  --bs-backdrop-bg: #808080;
+}
+
+/* Tooltips: wide, opaque, on a paper-like background; their text wraps
+   anywhere and may hold preformatted lines */
+.tooltip.show {
+  opacity: 1;
+}
+
+.tooltip-inner {
+  min-width: 100px;
+  max-width: 550px;
+  padding: 10px 14px;
+  line-height: 1.5;
+  color: #2c2c2c;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background-color: #faf8f3;
+  border: 1px solid #d4c5b0;
+}
+
+.tooltip-inner pre {
+  white-space: pre-wrap;
+}
+
+.popover {
+  max-width: 40%;
+  overflow-wrap: break-word;
+}
+
+/* Notifications (js_notif.txt): an opaque body */
+.toast-body {
+  padding-block: .5rem;
+  background-color: var(--bs-body-bg);
+}
+
+/* Tom Select: a placeholder for a single select without item, given by
+   --ts-placeholder */
+.ts-wrapper.single:not(.has-items) .ts-control::before {
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+  content: var(--ts-placeholder, "");
+}
+
+/* Tom Select: the option pointed or chosen with the keyboard. A style
+   attribute giving the background of an option resets its
+   background-color, and with it the rule of Tom Select
+   (.ts-dropdown .active): an inset shadow draws a bar and a tint over the
+   background image, under the text. */
+.ts-dropdown .option.active {
+  box-shadow: inset 4px 0 0 var(--bs-primary),
+              inset 0 0 0 9999px rgba(var(--bs-primary-rgb), .15);
+}
+
+
+/* ==========================================================================
+   3. Elements and links
+   ========================================================================== */
+
+/* Links do not wrap, but those of these tools, a link with an icon, and
+   the cells of the ancestor and descendant tables */
+a {
+  white-space: pre;
+  overflow-wrap: break-word;
+}
+
+#destable a,
+#anctable a,
+#anctableX a {
+  white-space: unset;
+}
+
+a:has(i),
+.deslist a,
+.ind-notes a,
+.toast-body a,
+.list-columns a,
+.book-single a {
+  white-space: normal;
+}
+
+/* btn-link marks a control, not a hyperlink: never underlined, whatever
+   underline_hyperlink, as .btn and .nav-link */
+.btn-link {
+  text-decoration: none;
+}
+
+a.disabled {
+  pointer-events: none;
+}
+
+/* The element targeted by the anchor of the URL: a person of a list of
+   persons or of title holders (#i...), a text added by a note to the
+   person page (#p_...) */
+li > a:target,
+a[id^="p_"]:target {
+  background-color: var(--bs-warning-bg-subtle);
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 1px;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+code {
+  font-size: 1rem;
+}
+
+/* Trees drawn with characters: lines joined */
+pre {
+  overflow: unset;
+  font-size: 100%;
+  line-height: 1rem;
+}
+
+pre a {
+  text-decoration: none;
+}
+
+pre a:hover {
+  background-color: #fafa9a;
+}
+
+dl {
+  margin-left: 1.3rem;
+}
+
+
+/* ==========================================================================
+   4. Shared components
+   ========================================================================== */
+
+/* --- Utilities missing from Bootstrap --- */
+
+/* a field or a select in a line of text */
+.form-control-inline {
+  display: inline-block !important;
+  width: auto !important;
+  vertical-align: middle;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* --- Icons --- */
+
+/* Sosa icon, as a bullet of a list */
+.fa-circle-dot {
+  font-size: .8em;
+  vertical-align: .05357em;
+}
+
+.fa-li {
+  width: 2.3em;
+}
+
+/* place-event markers (m=L, modules/chronologie.txt): fixed width, so
+   that any glyph stays aligned in its column */
+.evm {
+  display: inline-block;
+  width: 1.2em;
+  text-align: center;
+}
+
+/* --- Sex of a person: icons, and underline of a hovered name
+   (perso_utils.txt) --- */
+
+.male {
+  color: var(--gw-male);
+}
+
+.male:hover {
+  color: var(--gw-male-hover);
+}
+
+.female {
+  color: var(--gw-female);
+}
+
+.female:hover {
+  color: var(--gw-female-hover);
+}
+
+.neuter {
+  color: var(--gw-neuter);
+}
+
+.neuter:hover {
+  color: black;
+}
+
+a.male-underline:hover {
+  border-bottom: 1px solid var(--gw-male);
+}
+
+a.female-underline:hover {
+  border-bottom: 1px solid var(--gw-female);
+}
+
+a.neuter-underline:hover {
+  border-bottom: 1px solid var(--gw-neuter);
+}
+
+/* --- Monospaced webfont of the trees drawn with characters --- */
+
+/*! Small webfont with 50 monospaced glyphs for descending tree view
+Generated by Font Squirrel https://www.fontsquirrel.com
+Source file: dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono.ttf
+Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C,2533,25B6,25B7 */
+@font-face {
+  font-family: "dejavu_sans_mono";
+  src: url("../webfonts/dejavusansmono-genewebfont.woff2") format("woff2"),
+       url("../webfonts/dejavusansmono-genewebfont.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
+
+.tt {
+  font-family: "dejavu_sans_mono";
+}
+
+/* --- Words marked in a text --- */
+
+/* a word put forward (book of the ancestors, notes editor) */
+.highlight {
+  font-weight: bold;
+  color: #2f6400;
+}
+
+/* a word found by a search in the notes */
+.found {
+  font-weight: bold;
+  color: black;
+  background-color: #afa;
+}
+
+/* the title of a section (notes, lists of names, dictionaries) */
+.subtitle {
+  border-bottom: 1px solid #844404;
+}
+
+/* a date linking to the calendar (DateDisplay), or the cell of a table
+   linking to a form: as the text around */
+a.date {
+  color: black;
+  text-decoration: none;
+}
+
+/* --- Lists in columns: --cols columns at most, of --colw each
+   (util.ml, upddata.js) --- */
+
+.list-columns {
+  --colw: 15rem;
+  max-width: calc(var(--cols) * (var(--colw) + 2rem) - 2rem);
+  margin-inline: auto;
+  columns: var(--colw) var(--cols);
+  column-gap: 2rem;
+}
+
+.list-columns.wide {
+  --colw: 20rem;
+}
+
+.list-columns h3 {
+  break-after: avoid;
+}
+
+.list-columns li {
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+/* --- Cells linking as a whole: a big anchor fills the cell (tables of
+   the ancestors and descendants, tree modules), the other links of the
+   cell above it --- */
+
+.table_big_cell {
+  overflow: hidden;
+}
+
+.table_big_cell:hover {
+  background-color: ivory;
+}
+
+.table_big_anchor {
+  z-index: 0;
+  display: block;
+  padding: 10em;
+  margin: -10em;
+}
+
+/* modules/arbre_famille (whole), arbre_hi (the upper 60 % for the
+   person, the lower 40 % for the marriage; halves for a couple) */
+.big_anchor,
+.big_anchor_1,
+.big_anchor_1m,
+.big_anchor_him,
+.big_anchor_her,
+.big_anchor_him_m,
+.big_anchor_her_m {
+  position: absolute;
+  z-index: 0;
+  display: block;
+}
+
+.big_anchor {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.big_anchor_1 {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60%;
+}
+
+.big_anchor_1m {
+  top: 60%;
+  left: 0;
+  width: 100%;
+  height: 40%;
+}
+
+.big_anchor_him {
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 60%;
+}
+
+.big_anchor_her {
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 60%;
+  text-align: right;
+}
+
+.big_anchor_him_m {
+  top: 60%;
+  left: 0;
+  width: 50%;
+  height: 40%;
+}
+
+.big_anchor_her_m {
+  top: 60%;
+  left: 50%;
+  width: 50%;
+  height: 40%;
+}
+
+.normal_anchor {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Characters in fault: invisible ones (nbsp, nnbsp, ic, zw) and the
+   other errors of CHK_DATA (#cd), invisible ones of the place tools
+   (.inv-hl, placeFixDisplay.ml, placeTermsDisplay.ml); mx for mixed
+   scripts --- */
+
+#cd :is(.nbsp, .nnbsp, .ic, .bc, .zw, .ms, .mt, .mj, .he, .sc, .fo, .rw, .nl),
+.inv-hl :is(.ic, .zw) {
+  background-color: var(--gw-invisible-bg);
+  border-right: 1px dashed var(--gw-invisible-border);
+  border-bottom: 1px dashed var(--gw-invisible-border);
+}
+
+#cd .zw,
+.inv-hl .zw {
+  display: inline-block;
+  min-width: .5em;
+  max-height: 1.4em;
+}
+
+#cd .mx {
+  background-color: #ff9999;
+  border: 1px solid #cc0000;
+}
+
+.inv-hl {
+  white-space: pre-wrap;
+}
+
+/* --- Fields: floating placeholder and clear button (js.txt) --- */
+
+/* the wrapper of a field and of its floating placeholder */
+.input-wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+/* the placeholder of a field, shown above it while it is filled */
+.floating-placeholder {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  z-index: 3;
+  padding: 0 3px;
+  font-size: 12px;
+  color: #6c757d;
+  pointer-events: none;
+  background: var(--bs-body-bg);
+  border-top: 1px solid var(--bs-border-color);
+  border-radius: 5px;
+  box-shadow: 1px 0 2px -1px rgba(0, 123, 255, .7);
+  opacity: 0;
+}
+
+.form-control-lg + .floating-placeholder {
+  left: 12px;
+}
+
+.floating-placeholder.active {
+  opacity: .9;
+  transform: translateY(-4px);
+  transition: transform .06s ease-out;
+}
+
+/* a placeholder repeating the visible label of its field, shown only by
+   the floating placeholder */
+.placeholder-label::placeholder {
+  color: transparent;
+}
+
+.clear-button-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.clear-button-icon {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.clear-button-wrapper:hover .clear-button-icon {
+  pointer-events: auto;
+}
+
+/* --- A person keyed by p/n/oc, invalid or just validated
+   (tp0_updRLM.txt, notes_upd_gallery.txt) --- */
+
+tr.row-invalid > * {
+  --bs-table-bg: var(--bs-danger-bg-subtle);
+  --bs-table-bg-state: var(--bs-danger-bg-subtle);
+}
+
+tr.row-valid-flash > * {
+  --bs-table-bg: var(--bs-success-bg-subtle);
+  --bs-table-bg-state: var(--bs-success-bg-subtle);
+}
+
+input.row-invalid {
+  background-color: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+}
+
+input.row-valid-flash {
+  background-color: var(--bs-success-bg-subtle);
+  border-color: var(--bs-success-border-subtle);
+}
+
+/* --- Notification of an edit done in AJAX (checkdata.js, updateField.js),
+   sliding in from the right --- */
+
+.ajax-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  min-width: 300px;
+  max-width: min(40rem, calc(100vw - 40px));
+  font-size: .9em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  border: none !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .15) !important;
+  animation: slideInRight .3s ease-out;
+}
+
+.ajax-notification.removing {
+  animation: slideOutRight .3s ease-in;
+}
+
+.ajax-notification .btn-close {
+  outline: none;
+  opacity: .7;
+  transition: opacity .2s;
+}
+
+.ajax-notification .btn-close:hover {
+  opacity: 1;
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideOutRight {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(100%); }
+}
+
+/* --- Loading overlay (overlay.txt) --- */
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 50vh;
+  color: white;
+  background: rgba(0, 0, 0, .5);
+}
+
+.loading-overlay.hidden {
+  display: none;
+}
+
+
+/* ==========================================================================
+   5. Page frame: skip link, navigation bar, home buttons, footer
+   menubar.txt, toolbar.txt, home.txt, copyr.txt
+   ========================================================================== */
+
+/* Skip link to the content (perso.txt, family.txt, upddata.txt), shown
+   when focused; the content it reaches takes no outline */
 .visually-hidden-focusable:focus {
   position: fixed;
   top: .25rem;
@@ -9,44 +669,185 @@
   border-radius: var(--bs-border-radius);
 }
 
-input[list]:placeholder-shown {
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23495057' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 16px 12px;
-  padding-right: 2.25rem;
+#content:focus {
+  outline: none;
 }
 
-/*  pagination impression book */
-.fp-page-break { page-break-after: always; }
-.fp-no-break   { page-break-inside: avoid; }
-
-.form-control-inline {
-  display: inline-block !important;
-  width: auto !important;
-  vertical-align: middle;
+/* Items of the navigation bar: a border and a plain background when
+   hovered, focused or opened, visible whatever the background of the
+   page (b.body_prop may give it an image) */
+.nav-link.active {
+  color: inherit !important;
+  background-color: rgba(255, 255, 255, .15) !important;
+  backdrop-filter: brightness(1.02);
 }
 
-/* Chronologie */
-.age-years { color: #0066cc; }
-.age-months { color: #000; }
-.age-days, .age-muted { color: #888; }
-
-.age-posthumous .age-years,
-.age-posthumous .age-months,
-.age-posthumous .age-days {
-  color: #aaa ;
-  cursor: not-allowed;
+.navbar-nav .nav-link {
+  border: var(--bs-border-width) solid transparent;
+  border-radius: var(--bs-border-radius);
 }
 
-#timeline td:nth-child(2) [title] { cursor: help; }
+.navbar-nav .nav-link.active {
+  border-color: var(--bs-border-color);
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus-visible,
+.navbar-nav .nav-link.show {
+  background-color: var(--bs-body-bg) !important;
+  border-color: var(--bs-primary);
+}
+
+/* Small screens: a smaller hamburger, smaller icons */
+@media (max-width: 767px) {
+  .navbar-toggler-icon {
+    transform: scale(.6);
+  }
+
+  .navbar-toggler {
+    position: absolute;
+    top: 2px;
+    right: -30px;
+    border: none;
+  }
+
+  .navbar-nav .fa,
+  .navbar-nav .fas,
+  .navbar-nav .far {
+    transform: scale(.4);
+  }
+
+  .navbar-collapse {
+    position: relative;
+    width: 90%;
+  }
+}
+
+@media (max-width: 319px) {
+  .navbar-toggler {
+    right: -15px;
+  }
+}
+
+/* Dropdown menus of the navigation bar shifted to the left; the one of
+   the modules of the person page (p_mod) scrolls without a scrollbar */
+.dropdown-menu-transl {
+  transform: translate(-16%, 0) !important;
+}
+
+.dropdown-menu-transl-pmod {
+  max-height: 620px;
+  overflow: scroll;
+  scrollbar-width: none;
+  transform: translate(-10%, 0) !important;
+}
+
+.dropdown-menu-transl-pmod::-webkit-scrollbar {
+  display: none;
+}
+
+.p-mod-group {
+  flex: 1;
+}
+
+.p-mod-group .input-wrapper {
+  flex: 1;
+  width: auto;
+}
+
+/* Home buttons fixed at the top of the page (home.txt) */
+.fix_top {
+  position: fixed;
+  top: 0;
+  z-index: 1030;
+}
+
+.fix_left {
+  left: 4px;
+}
+
+.home-xs {
+  z-index: 1031;
+}
+
+.home-xs > .btn {
+  line-height: 24px;
+}
+
+@media (max-width: 575px) {
+  .home-xs.fix_left {
+    left: 2px;
+  }
+}
+
+@media (max-width: 991px) {
+  #searchmodal .modal-dialog {
+    max-width: 85%;
+  }
+}
+
+/* Menu of the languages (copyr.txt) */
+.scrollable-lang {
+  height: auto;
+  max-height: 460px;
+  overflow-x: hidden;
+}
+
+
+/* ==========================================================================
+   6. Welcome page
+   welcome.txt
+   ========================================================================== */
+
+/* The title of a section of buttons, centered between two rules */
+.section-title {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.section-title::before,
+.section-title::after {
+  flex: 1;
+  content: "";
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+/* A link made of an icon only: a target large enough */
+#welcome a:has(> i:only-child) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+
+/* ==========================================================================
+   7. Person page and its modules
+   perso.txt, perso_utils.txt, modules/*.txt, carrousel_display.txt,
+   perso.ml, notes.ml, updateField.js
+   ========================================================================== */
+
+/* --- Timeline (modules/chronologie.txt) --- */
+
+#timeline td:nth-child(2) [title] {
+  cursor: help;
+}
+
 /* a date of another calendar gives its gregorian date on a second line */
 #timeline .tl-date {
   white-space: nowrap;
   white-space-collapse: preserve-breaks;
   text-wrap-mode: nowrap;
 }
-#timeline .tl-role > td:nth-child(2) { --bs-table-bg: var(--bs-secondary-bg); }
+
+/* an event where the person has a role */
+#timeline .tl-role > td:nth-child(2) {
+  --bs-table-bg: var(--bs-secondary-bg);
+}
+
+/* an event of a relative: a line on the left of its description */
 #timeline .tl-kin > td:last-child {
   padding-left: .5rem;
   background-image: linear-gradient(var(--bs-gray-400), var(--bs-gray-400));
@@ -55,537 +856,270 @@ input[list]:placeholder-shown {
   background-size: .1875rem calc(100% - .2rem);
 }
 
-/* Notifications */
-code {
-  font-size: 1rem;
+/* the age of the person at the event, its unit given by its color, pale
+   after the death */
+.age-years {
+  color: #0066cc;
 }
 
-.toast-body {
-  background-color: white;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+.age-months {
+  color: #000;
 }
 
-body, .form-control {
-  color: black !important;
+.age-days,
+.age-muted {
+  color: #888;
 }
 
-a {
-  white-space: pre;
+.age-posthumous .age-years,
+.age-posthumous .age-months,
+.age-posthumous .age-days {
+  color: #aaa;
+  cursor: not-allowed;
 }
 
-#destable a, #anctable a, #anctableX a {
-  white-space: unset;
-}
-
-a:has(i), .deslist a, .ind-notes a, .toast-body a, .list-columns a, .book-single a {
-  white-space: normal;
-}
+/* --- Notes (modules/notes.txt) and texts added to the page by a note
+   (notes.ml) --- */
 
 #mod_notes table img {
   max-width: 100%;
   height: auto;
 }
 
-/* Sosa icon as bullet list icon */
-.fa-circle-dot {
-  font-size: .8em;
-  vertical-align: .05357em;
+.linked-page:hover {
+  background-color: var(--bs-primary-bg-subtle);
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 1px;
+  border-radius: var(--bs-border-radius-sm);
 }
 
-.bullet {
-  display: inline-block;
-  font-size: 1.2em;
-  line-height: 1;
-  vertical-align: middle;
-  position: relative;
-  top: -0.15em;
-  cursor: default;
-  user-select: none;
+.linked-page-tip .tooltip-inner {
+  text-align: start;
 }
+
+/* --- Siblings (perso_utils.txt li_mark): a line left of the item, its
+   color the sex; double without union, solid with a union, a light dot
+   inside when the union has no child --- */
+
+.li-mark {
+  position: relative;
+  padding-left: .875rem;
+  margin-bottom: .125rem;
+  margin-left: -.75rem;
+  list-style: none;
+}
+
+.li-mark::before {
+  position: absolute;
+  inset: .15em auto .15em 0;
+  content: "";
+  border-left: .3125rem double var(--li-sex);
+}
+
+.li-mark:is(.li-union, .li-desc)::before {
+  border-left-style: solid;
+}
+
+.li-mark.li-union::after {
+  position: absolute;
+  top: 50%;
+  left: .0625rem;
+  width: .1875rem;
+  height: .1875rem;
+  content: "";
+  background: var(--bs-body-bg);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.li-sex-0 {
+  --li-sex: var(--gw-male);
+}
+
+.li-sex-1 {
+  --li-sex: var(--gw-female);
+}
+
+.li-sex-2 {
+  --li-sex: var(--bs-gray-500);
+}
+
+/* --- Images and documents --- */
+
+/* portraits of the ancestors (modules/arbre_3gen_photo, unions, perso.ml) */
+img.image_small_size {
+  height: 70px;
+}
+
+span.image_small_size {
+  font-size: 2.7rem;
+  font-weight: 320;
+  border-style: solid;
+  border-width: thin;
+}
+
+/* portraits of the spouse (modules/unions, built as
+   %if;...;big%else;small%end;_image), and of the parents, the other
+   spouses, the siblings, the children (modules/parents, unions, fratrie,
+   arbre_descendants) */
+.big_image {
+  width: 8.5rem;
+}
+
+.small_image {
+  width: 4rem;
+}
+
+.noimage {
+  border-style: solid;
+  border-width: thin;
+}
+
+.fade_image {
+  opacity: 1;
+  transition: opacity .25s ease-in-out;
+}
+
+.fade_image:hover {
+  opacity: .7;
+}
+
+/* a document (PDF, DOCX, ODT) among the images of a person */
+.carrousel-doc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem .5rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.carrousel-doc i {
+  font-size: 3rem;
+}
+
+/* --- Tree modules --- */
+
+/* modules/arbre_famille */
+.image-arbre-famille {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.image-arbre-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  background-color: var(--bs-tertiary-bg);
+}
+
+.text-truncate-narrow {
+  max-width: min(170px, 100%);
+}
+
+.name-container {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* modules/arbre_8gen, arbre_famille */
+.pmod::first-letter {
+  font-weight: bold;
+}
+
+/* modules/arbre_vertical */
+.tree-vert {
+  line-height: 1.2rem;
+}
+
+/* --- Edition of a field in place (updateField.js) --- */
+
+body.upd-edit [data-updfield] {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+body.upd-edit [data-updfield] a {
+  text-decoration: none;
+}
+
+/* the number of a person (modules/heading.txt), without spin buttons */
+.upd-occ {
+  display: inline-block;
+  width: 5rem;
+  vertical-align: middle;
+  appearance: textfield;
+}
+
+.upd-occ::-webkit-inner-spin-button,
+.upd-occ::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+
+/* ==========================================================================
+   8. Lists of names
+   some.ml, util.ml
+   ========================================================================== */
 
 .li-none {
   list-style-type: none;
 }
 
-.fa-li {
-  width: 2.3em;
-}
-
-/* Styles pour les modals de relationMatrix m=RM */
-/* Masquer le header du modal */
-#rmModal table {
-  line-height: 1.3;
-}
-
-#rmModal tr:first-child td {
-  border-top: none;
-}
-
-#rmModal td {
-  vertical-align: middle;
-  text-align: center;
-  padding: 5px 10px;
-}
-
-#rmModal tfoot td {
-  font-weight: bold;
-  padding-top: 0.8em;
-}
-
-td .rm-cell {
-  cursor: pointer;
-}
-
-#rmModal .person {
-  padding-top: 0.8em;
-  width: 45%;
-}
-
-#rmModal tfoot {
-  border-top: 1px solid #dee2e6;
-}
-
-#rmModal tr td:first-child{
-  border-right: 1px solid #dee2e6;
-}
-#rmModal tr td:last-child {
-  border-left: 1px solid #dee2e6;
-}
-
-/* Width fitted to content up to the viewport; column-reverse puts the
-   scroll origin at the bottom, so the modal opens on the two persons */
-#rmModal .modal-dialog {
-  width: max-content;
-  min-width: min(var(--bs-modal-width), 100% - 2 * var(--bs-modal-margin));
-  max-width: calc(100% - 2 * var(--bs-modal-margin));
-}
-#rmModal .modal-body {
-  display: flex;
-  flex-direction: column-reverse;
-}
-/* Section debug */
-.rm-debug {
-  font-size: 0.85em;
-  margin-top: 15px;
-}
-
-.rm-debug summary {
-  cursor: pointer;
-  color: #6c757d;
-}
-
-#rmModal pre {
-  font-size: 10px;
-  max-height: 150px;
-  overflow-y: auto;
-  margin-top: 5px;
-}
-
-/* cousins relation table m=C */
-#quickrel .btn-light {
-  background-color: #f8f9fa;   /* fond quasi-blanc : le p-1 crée le cadre blanc visible */
-  border-color: #f8f9fa;       /* bordure quasi-blanche sur beige = effet 3D subtil */
-}
-
-#cousins-modal .modal-dialog {
-  max-width: min(calc(90vw), 2000px);
-}
-
-.min-w-0 {
-  min-width: 0;
-}
-
-#quickrel.pre-hydrate {
-  visibility: hidden;
-}
-
-#quickrel td {
-  background-color: transparent !important;
-}
-
-#quickrel tr {
-  height:2rem;
-}
-
-.border-left-5 {
-  border-left-width: 5px;
-  border-left-style: solid;
-}
-
-.border-double {
-  border-left-style: double !important;
-}
-
-.cous-cols {
-  display: flex;
-  gap: 0.5rem;
-  flex-direction: row;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.cous-cols > .cous-col {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.bg-linen {
-  background-color: linen
-}
-
-.h-10p {
-  height: 10px;
-}
-
-.h-4 {
-  height: 4rem;
-}
-
-.mh-alive-swatch {
-  display:inline-block;
-  width:.5em;
-  height:1.2em;
-  vertical-align:-.1em;
-  background-color:rgba(245,231,216,.9)
-}
-
-.lvl-active {
-  font-weight: 700;
-  color: #fff;
-  background-color: var(--bs-dark);
-  pointer-events: none;
-}
-
-/* .high-lev wraps buttons 13..max for the toggle target; with display:contents
-   it becomes layout-transparent so its children participate in #lvl-toolbar's
-   flex-wrap directly. .d-none overrides via !important so hiding still works. */
-.high-lev { display: contents; }
-
-/* Visibility coexists with .invisible (set by hydrateMatrix for empty cells):
-   - .invisible reserves layout space, used inside the displayed range
-   - .beyond-lvl removes from flow, used outside the displayed ceiling */
-.beyond-lvl { display: none; }
-
-#cousins-root{
-  --c-aged:rgba(245,231,216,.9);
-  --c-aged-strong:rgba(245,231,216,1);
-  --c-aged-soft:rgba(255,235,210,1);
-  --c-live:rgba(255,255,255,1);
-  --c-dead:rgba(245,245,235,1);
-  --c-fade:rgba(248,249,250,0);
-}
-
-/* Highlight invisible caracters */
-.hl {
-  background-color: #ffd54f;
-  border-radius: 2px;
-}
-
-/* Revision differences (updhist_change.txt) */
-.gw-diff:not(:has(dd)) {
-  display: none;
-}
-
-.gw-diff dd > div {
-  min-height: 1lh;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 575.98px) {
-  .gw-diff,
-  .gw-diff > * {
-    display: block;
-  }
-  .gw-diff tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .gw-diff td {
-    width: auto;
-  }
-  .gw-diff th:not([scope="col"]) {
-    grid-column: 1 / -1;
-    width: auto;
-  }
-}
-
-/*  Check data  */
-#cd span {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-}
-
-#cd .card-body h4 {
-  margin-top: 12px;
-}
-
-#cd .pl {
-  margin-left: 0.3rem;
-}
-
-#cd .nbsp, #cd .nnbsp, #cd .ic,
-#cd .bc, #cd .zw, #cd .ms, #cd .mt,
-#cd .mj, #cd .he, #cd .sc, #cd .fo, #cd .rw, #cd .nl {
-  background-color: #ffeb3b;
-  border-bottom: 1px dashed #e65100;
-  border-right: 1px dashed #e65100;
-}
-
-#cd .mx {
-  background-color: #ff9999;
-  border: 1px solid #cc0000;
-}
-
-#cd .zw {
-  display: inline-block;
-  min-width: 0.5em;
-  max-height: 1.4em;
-}
-
-/* invisible characters shown as in CHK_DATA (places and sources to group) */
-.inv-hl {
-  white-space: pre-wrap;
-}
-
-.inv-hl .ic, .inv-hl .zw {
-  background-color: #ffeb3b;
-  border-bottom: 1px dashed #e65100;
-  border-right: 1px dashed #e65100;
-}
-
-.inv-hl .zw {
-  display: inline-block;
-  min-width: 0.5em;
-  max-height: 1.4em;
-}
-
-#cd .err {
-  display: flex;
-  align-items: center;
-  padding: 0.5rem;
-  border: 1px solid #00000020;
-  background-color: #fff;
-  box-sizing: border-box;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  transition: opacity 0.3s ease, transform 0.1s ease;
+.bullet {
   position: relative;
-}
-
-#cd .err:focus-within {
-  transform: translateX(2px);
-}
-
-#cd .err.editing {
-  align-items: stretch;
-  background-color: #f0f8ff;
-}
-
-#cd .err.disabled {
-  pointer-events: none;
-  opacity: 0.5;
+  top: -.15em;
+  display: inline-block;
+  font-size: 1.2em;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: default;
   user-select: none;
 }
 
-#cd .err.validated {
-  opacity: 0.8;
-  background-color: #f8f9fa;
-  transition: all 0.3s ease;
+/* Surnames by branch (m=N&o=...) */
+#surname_by_branch {
+  white-space: nowrap;
 }
 
-#cd .edit-container {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  margin: 0 0.5rem;
-  position: relative;
+#surname_by_branch dt {
+  margin-top: 1.5em;
 }
 
-#cd .edit-container .form-control {
-  flex: none;
-  margin-top: 0;
-  font-size: 1rem;
+#surname_by_branch ul,
+#surname_by_branch li {
+  margin: 0;
+  list-style: none;
 }
 
-#cd .original-content {
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  font-family: inherit;
-  line-height: 1.2;
-  margin-bottom: 0.25rem;
-  padding: 0.375rem 0.75rem;
-  background-color: #f8f9fa;
-  font-size: 1rem;
-  opacity: 0.8;
-}
 
-#cd input, #cd textarea {
-  font-size: 1rem;
-}
+/* ==========================================================================
+   9. Ancestors and descendants
+   ancmenu.txt, desmenu.txt, anclist.txt, ancmissing.txt, ancshort.txt,
+   anctree.txt, anctable.txt, anctableX.txt, destable.txt, table_utils.txt,
+   buttons.txt, deslist.txt, deslist_hr.txt, ancbook.txt, dag.txt;
+   implexDisplay.ml, dag2html.ml, relationLink.ml
+   ========================================================================== */
 
-#cd textarea {
-  resize: vertical;
-  min-height: 2.5rem;
-}
+/* --- Menus (ancmenu.txt, desmenu.txt) --- */
 
-#cd .edit-container .text-body-secondary {
-  width: 100%;
-  padding: 0.375rem 0.75rem;
-}
-
-#cd button {
-  flex: 1;
-  margin: 0 0.5rem;
-  padding: 0.75rem 1rem;
-  border: none;
-  background: none;
-  text-align: left;
-  word-break: break-word;
-}
-
-#cd button:hover {
-  background-color: rgba(0, 123, 255, .1);
-  transition: background-color 0.15s ease-in-out;
-}
-
-#cd .err .btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.5rem;
-  min-height: 2.5rem;
-}
-
-#cd .s2 {
-  transition: all 0.2s ease;
-}
-
-#cd .s2:focus,
-#cd button:focus {
-  outline: 2px solid #007bff;
-}
-
-#cd .err:has(.s2:focus) {
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-#cd .err.disabled .s2, #cd .err.validated .s2 {
-  opacity: 1 !important;
-  background-color: #28a745;
-  border-color: #28a745;
-}
-
-#cd .s2:active {
-  transform: scale(0.95);
-}
-
-#cd .err.validated .s2 .fa-spell-check {
-  animation: checkPulse 0.5s ease;
-}
-
-.ajax-notification {
-  font-size: 0.9em;
-  font-weight: 500;
-  border: none !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
-  min-width: 300px;
-  max-width: min(40rem, calc(100vw - 40px));
-  overflow-wrap: anywhere;
-  animation: slideInRight 0.3s ease-out;
-}
-
-.ajax-notification.removing {
-  animation: slideOutRight 0.3s ease-in;
-}
-
-.ajax-notification .btn-close {
-  outline: none;
-  opacity: 0.7;
-  transition: opacity 0.2s;
-}
-.ajax-notification .btn-close:hover {
-  opacity: 1;
-}
-
-@keyframes slideInRight {
-  from { transform: translateX(100%); opacity: 0; }
-  to   { transform: translateX(0); opacity: 1; }
-}
-
-@keyframes slideOutRight {
-  from { transform: translateX(0); opacity: 1; }
-  to   { transform: translateX(100%); opacity: 0; }
-}
-
-@keyframes checkPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
-}
-
-/* Toolbar and characters panel */
-/* Light grey background color highlight for the toolbar characters.txt */
-.ch .hl {
-  background-color: #ffe2e2;
-}
-
-.ch a.hl:hover {
-  background: #ffe69c;
-}
-
-.ch a:hover {
-  background: #e9ecef;
-  transform: scale(1.1);
-}
-
-.dropdown-menu-transl {
-  -webkit-transform: translate(-16%, 0) !important;
-  -o-transform: translate(-16%, 0) !important;
-  transform: translate(-16%, 0) !important;
-}
-
-.dropdown-menu-transl-pmod {
-  -webkit-transform: translate(-10%, 0) !important;
-  -o-transform: translate(-10%, 0) !important;
-  transform: translate(-10%, 0) !important;
-  max-height: 620px; /* fixme! */
-  overflow: scroll;
-  scrollbar-width: none;
-}
-
-.dropdown-menu-transl-pmod::-webkit-scrollbar {
-  display: none; /* hide p_mod scrollbar */
-}
-
+/* the implexes of the generation selector, white when selected */
 .ancmenu-implex {
-  color: rgb(255,136,46);
-}
-.ancmenu-implex[aria-selected]{
-  color: rgb(255,255,255);
+  color: var(--gw-implex);
 }
 
-.implex-help {
-  text-decoration: underline dotted var(--bs-border-color);
-  text-underline-offset: 3px;
-  cursor: help;
-}
-.implex-tip .tooltip-inner {
-  text-align: left;
-}
-.implex-note {
-  border-left: 2px solid var(--bs-border-color);
-  padding-left: .5rem;
+.ancmenu-implex[aria-selected] {
+  color: rgb(255, 255, 255);
 }
 
 .ancmenu-legend {
@@ -594,118 +1128,1342 @@ td .rm-cell {
   scrollbar-gutter: stable;
 }
 
-h1, h2, h3, h4, h5, h6 { font-weight: lighter !important; }
-
-#updform .row{
-  margin-top:0.2rem;
-}
-/* grey empty inputs with placeholder to better see empty fields in forms */
-#updform textarea:placeholder-shown, #updform input:placeholder-shown {
-  background-color: #f2f2f2;
-}
-#updform input:not(.form-check-input):focus, #updform textarea:focus {
-  background-color: white !important;
+/* the generation selector (Tom Select on #v): counts in columns */
+#v + .ts-wrapper .ts-dropdown {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Upd_ind/fam forms scroll fix */
+#v + .ts-wrapper .ts-dropdown-content {
+  max-height: calc(100vh - 220px);
+  scrollbar-gutter: stable;
+}
+
+/* --- Implexes (m=A&t=I, implexDisplay.ml) --- */
+
+.implex-help {
+  text-decoration: underline dotted var(--bs-border-color);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.implex-tip .tooltip-inner {
+  text-align: left;
+}
+
+.implex-note {
+  padding-left: .5rem;
+  border-left: 2px solid var(--bs-border-color);
+}
+
+/* --- Lists --- */
+
+.deslist,
+.anclist_hr {
+  font-size: 1rem;
+  line-height: 1.1rem;
+}
+
+/* deslist.txt: the number of a generation in bold, the generation
+   highlighted when hovered */
+.desc-gen > li::marker {
+  font-weight: bold;
+}
+
+.desc-gen > li:hover {
+  background-color: rgba(0, 123, 255, .05);
+  border-radius: .25rem;
+  transition: background-color .2s ease;
+}
+
+/* ancshort.txt: an ancestor without parents, with parents */
+li.noway {
+  list-style-type: circle;
+}
+
+li.goway {
+  list-style-type: disc;
+}
+
+/* anclist.txt */
+.list_eclair_table th,
+.list_eclair_table td {
+  padding: 0 2px;
+}
+
+.surname_branch_sort {
+  float: left;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+ul.surname_branch_sort > li {
+  margin-bottom: 15px;
+}
+
+/* ancmissing.txt */
+.missing_ancestors_sort {
+  float: left;
+  width: 100%;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+ul.missing_ancestors_sort > li {
+  margin-bottom: 15px;
+}
+
+table.display_search {
+  border: 2px solid #f0eced;
+}
+
+/* anctree.txt */
+.pb-6 {
+  padding-bottom: 4.5rem;
+}
+
+/* --- Tables (anctable.txt, anctableX.txt, destable.txt,
+   table_utils.txt; adjust also the colors of destable.txt) --- */
+
+.asc-desc-table thead,
+.asc-desc-table th {
+  padding: .3rem;
+  font-family: "Open Sans", Roboto, sans-serif;
+  border: 1px solid #a0a0a0 !important;
+}
+
+.asc-desc-table thead {
+  --bs-table-bg: khaki;
+}
+
+.asc-desc-table th.gen-row {
+  border-right-width: 0 !important;
+  border-left-width: 0 !important;
+}
+
+.asc-desc-table tr.even-row:not(:has(th) + tr) {
+  border-top: 1px solid #a0a0a0 !important;
+}
+
+.asc-desc-table td {
+  padding: .1rem .3rem;
+  font-family: "Open Sans", Roboto, sans-serif;
+  border: 1px dotted #a0a0a0;
+}
+
+/* a descendant of the person among its ancestors (anctableX.txt) */
+.asc-desc-table td.side-border-male,
+.asc-desc-table td.side-border-female {
+  border-style: dashed;
+  border-right-width: 2px;
+  border-left-width: 2px;
+}
+
+.asc-desc-table td.side-border-male {
+  border-color: var(--gw-male);
+}
+
+.asc-desc-table td.side-border-female {
+  border-color: var(--gw-female);
+}
+
+/* a sortable header, hovered; box-shadow draws a border (one pixel too
+   far right and down) */
+#anctable.asc-desc-table thead th:hover:not(.no-hover),
+#destable.asc-desc-table thead th:hover:not(.no-hover) {
+  background-color: #f5f5dc;
+  box-shadow: 0 0 0 1px black;
+}
+
+.gen-row:hover {
+  background-color: white;
+}
+
+/* the empty cells, and the incomplete data (e.hl=1) highlighted */
+.bg-lg,
+.bg-lg > td,
+.bg-lg > th {
+  background-color: rgb(131 131 131 / 13%);
+}
+
+.bg-ly-incomplete,
+.bg-ly-incomplete > td,
+.bg-ly-incomplete > th {
+  background-color: rgb(var(--gw-incomplete-rgb) / 45%) !important;
+}
+
+.not_sure_dates.bg-ly-incomplete,
+span.bg-ly-incomplete {
+  background-color: rgb(var(--gw-incomplete-rgb) / 95%);
+}
+
+/* the cell reached through a d'Aboville link */
+#destable td:target,
+#anctableX td:target {
+  --bs-table-bg-state: var(--bs-warning-bg-subtle);
+}
+
+.divorced-side-border {
+  border-right: 1px dashed #808080 !important;
+  border-left: 1px dashed #808080 !important;
+}
+
+.table-img-max-width {
+  max-width: 200px;
+}
+
+/* the corner of a cell having notes, sources or both: top right for the
+   person, top left for the spouse; their legend in buttons.txt */
+.note,
+.implex,
+.source,
+.notesource,
+.notespouse,
+.sourcespouse,
+.notesourcespouse {
+  position: relative;
+}
+
+.note::after,
+.implex::after,
+.source::after,
+.notesource::after,
+.notespouse::after,
+.sourcespouse::after,
+.notesourcespouse::after {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  content: "";
+  border-top: 12px solid var(--gw-corner);
+  border-bottom: 12px solid transparent;
+}
+
+.note::after,
+.implex::after,
+.source::after,
+.notesource::after {
+  right: 0;
+  border-left: 12px solid transparent;
+}
+
+.notespouse::after,
+.sourcespouse::after,
+.notesourcespouse::after {
+  left: 0;
+  border-right: 12px solid transparent;
+}
+
+.note,
+.implex,
+.notespouse,
+span.notecolor {
+  --gw-corner: var(--gw-note);
+}
+
+.source,
+.sourcespouse,
+span.sourcecolor {
+  --gw-corner: var(--gw-source);
+}
+
+.notesource,
+.notesourcespouse,
+span.notesourcecolor {
+  --gw-corner: var(--gw-note-source);
+}
+
+span:is(.notecolor, .sourcecolor, .notesourcecolor) {
+  color: var(--gw-corner);
+}
+
+/* --- Book of the ancestors (ancbook.txt), printable --- */
+
+.fp-page-break {
+  break-after: page;
+}
+
+.fp-no-break {
+  break-inside: avoid;
+}
+
+.page_max {
+  width: 864px;
+}
+
+.fp_ul_summary {
+  padding-left: 0;
+  list-style: none;
+}
+
+.fp_ul_summary > li {
+  padding: 5px;
+}
+
+.fp_table,
+.fp_table_parent,
+.fp_table_siblings,
+.fp_table_relations,
+.fp_table_marriage,
+.fp_marriage_notes {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.fp_table_children,
+.fp_table_marriage table {
+  width: 100%;
+}
+
+.fp_table th,
+.fp_table_parent th,
+.fp_table_siblings th,
+.fp_table_relations th,
+.fp_table_marriage th {
+  padding-left: 5px;
+  font-size: 120%;
+  font-weight: bold;
+  color: white;
+  text-align: left;
+  background-color: #00794c;
+}
+
+.fp_table td,
+.fp_table_parent td,
+.fp_table_siblings tr td,
+.fp_table_relations tr td,
+.fp_table_marriage td,
+.fp_table_children td {
+  padding: 5px;
+}
+
+.fp_person {
+  width: 100%;
+  border: 2px solid #00794c;
+}
+
+.fp_person_info {
+  padding: 0;
+  margin: 0;
+}
+
+.fp_person_info_ul {
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+.fp_person_info_ul li {
+  padding: 5px;
+}
+
+.fp_person_info_ul > li > hr {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #998c90;
+}
+
+.fp_grey td {
+  padding: 2px;
+  font-weight: bold;
+  color: #998c90;
+  border-bottom: 1px solid #00794c;
+}
+
+.fp_grey_italic {
+  font-style: italic;
+  font-weight: bold;
+  color: #998c90;
+}
+
+.table_content_siblings > td,
+.table_content_relations > td {
+  padding: 2px;
+  padding-left: 0;
+  border-top: 1px solid #f0eced;
+}
+
+.fp_half_siblings {
+  font-weight: bold;
+  background-color: #f0eced;
+}
+
+.table_content_odd > td {
+  background-color: #f0eced;
+}
+
+.fp_marriage_notes td {
+  padding: 10px;
+}
+
+.fp_marriage_notes td,
+.fp_notes {
+  background-color: #f0edee;
+}
+
+.fp_marriage_notes span {
+  font-weight: bold;
+  color: #00794a;
+}
+
+.fp_family_separator {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 3px double;
+}
+
+.fp_source {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.fp_source > li {
+  padding: 2px;
+}
+
+/* --- Graphs: relationship link (m=RL, relationLink.ml, .rl-table) and
+   DAG (dag2html.ml, dag.txt: m=RL&dag=on, m=D, m=A, m=RLM, m=DAG, em=R),
+   one layout --- */
+
+/* generation dividers, instead of the hr of Bootstrap */
+table hr {
+  margin: 0;
+  border: 0;
+  border-top: 2px solid currentColor;
+  opacity: .5;
+}
+
+table hr.left {
+  width: 50%;
+  margin-right: 50%;
+}
+
+table hr.right {
+  width: 50%;
+  margin-left: 50%;
+}
+
+.rl-table {
+  text-align: center;
+  border-collapse: collapse;
+}
+
+.rl-table td {
+  padding: 3px 0;
+}
+
+.rl-table tr.rl-bar td {
+  padding: 0;
+  font-family: "dejavu_sans_mono", monospace;
+  line-height: 1;
+}
+
+#dag {
+  margin-bottom: 100px;
+  text-align: center;
+  border-collapse: collapse;
+}
+
+#dag.dag-top td {
+  vertical-align: top;
+}
+
+#dag.dag-top td.dag-pers {
+  vertical-align: bottom;
+}
+
+#dag.dag-bottom td {
+  vertical-align: bottom;
+}
+
+#dag td {
+  padding: 0;
+  line-height: 1.06;
+}
+
+#dag td:empty {
+  min-width: .8em;
+}
+
+#dag .dag-date {
+  font-size: .8em;
+  color: var(--bs-secondary);
+}
+
+#dag-svg-overlay a.dag-link line {
+  transition: stroke .12s, stroke-width .12s;
+}
+
+#dag-svg-overlay a.dag-link:hover line:not([stroke="transparent"]) {
+  stroke: var(--bs-link-color);
+  stroke-width: 2;
+}
+
+#dag td > :first-child:has(img) {
+  margin-bottom: .2em;
+}
+
+#dag td > :last-child:has(img) {
+  margin-top: .2em;
+}
+
+#dag .dag-img-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 65px;
+}
+
+/* connectors faded against the text; text-shadow thickens the pipes to
+   about 2px, as the hr, without depending on a font */
+.rl-table hr,
+.rl-table .rl-bar,
+.rl-table tr.rl-bar td,
+#dag hr,
+#dag .dag-bar {
+  color: #7c7c7c;
+  opacity: .8;
+}
+
+.rl-table .rl-bar,
+.rl-table tr.rl-bar td,
+#dag .dag-bar {
+  text-shadow: .5px 0 currentColor, -.5px 0 currentColor;
+}
+
+
+/* ==========================================================================
+   10. Cousins (m=C)
+   cousmenu.txt, cousins.js
+   ========================================================================== */
+
+/* palette read by cousins.js */
+#cousins-root {
+  --c-aged: rgba(245, 231, 216, .9);
+  --c-aged-strong: rgba(245, 231, 216, 1);
+  --c-aged-soft: rgba(255, 235, 210, 1);
+  --c-live: rgba(255, 255, 255, 1);
+  --c-dead: rgba(245, 245, 235, 1);
+  --c-fade: rgba(248, 249, 250, 0);
+}
+
+/* the table of the relationship degrees, hidden until filled */
+#quickrel.pre-hydrate {
+  visibility: hidden;
+}
+
+#quickrel tr {
+  height: 2rem;
+}
+
+#quickrel td {
+  background-color: transparent !important;
+}
+
+#quickrel.table td {
+  padding: 0;
+  line-height: 1em;
+}
+
+/* its buttons, without .btn: a near white frame around the cell */
+#quickrel .btn-light {
+  background-color: var(--bs-tertiary-bg);
+  border-color: var(--bs-tertiary-bg);
+}
+
+.h-4 {
+  height: 4rem;
+}
+
+.h-10p {
+  height: 10px;
+}
+
+/* the generation buttons: the active one; those beyond the 12th wrapped
+   by .high-lev, layout-transparent (display: contents) but hidden by
+   .d-none, for the toggle; those beyond the displayed range removed
+   (.beyond-lvl), while .invisible keeps the room of an empty cell within
+   the range */
+.lvl-active {
+  font-weight: 700;
+  color: #fff;
+  pointer-events: none;
+  background-color: var(--bs-dark);
+}
+
+.high-lev {
+  display: contents;
+}
+
+.beyond-lvl {
+  display: none;
+}
+
+/* the dialog of a relationship degree */
+#cousins-modal .modal-dialog {
+  max-width: min(90vw, 2000px);
+}
+
+.bg-linen {
+  background-color: linen;
+}
+
+.mh-alive-swatch {
+  display: inline-block;
+  width: .5em;
+  height: 1.2em;
+  vertical-align: -.1em;
+  background-color: rgba(245, 231, 216, .9);
+}
+
+.cous-cols {
+  display: flex;
+  flex-direction: row;
+  gap: .5rem;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.cous-cols > .cous-col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: .2rem;
+  min-width: 0;
+}
+
+/* the line of a branch, double when set by cousins.js */
+.border-left-5 {
+  border-left-style: solid;
+  border-left-width: 5px;
+}
+
+.border-double {
+  border-left-style: double !important;
+}
+
+
+/* ==========================================================================
+   11. Relationship matrix (m=RM)
+   relationMatrixDisplay.ml, relationmatrix.js
+   ========================================================================== */
+
+/* --- The matrix --- */
+
+#rm-table tr:first-child th:first-child {
+  --bs-table-bg: transparent;
+  border: none !important;
+}
+
+.rm-head {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  min-height: 60px;
+  white-space: nowrap;
+  vertical-align: middle !important;
+}
+
+.rm-thead {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  font-weight: bold;
+}
+
+.rm-cell {
+  --bs-table-bg: var(--bs-body-bg);
+  line-height: 1rem;
+  text-align: center;
+  vertical-align: middle !important;
+  cursor: pointer;
+}
+
+.rm-cell a {
+  text-decoration: none;
+}
+
+.rm-cell:hover {
+  --bs-table-bg: var(--bs-secondary-bg);
+}
+
+.rm-sum {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  font-weight: bold;
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+.rm-diag {
+  --bs-table-bg: #bcd3eb;
+  min-width: 60px;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+.rm-sample {
+  text-align: center;
+  border: 1px dashed var(--bs-border-color);
+}
+
+/* the cells of the first and of the second person, both striped */
+.rm-hl0 {
+  --bs-table-bg: rgba(var(--bs-warning-rgb), .3) !important;
+}
+
+.rm-hl1 {
+  --bs-table-bg: rgba(40, 167, 69, .3) !important;
+}
+
+.rm-hl0.rm-hl1 {
+  background: linear-gradient(45deg, rgba(var(--bs-warning-rgb), .5) 50%, rgba(40, 167, 69, .5) 50%) !important;
+}
+
+.rm-deg {
+  display: inline-block;
+  width: 1.5em;
+  text-align: right;
+}
+
+.rm-tooltip .tooltip-inner {
+  max-width: 300px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  color: black !important;
+  text-align: left !important;
+  background-color: var(--bs-body-bg) !important;
+  border: 1px solid #ddd !important;
+}
+
+/* --- The dialog of a cell: as wide as its content up to the screen;
+   column-reverse puts the origin of the scroll at the bottom, so that it
+   opens on the two persons --- */
+
+#rmModal .modal-dialog {
+  width: max-content;
+  min-width: min(var(--bs-modal-width), 100% - 2 * var(--bs-modal-margin));
+  max-width: calc(100% - 2 * var(--bs-modal-margin));
+}
+
+#rmModal .modal-body {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+#rmModal table {
+  line-height: 1.3;
+}
+
+#rmModal td {
+  padding: 5px 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+#rmModal tr:first-child td {
+  border-top: none;
+}
+
+#rmModal tr td:first-child {
+  border-right: 1px solid var(--bs-border-color);
+}
+
+#rmModal tr td:last-child {
+  border-left: 1px solid var(--bs-border-color);
+}
+
+#rmModal tfoot {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+#rmModal tfoot td {
+  padding-top: .8em;
+  font-weight: bold;
+}
+
+#rmModal .person {
+  width: 45%;
+  padding-top: .8em;
+}
+
+.rm-debug {
+  margin-top: 15px;
+  font-size: .85em;
+}
+
+.rm-debug summary {
+  color: #6c757d;
+  cursor: pointer;
+}
+
+#rmModal pre {
+  max-height: 150px;
+  margin-top: 5px;
+  overflow-y: auto;
+  font-size: 10px;
+}
+
+
+/* ==========================================================================
+   12. Person and family forms
+   updind.txt, updfam.txt, upd_utils.txt, upd_form.js; updateOrder.txt,
+   upd_review.txt
+   ========================================================================== */
+
 #updform {
   scroll-padding-top: 46px;
 }
 
-/* Reorder window (updateOrder.txt) */
+#updform .row {
+  margin-top: .2rem;
+}
+
+/* Bootstrap's xl width on wider screens */
+@media (min-width: 1400px) {
+  #updform .container {
+    max-width: 1140px;
+  }
+}
+
+/* Denser with a precise pointer (mouse), the larger targets of Bootstrap
+   kept for touch screens */
+@media (pointer: fine) {
+  :is(#updind, #updfam) .mb-3 {
+    margin-bottom: .5rem !important;
+  }
+
+  :is(#updind, #updfam) hr {
+    margin-block: .5rem;
+  }
+
+  :is(#updind, #updfam) :is(.form-control, .form-select, .col-form-label, .input-group > .btn) {
+    padding-block: .2rem;
+  }
+
+  :is(#updind, #updfam) textarea.form-control {
+    min-height: calc(1.5em + .4rem + 2 * var(--bs-border-width));
+  }
+
+  :is(#updind, #updfam) .btn-sm {
+    padding-block: .1rem;
+  }
+}
+
+/* Empty fields greyed, to see them, white again when focused */
+#updform textarea:placeholder-shown,
+#updform input:placeholder-shown {
+  background-color: #f2f2f2;
+}
+
+#updform input:not(.form-check-input):focus,
+#updform textarea:focus {
+  background-color: white !important;
+}
+
+/* Navigation bar of the forms: the collapse button, the links centered,
+   the submit button; a background and a shadow once the page scrolled
+   (upd_form.js) */
+#banner {
+  background-color: transparent;
+  transition: background-color .15s ease;
+}
+
+#banner.scrolled {
+  background-color: var(--bs-tertiary-bg);
+  box-shadow: 2px 2px 2px rgba(0, 0, 0, .1);
+}
+
+#updform #banner {
+  grid-template-columns: 1fr auto 1fr;
+}
+
+#updform #banner > :first-child {
+  justify-self: start;
+}
+
+#updform #banner > :last-child {
+  justify-self: end;
+}
+
+/* Rule between consecutive rows of a list (upd_form.js) */
+#updform :is([data-event] + [data-event], [data-witness],
+    [data-title] + [data-title], [data-relation] + [data-relation]) {
+  padding-top: .5rem;
+  margin-top: .5rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+/* Sex and number field (sex_occ macro): the sex colored, the arrow of the
+   sex close to its letter */
+#updform .sex-occ > select {
+  padding-right: 1.75rem;
+  background-position: right .4rem center;
+}
+
+#updform .sex-occ:has(option[value="M"]:checked) > select {
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+#updform .sex-occ:has(option[value="F"]:checked) > select {
+  background-color: var(--bs-danger-bg-subtle);
+}
+
+/* One line of a person (person_row): first name and surname of equal
+   widths sharing the room left by the end of the line */
+#updform .person-row {
+  display: flex;
+  gap: .25rem;
+  align-items: center;
+}
+
+#updform .person-row > * {
+  flex: none;
+}
+
+#updform .person-row > :is(.person-fn, .person-sn) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#updform :is([data-witness], [data-child]) .sex-occ > input,
+#updform .person-occ {
+  flex: none;
+  width: 3rem;
+}
+
+/* after #updform .row, of the same specificity */
+#updform [id$="_p_selct_data"] {
+  margin-top: .5rem;
+}
+
+/* Label of a person to create, plain text whatever classes the picker
+   sets */
+#updform a[id$="_p_selct_mod"]:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Witnesses and children: number on two digits, sex and number against
+   the first name, a child to create ruled below its fields, the surnames
+   hidden from the header button */
+#updform :is([data-witness], [data-child]) h5 {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+#updform :is([data-witness], [data-child]) .sex-occ {
+  flex: none;
+  width: fit-content;
+  margin-inline-start: auto;
+}
+
+#updform [data-child] [id$="_p_selct_data"] {
+  padding-bottom: .25rem;
+  margin: 0 0 .25rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+#updform .sn-hidden .person-sn {
+  display: none;
+}
+
+/* Frameless buttons: a visible hover and keyboard focus */
+#updform .btn:is(.link-primary, .link-secondary, .link-danger):is(:hover, :focus-visible) {
+  background-color: var(--bs-secondary-bg);
+}
+
+#updform .btn:is(.link-primary, .link-secondary, .link-danger):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Help popover (help_button): orthogonal keyboard maps, keys of the same
+   size whatever their text, actions highlighted, modifiers shaded, the
+   home row keys of the index fingers marked by a bump, a dashed
+   half-height row standing for the row below the home row; the sex
+   letters colored as the sex selector */
+.popover.upd-help-popover {
+  --bs-popover-max-width: none;
+  width: max-content;
+  max-width: none;
+}
+
+.kbd-map {
+  display: grid;
+  grid-template-columns: repeat(11, 4.25rem);
+  gap: .25rem;
+}
+
+.kbd-map.kbd-map-5 {
+  grid-template-columns: repeat(5, 4.25rem);
+}
+
+.kbd-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  padding: .125rem .25rem;
+  overflow: hidden;
+  font-size: .75rem;
+  line-height: 1.1;
+  text-align: center;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 2px 0 var(--bs-border-color);
+}
+
+.kbd-key.kbd-mod {
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--bs-secondary-bg);
+}
+
+.kbd-key.kbd-act {
+  font-weight: 500;
+  background: var(--bs-primary-bg-subtle);
+  border-color: var(--bs-primary-border-subtle);
+}
+
+.kbd-key.kbd-alt {
+  font-style: italic;
+  color: var(--bs-secondary-color);
+}
+
+.kbd-key.kbd-bump::after {
+  position: absolute;
+  bottom: .3rem;
+  left: 50%;
+  width: .8rem;
+  height: 2px;
+  margin-left: -.4rem;
+  content: "";
+  background: currentColor;
+  opacity: .6;
+}
+
+.kbd-key.kbd-space {
+  grid-column: 4 / span 6;
+}
+
+.kbd-key.kbd-ghost {
+  height: 1.5rem;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.upd-help-popover kbd.kbd-male {
+  color: var(--bs-body-color);
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+.upd-help-popover kbd.kbd-female {
+  color: var(--bs-body-color);
+  background-color: var(--bs-danger-bg-subtle);
+}
+
+/* --- Reorder window (updateOrder.txt) --- */
+
 .reorder-list > [data-key] {
   cursor: grab;
 }
 
-/* Books */
-.sp-ul {
-  display: inline-block;
-  width: 0.75ch;
-  border-bottom: 2px solid #0d6efd66;
-  margin: 0px 1px -1px 1px;
-  white-space: normal;
+/* --- Conflict of edits (upd_review.txt, updateConflict.js) --- */
+
+#review .review-value {
+  white-space: pre-wrap;
 }
 
-/* Light green background for odd-numbered items */
-.src-list-bg li:nth-child(even) {
-  background-color: #e4f5df;
-}
-.arab-char {
-    background-color: #ccecf1 !important
-}
-.armn-char {
-    background-color: #27fff32e !important
-}
-.cyrl-char {
-    background-color: #9ef7c5ab !important
-}
-.ethi-char {
-    background-color: #05fb9033 !important
-}
-.geor-char {
-    background-color: #B0C4DE !important
-}
-.grek-char {
-    background-color: #6edf5e54 !important
-}
-.hebr-char {
-    background-color: #AFEEEE !important
-}
-.khmr-char {
-    background-color: #a2df7882 !important
-}
-.arab-char:hover {
-    background-color: #d9f0f7 !important;
-}
-.armn-char:hover {
-    background-color: #33fffa47 !important;
-}
-.cyrl-char:hover {
-    background-color: #b7f7d5ab !important;
-}
-.ethi-char:hover {
-    background-color: #08fb9047 !important;
-}
-.geor-char:hover {
-    background-color: #c6d9e8 !important;
-}
-.grek-char:hover {
-    background-color: #87e07768 !important;
-}
-.hebr-char:hover {
-    background-color: #c6e8e8 !important;
-}
-.khmr-char:hover {
-    background-color: #b4df8c99 !important;
+
+/* ==========================================================================
+   13. Person picker
+   person_picker.txt, person_picker.js: a search bar of fixed width, the
+   results below as wide as their table; each person picked by the
+   stretched link of its cell, or of its line among several spouses, the
+   links of the results above it
+   ========================================================================== */
+
+.modal-dialog.pp-dialog {
+  --bs-modal-bg: transparent;
+  --bs-modal-border-width: 0;
 }
 
-/* texts added to the person page by a note (linked pages) */
-.linked-page:hover {
-  background-color: var(--bs-primary-bg-subtle);
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 1px;
-  border-radius: var(--bs-border-radius-sm);
-}
-.linked-page-tip .tooltip-inner {
-  text-align: start;
+@media (min-width: 992px) {
+  .modal-dialog.pp-dialog {
+    --bs-modal-width: 96vw;
+  }
 }
 
-/* the person given by the anchor of a list of persons or of title holders
-   (#i…) or of a note (#p_…, from the texts added by the note to the person
-   page) */
-li > a:target,
-a[id^="p_"]:target {
-  background-color: var(--bs-warning-bg-subtle);
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 1px;
-  border-radius: var(--bs-border-radius-sm);
+.pp-head,
+.pp-results {
+  align-self: center;
+  min-width: min(48rem, 100%);
+  max-width: 100%;
+  background-color: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius-lg);
 }
+
+.pp-results {
+  width: fit-content;
+}
+
+/* with the input of the link text (notes toolbar), a wider search bar;
+   its wrapper is the one of the floating placeholder, hidden with it */
+.pp-head:has(.pp-text-wrap:not(.d-none)) {
+  min-width: min(72rem, 100%);
+}
+
+.pp-text-wrap {
+  flex: 0 0 18rem;
+}
+
+#pp-modal :is(th, td) {
+  padding: .5rem 1.5rem .5rem .75rem;
+}
+
+#pp-modal :is(th, td):nth-child(n+2) {
+  border-left: 1px solid var(--bs-border-color-translucent);
+}
+
+#pp-modal td,
+#pp-modal .pp-ind:not(:only-child) {
+  position: relative;
+}
+
+#pp-modal td a {
+  position: relative;
+  z-index: 2;
+}
+
+#pp-modal .pp-ind:not(:only-child) {
+  padding-inline: .75rem 1.5rem;
+  margin-inline: -.75rem -1.5rem;
+}
+
+#pp-modal td:has(> .pp-ind:only-child .pp-pick):is(:hover, :focus-within) {
+  --bs-table-bg-state: var(--bs-table-hover-bg);
+}
+
+#pp-modal .pp-ind:not(:only-child):has(.pp-pick):is(:hover, :focus-within) {
+  background-color: var(--bs-table-hover-bg);
+}
+
+#pp-modal .pp-pick:focus-visible::after {
+  outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
+  outline-offset: calc(-1 * var(--bs-focus-ring-width));
+}
+
+
+/* ==========================================================================
+   14. Dictionaries (m=MOD_DATA)
+   upddata.txt, upddata.js, updateDataDisplay.ml, placeRef.js, placeFix.js
+   ========================================================================== */
 
 #book {
   scroll-padding-top: 4rem;
 }
 
-.book-input-text, #nx_input {
+/* a book on one column: its counts near its entries */
+.book-single {
+  max-width: max(33%, 20rem);
+  margin-inline: auto;
+}
+
+.book-search {
+  width: min(100%, 13rem);
+}
+
+.book-n {
+  align-self: center;
+  font-size: .875em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-secondary-color);
+}
+
+/* a list of sources, every other line tinted */
+.src-list-bg li:nth-child(even) {
+  background-color: #e4f5df;
+}
+
+/* the spaces of an entry, underlined */
+.sp-ul {
+  display: inline-block;
+  width: .75ch;
+  margin: 0 1px -1px;
+  white-space: normal;
+  border-bottom: 2px solid rgba(var(--bs-primary-rgb), .4);
+}
+
+/* the entries of a script other than the Latin one */
+.arab-char {
+  background-color: #ccecf1 !important;
+}
+
+.armn-char {
+  background-color: #27fff32e !important;
+}
+
+.cyrl-char {
+  background-color: #9ef7c5ab !important;
+}
+
+.ethi-char {
+  background-color: #05fb9033 !important;
+}
+
+.geor-char {
+  background-color: #b0c4de !important;
+}
+
+.grek-char {
+  background-color: #6edf5e54 !important;
+}
+
+.hebr-char {
+  background-color: #afeeee !important;
+}
+
+.khmr-char {
+  background-color: #a2df7882 !important;
+}
+
+.arab-char:hover {
+  background-color: #d9f0f7 !important;
+}
+
+.armn-char:hover {
+  background-color: #33fffa47 !important;
+}
+
+.cyrl-char:hover {
+  background-color: #b7f7d5ab !important;
+}
+
+.ethi-char:hover {
+  background-color: #08fb9047 !important;
+}
+
+.geor-char:hover {
+  background-color: #c6d9e8 !important;
+}
+
+.grek-char:hover {
+  background-color: #87e07768 !important;
+}
+
+.hebr-char:hover {
+  background-color: #c6e8e8 !important;
+}
+
+.khmr-char:hover {
+  background-color: #b4df8c99 !important;
+}
+
+/* --- The entries: hovered, focused or current; a heading before each
+   last term in the book of the places ordered from the last term
+   (country, region...) --- */
+
+#main-content.list-columns li {
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+}
+
+#main-content li:not(.book-head):hover,
+#main-content li:has(:focus-visible),
+#main-content li.book-current {
+  background-color: var(--bs-primary-bg-subtle);
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+  border-radius: var(--bs-border-radius);
+}
+
+/* after the rule above, of the same specificity when hovered */
+#main-content li.book-current,
+#main-content li.book-current:hover {
+  background-color: var(--bs-warning-bg-subtle);
+}
+
+.book-head {
+  margin-top: .5rem;
+  font-weight: bold;
+  list-style: none;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.book-src a {
+  position: relative;
+  z-index: 2;
+}
+
+/* --- The index of the initials: the hovered one and those of its set
+   (book-set) highlighted; after the colors of the scripts, of the same
+   specificity when hovered --- */
+
+#book-index {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, auto-fill), 6.5rem);
+  gap: .25rem;
+  justify-content: center;
+}
+
+.sup-char {
+  color: var(--bs-body-color);
+  background-color: #cff9ffb0;
+}
+
+#book-index a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .25rem .5rem;
+  line-height: 1.3;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+#book-index a:hover,
+#book-index a:focus-visible,
+.sup-char:hover,
+.sup-char:focus-visible {
+  color: #fff;
+  background-color: var(--bs-primary) !important;
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 1px;
+}
+
+#book-index a:hover *,
+#book-index a:focus-visible *,
+.sup-char:hover *,
+.sup-char:focus-visible * {
+  color: inherit !important;
+}
+
+#book-index .book-set {
+  display: contents;
+}
+
+#book-index .book-set:has(> a:is(:hover, :focus-visible)) > a:not(:hover, :focus-visible) {
+  background-color: var(--bs-primary-bg-subtle) !important;
+  border-color: var(--bs-primary);
+}
+
+.sub-char.btn:hover,
+.sub-char.btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+/* --- The edition of an entry: a grid of its fields, the references of
+   the entry below --- */
+
+.book-input-text,
+#nx_input {
   word-break: break-all;
   overflow-wrap: break-word;
 }
@@ -722,8 +2480,8 @@ a[id^="p_"]:target {
 #book-edit .book-row {
   display: grid;
   grid-template-columns: auto 1fr auto auto auto;
-  align-items: center;
   column-gap: .5rem;
+  align-items: center;
 }
 
 #book-edit .book-extra {
@@ -747,8 +2505,8 @@ a[id^="p_"]:target {
 #book-edit .book-ref {
   position: absolute;
   top: 100%;
-  margin-top: .25rem;
   max-height: 65vh;
+  margin-top: .25rem;
   overflow-y: auto;
 }
 
@@ -779,1221 +2537,427 @@ a[id^="p_"]:target {
   text-underline-offset: .2em;
 }
 
-.book-search {
-  width: min(100%, 13rem);
+
+/* ==========================================================================
+   15. Places (m=PS)
+   places.txt, places.js, placeDisplay.ml
+   ========================================================================== */
+
+.ps-head {
+  display: flow-root;
+  background: var(--bs-tertiary-bg);
 }
 
-#main-content li:not(.book-head):hover,
-#main-content li:has(:focus-visible),
-#main-content li.book-current
-{
-  background-color: var(--bs-primary-bg-subtle);
-  outline: 2px solid var(--bs-primary);
-  outline-offset: -2px;
-  border-radius: var(--bs-border-radius);
+.ps-head .ps-search {
+  flex: 1 1 18rem;
+  max-width: 32rem;
 }
 
-#main-content li.book-current,
-#main-content li.book-current:hover
-{
-  background-color: var(--bs-warning-bg-subtle);
+.input-group > .ps-rlm {
+  flex: 0 0 4.5rem;
+  width: 4.5rem;
 }
 
-.book-src a {
-  position: relative;
-  z-index: 2;
+/* a place without places under it, aligned with those after an arrow */
+.ps-leaf {
+  margin-left: 1.25em;
 }
 
-#book-index
-{
-  display: grid;
-  grid-template-columns: repeat(var(--cols, auto-fill), 6.5rem);
-  justify-content: center;
-  gap: .25rem;
-}
-
-.sup-char
-{
-  color: var(--bs-body-color);
-  background-color: #cff9ffb0;
-}
-
-#book-index a
-{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: .25rem .5rem;
-  line-height: 1.3;
-  color: var(--bs-body-color);
-  background-color: var(--bs-body-bg);
+.ps-toggle {
   text-decoration: none;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
 }
 
-#book-index a:hover, #book-index a:focus-visible,
-.sup-char:hover, .sup-char:focus-visible
-{
-  color: #fff;
-  background-color: var(--bs-primary) !important;
-  outline: 3px solid var(--bs-primary);
-  outline-offset: 1px;
+.ps-toggle > :first-child {
+  transition: transform .15s;
 }
 
-#book-index a:hover *, #book-index a:focus-visible *,
-.sup-char:hover *, .sup-char:focus-visible *
-{
-  color: inherit !important;
+.ps-toggle[aria-expanded="true"] > :first-child {
+  transform: rotate(90deg);
 }
 
-#book-index .book-set
-{
-  display: contents;
+.ps-sn .ps-surnames {
+  margin-bottom: .25rem;
 }
 
-#book-index .book-set:has(> a:is(:hover, :focus-visible)) > a:not(:hover, :focus-visible)
-{
-  background-color: var(--bs-primary-bg-subtle) !important;
-  border-color: var(--bs-primary);
+/* the actions of a place, pale until its row is pointed or focused */
+.ps-act {
+  opacity: .45;
 }
 
-/* a book on one column: its counts near its entries */
-.book-single
-{
-  max-width: max(33%, 20rem);
-  margin-inline: auto;
-}
-
-.book-n
-{
-  align-self: center;
-  font-size: .875em;
-  font-variant-numeric: tabular-nums;
-  color: var(--bs-secondary-color);
-}
-
-.sub-char.btn:hover, .sub-char.btn:focus-visible
-{
-  outline: 2px solid #fff;
-  outline-offset: -4px;
-}
-
-.modal-backdrop {
-   background-color: #808080;
-}
-
-#content:focus { outline: none; }
-
-/* Relation menu table */
-#quickrel.table td {
-  padding: 0px;
-  line-height:1em;
-}
-
-.tooltip-inner {
-   min-width: 100px;
-   max-width: 550px;
-   white-space: normal;
-   overflow-wrap: anywhere;
-   text-align: start;
-   opacity: 1 !important;
-   padding: 10px 14px;
-   line-height: 1.5;
-   background-color: #faf8f3;
-   color: #2c2c2c;
-   border: 1px solid #d4c5b0;
-}
-
-.tooltip-inner pre {
-  white-space: pre-wrap;
-}
-
-.tooltip.show {
+li:hover > .ps-act,
+li:focus-within > .ps-act {
   opacity: 1;
 }
 
-/*! Small webfont with 50 monospaced glyphs for descending tree view
-Generated by Font Squirrel https://www.fontsquirrel.com
-Source file: dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono.ttf
-Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C,2533,25B6,25B7 */
-@font-face {
-    font-family: 'dejavu_sans_mono';
-    src: url('../webfonts/dejavusansmono-genewebfont.woff2') format('woff2'),
-         url('../webfonts/dejavusansmono-genewebfont.woff') format('woff');
-    font-weight: normal;
-    font-style: normal;
+/* the French regions and departments, on the right of the page */
+.ps-geo {
+  float: right;
+  margin: 0 0 .5rem 1rem;
 }
 
-.tt {
-  font-family: 'dejavu_sans_mono';
+.ps-geo > details[open] {
+  width: 22rem;
 }
 
-.deslist, .anclist_hr {
-  line-height:1.1rem;
-  font-size:1rem;
-}
-
-/* Affichage long deslist */
-.desc-gen > li::marker { /* Numérotation de liste en gras */
-  font-weight: bold;
-}
-
-.desc-gen > li:hover { /* Highlight au survol pour repérer la génération */
-  background-color: rgba(0, 123, 255, 0.05);
-  border-radius: 0.25rem;
-  transition: background-color 0.2s ease;
-}
-
-/* --- Ascendants/Descendants table --- */
-/* Border and background styles for table headers, th and td */
-.asc-desc-table thead, .asc-desc-table th {
-  border: 1px solid #a0a0a0 !important;
-  padding: 0.3rem;
-  font-family: 'Open Sans', Roboto, sans-serif;
-}
-
-.asc-desc-table th.gen-row {
-  border-right-width: 0px !important;
-  border-left-width: 0px !important;
-}
-
-.asc-desc-table tr.even-row:not(:has(th) + tr) {
-  border-top-style: solid !important;
-  border-top-width: 1px !important;
-  border-top-color: #a0a0a0 !important;
-}
-
-.asc-desc-table td {
-  padding: 0.1rem 0.3rem;
-  border: 1px dotted #a0a0a0;
-  font-family: 'Open Sans', Roboto, sans-serif;
-}
-
-.asc-desc-table td.side-border-male,
-.asc-desc-table td.side-border-female {
-  border-right-width: 2px;
-  border-left-width: 2px;
-  border-style: dashed;
-
-}
-.asc-desc-table td.side-border-male {
-  border-color: #318CE7;
-}
-
-.asc-desc-table td.side-border-female {
-  border-color: #F653A6;
-}
-
-.asc-desc-table thead {
-  --bs-table-bg: khaki;
-}
-
-#anctable.asc-desc-table thead th:hover:not(.no-hover),
-#destable.asc-desc-table thead th:hover:not(.no-hover) {
-  background-color: #F5F5DC;
-  /* simili-fix FFx pour créer un effet de bordure, mais étend celle droite/basse d'1px */
-  box-shadow: 0 0 0 1px black;
-}
-
-.bg-lg, .bg-lg>td, .bg-lg>th {
-  background-color: rgb(131 131 131 / 13%)
-}
-
-.bg-ly-incomplete, .bg-ly-incomplete>td, .bg-ly-incomplete>th {
-  background-color: rgb(255 238 186 / 45%) !important;
-}
-
-.table-img-max-width {
-  max-width: 200px;
-}
-
-.gen-row:hover {
-  background-color: white;
-}
-
-/* Descendant table: cell reached through a d'Aboville link */
-#destable td:target, #anctableX td:target {
-  --bs-table-bg-state: var(--bs-warning-bg-subtle);
-}
-
-.divorced-side-border {
-  border-left: 1px dashed #808080 !important;
-  border-right: 1px dashed #808080 !important;
-}
-
-/* Couple table: highlight incomplete marriage events */
-.not_sure_dates.bg-ly-incomplete, span.bg-ly-incomplete {
-  background-color: rgb(255 238 186 / 95%);
-}
-
-/* Specific hover effect for the link inside the table cell */
-.table_big_cell:hover {
-  background-color: ivory;
-}
-
-.table_big_cell {
-  overflow: hidden;
-}
-
-.table_big_anchor {
-  display: block;
-  margin: -10em;
-  padding: 10em;
-  z-index: 0;
-}
-
-.big_anchor {
-  display: block;
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-}
-
-.big_anchor_1 {
-  display: block;
-  width: 100%;
-  height: 60%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-}
-
-.big_anchor_1m {
-  display: block;
-  width: 100%;
-  height: 40%;
-  position: absolute;
-  top: 60%;
-  left: 0;
-  z-index: 0;
-}
-
-.big_anchor_him {
-  display: block;
-  width: 50%;
-  height: 60%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-}
-
-.big_anchor_her {
-  display: block;
-  width: 50%;
-  height: 60%;
-  position: absolute;
-  text-align: right;
-  top: 0;
-  left: 50%;
-  z-index: 0;
-}
-
-.big_anchor_him_m {
-  display: block;
-  width: 50%;
-  height: 40%;
-  position: absolute;
-  top: 60%;
-  left: 0;
-  z-index: 0;
-}
-
-.big_anchor_her_m {
-  display: block;
-  width: 50%;
-  height: 40%;
-  position: absolute;
-  top: 60%;
-  left: 50%;
-  z-index: 0;
-}
-
-.normal_anchor {
-  position: relative;
-  z-index: 1;
-}
-
-.fade_image {
-   opacity: 1;
-   transition: opacity .25s ease-in-out;
-   -moz-transition: opacity .25s ease-in-out;
-   -webkit-transition: opacity .25s ease-in-out;
-   }
-
-   .fade_image:hover {
-      opacity: 0.7;
-      }
-
-.pb-6 {
-  padding-bottom: 4.5rem;
-}
-
-/* Wrapper pour positionner les placeholders flottants */
-.input-wrapper {
-  position: relative;
-  display: block;
-  width: 100%;
-}
-
-/* slowly hide placeholder on input focus */
-[placeholder]:focus::placeholder {
-  transition: opacity 0.25s ease;
-  opacity: 0;
-}
-
-/* Style du placeholder flottant */
-.floating-placeholder {
-  position: absolute;
-  top: -8px;
-  left: 8px;
-  font-size: 12px;
-  background: white;
-  padding: 0 3px;
-  color: #6c757d;
-  opacity: 0;
-  z-index: 3;
-  pointer-events: none;
-  border-radius: 5px;
-  border-top: 1px solid #dee2e6;
-  box-shadow: 1px 0 2px -1px rgba(0, 123, 255, 0.7);
-}
-
-.form-control-lg + .floating-placeholder {
-  left: 12px;
-}
-
-.floating-placeholder.active {
-  opacity: 0.9;
-  transform: translateY(-4px);
-  transition: transform 0.06s ease-out;
-}
-
-/* Clear button */
-.clear-button-wrapper {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-}
-
-.clear-button-icon {
-    opacity: 0;
-    pointer-events: none;
-}
-input:focus, select:focus {
-    z-index: 1;
-}
-.clear-button-wrapper:hover .clear-button-icon {
-    pointer-events: auto;
-}
-
-/* Fix navigation buttons to top right corner */
-.fix_top {
-  position: fixed;
-  top: 0px;
-  z-index: 1030;
-}
-
-.fix_left {
-  left:4px;
-}
-
-.home-xs {
-  z-index: 1031;
-}
-
-.home-xs > .btn {
-  line-height: 24px;
-}
-
-@media (max-width: 575px) {
-  .home-xs.fix_left {
-    left:2px;
-  }
-  h1 {
-    font-size: 1.8rem;
-  }
-}
-
-/* Make hamburger smaller, reduce navbar icons in small viewports */
-@media (max-width: 767px) {
-  .navbar-toggler-icon {
-    transform: scale(0.6);
-  }
-  .navbar-toggler {
-    border: none;
-    position: absolute;
-    top: 2px;
-    right: -30px;
-  }
-  .navbar-nav .fa, .navbar-nav .fas, .navbar-nav .far {
-    transform: scale(0.4);
-  }
-  .navbar-collapse {
-    position: relative;
-    width: 90%;
-  }
-
-  #searchmodal .modal-dialog {
-    max-width: 90%;
-  }
-  h1 {
-    font-size: 2.2rem;
-  }
-}
-
-@media (max-width: 319px) {
-  .navbar-toggler {
-    right: -15px;
-  }
-}
-
-@media (max-width: 991px) {
-  #searchmodal .modal-dialog {
-    max-width: 85%;
-  }
-}
-
-/* Tom select */
-#v + .ts-wrapper .ts-dropdown {
-  font-variant-numeric: tabular-nums;
-}
-
-#v + .ts-wrapper .ts-dropdown-content {
-  max-height: calc(100vh - 220px);
-  scrollbar-gutter: stable;
-}
-
-#fname + .ts-wrapper .ts-dropdown-content {
-  max-height: 20rem;
-}
-
-.ts-wrapper.single:not(.has-items) .ts-control::before {
-  content: var(--ts-placeholder, '');
-  color: var(--bs-secondary-color);
-  pointer-events: none;
-}
-
-/* Hover / keyboard-active indicator pour les options Tom Select.
-   La shorthand inline `style="background:..."` réinitialise
-   background-color à transparent, ce qui neutralise la règle par
-   défaut de Tom Select (.ts-dropdown .active { background-color: ... }).
-   On peint donc un overlay via inset box-shadow : ordre CSS garanti
-   par-dessus background-image, sous le contenu → dégradé conservé,
-   texte net, repère franc (barre + teinte). */
-.ts-dropdown .option.active {
-  box-shadow: inset 4px 0 0 var(--bs-primary),
-              inset 0 0 0 9999px rgba(var(--bs-primary-rgb), .15);
-}
-
-.pmod::first-letter {
-  font-weight: bold
-}
-
-/* p-mod input group size */
-.p-mod-group {
-  flex: 1;
-}
-
-.p-mod-group .input-wrapper {
-  flex: 1;
-  width: auto;
-}
-
-/* Fixed ancestors image width on modules/arbre_3gen_photo */
-img.image_small_size {
-  height: 70px;
-}
-
-span.image_small_size {
-  border-style: solid;
-  border-width: thin;
-  font-size: 2.7rem;
-  font-weight: 320
-}
-
-/* Fixed image size (width) on modules/parents and modules/unions */
-.big_image{
-  width: 8.5rem;
-}
-
-.small_image{
-  width: 4rem;
-}
-
-.noimage {
-  border-style: solid;
-  border-width: thin
-}
-
-/* Relationship tree renderers
-   Two implementations share the same visual layout:
-     .rl-table  — relationLink.ml (m=RL)
-     #dag       — dag2html.ml + dag.txt (m=RL&dag=on, m=D, m=A, m=RLM,
-                                          m=DAG, em=R) */
-
-/* Generation dividers — overrides Bootstrap's hr defaults. */
-table hr {
-  margin: 0;
-  border: 0;
-  border-top: 2px solid currentColor;
-  opacity: 0.5;
-}
-table hr.left  { width: 50%; margin-right: 50%; }
-table hr.right { width: 50%; margin-left: 50%; }
-
-/* relationLink */
-.rl-table {
-  border-collapse: collapse;
-  text-align: center;
-}
-.rl-table td { padding: 3px 0; }
-.rl-table tr.rl-bar td {
-  padding: 0;
-  line-height: 1;
-  font-family: 'dejavu_sans_mono', monospace;
-}
-
-/* DAG */
-#dag {
-  border-collapse: collapse;
-  text-align: center;
-  margin-bottom: 100px;
-}
-#dag.dag-top td { vertical-align: top; }
-#dag.dag-top td.dag-pers { vertical-align: bottom; }
-#dag.dag-bottom td { vertical-align: bottom; }
-#dag td { padding: 0; line-height: 1.06; }
-#dag td:empty { min-width: 0.8em; }
-#dag .dag-date { font-size: 0.80em; color: var(--color-text-secondary, #6c757d); }
-#dag-svg-overlay a.dag-link line { transition: stroke .12s, stroke-width .12s; }
-#dag-svg-overlay a.dag-link:hover line:not([stroke="transparent"]) {
-  stroke: var(--color-link, #0d6efd);
-  stroke-width: 2;
-}
-#dag td > :first-child:has(img) { margin-bottom: 0.2em; }
-#dag td > :last-child:has(img)  { margin-top: 0.2em; }
-#dag .dag-img-slot {
-  min-height: 65px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-/* Connectors faded against text; text-shadow thickens pipes to ~2px
-   to match the 2px HR without depending on a font. */
-.rl-table hr, .rl-table .rl-bar, .rl-table tr.rl-bar td,
-#dag hr, #dag .dag-bar {
-  color: #7c7c7c;
-  opacity: 0.8;
-}
-.rl-table .rl-bar, .rl-table tr.rl-bar td, #dag .dag-bar {
-  text-shadow: 0.5px 0 currentColor, -0.5px 0 currentColor;
-}
-
-/* Sex symbol color */
-.male {
-  color: #318CE7;
-}
-
-.male:hover {
-  color: #014c8c;
-}
-.female {
-  color: #F653A6;
-}
-.female:hover {
-  color: red;
-}
-.neuter{
-  color: grey;
-}
-.neuter:hover {
-  color: black;
-}
-
-a.male-underline:hover { border-bottom: 1px solid #318CE7; }
-a.female-underline:hover { border-bottom: 1px solid #F653A6; }
-a.neuter-underline:hover { border-bottom: 1px solid grey; }
-
-/* li_mark: a line left of the item, its color the sex; double without
-   union, solid with a union, a light dot inside when the union has no
-   child */
-.li-mark {
+.ps-geo summary {
+  display: inline-block;
   list-style: none;
+  cursor: pointer;
+}
+
+.ps-geo summary::-webkit-details-marker {
+  display: none;
+}
+
+.ps-geo summary::before {
+  display: inline-block;
+  width: 1em;
+  content: "\25B8";
+}
+
+.ps-geo details[open] > summary::before {
+  content: "\25BE";
+}
+
+.ps-geo-list {
+  padding-left: 1em;
+  margin: 0;
+  list-style: none;
+}
+
+.ps-geo-dep {
+  display: grid;
+  grid-template-columns: 2.5em 1fr;
+}
+
+.ps-geo-code {
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-secondary-color);
+}
+
+.ps-geo-meta {
+  margin-left: .35em;
+}
+
+.ps-geo-search {
+  margin-left: .25em;
+}
+
+@media (max-width: 767.98px) {
+  .ps-geo {
+    float: none;
+    margin: 0 0 .5rem;
+  }
+
+  .ps-geo > details[open] {
+    width: auto;
+  }
+}
+
+
+/* ==========================================================================
+   16. Data check (m=CHK_DATA)
+   checkDataDisplay.ml, checkdata.js; the characters in fault in
+   section 4
+   ========================================================================== */
+
+#cd span {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+#cd .card-body h4 {
+  margin-top: 12px;
+}
+
+#cd .pl {
+  margin-left: .3rem;
+}
+
+/* --- An error: its value, edited in place, and its buttons --- */
+
+#cd .err {
   position: relative;
-  margin-left: -.75rem;
-  margin-bottom: .125rem;
-  padding-left: .875rem;
-}
-.li-mark::before {
-  content: "";
-  position: absolute;
-  inset: .15em auto .15em 0;
-  border-left: .3125rem double var(--li-sex);
-}
-.li-mark:is(.li-union, .li-desc)::before { border-left-style: solid; }
-.li-mark.li-union::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: .0625rem;
-  width: .1875rem;
-  height: .1875rem;
-  border-radius: 50%;
-  background: var(--bs-body-bg);
-  transform: translateY(-50%);
-}
-.li-sex-0 { --li-sex: #318CE7; }
-.li-sex-1 { --li-sex: #F653A6; }
-.li-sex-2 { --li-sex: var(--bs-gray-500); }
-
-/* Fix noword-wrap on long a href */
-a {
-  word-wrap: break-word
-}
-
-/* btn-link marks a control, not a hyperlink: never underlined, whatever
-   underline_hyperlink, as .btn and .nav-link */
-.btn-link { text-decoration: none; }
-
-/* Welcome language dropdown scrollable */
-.scrollable-lang {
-  height: auto;
-  max-height: 460px;
-  overflow-x: hidden;
-}
-
-.nav-link.active {
-  background-color: rgba(255, 255, 255, 0.15) !important; /* Légère transparence */
-  color: inherit !important; /* Garde les couleurs d'origine */
-  backdrop-filter: brightness(1.02); /* Légère luminosité */
-}
-
-/* Items of the navigation bar: a border and a plain background when hovered,
-   focused or opened, visible whatever the background of the page (b.body_prop
-   may give it an image) */
-.navbar-nav .nav-link {
-  border: var(--bs-border-width) solid transparent;
-  border-radius: var(--bs-border-radius);
-}
-.navbar-nav .nav-link.active {
-  border-color: var(--bs-border-color);
-}
-.navbar-nav .nav-link:hover,
-.navbar-nav .nav-link:focus-visible,
-.navbar-nav .nav-link.show {
-  border-color: var(--bs-primary);
-  background-color: var(--bs-body-bg) !important;
-}
-
-#banner {
-  background-color: transparent; /* Fond transparent par défaut */
-  transition: background-color 0.15s ease; /* Transition fluide */
-}
-
-#banner.scrolled {
-  box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1); /* Légère ombre pour démarquer */
-}
-
-#banner.scrolled, .card-body {
-  background-color: #f8f9fa;
-}
-
-/* Cancel empty margin-left of Bootstrap <dl> */
-dl {
-  margin-left: 1.3rem;
-}
-
-/* Fix tree and pre line-height */
-.tree-vert {
-  line-height: 1.2rem;
-}
-pre {
-  line-height:1rem;
-  overflow:unset;
-  font-size:100%;
-}
-pre a:hover{
-  background-color: #FAFA9A;
-}
-pre a:link, pre a:visited, pre a:hover, pre a:active, pre a:focus{
-  text-decoration: none;
-}
-
-/* Properties to highlight words generated by GeneWeb. All pages.*/
-.highlight
-{
-  color: #2f6400;
-  font-weight: bold;
-}
-
-
-/* Properties for the unvisited, visited and mouse over links. All pages. */
-a:link.highlight
-{
-  color: #2f6400;
-}
-
-a:visited.highlight
-{
-  color: #2f6400;
-}
-
-a:hover.highlight
-{
-  color: #2f6400;
-}
-
-a:link.date
-{
-  text-decoration: none;
-  color: black;
-  background-color: transparent;
-}
-
-a:visited.date
-{
-  text-decoration: none;
-  color: black;
-  background-color: transparent;
-}
-
-a:hover.date
-{
-  text-decoration: none;
-  color: black;
-  background-color: transparent;
-}
-
-/* Title of a section of buttons, centered between two rules. Page welcome.txt */
-.section-title {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  padding: .5rem;
+  overflow-wrap: break-word;
+  background-color: var(--bs-body-bg);
+  border: 1px solid #00000020;
+  transition: opacity .3s ease, transform .1s ease;
 }
-.section-title::before,
-.section-title::after {
-  content: "";
+
+#cd .err:focus-within {
+  transform: translateX(2px);
+}
+
+#cd .err.editing {
+  align-items: stretch;
+  background-color: #f0f8ff;
+}
+
+#cd .err.disabled {
+  pointer-events: none;
+  user-select: none;
+  opacity: .5;
+}
+
+#cd .err.validated {
+  background-color: var(--bs-tertiary-bg);
+  opacity: .8;
+  transition: all .3s ease;
+}
+
+#cd .edit-container {
+  position: relative;
+  display: flex;
   flex: 1;
-  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  flex-direction: column;
+  min-width: 0;
+  margin: 0 .5rem;
 }
 
-/* Listes ascendance */
-/* sans parent */
-li.noway
-{
-  list-style-type: circle;
+#cd .edit-container .form-control {
+  flex: none;
+  margin-top: 0;
+  font-size: 1rem;
 }
-/* avec parents */
-li.goway
-{
-  list-style-type: disc;
+
+#cd .edit-container .text-body-secondary {
+  width: 100%;
+  padding: .375rem .75rem;
+}
+
+#cd .original-content {
+  padding: .375rem .75rem;
+  margin-bottom: .25rem;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  background-color: var(--bs-tertiary-bg);
+  opacity: .8;
+}
+
+#cd input,
+#cd textarea {
+  font-size: 1rem;
+}
+
+#cd textarea {
+  min-height: 2.5rem;
+  resize: vertical;
+}
+
+#cd button {
+  flex: 1;
+  padding: .75rem 1rem;
+  margin: 0 .5rem;
+  text-align: left;
+  word-break: break-word;
+  background: none;
+  border: none;
+}
+
+#cd button:hover {
+  background-color: rgba(0, 123, 255, .1);
+  transition: background-color .15s ease-in-out;
+}
+
+#cd .err .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+}
+
+/* the button checking a correction (s2), green once done */
+#cd .s2 {
+  transition: all .2s ease;
+}
+
+#cd .s2:focus,
+#cd button:focus {
+  outline: 2px solid #007bff;
+}
+
+#cd .s2:active {
+  transform: scale(.95);
+}
+
+#cd .err:has(.s2:focus) {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 .2rem rgba(0, 123, 255, .25);
+  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+
+#cd .err.disabled .s2,
+#cd .err.validated .s2 {
+  background-color: #28a745;
+  border-color: #28a745;
+  opacity: 1 !important;
+}
+
+#cd .err.validated .s2 .fa-spell-check {
+  animation: checkPulse .5s ease;
+}
+
+@keyframes checkPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
 }
 
 
-/* --------------------------- Pyramide des Ã¢ges -------------------------- */
-#table_pop_pyr {
-  border-collapse:collapse;
-  margin:auto;
+/* ==========================================================================
+   17. Revision history (m=HIST_DIFF)
+   updhist_change.txt
+   ========================================================================== */
+
+.gw-diff:not(:has(dd)) {
+  display: none;
 }
 
-#table_pop_pyr td{
-  padding:1px 0;
-}
-
-#table_pop_pyr.pyr-compact td{
-  font-size:11px;
-  line-height:.9;
-}
-
-/* --------------------------------- wiki -------------------------------- */
-.subtitle
-{
-  border-bottom: solid 1px #844404;
-}
-
-.found
-{
-  color: black;
-  background-color: #afa;
-  font-weight:bold
-}
-
-/* lists */
-.list-columns
-{
-  --colw: 15rem;
-  columns: var(--colw) var(--cols);
-  column-gap: 2rem;
-  max-width: calc(var(--cols) * (var(--colw) + 2rem) - 2rem);
-  margin-inline: auto;
-}
-
-.list-columns.wide
-{
-  --colw: 20rem;
-}
-
-.list-columns h3
-{
-  break-after: avoid;
-}
-
-.list-columns li
-{
-  break-inside: avoid;
+.gw-diff dd > div {
+  min-height: 1lh;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-#main-content.list-columns li
-{
-  display: inline-block;
-  width: 100%;
-  vertical-align: top;
-}
-
-/* ---------------------------- perso_short.txt --------------------------- */
-
-.fp_ul_summary
-{
-  list-style: none;
-  padding-left: 0px;
-}
-.fp_ul_summary > li
-{
-  padding: 5px;
-}
-.page_max
-{
-  width: 864px;
-}
-.fp_table
-{
-  width: 100%;
-  margin-top: 10px;
-}
-.fp_table th
-{
-  background-color: #00794C;
-  color: white;
-  font-weight: bold;
-  font-size: 120%;
-  text-align: left;
-  padding-left: 5px;
-}
-.fp_table td
-{
-  padding: 5px;
-}
-.fp_person
-{
-  width: 100%;
-  border: solid 2px #00794C;
-}
-.fp_person_info
-{
-  margin: 0px;
-  padding: 0px;
-}
-.fp_person_info_ul
-{
-  list-style-type: none;
-  padding : 0px;
-  margin: 0px;
-}
-.fp_person_info_ul li
-{
-  padding : 5px;
-}
-.fp_person_info_ul > li > hr
-{
-  border-top: solid 1px #998C90;
-  border-left: 0;
-  border-right: 0;
-  border-bottom: 0;
-  margin:0;
-}
-.fp_grey td
-{
-  color: #998C90;
-  border-bottom: solid 1px #00794C;
-  font-weight: bold;
-  padding: 2px;
-}
-.fp_grey_italic
-{
-  color: #998C90;
-  font-style: italic;
-  font-weight: bold;
-}
-.fp_table_parent
-{
-  width: 100%;
-  margin-top: 10px;
-}
-.fp_table_parent th
-{
-  background-color: #00794C;
-  color: white;
-  font-weight: bold;
-  font-size: 120%;
-  text-align: left;
-  padding-left: 5px;
-}
-.fp_table_parent td
-{
-  padding: 5px;
-}
-.fp_table_siblings
-{
-  width: 100%;
-  margin-top: 10px;
-}
-.fp_table_siblings tr td
-{
-  padding: 5px;
-}
-.fp_table_siblings th
-{
-  background-color: #00794C;
-  color: white;
-  font-weight: bold;
-  font-size: 120%;
-  text-align: left;
-  padding-left: 5px;
-}
-.table_content_siblings > td
-{
-  padding: 2px;
-  padding-left: 0px;
-  border-top: solid 1px #F0ECED;
-}
-.fp_half_siblings
-{
-  background-color: #F0ECED;
-  font-weight: bold;
-}
-.table_content_odd > td
-{
-  background-color: #F0ECED;
-}
-.fp_table_relations
-{
-  width: 100%;
-  margin-top: 10px;
-}
-.fp_table_relations tr td
-{
-  padding: 5px;
-}
-.fp_table_relations th
-{
-  background-color: #00794C;
-  color: white;
-  font-weight: bold;
-  font-size: 120%;
-  text-align: left;
-  padding-left: 5px;
-}
-.table_content_relations > td
-{
-  padding: 2px;
-  padding-left: 0px;
-  border-top: solid 1px #F0ECED;
-}
-.fp_table_marriage
-{
-  width:100%;
-  margin-top: 10px;
-}
-.fp_table_marriage th
-{
-  background-color: #00794C;
-  color: white;
-  font-weight: bold;
-  font-size: 120%;
-  text-align: left;
-  padding-left: 5px;
-}
-.fp_table_marriage td
-{
-  padding: 5px;
-}
-.fp_table_marriage table{
-  width:100%;
-}
-.fp_marriage_notes
-{
-  width: 100%;
-  margin-top: 10px;
-}
-.fp_marriage_notes td
-{
-  padding: 10px;
-}
-.fp_marriage_notes td,
-.fp_notes
-{
-  background-color: #F0EDEE;
-}
-.fp_marriage_notes span
-{
-  color: #00794A;
-  font-weight: bold;
-}
-.fp_family_separator
-{
-  width: 100%;
-  border-top-width: 3px;
-  border-top-style: double;
-  border-left: 0;
-  border-right: 0;
-  border-bottom: 0;
-  margin:0;
-}
-.fp_table_children
-{
-  width: 100%;
-}
-.fp_table_children td
-{
-  padding: 5px;
-}
-.fp_source
-{
-  margin: 0px;
-  padding-left: 20px;
-}
-.fp_source > li
-{
-  padding: 2px;
-}
-
-/* ------------------ Display by branch/alphabetic order ------------------ */
-
-table.display_search
-{
- border:2px solid #F0ECED;
-}
-
-/* --- Ascendants --- */
-.list_eclair_table th, .list_eclair_table td
-{
-  padding:0 2px;
-}
-
-.surname_branch_sort
-{
-  float:left;
-  list-style-type: none;
-  padding-left: 0;
-}
-
-ul.surname_branch_sort > li
-{
-  margin-bottom:15px;
-}
-
-.missing_ancestors_sort
-{
-  float:left;
-  list-style-type: none;
-  padding-left: 0;
-}
-
-ul.missing_ancestors_sort > li
-{
-  margin-bottom:15px;
-}
-
-
-.missing_ancestors_sort
-{
-  width:100%;
-}
-
-/* adjust also colors in destable.txt */
-.note, .implex, .source, .notesource, .notespouse, .sourcespouse, .notesourcespouse {
-    position: relative;
-}
-.note:after, .implex:after, .source:after, .notesource:after, .notespouse:after, .sourcespouse:after, .notesourcespouse:after {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 0;
-    height: 0;
+/* Small screens: the old and new values side by side, under the name of
+   their field */
+@media (max-width: 575.98px) {
+  .gw-diff,
+  .gw-diff > * {
     display: block;
-    border-bottom: 12px solid transparent;
-}
-.implex:after {
-    right: 0;
-    border-left: 12px solid transparent;
-    border-top: 12px solid #87CEFA;
-}
-.note:after {
-    right: 0;
-    border-left: 12px solid transparent;
-    border-top: 12px solid #87CEFA;
-}
-.source:after {
-    right: 0;
-    border-left: 12px solid transparent;
-    border-top: 12px solid #FFD700;
-}
-.notesource:after {
-    right: 0;
-    border-left: 12px solid transparent;
-    border-top: 12px solid #90EE90;
-}
-.notespouse:after {
-    left: 0;
-    border-right: 12px solid transparent;
-    border-top: 12px solid #87CEFA;
-}
-.sourcespouse:after {
-    left: 0;
-    border-right: 12px solid transparent;
-    border-top: 12px solid #FFD700;
-}
-.notesourcespouse:after {
-    left: 0;
-    border-right: 12px solid transparent;
-    border-top: 12px solid #90EE90;
-}
-span.notecolor {
-    color: #87CEFA;
-}
-span.sourcecolor {
-    color: #FFD700;
-}
-span.notesourcecolor {
-    color: #90EE90;
-}
-.popover{
-    word-wrap: break-word;
-    max-width: 40%;
+  }
+
+  .gw-diff tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gw-diff td {
+    width: auto;
+  }
+
+  .gw-diff th:not([scope="col"]) {
+    grid-column: 1 / -1;
+    width: auto;
+  }
 }
 
-#welcome a:has(> i:only-child) {
-  display: inline-flex;
+
+/* ==========================================================================
+   18. Media (m=MEDIA)
+   media.txt, media_zone.txt, media.js
+   ========================================================================== */
+
+/* the upload zone (Dropzone) */
+.upload-zone.dropzone {
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
+  min-height: 25vh;
+  padding: .5rem;
+  color: var(--bs-body-color);
+  background-color: var(--bs-tertiary-bg);
+  border: 2px dashed var(--bs-secondary-color);
+  border-radius: var(--bs-border-radius);
 }
+
+.upload-zone.dropzone .dz-message {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.upload-zone.dropzone:hover,
+.upload-zone.dropzone:focus-within {
+  border-color: var(--bs-primary);
+}
+
+.upload-zone.dropzone .dz-message .dz-button:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: .4rem;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.upload-zone.dropzone.dz-drag-hover {
+  background-color: var(--bs-primary-bg-subtle);
+  border: 3px solid var(--bs-primary);
+}
+
+.upload-zone.dropzone.dz-drag-hover .dz-message {
+  opacity: 1;
+}
+
+/* the wall of the files to send: a thumbnail or an icon, a progress bar
+   while sent, a colored border once done */
+.upload-thumb {
+  flex: none;
+  width: 4.5rem;
+  text-align: center;
+}
+
+.upload-thumb img {
+  max-width: 100%;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.upload-item.dz-file-preview .upload-thumb img,
+.upload-item.dz-image-preview .upload-thumb i {
+  display: none;
+}
+
+.upload-item .upload-body {
+  min-width: 0;
+}
+
+.upload-item .upload-controls {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.upload-item .progress {
+  height: .5rem;
+}
+
+.upload-item:not(.dz-processing) .progress,
+.upload-item.dz-complete .progress,
+.upload-item.dz-processing [data-dz-remove] {
+  display: none;
+}
+
+.upload-item.dz-success {
+  border-color: var(--bs-success) !important;
+}
+
+.upload-item.dz-error {
+  border-color: var(--bs-danger) !important;
+}
+
+#media-new-name {
+  width: 12rem;
+}
+
+
+/* ==========================================================================
+   19. Notes, galleries and their editor
+   notes_gallery.txt, notes_upd_gallery.txt, notesDisplay.ml, toolbar.txt,
+   characters.txt
+   ========================================================================== */
+
+/* --- Gallery of the images with maps --- */
 
 .imap-gallery {
   width: 250px;
   margin-bottom: 1rem;
-  background: white;
+  background: var(--bs-body-bg);
   border-radius: .25rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
 }
 
 .imap-gallery a {
@@ -2009,573 +2973,82 @@ span.notesourcecolor {
 
 .gallery-legend {
   display: block;
-  line-height: 1.1rem;
   padding: 6px 8px;
-  font-size: .875rem;
-  color: #212529;
-  white-space: nowrap;
   overflow: hidden;
+  font-size: .875rem;
+  line-height: 1.1rem;
+  color: var(--bs-body-color);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .imap-group {
-  border-left: 2px solid #e9ecef;
   padding-left: 5px;
+  border-left: 2px solid var(--bs-secondary-bg);
 }
 
 .imap-locked a {
   font-weight: 600;
 }
 
-/* surname by branch m=N */
-#surname_by_branch {
-    white-space: nowrap;
-}
-#surname_by_branch dt {
- margin-top: 1.5em;
-}
-#surname_by_branch ul, #surname_by_branch li {
-    list-style: none;
-    margin: 0;
+/* the file name of an image (Tom Select on #fname) */
+#fname + .ts-wrapper .ts-dropdown-content {
+  max-height: 20rem;
 }
 
-.image-arbre-famille {
-  width: 5rem;
-  height: 5rem;
-  object-fit: cover;
-  object-position: center 35%
-}
-.image-arbre-placeholder {
-  width: 5rem;
-  height: 5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f8f9fa;
-}
-.text-truncate-narrow {
-  max-width: min(170px, 100%);
+/* --- Panel of the characters to insert (characters.txt): the spaces
+   tinted, every character enlarged when hovered --- */
+
+.ch .hl {
+  background-color: #ffe2e2;
+  border-radius: 2px;
 }
 
-
-.name-container {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1;
+.ch a.hl:hover {
+  background: #ffe69c;
 }
 
-/* Overlay de chargement */
-.loading-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 9999;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  color: white;
-  padding-top: 50Vh;
-}
-
-.loading-overlay.hidden {
-  display: none;
-}
-
-/* Relationships matrix */
-.rm-head {
-  --bs-table-bg: #f8f9fa;
-  vertical-align: middle !important;
-  white-space: nowrap;
-  min-height: 60px;
-}
-.rm-thead {
-  --bs-table-bg: #f8f9fa;
-  font-weight: bold;
-  
-}
-.rm-cell {
-  --bs-table-bg: #fff;
-  vertical-align: middle !important;
-  text-align: center;
-  cursor: pointer;
-  line-height: 1rem;
-}
-.rm-cell a {
-  text-decoration: none;
-}
-.rm-cell:hover {
-  --bs-table-bg: #e9ecef;
-  line-height: 1rem;
-}
-.rm-sum {
-  --bs-table-bg: #f8f9fa;
-  vertical-align: middle !important;
-  text-align: center;
-  font-weight: bold;
-}
-.rm-diag {
-  --bs-table-bg: #bcd3eb;
-  color: white;
-  vertical-align: middle !important;
-  text-align: center;
-  font-weight: bold;
-  min-width: 60px;
-}
-.rm-sample {
-  border: 1px dashed var(--bs-border-color);
-  text-align: center;
-}
-.rm-hl0 {
-  --bs-table-bg: rgba(255, 193, 7, 0.3) !important;
-}
-.rm-hl1 {
-  --bs-table-bg: rgba(40, 167, 69, 0.3) !important;
-}
-.rm-hl0.rm-hl1 {
-  background: linear-gradient(45deg, rgba(255, 193, 7, 0.5) 50%, rgba(40, 167, 69, 0.5) 50%) !important;
-}
-.rm-deg {
-  display:inline-block;
-  width:1.5em;
-  text-align:right;
-}
-.rm-tooltip .tooltip-inner {
-  background-color: white !important;
-  color: black !important;
-  border: 1px solid #ddd !important;
-  text-align: left !important;
-  max-width: 300px !important;
-  font-size: 13px !important;
-  padding: 8px 12px !important;
-}
-#rm-table tr:first-child th:first-child {
-  --bs-table-bg: transparent;
-  border: none !important;
-}
-
-/* Calendar tool: moon visualization */
-.moon-vis{width:60px;height:60px;border-radius:50%;
-  position:relative;overflow:hidden;display:inline-block;
-  background:#1a1a2e;box-shadow:0 0 8px rgba(255,255,200,.3)}
-.moon-vis .lit{position:absolute;top:0;height:100%;
-  background:linear-gradient(135deg,#fffde7,#fff9c4);
-  border-radius:50%}
-
-/* pnoc validation rules for tp0_updRLM and notes_upd_gallery */
-tr.row-invalid > * {
-    --bs-table-bg: var(--bs-danger-bg-subtle);
-    --bs-table-bg-state: var(--bs-danger-bg-subtle);
-}
-tr.row-valid-flash > * {
-    --bs-table-bg: var(--bs-success-bg-subtle);
-    --bs-table-bg-state: var(--bs-success-bg-subtle);
-}
-input.row-invalid {
-    background-color: var(--bs-danger-bg-subtle);
-    border-color: var(--bs-danger-border-subtle);
-}
-input.row-valid-flash {
-    background-color: var(--bs-success-bg-subtle);
-    border-color: var(--bs-success-border-subtle);
-}
-/* person picker dialog (person_picker.txt): a search bar of fixed width,
-   the results below as wide as their table; each person picked by the
-   stretched link of its cell, or of its line among several spouses, the
-   links of the results above it */
-.modal-dialog.pp-dialog {
-    --bs-modal-bg: transparent;
-    --bs-modal-border-width: 0;
-}
-@media (min-width: 992px) {
-    .modal-dialog.pp-dialog {
-        --bs-modal-width: 96vw;
-    }
-}
-.pp-head,
-.pp-results {
-    align-self: center;
-    min-width: min(48rem, 100%);
-    max-width: 100%;
-    background-color: var(--bs-body-bg);
-    border-radius: var(--bs-border-radius-lg);
-}
-.pp-results {
-    width: fit-content;
-}
-/* with the input of the link text (notes toolbar), a wider search bar; its
-   wrapper is the one of the floating placeholder, hidden with it */
-.pp-head:has(.pp-text-wrap:not(.d-none)) {
-    min-width: min(72rem, 100%);
-}
-.pp-text-wrap {
-    flex: 0 0 18rem;
-}
-#pp-modal td a {
-    position: relative;
-    z-index: 2;
-}
-#pp-modal td,
-#pp-modal .pp-ind:not(:only-child) {
-    position: relative;
-}
-#pp-modal .pp-ind:not(:only-child) {
-    margin-inline: -.75rem -1.5rem;
-    padding-inline: .75rem 1.5rem;
-}
-#pp-modal td:has(> .pp-ind:only-child .pp-pick):is(:hover, :focus-within) {
-    --bs-table-bg-state: var(--bs-table-hover-bg);
-}
-#pp-modal .pp-ind:not(:only-child):has(.pp-pick):is(:hover, :focus-within) {
-    background-color: var(--bs-table-hover-bg);
-}
-#pp-modal :is(th, td) {
-    padding: .5rem 1.5rem .5rem .75rem;
-}
-#pp-modal :is(th, td):nth-child(n+2) {
-    border-left: 1px solid var(--bs-border-color-translucent);
-}
-#pp-modal .pp-pick:focus-visible::after {
-  outline: var(--bs-focus-ring-width) solid var(--bs-focus-ring-color);
-  outline-offset: calc(-1 * var(--bs-focus-ring-width));
-}
-a.disabled {
-    pointer-events: none;
-}
-
-/* updateField */
-body.upd-edit [data-updfield] {
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-body.upd-edit [data-updfield] a {
-  text-decoration: none;
-}
-.upd-occ {
-  display: inline-block;
-  width: 5rem;
-  vertical-align: middle;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-.upd-occ::-webkit-inner-spin-button,
-.upd-occ::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  appearance: none;
-  margin: 0;
-}
-
-/* m=L place-event markers: fixed-width cell so any glyph stays column-aligned */
-.evm { display: inline-block; width: 1.2em; text-align: center; }
-/* m=PS: a place without places under it, aligned with those after an arrow */
-.ps-leaf { margin-left: 1.25em; }
-.ps-toggle { text-decoration: none; }
-.ps-toggle > :first-child { transition: transform .15s; }
-.ps-toggle[aria-expanded="true"] > :first-child { transform: rotate(90deg); }
-.ps-sn .ps-surnames { margin-bottom: .25rem; }
-
-/* book of places in the order from the last term: a heading before each
-   last term (country, region...) */
-.book-head {
-  font-weight: bold;
-  list-style: none;
-  margin-top: 0.5rem;
-  border-bottom: 1px solid var(--bs-border-color);
-}
-#review .review-value {
-  white-space: pre-wrap;
-}
-
-/* m=MEDIA upload zone (Dropzone) and its wall of files to send */
-.upload-zone.dropzone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 25vh;
-  padding: 0.5rem;
-  color: var(--bs-body-color);
-  background-color: var(--bs-tertiary-bg);
-  border: 2px dashed var(--bs-secondary-color);
-  border-radius: var(--bs-border-radius);
-}
-.upload-zone.dropzone .dz-message {
-  margin: 0;
-  font-size: 1.15rem;
-}
-.upload-zone.dropzone:hover,
-.upload-zone.dropzone:focus-within {
-  border-color: var(--bs-primary);
-}
-.upload-zone.dropzone .dz-message .dz-button:focus-visible {
-  outline: 3px solid var(--bs-primary);
-  outline-offset: 0.4rem;
-  border-radius: var(--bs-border-radius-sm);
-}
-.upload-zone.dropzone.dz-drag-hover {
-  background-color: var(--bs-primary-bg-subtle);
-  border: 3px solid var(--bs-primary);
-}
-.upload-zone.dropzone.dz-drag-hover .dz-message { opacity: 1; }
-.upload-thumb {
-  flex: none;
-  width: 4.5rem;
-  text-align: center;
-}
-.upload-thumb img {
-  max-width: 100%;
-  border-radius: var(--bs-border-radius-sm);
-}
-.upload-item.dz-file-preview .upload-thumb img,
-.upload-item.dz-image-preview .upload-thumb i { display: none; }
-.upload-item .upload-body { min-width: 0; }
-.upload-item .upload-controls {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.upload-item .progress { height: 0.5rem; }
-.upload-item:not(.dz-processing) .progress,
-.upload-item.dz-complete .progress,
-.upload-item.dz-processing [data-dz-remove] { display: none; }
-.upload-item.dz-success { border-color: var(--bs-success) !important; }
-.upload-item.dz-error { border-color: var(--bs-danger) !important; }
-#media-new-name { width: 12rem; }
-
-/* document (PDF, DOCX, ODT) shown among the images of a person */
-.carrousel-doc {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1rem 0.5rem;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.carrousel-doc i { font-size: 3rem; }
-/* m=PS: the actions of a place, pale until its row is pointed or focused */
-.ps-act { opacity: .45; }
-li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
-.ps-head { display: flow-root; background: var(--bs-tertiary-bg); }
-.ps-head .ps-search { max-width: 32rem; flex: 1 1 18rem; }
-.input-group > .ps-rlm { flex: 0 0 4.5rem; width: 4.5rem; }
-/* m=PS: the French regions and departments, on the right of the page */
-.ps-geo { float: right; margin: 0 0 .5rem 1rem; }
-.ps-geo > details[open] { width: 22rem; }
-.ps-geo summary { display: inline-block; list-style: none; cursor: pointer; }
-.ps-geo summary::-webkit-details-marker { display: none; }
-.ps-geo summary::before { content: "▸"; display: inline-block; width: 1em; }
-.ps-geo details[open] > summary::before { content: "▾"; }
-.ps-geo-list { list-style: none; margin: 0; padding-left: 1em; }
-.ps-geo-dep { display: grid; grid-template-columns: 2.5em 1fr; }
-.ps-geo-code {
-  color: var(--bs-secondary-color);
-  font-variant-numeric: tabular-nums;
-}
-.ps-geo-meta { margin-left: .35em; }
-.ps-geo-search { margin-left: .25em; }
-@media (max-width: 767.98px) {
-  .ps-geo { float: none; margin: 0 0 .5rem; }
-  .ps-geo > details[open] { width: auto; }
-}
-
-/* Person and family forms: denser with a precise pointer (mouse), the
-   larger targets of Bootstrap kept for touch screens. */
-@media (pointer: fine) {
-  :is(#updind, #updfam) .mb-3 { margin-bottom: .5rem !important; }
-  :is(#updind, #updfam) hr { margin-block: .5rem; }
-  :is(#updind, #updfam) :is(.form-control, .form-select, .col-form-label, .input-group > .btn) {
-    padding-block: .2rem;
-  }
-  :is(#updind, #updfam) textarea.form-control {
-    min-height: calc(1.5em + .4rem + 2 * var(--bs-border-width));
-  }
-  :is(#updind, #updfam) .btn-sm { padding-block: .1rem; }
-}
-
-/* Person and family forms: Bootstrap's xl width on wider screens. */
-@media (min-width: 1400px) {
-  #updform .container { max-width: 1140px; }
-}
-
-/* Rule between consecutive rows of a list of the forms (upd_form.js). */
-#updform :is([data-event] + [data-event], [data-witness],
-    [data-title] + [data-title], [data-relation] + [data-relation]) {
-  border-top: var(--bs-border-width) solid var(--bs-border-color);
-  margin-top: .5rem;
-  padding-top: .5rem;
-}
-
-/* Sex and number field (sex_occ macro): the sex colored, the number white
-   for its contrast, the arrow of the sex close to its letter. */
-#updform .sex-occ > select {
-  padding-right: 1.75rem;
-  background-position: right .4rem center;
-}
-#updform .sex-occ:has(option[value="M"]:checked) > select {
-  background-color: var(--bs-primary-bg-subtle);
-}
-#updform .sex-occ:has(option[value="F"]:checked) > select {
-  background-color: var(--bs-danger-bg-subtle);
-}
-
-/* Navigation bar of the forms: the collapse button, the links centered,
-   the submit button. */
-#updform #banner {
-  grid-template-columns: 1fr auto 1fr;
-}
-#updform #banner > :first-child {
-  justify-self: start;
-}
-#updform #banner > :last-child {
-  justify-self: end;
-}
-
-/* One line of a person (person_row): first name and surname of equal
-   widths sharing the room left by the end of the line. */
-#updform .person-row {
-  display: flex;
-  align-items: center;
-  gap: .25rem;
-}
-#updform .person-row > * {
-  flex: none;
-}
-#updform .person-row > :is(.person-fn, .person-sn) {
-  flex: 1 1 0;
-  min-width: 0;
-}
-#updform :is([data-witness], [data-child]) .sex-occ > input,
-#updform .person-occ {
-  flex: none;
-  width: 3rem;
-}
-#updform [id$="_p_selct_data"] {
-  margin-top: .5rem;
-}
-/* Help popover of the forms (help_button): orthogonal keyboard maps, keys
-   of the same size whatever their text, actions highlighted, modifiers
-   shaded, the home row keys of the index fingers marked by a bump, a dashed
-   half-height row standing for the row below the home row; the sex letters
-   colored as the sex selector. */
-.popover.upd-help-popover {
-  --bs-popover-max-width: none;
-  max-width: none;
-  width: max-content;
-}
-.kbd-map {
-  display: grid;
-  grid-template-columns: repeat(11, 4.25rem);
-  gap: .25rem;
-}
-.kbd-map.kbd-map-5 {
-  grid-template-columns: repeat(5, 4.25rem);
-}
-.kbd-key {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 3rem;
-  padding: .125rem .25rem;
-  overflow: hidden;
-  font-size: .75rem;
-  line-height: 1.1;
-  text-align: center;
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  box-shadow: 0 2px 0 var(--bs-border-color);
-}
-.kbd-key.kbd-mod {
-  font-size: 1rem;
-  font-weight: 600;
+.ch a:hover {
   background: var(--bs-secondary-bg);
+  transform: scale(1.1);
 }
-.kbd-key.kbd-act {
-  font-weight: 500;
-  background: var(--bs-primary-bg-subtle);
-  border-color: var(--bs-primary-border-subtle);
+
+
+/* ==========================================================================
+   20. Statistics and calendar
+   birthDeathDisplay.ml (pyramid of the ages), calendar.txt
+   ========================================================================== */
+
+#table_pop_pyr {
+  margin: auto;
+  border-collapse: collapse;
 }
-.kbd-key.kbd-alt {
-  font-style: italic;
-  color: var(--bs-secondary-color);
+
+#table_pop_pyr td {
+  padding: 1px 0;
 }
-.kbd-key.kbd-bump::after {
-  content: "";
+
+#table_pop_pyr.pyr-compact td {
+  font-size: 11px;
+  line-height: .9;
+}
+
+/* the phase of the moon: the lit part over a night sky */
+.moon-vis {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  background: #1a1a2e;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 255, 200, .3);
+}
+
+.moon-vis .lit {
   position: absolute;
-  bottom: .3rem;
-  left: 50%;
-  width: .8rem;
-  height: 2px;
-  margin-left: -.4rem;
-  background: currentColor;
-  opacity: .6;
-}
-.kbd-key.kbd-space {
-  grid-column: 4 / span 6;
-}
-.kbd-key.kbd-ghost {
-  height: 1.5rem;
-  border-style: dashed;
-  box-shadow: none;
-}
-.upd-help-popover kbd.kbd-male {
-  color: var(--bs-body-color);
-  background-color: var(--bs-primary-bg-subtle);
-}
-.upd-help-popover kbd.kbd-female {
-  color: var(--bs-body-color);
-  background-color: var(--bs-danger-bg-subtle);
-}
-
-/* Label of a person to create, plain text whatever classes the picker sets. */
-#updform a[id$="_p_selct_mod"]:not([href]) {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Witnesses and children: number on two digits, sex and number against the
-   first name, a child to create ruled below its fields, the surnames hidden
-   from the header button. */
-#updform :is([data-witness], [data-child]) h5 {
-  min-width: 2ch;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-#updform :is([data-witness], [data-child]) .sex-occ {
-  flex: none;
-  width: fit-content;
-  margin-inline-start: auto;
-}
-#updform [data-child] [id$="_p_selct_data"] {
-  margin: 0 0 .25rem;
-  padding-bottom: .25rem;
-  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
-}
-#updform .sn-hidden .person-sn {
-  display: none;
-}
-
-/* Placeholder repeating the visible label of its field: shown only by the
-   floating placeholder (js.txt). */
-.placeholder-label::placeholder {
-  color: transparent;
-}
-
-/* Checkboxes and radios: a border contrasted on a light background. */
-.form-check-input {
-  border-color: var(--bs-secondary-color);
-}
-
-/* Frameless buttons of the forms: a visible hover and keyboard focus. */
-#updform .btn:is(.link-primary, .link-secondary, .link-danger):is(:hover, :focus-visible) {
-  background-color: var(--bs-secondary-bg);
-}
-#updform .btn:is(.link-primary, .link-secondary, .link-danger):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(135deg, #fffde7, #fff9c4);
+  border-radius: 50%;
 }
