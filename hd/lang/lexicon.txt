@@ -18856,6 +18856,17 @@ en: or
 es: o
 fr: ou
 
+    out of
+de: von
+en: out of
+es: de
+fr: sur
+it: su
+nl: van
+pl: z
+pt: de
+sv: av
+
     outdated
 de: veraltet
 en: outdated

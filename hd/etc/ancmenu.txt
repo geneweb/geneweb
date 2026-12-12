@@ -529,6 +529,9 @@ function missing_events_options() {
 <script>
 const ancStats = %anc_stats_json;;
 const maxAncLevel = %anc_v_max;;
+%( The generations shown at most, out of the generations of the person %)
+const ancMaxText = "max " + maxAncLevel
+  + (ancStats.max > maxAncLevel ? " [out of] " + ancStats.max + " [generation/generations]1" : "");
 const ANC_COLORS = {
   prev:   'rgba(155,200,255,.5)',
   uniq:   'rgba(210,230,255,.5)',
@@ -541,8 +544,8 @@ const I18N = {
   only:            "[only]",
   upTo:            "[up to]",
   dates:           "[date/dates]1",
-  placeholderOnly: "… [specify::generation/generations]0 ([only], max " + maxAncLevel + ")",
-  placeholderUpTo: "… [specify::generation/generations]0 ([up to], max " + maxAncLevel + ")"
+  placeholderOnly: "… [specify::generation/generations]0 ([only], " + ancMaxText + ")",
+  placeholderUpTo: "… [specify::generation/generations]0 ([up to], " + ancMaxText + ")"
 };
 
 function gradientCumul(gc) {
