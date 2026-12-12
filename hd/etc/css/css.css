@@ -57,7 +57,7 @@
   --gw-source: #ffd700;
   --gw-note-source: #90ee90;
   /* implexes of the menus of the ancestors */
-  --gw-implex: #ff882e;
+  --gw-implex: #c25700;
   /* incomplete data highlighted in the tables (red green blue) */
   --gw-incomplete-rgb: 255 238 186;
   /* invisible or suspicious characters shown (CHK_DATA, places) */
@@ -83,6 +83,7 @@
      green text */
   --gw-tint: #f0eced;
   --gw-book-text: #00794a;
+  --gw-book-grey: #6f6468;
   /* empty field of a form, error edited in place (CHK_DATA) */
   --gw-empty-field-bg: #f2f2f2;
   --gw-editing-bg: #f0f8ff;
@@ -96,6 +97,7 @@
 [data-bs-theme="dark"] {
   --gw-male-hover: #8bb9fe;
   --gw-female-hover: #ff7aa8;
+  --gw-implex: #ff882e;
   --gw-incomplete-rgb: 133 100 4;
   --gw-datalist-arrow: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
   --gw-tooltip-bg: #2b2a26;
@@ -110,6 +112,7 @@
   --gw-table-head-hover-bg: #625c33;
   --gw-tint: #3a3536;
   --gw-book-text: #5fcf9d;
+  --gw-book-grey: #a89ca0;
   --gw-empty-field-bg: #2b3035;
   --gw-editing-bg: #1b2a3a;
   --gw-zebra-bg: #253a2a;
@@ -129,15 +132,15 @@
   --bs-body-color-rgb: 0, 0, 0;
 }
 
-/* Lighter headings than those of Bootstrap */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: lighter !important;
+/* Headings lighter than those of Bootstrap, but readable: lighter
+   resolved to the thinnest weight of the font (100 on macOS, Android,
+   Linux); the small ones of regular weight */
+h1, h2, h3, h4 {
+  font-weight: 300;
 }
 
-@media (max-width: 767px) {
-  h1 {
-    font-size: 2.2rem;
-  }
+h5, h6 {
+  font-weight: 400;
 }
 
 /* Cards on a pale background */
@@ -259,8 +262,9 @@ input[list]:placeholder-shown {
   border-left-color: var(--bs-tooltip-bg);
 }
 
+/* Popovers: up to 40 % of the page, never narrower than a phone */
 .popover {
-  max-width: 40%;
+  --bs-popover-max-width: max(40%, 18rem);
   overflow-wrap: break-word;
 }
 
@@ -357,6 +361,18 @@ pre a:hover {
 
 dl {
   margin-left: 1.3rem;
+}
+
+/* Animations and transitions reduced to nothing when the system asks */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 
@@ -640,7 +656,7 @@ a.date {
   left: 8px;
   z-index: 3;
   padding: 0 3px;
-  font-size: 12px;
+  font-size: .75rem;
   color: var(--bs-secondary-color);
   pointer-events: none;
   background: var(--bs-body-bg);
@@ -727,7 +743,6 @@ input.row-valid-flash {
 }
 
 .ajax-notification .btn-close {
-  outline: none;
   opacity: .7;
   transition: opacity .2s;
 }
@@ -815,23 +830,13 @@ input.row-valid-flash {
   border-color: var(--bs-primary);
 }
 
-/* Small screens: a smaller hamburger, smaller icons */
+/* Small screens: the toggler without border, at the right */
 @media (max-width: 767px) {
-  .navbar-toggler-icon {
-    transform: scale(.6);
-  }
-
   .navbar-toggler {
     position: absolute;
     top: 2px;
     right: -30px;
     border: none;
-  }
-
-  .navbar-nav .fa,
-  .navbar-nav .fas,
-  .navbar-nav .far {
-    transform: scale(.4);
   }
 
   .navbar-collapse {
@@ -1428,8 +1433,8 @@ span.bg-ly-incomplete {
   max-width: 200px;
 }
 
-/* the corner of a cell having notes, sources or both: top right for the
-   person, top left for the spouse; their legend in buttons.txt */
+/* the corner of a cell having notes, sources or both: top right, top
+   left in a cell aligned right (spouse of destable.txt) */
 .note,
 .implex,
 .source,
@@ -1474,25 +1479,36 @@ span.bg-ly-incomplete {
 
 .note,
 .implex,
-.notespouse,
-span.notecolor {
+.notespouse {
   --gw-corner: var(--gw-note);
 }
 
 .source,
-.sourcespouse,
-span.sourcecolor {
+.sourcespouse {
   --gw-corner: var(--gw-source);
 }
 
 .notesource,
-.notesourcespouse,
-span.notesourcecolor {
+.notesourcespouse {
   --gw-corner: var(--gw-note-source);
 }
 
-span:is(.notecolor, .sourcecolor, .notesourcecolor) {
-  color: var(--gw-corner);
+/* their legend: cells drawn in the tooltip of the button of the notes
+   and sources (buttons.txt) */
+.ns-cells {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem .5rem;
+  align-items: center;
+  margin-top: .25rem;
+}
+
+.ns-cell {
+  display: block;
+  width: 2.5rem;
+  height: 1.5rem;
+  background-color: var(--bs-body-bg);
+  border: 1px dotted #a0a0a0;
 }
 
 /* --- Book of the ancestors (ancbook.txt), printable --- */
@@ -1578,20 +1594,20 @@ span:is(.notecolor, .sourcecolor, .notesourcecolor) {
 .fp_person_info_ul > li > hr {
   margin: 0;
   border: 0;
-  border-top: 1px solid #998c90;
+  border-top: 1px solid var(--gw-book-grey);
 }
 
 .fp_grey td {
   padding: 2px;
   font-weight: bold;
-  color: #998c90;
+  color: var(--gw-book-grey);
   border-bottom: 1px solid #00794c;
 }
 
 .fp_grey_italic {
   font-style: italic;
   font-weight: bold;
-  color: #998c90;
+  color: var(--gw-book-grey);
 }
 
 .table_content_siblings > td,
@@ -1924,7 +1940,7 @@ table hr.right {
   --bs-table-bg: var(--gw-rm-diag-bg);
   min-width: 60px;
   font-weight: bold;
-  color: white;
+  color: var(--bs-emphasis-color);
   text-align: center;
   vertical-align: middle !important;
 }
@@ -1957,7 +1973,6 @@ table hr.right {
   --bs-tooltip-max-width: 300px;
   --bs-tooltip-padding-x: 12px;
   --bs-tooltip-padding-y: 8px;
-  --bs-tooltip-font-size: 13px;
   --bs-tooltip-color: var(--bs-emphasis-color);
   --bs-tooltip-bg: var(--bs-body-bg);
   --gw-tooltip-border: var(--bs-border-color);
@@ -2032,7 +2047,7 @@ table hr.right {
   max-height: 150px;
   margin-top: 5px;
   overflow-y: auto;
-  font-size: 10px;
+  font-size: .75rem;
 }
 
 
@@ -2915,8 +2930,8 @@ li:focus-within > .ps-act {
   transition: all .2s ease;
 }
 
-#cd .s2:focus,
-#cd button:focus {
+#cd .s2:focus-visible,
+#cd button:focus-visible {
   outline: 2px solid var(--bs-primary);
 }
 
@@ -3166,7 +3181,7 @@ li:focus-within > .ps-act {
 }
 
 #table_pop_pyr.pyr-compact td {
-  font-size: 11px;
+  font-size: .6875rem;
   line-height: .9;
 }
 

@@ -31,7 +31,7 @@ var notifIcons={
     var ti=x.title||notifLabels%[x.level%],
         ic=notifIcons%[x.level%]||'fa-circle-info',
         h='<div class="toast show border-'+x.level+'" role="alert">'+
-          '<div class="toast-header bg-'+x.level+' text-white">'+
+          '<div class="toast-header text-bg-'+x.level+'">'+
           '<i class="fa '+ic+' me-2"></i><strong class="me-auto">'+ti+'</strong>'+
           '<button type="button" class="btn-close ms-2" aria-label="Close" onclick="this.closest(\'.toast\').remove()">'+
           '</button></div>'+

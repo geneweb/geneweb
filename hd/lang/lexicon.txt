@@ -6103,13 +6103,6 @@ sl: barva
 sv: färg
 tr: renk
 
-    colored corner
-co: un scornu culuritu indicheghja l’esistenza di nota (turchinu), di fonte (giallu) o di i dui (verde) per un evenimentu. Tandu si pò affissà i dati in un finestrinu via un cliccu nant’à u sfondulu di e cellule.
-de: Eine farbige Ecke zeigt das Vorhandensein von Notizen (blau), Quellen (gelb) oder beidem (grün) für ein Ereignis an. Die Daten können dann in einem Popup angezeigt werden, indem man auf den Hintergrund der Zellen klickt.
-en: a colored corner shows the existence of notes (blue), sources (yellow) or both (green) for an event. The data are then displayable in a pop-up by clicking on the background of cells.
-es: una esquina coloreada indica la existencia de notas (azul), fuentes (amarillo) o ambas (verde) para un evento. Los datos pueden verse en una ventana emergente haciendo clic en el fondo de la celda.
-fr: un coin coloré indique l’existence de notes (bleu), sources (jaune) ou des deux (vert) pour un évènement. Ces données sont ensuite affichables dans une fenêtre surgissante en cliquant sur le fond des cases.
-
     colorize places
 de: Orte einfärben (Ereignisse durchlaufen)
 en: colorize places (cycle through events)
@@ -17440,6 +17433,17 @@ fr: notes diverses/notes des magiciens/notes d’individus/notes de familles/not
 de: Wörter mit 2 oder 3 Buchstaben (%s) kommen in fast jeder Notiz vor: Die Ergebnisse sind nicht aussagekräftig und die Suche kann abbrechen (Zeitüberschreitung). In einer „Phrase“ sind sie dagegen nützlich.
 en: words of 2 or 3 letters (%s) occur in almost every note: the results are not significant and the search may time out. They are useful inside a “phrase”.
 fr: les mots de 2 ou 3 lettres (%s) figurent dans presque toutes les notes : les résultats ne sont pas significatifs et la recherche risque d’échouer (délai dépassé). Ils sont utiles dans une « phrase ».
+
+    notes sources corners
+de: eine farbige Ecke markiert die Zellen mit Notizen, Quellen oder beidem/auf den Hintergrund einer Zelle klicken, um sie anzuzeigen
+en: a colored corner marks the cells having notes, sources or both/click the background of a cell to show them
+es: una esquina coloreada marca las celdas con notas, fuentes o ambas/hacer clic en el fondo de una celda para mostrarlas
+fr: un coin coloré signale les cases ayant des notes, des sources ou les deux/cliquer sur le fond d’une case pour les afficher
+it: un angolo colorato segnala le celle con note, fonti o entrambe/cliccare sullo sfondo di una cella per mostrarle
+nl: een gekleurde hoek markeert de cellen met notities, bronnen of beide/klik op de achtergrond van een cel om ze te tonen
+pl: kolorowy róg oznacza komórki z notatkami, źródłami lub jednym i drugim/kliknij tło komórki, aby je wyświetlić
+pt: um canto colorido assinala as células com notas, fontes ou ambas/clicar no fundo de uma célula para as mostrar
+sv: ett färgat hörn markerar cellerna med anteckningar, källor eller båda/klicka på bakgrunden i en cell för att visa dem
 
     notes sources edit on date
 co: nant’à a data à manca per mudificà st’evenimentu

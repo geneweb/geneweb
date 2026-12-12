@@ -103,10 +103,18 @@
         %if;(e.templ="")
         <span class="visually-hidden">—</span>
         <a role="button" class="btn btn-link px-0 ms-1%if;(e.ns=1) text-danger%end;%if;(e.t="Y" or e.csv=1) disabled%end;"
-          title="%if;(e.ns=1)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [note/notes]1 [and] [source/sources]1%if;(e.ns=""). [*colored corner]%end;"
+          data-bs-toggle="tooltip" data-bs-trigger="hover focus" data-bs-html="true"
+          data-bs-title="<b>%if;(e.ns=1)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [note/notes]1 [and] [source/sources]1</b>
+            <div class='mt-1'>[*notes sources corners]0[:]</div>
+            <div class='ns-cells'>
+              <span class='ns-cell note'></span><span>[*note/notes]1</span>
+              <span class='ns-cell source'></span><span>[*source/sources]1</span>
+              <span class='ns-cell notesource'></span><span>[*note/notes]1 [and] [source/sources]1</span>
+            </div>
+            <div class='mt-1'>[*notes sources corners]1.</div>"
           href="%if;(e.ns=1)%url_set.ns;%else;%url_set.ns.1;%end;">%nn;
           <i class="far fa-note-sticky fa-flip-vertical fa-lg fa-fw mb-1 me-1" aria-hidden="true"></i>%nn;
-          <span class="notecolor">[*note/notes]1</span> <span class="notesourcecolor">[and]</span> <span class="sourcecolor">[source/sources]1</span>%nn;
+          [*note/notes]1 [and] [source/sources]1%nn;
         </a>
         %end;
         %if;(e.m="D" and (e.marr="on" or e.marr_place="on" or e.marr_date="on" or e.child="on"))
