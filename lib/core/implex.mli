@@ -98,9 +98,12 @@ type structure = {
   implexes : implex list;  (** By increasing first occurrence. *)
   junctions : junction list;  (** By increasing Sosa number. *)
   clusters : cluster list;  (** By decreasing size, [id] counting from 1. *)
+  count : int;
+      (** Number of junctions, those of [junctions] when it is not empty. *)
 }
 
 val structure :
+  ?limit:int ->
   coefficient:(Geneweb_db.Driver.iper -> float option) ->
   Geneweb_db.Driver.base ->
   Inbreeding.graph ->
@@ -115,4 +118,6 @@ val structure :
     [nested] ancestors are searched in the parent links kept by the walk,
     indexed in arrays, without reading the database again. Clusters are the
     connected components of the graph linking each junction to the ancestors of
-    its links and to its [nested] ancestors. *)
+    its links and to its [nested] ancestors. Beyond [limit] junctions, none is
+    detailed: [junctions] and [clusters] are empty, [count] gives their number,
+    and the [closing] junctions of [implexes] are still given. *)

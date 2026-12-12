@@ -39,6 +39,15 @@ let ratio conf x =
       else Util.string_of_decimal_num conf (if r = 0. then 100. *. x else r))
     ^ " %")
 
+let max_junctions conf =
+  match
+    Option.bind (List.assoc_opt "max_junctions" conf.Config.base_env) (fun s ->
+        int_of_string_opt (String.trim s))
+  with
+  | Some n -> max 0 n
+  | None -> 500
+
+let hidden st = st.Implex.junctions = [] && st.Implex.count > 0
 let generation s = Sosa.gen s - 1
 let spouse s = Sosa.inc s (if Sosa.even s then 1 else -1)
 let lines f l = String.concat "<br>" (List.map f l)
@@ -195,17 +204,18 @@ let print_summary conf base coefficient root generations st =
          st.Implex.junctions
      with
     | Some j -> percent conf j.Implex.direct
-    | None -> "0 %");
+    | None -> if hidden st then "—" else "0 %");
   row
     (tr_nth conf "junction/junctions" 1)
     "junctions"
-    (Printf.sprintf {|<a href="#junctions">%s</a>|}
-       (num conf (List.length st.Implex.junctions)));
+    (Printf.sprintf {|<a href="#junctions">%s</a>|} (num conf st.Implex.count));
   row
     (tr_nth conf "cluster/clusters" 1)
     "clusters"
-    (Printf.sprintf {|<a href="#clusters">%s</a>|}
-       (num conf (List.length st.Implex.clusters)));
+    (if hidden st then "—"
+     else
+       Printf.sprintf {|<a href="#clusters">%s</a>|}
+         (num conf (List.length st.Implex.clusters)));
   Output.print_sstring conf "</dl>"
 
 let print_chart conf generations =
@@ -298,7 +308,8 @@ let print_generations conf href generations st =
         (num conf (paths - present))
         (num conf loops)
         (ratio conf (float (paths - fresh) /. float paths))
-        (cell "ig" gen) (cell "jg" gen))
+        (cell "ig" gen)
+        (if hidden st then "—" else cell "jg" gen))
     generations;
   Output.print_sstring conf "</tbody></table></div>"
 
@@ -359,7 +370,10 @@ let print_implexes conf base coefficient root shown href data st =
                (fun ip -> optional conf (inbreeding conf base coefficient ip))
                persons)
             (num conf known) (num conf loops)
-            (String.concat ", " (List.map (junction_link conf href) closing))
+            (String.concat ", "
+               (List.map
+                  (if hidden st then sosa conf else junction_link conf href)
+                  closing))
             (match closing with
             | j :: _ -> (
                 match Hashtbl.find_opt clusters (Sosa.to_string j) with
@@ -378,7 +392,7 @@ let print_implexes conf base coefficient root shown href data st =
   if last >= 0 then Output.print_sstring conf "</tbody>";
   Output.print_sstring conf "</table></div>"
 
-let print_junctions conf base coefficient shown href data index st =
+let junction_table conf base coefficient shown href data index st =
   let implex_href ip =
     match Driver.Iper.Table.find_opt index ip with
     | Some x ->
@@ -512,7 +526,7 @@ let print_junctions conf base coefficient shown href data index st =
        (-1) st.Implex.junctions);
   Output.print_sstring conf "</table></div>"
 
-let print_clusters conf root href st =
+let cluster_table conf root href st =
   let links = Hashtbl.create 64 in
   List.iter
     (fun j ->
@@ -547,6 +561,17 @@ let print_clusters conf root href st =
               (Option.value ~default:[] (Hashtbl.find_opt links id)))))
     st.Implex.clusters;
   Output.print_sstring conf "</tbody></table></div>"
+
+let print_junctions conf base coefficient shown href data index st =
+  if hidden st then
+    Output.printf conf {|<h2 class="h4 mt-4" id="junctions">%s</h2><p>%s</p>|}
+      (tr_nth conf "junction/junctions" 1)
+      (let n = num conf st.Implex.count and m = num conf (max_junctions conf) in
+       Util.transl_args conf "junctions not detailed" [ (n, n); (m, m) ])
+  else junction_table conf base coefficient shown href data index st
+
+let print_clusters conf root href st =
+  if not (hidden st) then cluster_table conf root href st
 
 let print_ancestors conf base root n index ancestors =
   let top =
@@ -620,7 +645,7 @@ let print conf base p =
   let root = Driver.get_iper p in
   Inbreeding.of_ancestry base root @@ fun g coefficient ->
   let { Implex.generations; ancestors } = Implex.profile base g in
-  let st = Implex.structure ~coefficient base g in
+  let st = Implex.structure ~limit:(max_junctions conf) ~coefficient base g in
   let depth = List.fold_left (fun _ g -> g.Implex.gen) 0 generations in
   let n = Option.value ~default:50 (Util.p_getint conf.env "n") in
   let rows = Hashtbl.create 64 in

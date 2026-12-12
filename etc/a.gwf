@@ -286,6 +286,11 @@
 # max_desc_level. Default: 4.
 #max_desc_tree=4
 
+# Maximum number of junctions detailed by the page of the implexes
+# (m=A&t=I); beyond it, only their number is given, the implexes are
+# still listed. 0 never details them. Default: 500.
+#max_junctions=500
+
 # Maximum number of displayed cousins.
 #max_cousins=2000
 

@@ -13901,6 +13901,11 @@ de: Personen, deren Vater und Mutter miteinander verwandt sind: die Stellen, an 
 en: persons whose father and mother are related: the places where loops close.
 fr: personnes dont le père et la mère sont apparentés : les points où se ferment les boucles.
 
+    junctions not detailed
+de: %1 Verbindungsstellen: über %2 hinaus werden sie nicht einzeln aufgeführt.
+en: %1 junctions: beyond %2, they are not detailed.
+fr: %1 jonctions : au-delà de %2, elles ne sont pas détaillées.
+
     keep as default source
 de: diese Quelle als Standardquelle der nächsten Familien behalten
 en: keep this source as the default source of the next families
