@@ -215,8 +215,8 @@
 %if;(has_event or (nb_witnessed>0 and b.has_events!="never"))
   %let;evarmas;%if;(e.ma_s!="" and e.ma_s="on")1%else;0%end;%in; %(marriage siblings %)
   <div id="timeline">
-  <div class="d-flex justify-content-between">
-    <h2 class="h3 mt-2 mb-1" id="c">[*time line]%nn;
+  <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
+    <h2 class="h3 mb-0" id="c">[*time line]%nn;
       %if;(not cancel_links)
         <a data-dup="rlm" %apply;relations_tree()>%nn;
           <img src="%images_prefix;gui_create.png" class="ms-1 mb-1" height="18" alt="Tree">
