@@ -892,7 +892,9 @@
   kept by the browser. For the users with poor sight: contrasts of at
   least 4.5:1 for text, sizes in `rem`, readable heading weights, focus
   always visible, reduced motion on demand, links wrapping as the text
-  around them.
+  around them. In the text of the person page, a Sosa ancestor is
+  double underlined in gold instead of preceded by the green icon;
+  in the unions with photos, only when no person shown below implies it.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

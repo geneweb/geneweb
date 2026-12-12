@@ -52,6 +52,8 @@
   --gw-female: #f653a6;
   --gw-female-hover: #f00;
   --gw-neuter: #808080;
+  /* underline of the Sosa ancestors in the text, 3:1 on the background */
+  --gw-sosa: #b8860b;
   /* corners of the cells having notes, sources, or both (tables) */
   --gw-note: #87cefa;
   --gw-source: #ffd700;
@@ -96,6 +98,7 @@
 
 [data-bs-theme="dark"] {
   --gw-male-hover: #8bb9fe;
+  --gw-sosa: #f0c419;
   --gw-female-hover: #ff7aa8;
   --gw-implex: #ff882e;
   --gw-incomplete-rgb: 133 100 4;
@@ -377,6 +380,18 @@ dl {
 }
 
 /* --- Icons --- */
+
+/* Sosa ancestor in the text (perso_utils.txt person, option s): a gold
+   double underline, not an icon breaking the line; :any-link outweighs
+   the rule of underline_hyperlink=no (css.txt) */
+.sosa,
+a.sosa:any-link {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-color: var(--gw-sosa);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
 
 /* Sosa icon, as a bullet of a list */
 .fa-circle-dot {

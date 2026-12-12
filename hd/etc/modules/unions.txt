@@ -94,6 +94,13 @@
     %apply;person("child", "scfd")
   %end;
 %end;
+%( op_m=2: a Sosa ancestor is underlined only when no one shown below
+   implies it: the spouse when no child of the union is Sosa, a parent of
+   the spouse when the spouse is not Sosa (implex, or ancestor through
+   another union); so a parent may be underlined without the spouse %)
+%define;in_law_name(xx)
+  %if;spouse.has_sosa;%apply;person("xx", "cudT")%else;%apply;person_name_dates("xx")%end;
+%end;
 %( ATTENTION: on n'utilise pas max_desc_level parce que c'est extremement
    gourmand sur les gros arbre puisqu'on calcule toute la descendance.
    or on n’a besoin de seulement savoir s’il y a des arrière-petits-
@@ -237,6 +244,9 @@
     %reset_count3;
     %foreach;witness;%if;witness.has_image;%incr_count3;%end;%end;
     %let;w_img;%if;(count3>0)1%end;%in;
+    %reset_count3;
+    %foreach;child;%if;child.has_sosa;%incr_count3;%end;%end;
+    %let;ch_sosa;%if;(count3>0)1%end;%in;
     %if;(sp_img!="" or w_img!="")%incr_count2;%end;
     %foreach;child;
       %if;(child.has_image)%incr_count2;%end;
@@ -249,7 +259,7 @@
         class="%if;(op_m=3)align-self-center mx-1%end; me-2" title="[*blason/blasons]0 [spouse/spouses]0">%nn;
     %end;
     <span %apply;getvar%with;ns[marriage event]%count;%end;>%apply;married_to("self", 1)</span>%sp;
-    %apply;person_name_dates("spouse")
+    %if;(ch_sosa!="")%apply;person("spouse", "cudT")%else;%apply;person_name_dates("spouse")%end;
     %if;((wizard or friend or bvar.no_note_for_visitor!="yes") and has_comment)
       %if;(not cancel_links)
          <a href="#note-wed-%count;" id="wed-callnote-%count;" title="[see] [note/notes]0 %count">%nn;
@@ -261,7 +271,7 @@
     %end;
     %if;(sp_img="" and spouse.has_parents)
       <span>%apply;a_of_b%with;, %if;spouse.is_male;[son/daughter/child]0%else;[son/daughter/child]1%end;
-      %and;%apply;person_name_dates("spouse.father") [and] %apply;person_name_dates("spouse.mother")</span>%end;
+      %and;%apply;in_law_name("spouse.father") [and] %apply;in_law_name("spouse.mother")</span>%end;
     %end;
     %if;(w_img="" and has_witnesses)
       <span data-dup="f%spouse.index;">%sp;([witness/witnesses]w[:]

@@ -180,7 +180,7 @@
 
    Générique : person(xx, p_opt), où p_opt est une suite de lettres :
      i  icône du sexe (lien de modification en mode magicien)
-     s  icône Sosa
+     s  ancêtre Sosa souligné en or
      c  personne centrale en gras et sans lien
      u  lien souligné à la couleur du sexe
      f  prénom seul si même nom que le père (sauf b.always_surname=yes)
@@ -239,15 +239,29 @@
 %end;
 
 %( Nom de la personne, avec un lien vers sa fiche sauf si les liens sont
-   désactivés ou si la personne est restreinte. Options c, u, f et T. %)
+   désactivés ou si la personne est restreinte. Options s, c, u, f et T.
+   Option s : l’ancêtre Sosa, Sosa 1 compris, est souligné en or (css.css
+   .sosa), « (Sosa) » pour les lecteurs d’écran ; pas de test sur self, qui
+   est l’enfant dans une boucle child. Pas de let ici : la macro sert aussi
+   dans les arguments d’un apply (a_of_b), évalués comme des expressions. %)
 %define;person_link(xx, p_opt)%nn;
   %if;("c" in "p_opt" and xx.index=central_index)%nn;
     <b>%apply;person_label("xx", "p_opt")</b>%nn;
-  %elseif;(cancel_links or xx.is_restricted)%apply;person_label("xx", "p_opt")%nn;
+  %elseif;("s" in "p_opt" and xx.has_sosa and b.display_sosa="yes")%nn;
+    %apply;person_link_a("xx", "p_opt", "sosa")%nn;
+  %else;%apply;person_link_a("xx", "p_opt", "")%nn;
+  %end;
+%end;
+
+%define;person_link_a(xx, p_opt, p_cls)%nn;
+  %if;(cancel_links or xx.is_restricted)%nn;
+    %if;("p_cls"!="")<span class="p_cls">%end;%apply;person_label("xx", "p_opt")%if;("p_cls"!="")</span>%end;%nn;
   %else;<a href="%prefix;%xx.access;" data-i="%xx.index;"%nn;
     %if;xx.is_name_visible; title="%apply;person_key("xx")"%end;%nn;
-    %if;("u" in "p_opt") class="%if;(xx.sex=0)male%elseif;(xx.sex=1)female%else;neuter%end;-underline"%end;>%nn;
-    %apply;person_label("xx", "p_opt")</a>%nn;
+    %if;("u" in "p_opt" or "p_cls"!="") class="%nn;
+      %if;("u" in "p_opt")%if;(xx.sex=0)male%elseif;(xx.sex=1)female%else;neuter%end;-underline%if;("p_cls"!="") %end;%end;p_cls"%end;>%nn;
+    %apply;person_label("xx", "p_opt")%nn;
+    %if;("p_cls"!="")<span class="visually-hidden"> ([Sosa])</span>%end;</a>%nn;
   %end;
 %end;
 
@@ -262,7 +276,6 @@
 
 %define;person(xx, p_opt)
   %if;("i" in "p_opt")%apply;person_sex_icon("xx")%end;
-  %if;("s" in "p_opt")%apply;person_sosa_icon("xx")%end;
   %apply;person_link("xx", "p_opt")
   %if;("t" in "p_opt")%xx.title;%end;
   %if;("d" in "p_opt")%apply;person_dates_mod("xx")%end;%nn;
