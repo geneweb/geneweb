@@ -78,7 +78,7 @@ body, .form-control {
   color: black !important;
 }
 
-a, .pre {
+a {
   white-space: pre;
 }
 
@@ -121,45 +121,6 @@ a:has(i), .deslist a, .ind-notes a, .toast-body a, .list-columns a, .book-single
 }
 
 /* Recherche patronyme liste alphabétique */
-/* Grille principale flexbox */
-.sn-details-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin: 1.5rem 0;
-}
-
-/* Sections alphabétiques */
-.sn-details-section {
-  flex: 1 1 320px;
-  min-width: 280px;
-  max-width: 420px;
-}
-
-/* En-têtes de sections (A, B, C...) */
-.sn-details-section h6 {
-  background: #f8f9fa;
-  padding: 0.5rem 0.75rem;
-  margin: 0 0 0.75rem 0;
-  font-weight: 600;
-  font-size: 1.1rem;
-  border-left: 4px solid #007bff;
-  color: #495057;
-}
-
-/* Listes de patronymes */
-.sn-details-index {
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  background: #f8f9fa;
-  border-radius: 0.375rem;
-}
-
-.sn-details-index .badge {
-  font-size: 0.85rem;
-  margin: 0.2rem 0.3rem;
-}
-
 .sn-details-cta {
   padding: 1rem;
   background: rgba(23, 162, 184, 0.1);
@@ -229,10 +190,6 @@ td .rm-cell {
   display: flex;
   flex-direction: column-reverse;
 }
-#rmModal .rm-sums {
-  contain: inline-size;
-}
-
 /* Section debug */
 .rm-debug {
   font-size: 0.85em;
@@ -269,11 +226,6 @@ td .rm-cell {
   font-size: .875em;
 }
 
-.toggle-button:focus {
-  outline: none; /* On generation picker, hide the toggle +/- button outline+shadow */
-  box-shadow: none;
-}
-
 #quickrel.pre-hydrate {
   visibility: hidden;
 }
@@ -284,10 +236,6 @@ td .rm-cell {
 
 #quickrel tr {
   height:2rem;
-}
-
-.lh-2 {
-  line-height: 2rem;
 }
 
 .border-left-5 {
@@ -375,13 +323,8 @@ td .rm-cell {
 }
 
 /* Highlight invisible caracters */
-.hl-evilunichar, .hl {
+.hl {
   background-color: #ffd54f;
-  border-radius: 2px;
-}
-
-.hl-nbsp {
-  background-color: #ffe2e2;
   border-radius: 2px;
 }
 
@@ -412,11 +355,6 @@ td .rm-cell {
     grid-column: 1 / -1;
     width: auto;
   }
-}
-
-.editable-div {
-  white-space: pre-wrap;
-  word-wrap: break-word;
 }
 
 /*  Check data  */
@@ -501,15 +439,6 @@ td .rm-cell {
   opacity: 0.8;
   background-color: #f8f9fa;
   transition: all 0.3s ease;
-}
-
-#cd .err.critical {
-  animation: pulse 2s infinite;
-}
-
-#cd .err.validating {
-  opacity: 0.7;
-  transition: opacity 0.2s ease;
 }
 
 #cd .edit-container {
@@ -643,19 +572,9 @@ td .rm-cell {
   to   { transform: translateX(100%); opacity: 0; }
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-
 @keyframes checkPulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.2); }
-}
-
-.btn.loading {
-  pointer-events: none;
-  opacity: 0.8;
 }
 
 /* Toolbar and characters panel */
@@ -720,15 +639,11 @@ td .rm-cell {
 
 h1, h2, h3, h4, h5, h6 { font-weight: lighter !important; }
 
-html {
-  font-size: 1rem;
-}
-
 #updform .row{
   margin-top:0.2rem;
 }
 /* grey empty inputs with placeholder to better see empty fields in forms */
-#updform textarea:placeholder-shown, #updform input:placeholder-shown, #updform select.custom-select {
+#updform textarea:placeholder-shown, #updform input:placeholder-shown {
   background-color: #f2f2f2;
 }
 #updform input:not(.form-check-input):focus, #updform textarea:focus {
@@ -743,11 +658,6 @@ html {
 /* Reorder window (updateOrder.txt) */
 .reorder-list > [data-key] {
   cursor: grab;
-}
-
-/* Carrousel */
-.text-pre-line {
-  white-space: pre-line;
 }
 
 /* Books */
@@ -1012,45 +922,11 @@ a[id^="p_"]:target {
   outline-offset: -4px;
 }
 
-/* scrollbar appear as an overlay, thus not affecting the width of the page when appering */
-.book-anchor {
-  scroll-margin-top: 5rem;
-}
-
-@include media-breakpoint-up(xs) {
-  html {
-    font-size: 1rem;
-  }
-}
-
-@include media-breakpoint-up(sm) {
-  html {
-    font-size: 1.2rem;
-  }
-}
-
-@include media-breakpoint-up(md) {
-  html {
-    font-size: 1.4rem;
-  }
-}
-
-@include media-breakpoint-up(lg) {
-  html {
-    font-size: 1.6rem;
-  }
-}
-
 .modal-backdrop {
    background-color: #808080;
 }
 
 #content:focus { outline: none; }
-
-/* Remove overused p anchor top margin*/
-p {
-  margin-top:0rem;
-}
 
 /* Relation menu table */
 #quickrel.table td {
@@ -1201,9 +1077,7 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
 }
 
 /* Specific hover effect for the link inside the table cell */
-.table_big_cell:hover,
-.ascdesc_table a:hover,
-.ascdesc_table a div:hover {
+.table_big_cell:hover {
   background-color: ivory;
 }
 
@@ -1216,10 +1090,6 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
   margin: -10em;
   padding: 10em;
   z-index: 0;
-}
-
-.click_through {
-  pointer-events: none;
 }
 
 .big_anchor {
@@ -1368,7 +1238,7 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
     opacity: 0;
     pointer-events: none;
 }
-input:not(.custom-file-input):focus, select:focus {
+input:focus, select:focus {
     z-index: 1;
 }
 .clear-button-wrapper:hover .clear-button-icon {
@@ -1402,16 +1272,6 @@ input:not(.custom-file-input):focus, select:focus {
     font-size: 1.8rem;
   }
 }
-
-.fix_right {
-  right:0px;
-}
-
-div.anchor_upd {
-  position:absolute;
-  top:-57px;
-}
-
 
 /* Make hamburger smaller, reduce navbar icons in small viewports */
 @media (max-width: 767px) {
@@ -1484,24 +1344,8 @@ div.anchor_upd {
               inset 0 0 0 9999px rgba(var(--bs-primary-rgb), .15);
 }
 
-/* Capitalization unavailable in note from Ocaml
-> temporary disactivated: too intrusive for notes in popovers, but needed for note in timeline...
-p::first-letter {
-  text-transform: capitalize;
-}
-*/
-
 .pmod::first-letter {
   font-weight: bold
-}
-
-/* Image popover in p_mod */
-img.image-popover {
-  width: 300px
-}
-
-div.p_mod_builder {
-  width: 3120px;
 }
 
 /* p-mod input group size */
@@ -1678,10 +1522,6 @@ a {
   overflow-x: hidden;
 }
 
-.scrollable-lang.short {
-  max-height: 160px;
-}
-
 .nav-link.active {
   background-color: rgba(255, 255, 255, 0.15) !important; /* Légère transparence */
   color: inherit !important; /* Garde les couleurs d'origine */
@@ -1751,21 +1591,9 @@ pre a:link, pre a:visited, pre a:hover, pre a:active, pre a:focus{
   color: #9c1117;
 }
 
-.with_picto
-{
-  background-repeat: no-repeat;
-  background-position: left center;
-  padding: 4px 4px 4px 20px;
-}
-
 .odd
 {
   background-color: #FBFBFB;
-}
-
-.even
-{
-  background-color: transparent;
 }
 
 
@@ -1806,48 +1634,6 @@ a:hover.date
   background-color: transparent;
 }
 
-/* Properties of the trailer block. All pages. */
-#trl
-{
- text-align: left;
- margin-left: auto;
- margin-right: auto;
- margin-top : 40px;
-}
-
-#trl ul
-{
-  margin: 0;
-  padding: 0;
-  list-style-type: none;
-  text-align: center;
-}
-
-#trl ul li { display: inline; }
-
-#trl ul li a
-{
-  text-decoration: none;
-  padding: .2em 1em;
-  color: #fff;
-  background-color: #2f6400;
-}
-
-#trl ul li a:hover
-{
-  color: #fff;
-  background-color: #4A9900;
-}
-
-
-/* Properties of the title block. All pages. */
-#title
-{
- padding-top: 10px;
- width: 100%;
- background-color: #e7edb3;
-}
-
 /* Title of a section of buttons, centered between two rules. Page welcome.txt */
 .section-title {
   display: flex;
@@ -1861,184 +1647,6 @@ a:hover.date
   border-top: var(--bs-border-width) solid var(--bs-border-color);
 }
 
-/* Properties of the lang block. Page welcome.txt */
-#lang
-{
-  /*text-align: center;*/
-}
-
-/* Properties of the logo block. Page welcome.txt */
-#logo
-{
- float: left;
- width: 160px;
-}
-
-/* Properties of the acces block. Page welcome.txt, perso.txt */
-/* The border property is exported in the template            */
-/* so that the acces menu is not visible if there             */
-/* no password defined for wizard or friends                  */
-#acces
-{
- float: right;
- width: 160px;
- height: 65px;
- margin-right: 10px;
- text-align: center;
-}
-
-#acces>ul
-{
- padding: 0px;
- padding-top: 5px;
- margin: 0px;
- list-style-type: none;
-}
-
-/* Properties of the title in the acces block. Page welcome.txt */
-#acces h3
-{
- text-align: left;
- background-color: #6f8301;
- color: white;
- margin: 0;
-}
-
-/* Properties of the search block. Page welcome.txt */
-#search
-{
- width: 750px;
- border: solid 2px #6f8301;
- text-align: left;
- margin-left: auto;
- margin-right: auto;
-}
-
-/* Properties of the title in the search block. Page welcome.txt */
-#search h3
-{
- margin: 0;
- text-align: left;
- background-color: #6f8301;
- color: white;
-}
-
-/* Properties of the form in the search block. Page welcome.txt */
-#search form
-{
- margin-top: 10px;
- margin-left: 10px;
-}
-
-/* Display the "title and estate" search in  */
-/* one line (search block). Page welcome.txt */
-#form-titles div
-{
-  float: left;
-  margin-right: 3px;
-}
-
-/* "title and estate" search in block search. Page welcome.txt */
-#content fieldset
-{
-  border: 0;
-}
-
-/* Properties of the misc block. Page welcome.txt          */
-/* Trick : to center easily this block, one must add the   */
-/* following properties : align, margin-left, margin-right */
-/* and the trick : overflow: auto.                         */
-#misc
-{
- width: 750px;
- border: solid 2px #6f8301;
- text-align: left;
- overflow: auto;
- margin-left: auto;
- margin-right: auto;
-}
-
-/* Properties of the title in the misc block. Page welcome.txt */
-#misc h3
-{
- margin: 0;
- text-align: left;
- background-color: #6f8301;
- color: white;
-}
-
-/* Properties of the tools block. Page welcome.txt         */
-/* Trick : to center easily this block, one must add the   */
-/* following properties : align, margin-left, margin-right */
-/* and the trick : overflow: auto.                         */
-#tools
-{
- width: 750px;
- border: solid 2px #6f8301;
- text-align: left;
- overflow: auto;
- margin-left: auto;
- margin-right: auto;
-}
-
-/* Properties of the title in the tools block. Page welcome.txt */
-#tools h3
-{
- margin: 0;
- text-align: left;
- background-color: #6f8301;
- color: white;
-}
-
-/* Properties of the navigation block. Page perso.txt      */
-/* Trick : to center easily this block, one must add the   */
-/* following properties : align, margin-left, margin-right */
-/* and the trick : overflow: auto.                         */
-#navigation
-{
- width: 750px;
- border: solid 2px #6f8301;
- text-align: left;
- overflow: auto;
- margin-left: auto;
- margin-right: auto;
- margin-top : 40px;
-}
-
-/* Properties of the title in the navigation block. Page perso.txt */
-#navigation h3
-{
- text-align: left;
- background-color: #6f8301;
- color: white;
- margin: 0;
-}
-
-/* list_left and list_right allow to display lists in 2 columns.     */
-/* It's applied in the welcome.txt page: "other option" block and    */
-/* in the perso.txt page: "navigation" block.                        */
-/* width specify that this block is half of its parent's block and   */
-/* float specify the position of the list (relative to the parents). */
-/* The text-align property is inherited by the parent's block.       */
-#list_left
-{
- width: 45%;
- float: left;
-}
-
-#list_right
-{
- width: 45%;
- float: right;
-}
-
-/* perso.txt page: "navigation" block. */
-.li_left
-{
- width: 25%;
- float: left;
-}
-
 /* Listes ascendance */
 /* sans parent */
 li.noway
@@ -2049,49 +1657,6 @@ li.noway
 li.goway
 {
   list-style-type: disc;
-}
-
-/* liste descendance */
-/* sans conjoint */
-li.nospou
-{
-  list-style-type: circle;
-}
-/* avec conjoint, sans descendance */
-li.nodesc
-{
-  list-style-type: disc
-}
-/* avec descendance */
-li.desc
-{
-  list-style-type: square;
-}
-
-/* Propositions de couleur de background dans certains menus */
-.bg1
-{
-  background-color: #FFC0C0;
-}
-.bg2
-{
-  background-color: #FFFFC0;
-}
-.bg3
-{
-  background-color: #C0FFC0;
-}
-.bg4
-{
-  background-color: #C0FFFF;
-}
-.bg5
-{
-  background-color: #C0C0FF;
-}
-.bg6
-{
-  background-color: #FFC0FF;
 }
 
 
@@ -2111,17 +1676,6 @@ li.desc
 }
 
 /* --------------------------------- wiki -------------------------------- */
-div.summary ul
-{
-  padding-left: 0;
-  list-style-type: none
-}
-
-div.summary ul ul
-{
-  padding-left: 1.618em
-}
-
 .subtitle
 {
   border-bottom: solid 1px #844404;
@@ -2167,62 +1721,6 @@ div.summary ul ul
   vertical-align: top;
 }
 
-/* ------------------------------ Biographie ----------------------------- */
-
-#bio_block
-{
-  padding:9px;
-  text-align:justify;
-  text-indent:18px;
-  font-size:1.1em;
-}
-
-#bio_block h6
-{
-  width:50%;
-  border:3px double #2f6400;
-  padding:3px;
-  text-align:left;
-  font-size:1.4em;
-}
-
-#bio_block hr
-{
-  height:3px;
-  color:#2f6400;
-}
-
-#bio_block :first-letter
-{
-  font-weight:900;
-  font-size:1.2em;
-  color:#2f6400;
-}
-
-#bio_right
-{
-  float:right;
-  border:#2f6400 solid 3px;
-  margin:12px;
-  padding:6px;
-  text-align:center;
-  text-indent:0px;
-  font-size:0.9em;
-}
-
-#bio_left
-{
-  float:left;
-  border:#2f6400 solid 3px;
-  margin:12px; padding:6px;
-  text-align:center;
-  text-indent:0px;
-  font-size:0.9em;
-}
-
-
-
-
 /* ---------------------------- perso_short.txt --------------------------- */
 
 .fp_ul_summary
@@ -2238,14 +1736,6 @@ div.summary ul ul
 {
   width: 864px;
 }
-/*
-.fp_date_empty
-{
-  border: solid 1px #999999;
-  width: 60px;
-  display: block;
-}
-*/
 .fp_table
 {
   width: 100%;
@@ -2455,100 +1945,6 @@ table.display_search
  border:2px solid #F0ECED;
 }
 
-/* ----------------------- Simulate a select button ----------------------- */
-
-div.select
-{
-  display:inline-block;
-  position:relative;
-  border:1px solid #E7ED83;
-  background-color:#6F8301;
-  cursor:pointer;
-  z-index:1;
-  padding-right:5px;
-  padding-left:4px;
-}
-
-div.select > span
-{
-  background-position:center right;
-  background-repeat:no-repeat;
-  padding-right:18px;
-  display:inline-block;
-  background-color:#6F8301;
-  color:white;
-  font-weight:bold;
-  text-align:left;
-  width:200px;
-  padding-top:6px;
-  padding-bottom:4px;
-}
-
-div.select ul
-{
-  position:absolute;
-  display:none;
-  margin:0px;
-  padding:0px;
-  top:24px;
-  white-space:nowrap;
-  text-align:left;
-  background-color:white;
-  left:-1px;
-  border:1px solid #6F8301;
-}
-
-div.select ul li
-{
-  margin:0;
-  line-height:20px;
-  list-style-type:none;
-}
-
-div.select ul li.title
-{
-  background-color:#E7ED83;
-  padding-left:5px;
-  font-weight:bold;
-}
-
-div.select ul a
-{
-  color:black;
-  display:block;
-  padding-left:5px;
-  padding-right:5px;
-  width:217px;
-  text-decoration:none;
-}
-
-div.select ul a
-{
-  color: #2F6400;
-}
-
-div.select ul a:hover
-{
-  text-decoration:underline;
-}
-
-div.select:hover
-{
-  border:1px solid #6F8301;
-}
-
-div.select:hover ul
-{
-  display:block;
-  z-index:100;
-}
-
-/* --- Ascendants/Descendants liste rédigée --- */
-.asc_notes_src_inline, .desc_notes_src_inline
-{
-  padding-left:15px;
-}
-
 /* --- Ascendants --- */
 .list_eclair_table th, .list_eclair_table td
 {
@@ -2567,26 +1963,6 @@ ul.surname_branch_sort > li
   margin-bottom:15px;
 }
 
-.surname_branch_table
-{
-  border-width:1px;
-  border-style:solid;
-  border-collapse:collapse;
-}
-
-.surname_branch_sort .surname_branch_table
-{
-  width:100%;
-}
-
-.surname_branch_table th,
-.surname_branch_table td
-{
-  border:1px solid black;
-  vertical-align:top;
-  padding:2px 4px;
-}
-
 .missing_ancestors_sort
 {
   float:left;
@@ -2603,13 +1979,6 @@ ul.missing_ancestors_sort > li
 .missing_ancestors_sort
 {
   width:100%;
-}
-
-/* --- Descendants --- */
-.descends_aboville_pipe
-{
-  border-left: 1px solid;
-  padding-left: 10px;
 }
 
 /* adjust also colors in destable.txt */
@@ -2725,18 +2094,6 @@ span.notesourcecolor {
   font-weight: 600;
 }
 
-.list_comma li {
-  display: inline;
-}
-
-.list_comma li:not(:last-child):after {
-  content: ", ";
-}
-
-.list_comma li:last-child:after {
-  content: ".";
-}
-
 /* surname by branch m=N */
 #surname_by_branch {
     white-space: nowrap;
@@ -2748,15 +2105,6 @@ span.notesourcecolor {
     list-style: none;
     margin: 0;
 }
-/* Uncomment to get it event more compact
-#surname_by_branch ul.posterity {
-    display: inline;
-    padding: 0;
-}
-#surname_by_branch ul.posterity li {
-    display: inline;
-}
-*/
 
 .image-arbre-famille {
   width: 5rem;
@@ -2772,16 +2120,8 @@ span.notesourcecolor {
   justify-content: center;
   background-color: #f8f9fa;
 }
-.text-overflow-ellipsis {
-  text-overflow: ellipsis;
-}
-
 .text-truncate-narrow {
   max-width: min(170px, 100%);
-}
-
-.text-truncate-wide {
-  max-width: min(235px, 100%);
 }
 
 
