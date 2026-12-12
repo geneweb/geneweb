@@ -65,6 +65,7 @@ type structure = {
   implexes : implex list;
   junctions : junction list;
   clusters : cluster list;
+  count : int;
 }
 
 type graph = {
@@ -350,7 +351,7 @@ let linked links =
 
 let total links = List.fold_left (fun s l -> s +. l.contribution) 0. links
 
-let structure ~coefficient base g =
+let structure ?(limit = max_int) ~coefficient base g =
   let coefficient ip = Option.value ~default:0. (coefficient ip) in
   let at, roots, graph, pos = walk g in
   let occurrences = Iper.Table.create 256 in
@@ -385,90 +386,6 @@ let structure ~coefficient base g =
       (SosaMap.filter_map
          (fun _ ip -> if coefficient ip > 0. then Some [] else None)
          at)
-  in
-  let nested =
-    SosaMap.mapi
-      (fun j links ->
-        let jp = SosaMap.find j at in
-        if coefficient jp -. total links > 1e-6 then
-          let direct = linked links in
-          List.filter
-            (fun x -> not (Iper.Set.mem x direct))
-            (common_ancestors graph (pos jp))
-        else [])
-      found
-  in
-  let parent = Iper.Table.create 256 in
-  let rec find ip =
-    match Iper.Table.find_opt parent ip with
-    | Some p when not (Iper.equal p ip) ->
-        let r = find p in
-        Iper.Table.replace parent ip r;
-        r
-    | _ -> ip
-  in
-  let union a b =
-    let ra = find a and rb = find b in
-    if not (Iper.equal ra rb) then Iper.Table.replace parent ra rb
-  in
-  SosaMap.iter
-    (fun j links ->
-      let jp = SosaMap.find j at in
-      Iper.Set.iter (union jp) (linked links);
-      List.iter (union jp) (SosaMap.find j nested))
-    found;
-  let groups = Iper.Table.create 64 in
-  SosaMap.iter
-    (fun j links ->
-      let r = find (SosaMap.find j at) in
-      let members, common, size =
-        Option.value ~default:([], Iper.Set.empty, 0)
-          (Iper.Table.find_opt groups r)
-      in
-      let common =
-        List.fold_left
-          (fun set x -> Iper.Set.add x set)
-          (Iper.Set.union common (linked links))
-          (SosaMap.find j nested)
-      in
-      Iper.Table.replace groups r
-        (j :: members, common, size + List.length links))
-    found;
-  let ids = Iper.Table.create 64 in
-  let clusters =
-    Iper.Table.fold (fun r g acc -> (r, g) :: acc) groups []
-    |> List.stable_sort (fun (_, (_, _, a)) (_, (_, _, b)) -> compare b a)
-    |> List.mapi (fun i (r, (members, common, size)) ->
-        Iper.Table.replace ids r (i + 1);
-        { id = i + 1; members = List.rev members; common; size })
-  in
-  let rec enclosing s =
-    if Sosa.eq s Sosa.one then None
-    else
-      let s = Sosa.half s in
-      if SosaMap.mem s found then Some s else enclosing s
-  in
-  let by_sosa a b =
-    match Sosa.compare a.sosa1 b.sosa1 with
-    | 0 -> Sosa.compare a.sosa2 b.sosa2
-    | c -> c
-  in
-  let junctions =
-    SosaMap.fold
-      (fun j links acc ->
-        let person = SosaMap.find j at in
-        {
-          sosa = j;
-          person;
-          links = List.sort by_sosa links;
-          direct = total links;
-          nested = SosaMap.find j nested;
-          enclosing = enclosing j;
-          cluster = Iper.Table.find ids (find person);
-        }
-        :: acc)
-      found []
-    |> List.rev
   in
   let closing = Iper.Table.create 256 in
   SosaMap.iter
@@ -513,4 +430,91 @@ let structure ~coefficient base g =
     |> List.sort (fun (a, _, _) (b, _, _) -> Sosa.compare a b)
     |> pair []
   in
-  { implexes; junctions; clusters }
+  let count = SosaMap.cardinal found in
+  if count > limit then { implexes; junctions = []; clusters = []; count }
+  else
+    let nested =
+      SosaMap.mapi
+        (fun j links ->
+          let jp = SosaMap.find j at in
+          if coefficient jp -. total links > 1e-6 then
+            let direct = linked links in
+            List.filter
+              (fun x -> not (Iper.Set.mem x direct))
+              (common_ancestors graph (pos jp))
+          else [])
+        found
+    in
+    let parent = Iper.Table.create 256 in
+    let rec find ip =
+      match Iper.Table.find_opt parent ip with
+      | Some p when not (Iper.equal p ip) ->
+          let r = find p in
+          Iper.Table.replace parent ip r;
+          r
+      | _ -> ip
+    in
+    let union a b =
+      let ra = find a and rb = find b in
+      if not (Iper.equal ra rb) then Iper.Table.replace parent ra rb
+    in
+    SosaMap.iter
+      (fun j links ->
+        let jp = SosaMap.find j at in
+        Iper.Set.iter (union jp) (linked links);
+        List.iter (union jp) (SosaMap.find j nested))
+      found;
+    let groups = Iper.Table.create 64 in
+    SosaMap.iter
+      (fun j links ->
+        let r = find (SosaMap.find j at) in
+        let members, common, size =
+          Option.value ~default:([], Iper.Set.empty, 0)
+            (Iper.Table.find_opt groups r)
+        in
+        let common =
+          List.fold_left
+            (fun set x -> Iper.Set.add x set)
+            (Iper.Set.union common (linked links))
+            (SosaMap.find j nested)
+        in
+        Iper.Table.replace groups r
+          (j :: members, common, size + List.length links))
+      found;
+    let ids = Iper.Table.create 64 in
+    let clusters =
+      Iper.Table.fold (fun r g acc -> (r, g) :: acc) groups []
+      |> List.stable_sort (fun (_, (_, _, a)) (_, (_, _, b)) -> compare b a)
+      |> List.mapi (fun i (r, (members, common, size)) ->
+          Iper.Table.replace ids r (i + 1);
+          { id = i + 1; members = List.rev members; common; size })
+    in
+    let rec enclosing s =
+      if Sosa.eq s Sosa.one then None
+      else
+        let s = Sosa.half s in
+        if SosaMap.mem s found then Some s else enclosing s
+    in
+    let by_sosa a b =
+      match Sosa.compare a.sosa1 b.sosa1 with
+      | 0 -> Sosa.compare a.sosa2 b.sosa2
+      | c -> c
+    in
+    let junctions =
+      SosaMap.fold
+        (fun j links acc ->
+          let person = SosaMap.find j at in
+          {
+            sosa = j;
+            person;
+            links = List.sort by_sosa links;
+            direct = total links;
+            nested = SosaMap.find j nested;
+            enclosing = enclosing j;
+            cluster = Iper.Table.find ids (find person);
+          }
+          :: acc)
+        found []
+      |> List.rev
+    in
+    { implexes; junctions; clusters; count }

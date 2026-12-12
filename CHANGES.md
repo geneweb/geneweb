@@ -680,6 +680,9 @@
 - `consang` and `gwc -cg` compute the relationship of the parents on flat
   arrays, without allocation per ancestor visited: the same results, 5 to
   20 times faster (more on deep pedigrees), with less memory.
+- `max_junctions` (default 500) bounds the junctions detailed by the page
+  of the implexes (m=A&t=I): beyond it, only their number is given, the
+  implexes are still listed by generation.
 - `consang` keeps the inbreeding coefficients unrounded in `consang.dat`,
   an index of the base dated by its last run, with the number of implexes
   of each ancestry, and no longer rewrites the base: the coefficients are
