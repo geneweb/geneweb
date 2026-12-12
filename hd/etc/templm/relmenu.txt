@@ -127,7 +127,7 @@
     %if;(has_parents)
       %if;(has_siblings or father.has_parents or mother.has_parents)
         <ul>
-          %let;l;%bvar.max_cousins_level;%in;
+          %let;l;%cousins_limit;%in;
           %foreach;cousin_level;
             %if;(level <= l)
               %if;(level = 1)

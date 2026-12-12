@@ -3,7 +3,7 @@
 <head>
   <!-- $Id: templm/anctree.txt v7.0 2015/12/10 21:34:32 $ -->
   %let;l_v0;%if;(evar.maxv!="" and evar.v > evar.maxv)%evar.maxv;%else;%evar.v;%end;%in;
-  %let;l_v;%if;(bvar.max_anc_tree = "" or evar.t != "T")%l_v0;%elseif;(bvar.max_anc_tree > l_v0)%l_v0;%else;%bvar.max_anc_tree;%end;%in;
+  %let;l_v;%if;(evar.t != "T")%l_v0;%else;%apply;min(l_v0, anc_tree_limit)%end;%in;
   <title>%nn;
     %if;(evar.t = "A" or evar.t1 = "A")[*male line/female line]0%nn;
     %elseif;(evar.t = "C" or evar.t1 = "C")[*male line/female line]1%nn;
@@ -214,7 +214,7 @@
         </span>
       %end;
       <span>
-        <a href="%prefix;m=A&t=H&v=%evar.v;&maxv=%max_anc_level;&i=%index;">[*horizontal tree]</a>%nn;
+        <a href="%prefix;m=A&t=H&v=%evar.v;&maxv=%anc_v_max;&i=%index;">[*horizontal tree]</a>%nn;
       <span>
         <a href="%prefix;%access;&m=A&t=F&fam7=on&tf1=fam73&v=%if;(evar.v=3 or evar.v=4)%evar.v;%else;3%end;&maxv=4">[*family time line]</a>%nn;
       </span>

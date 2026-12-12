@@ -496,7 +496,7 @@
 %end;
 
 %( Main %)
-%let;nb_gena;%apply;min(e_v, max_anc_level)%in;
+%let;nb_gena;%apply;min(e_v, anc_v_max)%in;
 %let;only_v;%if;(e.only="on")%nb_gena;%else;0%end;%in;
 <div class="ms-2">%if;(e.only="on")[only] %apply;gena(only_v+1)%else;%apply;togena(nb_gena)%end;.</div>
 <table class="table table-bordered table-sm asc-desc-table w-auto m-2 text-center">

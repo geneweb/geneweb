@@ -262,18 +262,29 @@
 # places are mostly in France.
 #show_french_place_subdivisions=yes
 
-# Maximum number of generations when displaying ancestors.
-#max_anc_level=13
+# Limits of the generations shown by the tools of the ancestors and of the
+# descendants (lists, tables, trees, books…), for the load of the server and
+# the privacy of the data. They bound the generations a user can ask (v= of
+# the URL), whatever the data of the person; they are not the number shown by
+# default: the menus open these tools on a few generations, at most the ones
+# of the person, and the user raises it in the tool up to these limits. Low
+# by default, raise them to the capacity of the server and to the extent of
+# the data you agree to show: 7 generations are up to 254 ancestors, and the
+# descendants of a person can grow much faster on a large base.
 
-# Maximum number of generations when displaying ancestors by tree
-# if not specified then limited by max_anc_level.
+# Maximum number of generations of ancestors. Default: 7.
+#max_anc_level=7
+
+# Maximum number of generations of the trees of ancestors, at most
+# max_anc_level. Default: max_anc_level.
 #max_anc_tree=
 
-# Maximum number of generations when  displaying descendants.
-#max_desc_level=12
+# Maximum number of generations of descendants. Default: 5.
+#max_desc_level=5
 
-# Maximum number of generations when displaying descendants by tree.
-#max_desc_tree=6
+# Maximum number of generations of the trees of descendants, at most
+# max_desc_level. Default: 4.
+#max_desc_tree=4
 
 # Maximum number of displayed cousins.
 #max_cousins=2000

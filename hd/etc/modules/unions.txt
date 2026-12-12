@@ -101,7 +101,7 @@
 %define;in_law_name(xx)
   %if;spouse.has_sosa;%apply;person("xx", "cudT")%else;%apply;person_name_dates("xx")%end;
 %end;
-%( ATTENTION: on n'utilise pas max_desc_level parce que c'est extremement
+%( ATTENTION: on n'utilise pas desc_v_max parce que c'est extremement
    gourmand sur les gros arbre puisqu'on calcule toute la descendance.
    or on n’a besoin de seulement savoir s’il y a des arrière-petits-
    enfants, d’où le code ci-dessous :

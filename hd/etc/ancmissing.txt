@@ -96,7 +96,7 @@
   %end;
 %end;
 %if;(e.al="on") %( missing ancestors alphabetically %)
-  %let;nb_gen;%apply;min(e_v, max_anc_level)%in;
+  %let;nb_gen;%apply;min(e_v, anc_v_max)%in;
   <div class="ms-2">
     %apply;togena(nb_gen)
     %apply;living_interval_dates(e.after, e.before).
@@ -238,7 +238,7 @@
   </ul>
   <p style="clear:both;">[*total][:] %count; [person/persons]n</p>
 %else; %( missing ancestors by generation %)
-  %let;nb_gen;%apply;min(e_v, max_anc_level)%in;
+  %let;nb_gen;%apply;min(e_v, anc_v_max)%in;
   <p>
     %apply;togena(nb_gen)
     %apply;living_interval_dates(e.after, e.before)

@@ -33,8 +33,6 @@ val linked_page_text :
 
 (**)
 
-val limit_desc : config -> int
-
 val make_desc_level_table :
   config ->
   Geneweb_db.Driver.base ->

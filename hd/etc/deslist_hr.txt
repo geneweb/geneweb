@@ -32,7 +32,7 @@
   <label class="visually-hidden mt-2" for="inputxx">[*filter by] xx</label>
   <input type="text" id="inputxx" placeholder="[surname/surnames]0xx" title="[filter by::surname/surnames]0xx" class="filter%if;(xx>1) extrafilter%end; form-control w-auto ms-1%if;(xx!=1) d-none%end;" disabled>
 %end;
-%let;l_v;%if;(e.v="")1%else;%apply;min(e.v, static_max_desc_level, bvar.max_desc_level)%end;%in;
+%let;l_v;%if;(e.v="")1%else;%apply;min(e.v, desc_v_max)%end;%in;
 
 %define;implex_btn(p_idx)
   %if;cancel_links;<i class="fa fa-shuffle fa-fw ms-1" aria-hidden="true"></i>%nn;

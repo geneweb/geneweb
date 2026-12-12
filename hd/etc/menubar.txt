@@ -356,7 +356,7 @@
           %end;
           %( m=A ascendant dropdown menu %)
           %if;has_parents;
-            %let;ag;%ancestors_generations;%in;
+            %let;ag;%counted_anc_generations;%in;
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle text-body-secondary%if;(e.m="A") active%end;" data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*ancestor/ancestors]1">%nn;
                 <i class="fa fa-code-fork fa-fw" aria-hidden="true"></i>%nn;
@@ -383,7 +383,7 @@
           %end;
           %( m=D descendant dropdown menu %)
           %if;has_children;
-            %let;dg;%descendants_generations;%in;
+            %let;dg;%counted_desc_generations;%in;
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle text-body-secondary%if;(e.m="D") active%end;" data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*descendants]">%nn;
                 <i class="fa fa-sitemap fa-fw" aria-hidden="true"></i>%nn;

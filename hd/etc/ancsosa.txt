@@ -21,7 +21,7 @@
         %sp;%surname;
       %end;
       %if;(e.cgl="on" and e.t!="N")
-        %let;nb_gen;%apply;min(e_v, max_anc_level)%in;
+        %let;nb_gen;%apply;min(e_v, anc_v_max)%in;
         %sp;%apply;togena(nb_gen).
       %end;
     %end;

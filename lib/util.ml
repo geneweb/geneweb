@@ -37,9 +37,9 @@ let print_default_gwf_file bname =
       "show_consang=yes";
       "display_sosa=yes";
       "place_surname_link_to_ind=yes";
-      "max_anc_level=8";
+      "max_anc_level=7";
       "max_anc_tree=7";
-      "max_desc_level=12";
+      "max_desc_level=5";
       "max_desc_tree=4";
       "max_cousins=2000";
       "max_cousins_level=5";
@@ -827,6 +827,24 @@ let submit_input conf k v =
 let p_getint env label =
   try Option.map (fun s -> int_of_string (String.trim s)) (p_getenv env label)
   with Failure _ -> None
+
+let gwf_generations conf key default =
+  match List.assoc_opt key conf.base_env with
+  | Some s -> (
+      match int_of_string_opt (String.trim s) with
+      | Some n -> max 1 n
+      | None -> default)
+  | None -> default
+
+let limit_anc conf = gwf_generations conf "max_anc_level" 7
+let limit_desc conf = gwf_generations conf "max_desc_level" 5
+
+let limit_anc_tree conf =
+  let l = limit_anc conf in
+  min l (gwf_generations conf "max_anc_tree" l)
+
+let limit_desc_tree conf =
+  min (limit_desc conf) (gwf_generations conf "max_desc_tree" 4)
 
 let nobtit conf base p =
   Driver.nobtitles base conf.allowed_titles conf.denied_titles p

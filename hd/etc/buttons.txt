@@ -1,13 +1,9 @@
 <!-- $Id: buttons.txt v7.1 12/12/2026 22:09:09 $ -->
 <!-- Copyright (c) 1998-2007 INRIA -->
 %( Boutons de configurations et d'options %)
-%let;max_lev;%if;(e.m="A")%static_max_anc_level;%elseif;(e.m="D")%static_max_desc_level;%end;%in;
-%let;l_v0;%if;(e.v="")1%elseif;(e.v>max_lev)%max_lev;%else;%e.v;%end;%in;
-%let;l_v;%if;(e.m="A")
-           %if;(bvar.max_anc_level="" or bvar.max_anc_level>l_v0)%l_v0;%else;%bvar.max_anc_level;%end;
-         %elseif;(e.m="D")
-           %if;(bvar.max_desc_level="" or bvar.max_desc_level>l_v0)%l_v0;%else;%bvar.max_desc_level;%end;
-         %end;%in;
+%( max_lev: the generations of the person, at most the limit of the base %)
+%let;max_lev;%if;(e.m="A")%anc_v_max;%elseif;(e.m="D")%desc_v_max;%end;%in;
+%let;l_v;%if;(e.v="")1%else;%apply;min(e.v, max_lev)%end;%in;
 %( TODO: homogeneize e_v/l_v usage at last in ancsosa linked templates %)
 %let;e_v;%l_v;%in;
 %let;v0;%if;(e.v0="")
@@ -163,7 +159,7 @@
         <div class="input-group flex-nowrap">
           <label for="input_v" class="input-group-text" title="v=…">max</label>
           <input type="number" id="input_v" name="v" class="form-control"
-            value="%l_v;" min="0" max="%if;(e.m="A")%static_max_anc_level;%elseif;(e.m="D")%static_max_desc_level;%end;" required>
+            value="%l_v;" min="0" max="%max_lev;" required>
         </div>
         <button type="submit" class="btn btn-primary" title="[*validate/delete]0">OK</button>
       </form>

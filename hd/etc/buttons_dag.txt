@@ -2,18 +2,10 @@
 <!-- Copyright (c) 1998-2007 INRIA -->
 %( Boutons de configurations et d’options pour les arbres et DAG %)
 %let;evarv;%if;(e.v!="")%e.v;%else;3%end;%in;
-%( TODO : fix static_levels for dag, atm fixed at 12! %)
 %let;maxlev;
-  %if;(e.m="A")
-    %apply;min%with;%if;(b.max_anc_tree!="")%b.max_anc_tree;%end;
-               %and;%if;(b.max_anc_level!="")%b.max_anc_level;%end;
-               %and;%static_max_anc_level;%end;
-  %elseif;(e.m="D")
-    %apply;min%with;%if;(b.max_desc_tree!="")%b.max_desc_tree;%end;
-               %and;%if;(b.max_desc_level!="")%b.max_desc_level;%end;
-               %and;%static_max_desc_level;%end;
-  %else;%expr(12)
-  %end;
+  %if;(e.m="A")%apply;min(anc_tree_limit, anc_v_max)
+  %elseif;(e.m="D")%apply;min(desc_tree_limit, desc_v_max)
+  %else;12%end;
 %in;
 %let;maxv;%if;(maxlev<10 or maxlev<evarv+5)%expr(maxlev+1)
           %elseif;(maxlev>=evarv+5 and evarv>5)%expr(evarv+5)

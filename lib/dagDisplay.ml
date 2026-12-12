@@ -665,9 +665,13 @@ let rec eval_var conf base env _xx _loc = function
       match get_env "vars" env with
       | Vvars lv -> eval_vars_var lv name (Some value)
       | _ -> raise Not_found)
+  | [ "anc_limit" ] -> VVstring (string_of_int (Util.limit_anc conf))
+  | [ "desc_limit" ] -> VVstring (string_of_int (Util.limit_desc conf))
+  | [ "anc_tree_limit" ] -> VVstring (string_of_int (Util.limit_anc_tree conf))
+  | [ "desc_tree_limit" ] ->
+      VVstring (string_of_int (Util.limit_desc_tree conf))
   (* TODO set real values *)
-  | [ "static_max_anc_level" ] -> VVstring "10"
-  | [ "static_max_desc_level" ] -> VVstring "10"
+  | [ ("anc_v_max" | "desc_v_max") ] -> VVstring "10"
   | _ -> raise Not_found
 
 and eval_person_field_var _conf base _env (p, pauth) = function

@@ -28,11 +28,6 @@ module Driver = Geneweb_db.Driver
 module Gutil = Geneweb_db.Gutil
 module Collection = Geneweb_db.Collection
 
-let limit_by_tree conf =
-  match List.assoc_opt "max_desc_tree" conf.base_env with
-  | None -> 4
-  | Some x -> ( try max 1 (int_of_string x) with _ -> 4)
-
 let text_to conf = function
   | 0 ->
       Util.transl_nth conf "generation/generations" 0
@@ -329,7 +324,7 @@ let print_families conf base marks paths max_lev =
   loop 0 0
 
 let display_descendants_with_numbers conf base max_level ancestor =
-  let max_level = min (Perso.limit_desc conf) max_level in
+  let max_level = min (Util.limit_desc conf) max_level in
   let title h =
     if h then descendants_title conf base ancestor h
     else
@@ -485,7 +480,7 @@ let sort_and_display conf base paths precision list =
     Output.print_sstring conf "</ul>\n")
 
 let display_descendant_index conf base max_level ancestor =
-  let max_level = min (Perso.limit_desc conf) max_level in
+  let max_level = min (Util.limit_desc conf) max_level in
   let title h =
     let txt =
       Util.transl conf "index of the descendants"
@@ -527,7 +522,7 @@ let display_descendant_index conf base max_level ancestor =
   Hutil.trailer conf
 
 let display_spouse_index conf base max_level ancestor =
-  let max_level = min (Perso.limit_desc conf) max_level in
+  let max_level = min (Util.limit_desc conf) max_level in
   let title _ =
     Util.transl conf "index of the spouses (non descendants)"
     |> Utf8.capitalize_fst |> Output.print_sstring conf
@@ -876,7 +871,7 @@ let make_tree_hts conf base gv p =
   Array.of_list (List.rev tdal)
 
 let print_tree conf base v p =
-  let gv = min (limit_by_tree conf) v in
+  let gv = min (Util.limit_desc_tree conf) v in
   let page_title =
     let s = Util.gen_person_text ~html:false conf base p in
     Util.translate_eval
@@ -1281,7 +1276,7 @@ let make_vaucher_tree_hts conf base gv p =
   hts
 
 let print_vaucher_tree conf base v p =
-  let gv = min (limit_by_tree conf) v in
+  let gv = min (Util.limit_desc_tree conf) v in
   let page_title =
     Util.translate_eval
       (let s = (Util.gen_person_text conf base p ~html:false :> string) in

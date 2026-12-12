@@ -124,15 +124,10 @@ let sibling_has_desc_lev conf base lev (ip, _) =
 let update_min_max (min, max) date =
   ((if date < min then date else min), if date > max then date else max)
 
-(* find the max ancestor level for some individual *)
-(* if max_anc_level in .gwf has no value, use supplied parameter *)
 let max_ancestor_level conf base ip max_lvl =
   let limit =
-    if max_lvl > 0 then max_lvl
-    else
-      match List.assoc_opt "max_anc_level" conf.Config.base_env with
-      | Some v when v <> "" -> int_of_string v
-      | _ -> 12
+    let l = Util.limit_anc conf in
+    if max_lvl > 0 then min max_lvl l else l
   in
   let x = ref 0 in
   let mark = Hashtbl.create 1024 in
@@ -153,15 +148,10 @@ let max_ancestor_level conf base ip max_lvl =
   loop 0 ip;
   !x
 
-(* find the max descendant level for some individual *)
-(* if max_desc_level in .gwf has no value, use supplied parameter *)
 let max_descendant_level conf base ip max_lvl =
   let limit =
-    if max_lvl > 0 then max_lvl
-    else
-      match List.assoc_opt "max_desc_level" conf.Config.base_env with
-      | Some v when v <> "" -> int_of_string v
-      | _ -> 16
+    let l = Util.limit_desc conf in
+    if max_lvl > 0 then min max_lvl l else l
   in
   let children_of_ip seen acc ip =
     Array.fold_left

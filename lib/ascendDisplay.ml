@@ -4,13 +4,8 @@ open Config
 module Driver = Geneweb_db.Driver
 module Iper = Driver.Iper
 
-let limit_by_tree conf =
-  match List.assoc_opt "max_anc_tree" conf.base_env with
-  | Some x -> max 1 (int_of_string x)
-  | None -> 7
-
 let print_ancestors_dag conf base v p =
-  let v = min (limit_by_tree conf) v in
+  let v = min (Util.limit_anc_tree conf) v in
   let set =
     (* TODO this should be a get_ancestors_set lvl ip *)
     let rec loop set lev ip =

@@ -119,7 +119,7 @@
 %end;
 
 %define;togend(xx)
-  %if;(xx = 0 and static_max_desc_level>0)([specify::generation/generations]0)%nn;
+  %if;(xx = 0 and desc_v_max>0)([specify::generation/generations]0)%nn;
   %elseif;(xx = 1)[to the children]%nn;
   %elseif;(xx = 2)[to the grandchildren]%nn;
   %elseif;(xx = 3)[to the great-grandchildren]%nn;

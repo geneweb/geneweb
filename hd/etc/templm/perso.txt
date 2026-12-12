@@ -44,7 +44,7 @@
 %let;l_child;%if;(bvar.always_surname = "yes" and evar.always_surname != "no")child%else;child_name%end;%in;
 %let;l_hh;%if;(sex=0)[him/her]0%elseif;(sex=1)[him/her]1%else;0%end;%in;
 %let;l_maxlev0;%if;(evar.maxlev != "" and evar.maxlev > 0)%evar.maxlev;%elseif;(bvar.maxlev != "")%bvar.maxlev;%else;1%end;%in;
-%let;l_maxlev;%if;(has_children and max_desc_level > 1 and l_maxlev0 > max_desc_level)%max_desc_level;%else;%l_maxlev0;%end;%in;
+%let;l_maxlev;%if;(has_children and desc_v_max > 1 and l_maxlev0 > desc_v_max)%desc_v_max;%else;%l_maxlev0;%end;%in;
 %let;l_ref;%if;browsing_with_sosa_ref;%sosa_ref.index;%else;%index;%end;%in;
 %let;l_url;%if;(evar.wide!="")&wide=%evar.wide;%end;%if;(evar.maxlev!="")&maxlev=%l_maxlev;%end;%if;(evar.asclev!="")&asclev=%evar.asclev;%end;%if;(evar.image!="")&image=%evar.image;%end;%if;(evar.spouse!="")&spouse=%evar.spouse;%end;%if;(evar.age!="")&age=%evar.age;%end;&%in;
 %let;l_on1;target="_blank"%in;
@@ -550,7 +550,7 @@
       %end;
     %end;
     %if;(count != 0)
-      %if;(not cancel_links), <a href="%prefix;m=A&t=N&v=%max_anc_level;&i=%index;&same=%count;" style="float:none;padding:0px;"
+      %if;(not cancel_links), <a href="%prefix;m=A&t=N&v=%anc_v_max;&i=%index;&same=%count;" style="float:none;padding:0px;"
          title="[display smallest sosa number relative to ancestor]">%count; %if;(count=1)[implex/implexes]0%else;[implex/implexes]1%end;</a>
       %else;, %count; %if;(count=1)[implex/implexes]0%else;[implex/implexes]1%end;
       %end;
@@ -562,13 +562,13 @@
     <div><div>
       <span class="menu" style="display:inline;position:relative;background-color:#AAA;">
         <span style="margin-left:20px"><small>%apply;ascmax()%apply;implex()</small></span><br>
-        %let;l1;%apply;min(max_anc_level,5)%in;
+        %let;l1;%apply;min(anc_v_max,5)%in;
         <span>
           <span class="ch2" style="margin-top:-4px;">[*ancestor/ancestors]1</span>
           %if;(not cancel_links)
             <span class="s_menu">
-              %if;(max_anc_level>3)
-                %let;l2;%if;(max_anc_level<6)%expr(max_anc_level+1)%else;5%end;%in;
+              %if;(anc_v_max>3)
+                %let;l2;%if;(anc_v_max<6)%expr(anc_v_max+1)%else;5%end;%in;
                 %for;i;1;l2;
                   %if;(i=1 or i=2)<span style="width:27px;"> </span>
                   %else;
@@ -579,11 +579,11 @@
                 %end;
               %end;
               <a id="anc_tree" href="%prefix;m=A;t=T;v=4;image=on;marriage=on;%access;" %laY;>[*ascendants tree]</a>%nn;
-              <a href="%prefix;m=A&t=H&v=%l1;&maxv=%max_anc_level;&i=%index;">[*horizontal tree]</a>%nn;
-              <a href="%prefix;m=A&t=Y&image=%evar.image;&v=7&maxv=%max_anc_level;&%access;">[*table] [*ancestor/ancestors]1</a>%nn;
-              <a href="%prefix;m=A&t=G&v=3&maxv=%max_anc_level;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&upd=on&hide=on;%access;">[*long display]</a>%nn;
-              <a href="%prefix;m=A&t=F&tf1=aad&v=%max_anc_level;&maxv=%max_anc_level;&i=%index;">[*age at death]</a>%nn;
-              <a href="%prefix;m=A&t=F&tf1=sb&v=5&maxv=%max_anc_level;&i=%index;">[*surnames branch]</a>%nn;
+              <a href="%prefix;m=A&t=H&v=%l1;&maxv=%anc_v_max;&i=%index;">[*horizontal tree]</a>%nn;
+              <a href="%prefix;m=A&t=Y&image=%evar.image;&v=7&maxv=%anc_v_max;&%access;">[*table] [*ancestor/ancestors]1</a>%nn;
+              <a href="%prefix;m=A&t=G&v=3&maxv=%anc_v_max;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&upd=on&hide=on;%access;">[*long display]</a>%nn;
+              <a href="%prefix;m=A&t=F&tf1=aad&v=%anc_v_max;&maxv=%anc_v_max;&i=%index;">[*age at death]</a>%nn;
+              <a href="%prefix;m=A&t=F&tf1=sb&v=5&maxv=%anc_v_max;&i=%index;">[*surnames branch]</a>%nn;
               <a href="%prefix;m=A;%access;">Menu [tools] [ancestor/ancestors]1</a>%nn;
             </span>
           %end;
@@ -1031,7 +1031,7 @@
 %define;descmax()
   %if;has_children;
     %foreach;descendant_level;
-      %if;(max_desc_level > 1 and level = max_desc_level)
+      %if;(desc_v_max > 1 and level = desc_v_max)
         %if;(level!= 1 and level!=0)[up to] %level;%nn;
           %if;(level = "1") [generation/generations]0%else; [generation/generations]1%end;%nn;
           %sp;(%number_of_descendants;)
@@ -1047,7 +1047,7 @@
 %end;
 %define;ascmax()
   %foreach;ancestor_level;
-    %if;(level = max_anc_level)[up to] %level;%nn;
+    %if;(level = anc_v_max)[up to] %level;%nn;
       %if;(level = "1") [generation/generations]0%else; [generation/generations]1%end;%nn;
       %sp;(%number_of_ancestors;)
     %end;
@@ -1072,7 +1072,7 @@
     %if;(sosa=1)[*Sosa] 1
     %elseif;(has_sosa and sosa != 1)
       %let;l_sosa_ref;%apply;a_of_b%with;%and;%apply;link_name("sosa_ref")%end;%in;
-      <a href="%prefix;m=A&t=X&i=%sosa_ref.index;&i1=%index;&l=%max_desc_level;&image=%evar.image;" title="%apply;a_of_b%with;[*ancestor/ancestors]1%and;%sosa_ref;%end; [up to] %self;">[*Sosa] %sosa;</a>
+      <a href="%prefix;m=A&t=X&i=%sosa_ref.index;&i1=%index;&l=%desc_v_max;&image=%evar.image;" title="%apply;a_of_b%with;[*ancestor/ancestors]1%and;%sosa_ref;%end; [up to] %self;">[*Sosa] %sosa;</a>
       %l_sosa_ref;
     %end;
     %if;(not browsing_with_sosa_ref or sosa_ref.index!=index)
@@ -1302,8 +1302,8 @@
           <span class="ch2" style="margin-top:-4px;">[*descendants]</span>
           %if;(not cancel_links)
             <span class="s_menu" style="font-size:1em">
-            %if;(max_desc_level>1)
-              %let;l2;%expr(max_desc_level+1)%in;
+            %if;(desc_v_max>1)
+              %let;l2;%expr(desc_v_max+1)%in;
               %for;i;1;l2;
                 <a href="%prefix;%access;%if;(evar.spouse!="")&spouse=%evar.spouse;%end;%if;(evar.age!="")&age=%evar.age;%end;%if;(evar.image!="")&image=%evar.image;%end;%if;(evar.wide!="")&wide=%evar.wide;%end;%if;(evar.misc!="")&misc=%evar.misc;%end;&maxlev=%i;%if;(evar.asclev!="")&asclev=%evar.asclev;%end;"
                 style="%if;((evar.maxlev="" and i=2) or i=evar.maxlev)background-color:%if;(bvar.css=1)#666;%else;#EEE;%end;%end;width:17px;"
@@ -1311,10 +1311,10 @@
               %end;
             %end;
             <a href="%prefix;m=D;t=T;v=4;image=on;%access"%if;(not has_parents) %laY;%end;>[*descendants tree]</a>%nn;
-            %let;l1;%apply;min(max_desc_level,5)%in;
-            <a href="%prefix;m=D&t=D&v=%l1;&maxv=%max_desc_level;&i=%index;">[*descendant tree view]</a>%nn;
-            <a href="%prefix;m=D&t=H&v=%max_desc_level;&num=on&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&death_age=on&occu=on&gen=1&%access;">[*table] [descendants]</a>%nn;
-            <a href="%prefix;m=D&t=L&v=3&maxv=%max_desc_level;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&upd=on&hide=on&%access;">[*long display]</a>%nn;
+            %let;l1;%apply;min(desc_v_max,5)%in;
+            <a href="%prefix;m=D&t=D&v=%l1;&maxv=%desc_v_max;&i=%index;">[*descendant tree view]</a>%nn;
+            <a href="%prefix;m=D&t=H&v=%desc_v_max;&num=on&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&death_age=on&occu=on&gen=1&%access;">[*table] [descendants]</a>%nn;
+            <a href="%prefix;m=D&t=L&v=3&maxv=%desc_v_max;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&upd=on&hide=on&%access;">[*long display]</a>%nn;
             <a href="%prefix;m=D;%access;">Menu [tools] [descendants]</a>%nn;
             </span>
           %end;

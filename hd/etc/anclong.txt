@@ -534,7 +534,7 @@
   %end;
 %else;
   <div class="mx-3">
-    %let;nb_gen;%apply;min(e_v, max_anc_level)%in;
+    %let;nb_gen;%apply;min(e_v, anc_v_max)%in;
     %foreach;ancestor_level(nb_gen)
       %if;(level>0)<h4 class="mt-2">[*generation/generations]0 %level;</h4>%end;
       %foreach;ancestor;

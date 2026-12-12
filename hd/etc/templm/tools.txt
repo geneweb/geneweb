@@ -44,7 +44,7 @@
 
 
 %let;l_on;onclick="this.focus()" onkeydown="if (event.keyCode == 13) javascript:document.tools.submit();"%in;
-%let;l_emaxv;%if;(e.t != "T")%e.maxv;%elseif;(b.max_anc_tree = "")7%else;%b.max_anc_tree;%end;%in;
+%let;l_emaxv;%if;(e.t != "T")%e.maxv;%else;%anc_tree_limit;%end;%in;
 
 %define;on_side(xx)
   [*on %s's side:::xx]
@@ -134,7 +134,7 @@
 
 %define;perso_gen()
   %if;(not cancel_links)
-    %let;maxvd;%if;(has_children and max_desc_level > 1)%max_desc_level;%else;3%end;%in;
+    %let;maxvd;%if;(has_children and desc_v_max > 1)%desc_v_max;%else;3%end;%in;
     %let;l_on;onclick="this.focus()" onkeydown="if (event.keyCode == 13) javascript:document.tools.submit();"%in;
     <form style="display:inline" name="tools" method="get" action="%action;">
     %apply;envkb()
@@ -302,11 +302,7 @@
       %if;(e.t = "T")
         <p>
           %let;l_emaxv;
-            %if;(e.m = "A")
-              %if;(b.max_anc_tree = "")7%else;%b.max_anc_tree;%end;
-            %else;
-              %if;(b.max_desc_tree = "")4%else;%b.max_desc_tree;%end;
-            %end;
+            %if;(e.m = "A")%anc_tree_limit;%else;%desc_tree_limit;%end;
           %in;
           <input type="hidden" name="maxv" value="%e.maxv;"%/>
           %apply;generation()
@@ -377,7 +373,7 @@
       %if;(e.i != "")
         <input type="hidden" name="i" value="%e.i;"%/>
       %end;
-        %let;l_bmaxv;%if;(b.max_anc_level = "")%e.maxv;%else;%b.max_anc_level;%end;%in;
+        %let;l_bmaxv;%anc_limit;%in;
         %let;l_emaxv;%if;(e.maxv = "")%l_bmaxv;%elseif;(e.maxv < l_bmaxv)%e.maxv;%else;%l_bmaxv;%end;%in;
         %let;l_maxv;%if;((e.fam7 = "on") and l_v > 4)4%else;%l_emaxv;%end;%in;
         <input type="hidden" name="maxv" value="%e.maxv;"%/>
@@ -461,7 +457,7 @@
       %if;(e.lang!= "" and e.lang!=default_lang)<input type="hidden" name="lang" value="%e.lang;" %/>%end;
       %if;(l_up = "")
         <p>
-        %let;l_bmaxv;%if;(b.max_anc_level = "")9%else;%b.max_anc_level;%end;%in;
+        %let;l_bmaxv;%anc_limit;%in;
         %let;l_emaxv;%if;(e.maxv = "")%l_bmaxv;%elseif;(e.maxv < l_bmaxv)%e.maxv;%else;%l_bmaxv;%end;%in;
         <input type="hidden" name="maxv" value="%e.maxv;"%/>
         %apply;generation()
@@ -528,7 +524,7 @@
         %end;
         %if;(e.i1 = "")
         <p>
-          %let;l_bmaxv;%if;(b.max_desc_level = "")%e.maxv;%else;%b.max_desc_level;%end;%in;
+          %let;l_bmaxv;%desc_limit;%in;
           %let;l_emaxv;%if;(e.maxv = "")%l_bmaxv;%elseif;(e.maxv < l_bmaxv)%e.maxv;%else;%l_bmaxv;%end;%in;
           <input type="hidden" name="maxv" value="%e.maxv;"%/>
           %apply;generation()
