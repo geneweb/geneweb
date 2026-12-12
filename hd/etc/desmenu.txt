@@ -320,12 +320,12 @@
 %include;js
 <script>
 const descStats = %desc_stats_json;;
-%( The generations shown at most, out of the generations counted by consang -counts,
-   or more than shown when they were not counted %)
-const descCounted = %if;(counted_desc_generations!="")%counted_desc_generations;%else;0%end;;
-const descMaxText = "max " + descStats.max
-  + (descCounted > descStats.max ? " [out of] " + descCounted + " [generation/generations]1"
-    : descStats.more ? " [out of] " + (descStats.max + 1) + "+ [generation/generations]1" : "");
+%( The generations shown at most, out of the generations of the person %)
+const descShown = Math.min(descStats.max, descStats.limit);
+const descMaxText = "max " + descShown
+  + (descStats.max > descShown ? " [out of] " + descStats.max + " [generation/generations]1" : "");
+%( The generations beyond the limit of the base are listed, greyed and disabled %)
+descStats.data.forEach(d => { if (d.v > descStats.limit) d.disabled = true; });
 const DESC_I18N = {
   only:            "[only]",
   upTo:            "[up to]",
@@ -343,7 +343,7 @@ DESC_COLS.forEach(c => {
   c.width = 1 + descStats.data.reduce((w, d) => Math.max(w, c.text(d).length), c.label.length);
 });
 
-if (descStats.more) {
+if (descStats.max > descStats.limit) {
   document.querySelectorAll('.desc-max').forEach(e => e.hidden = false);
 }
 document.querySelectorAll('.desc-max-tree').forEach(e => {
@@ -376,7 +376,7 @@ const tsDesc = new TomSelect('#v', {
   controlInput: null,
   plugins:      { dropdown_header: { html: descLegend } },
   render: {
-    option: (d, escape) => descRow('',
+    option: (d, escape) => descRow(d.disabled ? 'text-body-secondary' : '',
       escape((descOnly ? DESC_I18N.only : DESC_I18N.upTo) + ' ' + d.t),
       escape(d.per), c => c.text(d)),
     item: (d, escape) => '<div class="d-flex align-items-center">'
