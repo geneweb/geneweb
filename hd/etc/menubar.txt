@@ -15,6 +15,15 @@
 %let;visib;%if;(not test_p_auth)3%elseif;(b.semi_public="yes" and is_semi_public)2%elseif;(is_public or (b.public_if_titles="yes" and has_titles))1%else;0%end;%in;
 %let;visib_color;%apply;nth%with;text-body-secondary/text-success/text-warning/text-danger%and;%visib;%end;%in;
 
+%( Link to the previous or next Sosa, on the current tool when it shows
+   any person (as the random person of home.txt), else on its page %)
+%define;sosa_nav(xx)
+  %let;l_m;%if;(e.m="A" or e.m="C" or e.m="D" or e.m="F" or e.m="LINKED" or e.m="R")%else;m/%end;%in;
+  href="%apply;url_set%with;%l_m;i/p/n/oc%and;%if;(l_m!="")/%end;%nn;
+    %if;(b.access_by_key="yes" and xx!="? ?")/%xx.first_name_key;/%xx.surname_key;/%xx.occ;%else;%xx.index;%end;%end;"
+  title="[Sosa] %xx.sosa;[:] %xx; %xx.dates_notag;%if;(l_m="") ([stay on the current tool])%end;"%nn;
+%end;
+
 %define;othersexcolor(sex)
   %if;(sex=1)male%elseif;(sex=0)female%else;neuter%end;
 %end;
@@ -117,9 +126,7 @@
             %if;(sosa_prev.index!="")
               <li class="nav-item">
                 <a class="nav-link text-body-secondary"
-                  href="%if;(b.access_by_key="yes" and sosa_prev!="? ?")%apply;url_set%with;m/i/p/n/oc%and;//%sosa_prev.first_name_key;/%sosa_prev.surname_key;/%sosa_prev.occ;%end;%else;
-                  %apply;url_set%with;m/i/p/n/oc%and;/%sosa_prev.index;%end;%end;"
-                  title="[Sosa] %sosa_prev.sosa;[:] %sosa_prev; %sosa_prev.dates_notag;"><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="visually-hidden">[Sosa] %sosa_prev.sosa;[:] %sosa_prev;</span></a>%nn;
+                  %apply;sosa_nav("sosa_prev")><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="visually-hidden">[Sosa] %sosa_prev.sosa;[:] %sosa_prev;</span></a>%nn;
               </li>
             %end;
             %if;(sosa_next.index!="")
@@ -130,9 +137,7 @@
               %end;
               <li class="nav-item">
                 <a class="nav-link text-body-secondary"
-                  href="%if;(b.access_by_key="yes" and sosa_next!="? ?")%apply;url_set%with;m/i/p/n/oc%and;//%sosa_next.first_name_key;/%sosa_next.surname_key;/%sosa_next.occ;%end;%else;
-                  %apply;url_set%with;m/i/p/n/oc%and;/%sosa_next.index;%end;%end;"
-                  title="[Sosa] %sosa_next.sosa;[:] %sosa_next; %sosa_next.dates_notag;"><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden">[Sosa] %sosa_next.sosa;[:] %sosa_next;</span></a>
+                  %apply;sosa_nav("sosa_next")><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden">[Sosa] %sosa_next.sosa;[:] %sosa_next;</span></a>
               </li>
             %end;
           %end;
