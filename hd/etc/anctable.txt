@@ -337,7 +337,7 @@ TODO: obtenir les secondes valeurs valeurs jj/mm/aaaa pour les cas « ou | » 
   </table>
   %if;(l_v>1)
     <div class="mt-1">
-      [*total][:] %if;(v0=0)1+%end;%count;/%expr(2^(l_v+1)-2^v0) [person/persons]n.
+      [*total][:] %if;(only=0 and v0=0)1+%end;%count;/%if;(only=1)%expr(2^l_v)%else;%expr(2^(l_v+1)-2^v0)%end; [person/persons]n.
     </div>
   %end;
 %else; %( CSV %)
