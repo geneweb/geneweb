@@ -9780,6 +9780,17 @@ ru: включая изображения
 sv: visa bilder
 tr: aile resmini göster
 
+    display settings
+de: Anzeigeeinstellungen
+en: display settings
+es: ajustes de visualización
+fr: réglages d’affichage
+it: impostazioni di visualizzazione
+nl: weergave-instellingen
+pl: ustawienia wyświetlania
+pt: definições de visualização
+sv: visningsinställningar
+
     display smallest sosa number relative to ancestor
 co: affissà l’implessi
 de: Implexe anzeigen
@@ -22321,6 +22332,39 @@ it: mostrare le correzioni
 nl: correcties tonen
 pt: mostrar as correções
 sv: visa rättelserna
+
+    show/hide gaps highlighting
+de: Hervorhebung der Lücken einblenden/Hervorhebung der Lücken ausblenden
+en: show gaps highlighting/hide gaps highlighting
+es: mostrar el resaltado de los vacíos/ocultar el resaltado de los vacíos
+fr: afficher le surlignage des lacunes/masquer le surlignage des lacunes
+it: mostra l’evidenziazione delle lacune/nascondi l’evidenziazione delle lacune
+nl: markering van hiaten tonen/markering van hiaten verbergen
+pl: pokaż podświetlenie luk/ukryj podświetlenie luk
+pt: mostrar o destaque dos vazios/esconder o destaque dos vazios
+sv: visa markering av luckor/dölj markering av luckor
+
+    show/hide notes and sources
+de: Notizen und Quellen einblenden/Notizen und Quellen ausblenden
+en: show notes and sources/hide notes and sources
+es: mostrar notas y fuentes/ocultar notas y fuentes
+fr: afficher les notes et sources/masquer les notes et sources
+it: mostra note e fonti/nascondi note e fonti
+nl: notities en bronnen tonen/notities en bronnen verbergen
+pl: pokaż notatki i źródła/ukryj notatki i źródła
+pt: mostrar notas e fontes/esconder notas e fontes
+sv: visa anteckningar och källor/dölj anteckningar och källor
+
+    show/hide spouses
+de: Partner einblenden/Partner ausblenden
+en: show spouses/hide spouses
+es: mostrar cónyuges/ocultar cónyuges
+fr: afficher les conjoints/masquer les conjoints
+it: mostra coniugi/nascondi coniugi
+nl: partners tonen/partners verbergen
+pl: pokaż małżonków/ukryj małżonków
+pt: mostrar cônjuges/esconder cônjuges
+sv: visa partner/dölj partner
 
     siblings
 af: broers en susters
