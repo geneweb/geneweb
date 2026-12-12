@@ -24,7 +24,7 @@ input[list]:placeholder-shown {
 .form-control-inline {
   display: inline-block !important;
   width: auto !important;
-  vertical-align: middle; 
+  vertical-align: middle;
 }
 
 /* Chronologie */
@@ -527,7 +527,7 @@ td .rm-cell {
 }
 
 #cd .s2:active {
-  transform: translateY(-50%) scale(0.95);
+  transform: scale(0.95);
 }
 
 #cd .err.validated .s2 .fa-spell-check {
@@ -1062,7 +1062,7 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
 }
 
 /* Descendant table: cell reached through a d'Aboville link */
-#destable td:target, #anctableX td:target
+#destable td:target, #anctableX td:target {
   --bs-table-bg-state: var(--bs-warning-bg-subtle);
 }
 
@@ -1195,7 +1195,7 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
 }
 
 /* slowly hide placeholder on input focus */
-[placeholder]:focus::-webkit-input-placeholder {
+[placeholder]:focus::placeholder {
   transition: opacity 0.25s ease;
   opacity: 0;
 }
@@ -1214,14 +1214,14 @@ Unicode Ranges: 0030-0039,0061-007A,00A0,2500-2503,250A,2514,2517,251C,2523,252C
   pointer-events: none;
   border-radius: 5px;
   border-top: 1px solid #dee2e6;
-  box-shadow: 1px 0 2px -1px rgba(0, 123, 255, 0.7),
+  box-shadow: 1px 0 2px -1px rgba(0, 123, 255, 0.7);
 }
 
 .form-control-lg + .floating-placeholder {
   left: 12px;
 }
 
-.floating-placeholder.active, .floating-placeholder:focus::-webkit-input-placeholder{
+.floating-placeholder.active {
   opacity: 0.9;
   transform: translateY(-4px);
   transition: transform 0.06s ease-out;

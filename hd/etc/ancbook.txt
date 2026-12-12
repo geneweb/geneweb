@@ -279,7 +279,7 @@
   </article>
 
   %if;(evar.parents = "on" and xx.has_parents)
-    <table class="fp_table_paren">
+    <table class="fp_table_parent">
       <tr><th colspan="2">[*parents]</th></tr>
       <tr>
         <td>
