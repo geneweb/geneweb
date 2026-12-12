@@ -31,8 +31,7 @@
   %include;buttons
 %end;
 %let;lvl;
-  %if;(b.max_anc_level="")%apply;min(e.v, max_anc_level, 7)
-  %else;%apply;min(e.v, max_anc_level, b.max_anc_level)%end;
+  %apply;min(e.v, anc_v_max)
 %in;
 <h3 class="mt-2 ms-2">%nn;
   %if;(e.t="F")

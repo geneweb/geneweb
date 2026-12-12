@@ -5,7 +5,7 @@
 <head>
 <title>%nn;
   %apply;a_of_b%with;[*descendants]%and;%self;%end;
-  %let;tv;%if;(e.v="")1%else;%apply;min(e.v, static_max_desc_level, bvar.max_desc_level)%end;%in;
+  %let;tv;%if;(e.v="")1%else;%apply;min(e.v, desc_v_max)%end;%in;
     %sp;[up to] %tv; %if;(tv>1)[generation/generations]1%else;[generation/generations]0%end;
 </title>
   <meta name="robots" content="none">
@@ -45,7 +45,7 @@
   %elseif;(v0>1)
     %if;(v0<l_v and only=0)%sp;%apply;fromthenth(v0)%end;
     %if;(v0<l_v or desc=0)%sp;%apply;tothenthgen(l_v)%end;
-  %end;%if;(static_max_desc_level=0) ([no descendants])%end;
+  %end;%if;(desc_v_max=0) ([no descendants])%end;
 </h1>
 %define;link(p_acc,p_txt)
   %if;cancel_links;p_txt%else;<a href="%prefix;p_acc">p_txt</a>%end;
@@ -400,7 +400,7 @@
   </table>
 %end;
 <div class="mt-1">[*total][:]
-  %let;tot_lev;%apply;min(l_v, max_desc_level)%in;
+  %let;tot_lev;%l_v;%in;
   %foreach;descendant_level;
     %if;(level=tot_lev)
       %let;nb;%if;(only=1)%number_of_descendants_at_level;%else;%number_of_descendants;%end;%in;

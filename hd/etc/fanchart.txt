@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="%lang;">
 <head>
+%let;fv;%apply;min(e.v, anc_v_max)%in;
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="none">
 <link rel="icon" href="%images_prefix;favicon_gwd.png">
 <link rel="apple-touch-icon" href="%images_prefix;favicon_gwd.png">
-<title>[*fanchart] %self; (g%e.v;)</title>
+<title>[*fanchart] %self; (g%fv;)</title>
 <style title="fc-auto"></style>
 <style>
   body { margin: 0; padding: 0; }
@@ -151,10 +152,10 @@
   <div class="control-section">
     <div class="section-title" id="generation-section-title">[generation/generations]1</div>
     <div class="btn-group-fanchart">
-      <button id="b-gen-del" class="btn-fanchart %if;(e.v <= 1)disabled%end;" title="[*add/remove one generation]1">
+      <button id="b-gen-del" class="btn-fanchart %if;(fv <= 1)disabled%end;" title="[*add/remove one generation]1">
         <i class="fa fa-minus fa-fw"></i>
       </button>
-      <button id="b-gen-add" class="btn-fanchart %if;(e.v >= 10)disabled%end;" title="[*add/remove one generation]0">
+      <button id="b-gen-add" class="btn-fanchart %if;(fv >= anc_v_max)disabled%end;" title="[*add/remove one generation]0">
         <i class="fa fa-plus fa-fw"></i>
       </button>
       <button id="b-implex" class="btn-fanchart" title="%if;(e.implex="")[*display implex]%else;[*collapse implex]%end;">
@@ -283,13 +284,14 @@
 
 <script>
 var base_url = "%prefix;";
-var max_gen = %e.v;;
+var max_gen = %fv;;
+var max_gen_limit = %apply;min(10, anc_limit);
 var tool = "%e.tool;";
 var implexMode = "%e.implex;" === "num" ? "numbered" :
                  "%e.implex;" === "full" ? "full" : "reduced";
 var initial_angle = %if;(e.angle != "")%e.angle;%else;220%end;;
 var ancestor = {
-%foreach;ancestor_level(e.v)
+%foreach;ancestor_level(fv)
   %foreach;ancestor;
     %if;(ancestor.same = "")
       %apply;somebody_fanchart_info("ancestor", index, "")

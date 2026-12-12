@@ -365,11 +365,6 @@ let has_history conf base p p_auth =
   let person_file = HistoryDiff.history_file fn sn occ in
   p_auth && Sys.file_exists (HistoryDiff.history_path conf person_file)
 
-let limit_desc conf =
-  match List.assoc_opt "max_desc_level" conf.base_env with
-  | Some x when x <> "" -> max 1 (int_of_string x)
-  | _ -> 12
-
 let infinite = 10000
 
 let get_descendants_at_level base p lev2 =
@@ -562,7 +557,11 @@ let will_print = function
   | GP_interv _ | GP_missing _ -> false
 
 let get_all_generations conf base p =
-  let max_level = match p_getint conf.env "v" with Some v -> v | None -> 0 in
+  let max_level =
+    match p_getint conf.env "v" with
+    | Some v -> min v (Util.limit_anc conf)
+    | None -> 0
+  in
   let mark = Hashtbl.create 1024 in
   let rec get_generations level gpll gpl =
     let gpll = gpl :: gpll in
@@ -1870,38 +1869,23 @@ and eval_simple_str_var conf base env (p, p_auth) = function
                 :> Adef.safe_string)
           else null_val
       | _ -> raise Not_found)
-  | "max_anc_level" -> (
-      match get_env "max_anc_level" env with
+  | "anc_limit" -> str_val (string_of_int (Util.limit_anc conf))
+  | "anc_tree_limit" -> str_val (string_of_int (Util.limit_anc_tree conf))
+  | "desc_limit" -> str_val (string_of_int (Util.limit_desc conf))
+  | "desc_tree_limit" -> str_val (string_of_int (Util.limit_desc_tree conf))
+  | "cousins_limit" -> str_val (string_of_int (Cousins.max_cousin_level conf))
+  | ("anc_v_max" | "desc_v_max") as v -> (
+      match get_env v env with
       | Vint i -> str_val (string_of_int i)
       | _ -> null_val)
   | "mode" -> (
       match get_env "mode" env with Vstring s -> str_val s | _ -> null_val)
-  | "static_max_anc_level" -> (
-      match get_env "static_max_anc_level" env with
-      | Vint i -> str_val (string_of_int i)
-      | _ -> null_val)
-  | "sosa_ref_max_anc_level" -> (
-      match get_env "sosa_ref_max_anc_level" env with
-      | Vint i -> str_val (string_of_int i)
-      | _ -> null_val)
-  | "max_cous_level" -> (
-      match get_env "max_cous_level" env with
-      | Vint i -> str_val (string_of_int i)
-      | _ -> null_val)
-  | "max_desc_level" -> (
-      match get_env "max_desc_level" env with
-      | Vint i -> str_val (string_of_int i)
-      | _ -> null_val)
   | "nbr_a" -> (
       match get_env "nbr_a" env with
       | Vint i -> str_val (string_of_int i)
       | _ -> null_val)
   | "nbr_a_l" -> (
       match get_env "nbr_a_l" env with
-      | Vint i -> str_val (string_of_int i)
-      | _ -> null_val)
-  | "static_max_desc_level" -> (
-      match get_env "static_max_desc_level" env with
       | Vint i -> str_val (string_of_int i)
       | _ -> null_val)
   | "nobility_title" -> (
@@ -2045,7 +2029,7 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       VVstring (AncStatsDisplay.compute_json conf base (fst ep))
   | [ "desc_stats_json" ] ->
       VVstring
-        (DescStatsDisplay.compute_json conf base (limit_desc conf) (fst ep))
+        (DescStatsDisplay.compute_json conf base (Util.limit_desc conf) (fst ep))
   | [ "implex_count" ] ->
       let i = Inbreeding.of_person base (Driver.get_iper a) in
       VVstring (string_of_int i.Inbreeding.implexes)
@@ -2067,12 +2051,12 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       lineage_summary conf
         "%1 descendant/%1 descendants/%1 descendants over %2 generations"
         i.Inbreeding.descendants
-  | [ "ancestors_generations" ] ->
-      let i = Inbreeding.of_person base (Driver.get_iper a) in
-      generations_val (Some i.Inbreeding.ancestors)
-  | [ "descendants_generations" ] ->
-      let i = Inbreeding.of_person base (Driver.get_iper a) in
-      generations_val i.Inbreeding.descendants
+  | [ "counted_anc_generations" ] ->
+      let e = Driver.consang_index base (Driver.get_iper a) in
+      generations_val e.Geneweb_db.ConsangIndex.ancestors
+  | [ "counted_desc_generations" ] ->
+      let e = Driver.consang_index base (Driver.get_iper a) in
+      generations_val e.Geneweb_db.ConsangIndex.descendants
   | [ "counts_date" ] -> date_val (Driver.counts_stamp base)
   | [ "consanguinity_date" ] -> date_val (Driver.consang_stamp base)
   | [ "has_consanguinity" ] ->
@@ -4806,8 +4790,8 @@ let print_foreach conf base print_ast eval_expr =
   let print_foreach_ascendant_level env el al ((p, _) as ep) =
     let max_level =
       match el with
-      | [ [ e ] ] -> eval_int_expr env ep e
-      | [] -> ( match get_env "max_anc_level" env with Vint n -> n | _ -> 0)
+      | [ [ e ] ] -> min (eval_int_expr env ep e) (Util.limit_anc conf)
+      | [] -> ( match get_env "anc_v_max" env with Vint n -> n | _ -> 0)
       | _ -> raise Not_found
     in
     let mark = Hashtbl.create 1024 in
@@ -4841,8 +4825,7 @@ let print_foreach conf base print_ast eval_expr =
   in
 
   let print_foreach_ascendant_at_level env al ((p, _) as ep) =
-    let max_lev = "max_anc_level" in
-    let max_level = match get_env max_lev env with Vint n -> n | _ -> 0 in
+    let max_level = match get_env "anc_v_max" env with Vint n -> n | _ -> 0 in
     let mark = Hashtbl.create 1024 in
     let rec loop gpl i =
       if i > max_level then ()
@@ -4861,8 +4844,8 @@ let print_foreach conf base print_ast eval_expr =
   let print_foreach_anc_surn env el al loc ((p, _) as ep) =
     let max_level =
       match el with
-      | [ [ e ] ] -> eval_int_expr env ep e
-      | [] -> ( match get_env "max_anc_level" env with Vint n -> n | _ -> 0)
+      | [ [ e ] ] -> min (eval_int_expr env ep e) (Util.limit_anc conf)
+      | [] -> ( match get_env "anc_v_max" env with Vint n -> n | _ -> 0)
       | _ -> raise Not_found
     in
     (* En fonction du type de sortie demandé, on construit *)
@@ -4903,9 +4886,10 @@ let print_foreach conf base print_ast eval_expr =
           (pget conf base ip, max_level)
       | [ [ e ] ] -> (p, eval_int_expr env ep e)
       | [] -> (
-          match get_env "max_anc_level" env with Vint n -> (p, n) | _ -> (p, 0))
+          match get_env "anc_v_max" env with Vint n -> (p, n) | _ -> (p, 0))
       | _ -> raise Not_found
     in
+    let max_level = min max_level (Util.limit_anc_tree conf + 1) in
     let gen = tree_generation_list conf base max_level p in
     let rec loop first = function
       | g :: gl ->
@@ -5013,7 +4997,9 @@ let print_foreach conf base print_ast eval_expr =
   in
   let print_foreach_descendant_level env al ep =
     let max_level =
-      match get_env "max_desc_level" env with Vint n -> n | _ -> 0
+      match get_env "desc_level_table" env with
+      | Vdesclevtab t -> max_descendant_level t
+      | _ -> 0
     in
     let rec loop i =
       if i > max_level then ()
@@ -5359,9 +5345,7 @@ let print_foreach conf base print_ast eval_expr =
   in
 
   let print_foreach_cousin_level env al ((_, _) as ep) =
-    let max_level =
-      match get_env "max_cous_level" env with Vint n -> n | _ -> 0
-    in
+    let max_level = Cousins.max_cousin_level conf in
     let rec loop i =
       if i > max_level then ()
       else
@@ -5959,8 +5943,10 @@ let interp_templ templ_fname conf base p =
              Vint (Cousins.max_ancestor_level conf base (Driver.get_iper p) 0)))
     in
     let table limit = lazy (make_desc_level_table conf base limit p) in
-    let full = table (limit_desc conf) in
-    let at_v = if emal > 0 then table emal else full in
+    let full = table (Util.limit_desc conf) in
+    let at_v =
+      if emal > 0 && emal < Util.limit_desc conf then table emal else full
+    in
     let copy t =
       lazy
         (let flevt, counts = Lazy.force t in
@@ -5968,16 +5954,7 @@ let interp_templ templ_fname conf base p =
     in
     let desc_level_table_l = copy at_v in
     let desc_level_table_l_save = copy at_v in
-    let srmal () =
-      match Util.find_sosa_ref conf base with
-      | Some sosa_ref ->
-          Vint
-            (Cousins.max_ancestor_level conf base (Driver.get_iper sosa_ref) 0)
-      | None -> Vint 0
-    in
-    let mcl () = Vint (Cousins.max_cousin_level conf) in
-    let mdl () = Vint (max_descendant_level desc_level_table_l) in
-    let smdl () = Vint (max_descendant_level full) in
+    let dvm () = Vint (max_descendant_level full) in
     let nldb () =
       let db = Driver.read_nldb base in
       let db = Notes.merge_possible_aliases conf db in
@@ -6003,12 +5980,8 @@ let interp_templ templ_fname conf base p =
     |> Templ.Env.add "sosa" (Vsosa (ref []))
     |> Templ.Env.add "sosa_ref" (Vsosa_ref sosa_ref)
     |> Templ.Env.add "t_sosa" (Vt_sosa t_sosa)
-    |> Templ.Env.add "max_anc_level" mal
-    |> Templ.Env.add "static_max_anc_level" mal
-    |> Templ.Env.add "sosa_ref_max_anc_level" (Vlazy (Lazy.from_fun srmal))
-    |> Templ.Env.add "max_cous_level" (Vlazy (Lazy.from_fun mcl))
-    |> Templ.Env.add "max_desc_level" (Vlazy (Lazy.from_fun mdl))
-    |> Templ.Env.add "static_max_desc_level" (Vlazy (Lazy.from_fun smdl))
+    |> Templ.Env.add "anc_v_max" mal
+    |> Templ.Env.add "desc_v_max" (Vlazy (Lazy.from_fun dvm))
     |> Templ.Env.add "desc_level_table" (Vdesclevtab desc_level_table_l)
     |> Templ.Env.add "desc_level_table_save"
          (Vdesclevtab desc_level_table_l_save)

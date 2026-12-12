@@ -89,7 +89,7 @@
             <label class="form-check-label" for="tL">
               <i class="fa fa-align-justify fa-fw me-1"></i>[*long display]%sp;
               <span class="text-body-secondary">
-                <span class="desc-max" hidden><br>%sp;([maximum] %if;(b.max_desc_level!="")%b.max_desc_level;%else;12%end; [generation/generations]1)</span>
+                <span class="desc-max" hidden><br>%sp;([maximum] %desc_limit; [generation/generations]1)</span>
               </span>
             </label>
           </div>
@@ -175,7 +175,7 @@
             <label class="form-check-label" for="tA">
               <i class="fa fa-arrow-down-a-z fa-fw me-1"></i>D'Aboville%sp;
               <span class="text-body-secondary">
-                <span class="desc-max" hidden><br>%sp;([maximum] %if;(b.max_desc_level!="")%b.max_desc_level;%else;12%end; [generation/generations]1)</span>
+                <span class="desc-max" hidden><br>%sp;([maximum] %desc_limit; [generation/generations]1)</span>
               </span>
             </label>
           </div>
@@ -185,7 +185,7 @@
             <label class="form-check-label" for="tT">
               <i class="fa fa-sitemap fa-fw me-1"></i>[*descendants tree]<span class="text-info ms-1">✘</span>%sp;
               <span class="text-body-secondary">
-                <span class="desc-max-tree" data-max="%if;(b.max_desc_tree!="")%b.max_desc_tree;%else;4%end;" hidden>([maximum] %if;(b.max_desc_tree!="")%b.max_desc_tree;%else;4%end; [generation/generations]1)</span>
+                <span class="desc-max-tree" data-max="%desc_tree_limit;" hidden>([maximum] %desc_tree_limit; [generation/generations]1)</span>
               </span>
             </label>
           </div>
@@ -199,7 +199,7 @@
         <label class="form-check-label" for="tH">
           <i class="fa fa-table fa-fw me-1"></i>[*table]<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span>
           <span class="text-body-secondary">
-            <span class="desc-max" hidden>([maximum] %if;(b.max_desc_level!="")%b.max_desc_level;%else;12%end; [generation/generations]1)</span>
+            <span class="desc-max" hidden>([maximum] %desc_limit; [generation/generations]1)</span>
           </span>
         </label>
       </div>

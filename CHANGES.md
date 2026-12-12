@@ -71,6 +71,13 @@
 > witnesses `#godp`, and `gwb2ged` as `ASSO` with `RELA GODP`.
 
 ## Gwd
+- `max_anc_level`, `max_desc_level`, `max_anc_tree` and `max_desc_tree`
+  bound the generations every tool shows, also when `v=` asks more (the
+  tables, lists and trees of the descendants read the descendants beyond
+  `max_desc_level`): 7 generations of ancestors and 5 of descendants
+  when unset, instead of 12 and 12 or 16, the trees at most these
+  limits. The menus open the tools on few generations, at most the ones
+  of the person; the limits are documented in `a.gwf`.
 - The person form refuses a witness who is the person edited, or a
   related person (godparent, adoptive or foster parent…) who is the
   person, and the family form a witness who is one of the spouses, with
@@ -941,6 +948,15 @@
   the images of a person are managed in `m=MEDIA`.
 - The `gwxjg` plugin, which gave the data of a base to Jingoo templates,
   is removed with the `jingoo` dependency: no template used it.
+- The template variables `max_anc_level`, `static_max_anc_level`,
+  `max_desc_level`, `static_max_desc_level`, `sosa_ref_max_anc_level`
+  and `max_cous_level` are removed: they mixed the generations of the
+  person with the limits of the base. `anc_v_max` and `desc_v_max` are
+  the generations of the person up to the limits, `anc_limit`,
+  `desc_limit`, `anc_tree_limit`, `desc_tree_limit` and `cousins_limit`
+  the limits of the base with their defaults, `counted_anc_generations`
+  and `counted_desc_generations` the generations counted by
+  `consang -counts`.
 - The templates and `gwd` no longer print the classes that no style
   sheet nor script used (`edate`, `fam-notes`, `marriage_perso`,
   `person-entry`, `search_name`, `ind-notes`…), and `css.css` loses the

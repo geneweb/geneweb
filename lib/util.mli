@@ -442,6 +442,24 @@ val p_getenv_notrim :
 val p_getint : Config.env -> string -> int option
 (** Returns integer value associated to the label in environnement *)
 
+val limit_anc : config -> int
+(** [limit_anc conf] is the largest number of generations of ancestors the tools
+    show: [max_anc_level] of the [.gwf], 7 when unset. A bound set by the
+    administrator for the load of the server and the privacy of the data, never
+    a number of generations to show by default. *)
+
+val limit_desc : config -> int
+(** [limit_desc conf] is {!limit_anc} for the descendants: [max_desc_level] of
+    the [.gwf], 5 when unset. *)
+
+val limit_anc_tree : config -> int
+(** [limit_anc_tree conf] bounds the trees of ancestors: [max_anc_tree] of the
+    [.gwf], {!limit_anc} when unset, never above it. *)
+
+val limit_desc_tree : config -> int
+(** [limit_desc_tree conf] bounds the trees of descendants: [max_desc_tree] of
+    the [.gwf], 4 when unset, never above {!limit_desc}. *)
+
 val create_env : Adef.encoded_string -> Config.env
 (** Create association list from the query part of a URL. (i.e. a list of
     key-value separated by `&` or `;`) *)

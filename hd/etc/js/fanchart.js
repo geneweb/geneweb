@@ -4714,7 +4714,7 @@ const FanchartApp = {
 
       if (max_gen < max_gen_loaded) {
         canAdd = true;
-      } else if (max_gen < 10) {
+      } else if (max_gen < max_gen_limit) {
         hasParentsAvailable = FanchartApp.hasParentsInNextGeneration();
         canAdd = hasParentsAvailable;
       }

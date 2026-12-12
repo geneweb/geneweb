@@ -30,8 +30,7 @@
 </head>
 
 %( <!-- Begin define --> %)
-  %let;l_v0;%if;(evar.v != "")%if;(evar.v > max_anc_level)%max_anc_level;%else;%evar.v;%end;%else;1%end;%in;
-  %let;l_v;%if;(bvar.max_anc_level = "")%l_v0;%elseif;(bvar.max_anc_level > l_v0)%l_v0;%else;%bvar.max_anc_level;%end;%in;
+  %let;l_v;%if;(evar.v != "")%apply;min(evar.v, anc_v_max)%else;1%end;%in;
   %let;birth_symbol;%if;(bvar.birth_symbol != "")%bvar.birth_symbol;%else;&deg;%end;%in;
   %let;death_symbol;%if;(bvar.death_symbol != "")%bvar.death_symbol;%else;&dagger;%end;%in;
   %let;l_up;%if;(evar.i1 != "" or evar.p1 != "")1%end;%in;

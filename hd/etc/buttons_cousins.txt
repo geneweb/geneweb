@@ -15,7 +15,7 @@
        title="-1 [ascending/descending (degree)]0 [and] -1 [ascending/descending (degree)]1 ([both])"><i class="fas fa-minus" aria-hidden="true"></i></a>
     <div class="d-flex flex-column">
       %let;v1_min;%if;(e.v1!="" and e.v1<1)1%else;0%end;%in;
-      %let;v1_max;%if;(e.v1!="" and e.v1=b.max_cousins_level)1%else;0%end;%in;
+      %let;v1_max;%if;(e.v1!="" and e.v1=cousins_limit)1%else;0%end;%in;
       <div class="d-flex justify-content-between">
         <a href="%if;(v1_min=1)#%else;%apply;url_set%with;v1%and;%expr(e.v1-1)%end;%end;"
            class="btn btn-link btn-sm%if;(v1_min=1) disabled%end;"
@@ -30,7 +30,7 @@
            title="+1 [ascending/descending (degree)]0"><i class="fas fa-plus fa-sm mt-1" aria-hidden="true"></i></a>
       </div>
       %let;v2_min;%if;(e.v2!="" and e.v2<1)1%else;0%end;%in;
-      %let;v2_max;%if;(e.v2!="" and e.v2=b.max_cousins_level)1%else;0%end;%in;
+      %let;v2_max;%if;(e.v2!="" and e.v2=cousins_limit)1%else;0%end;%in;
       <div class="d-flex justify-content-between">
         <a href="%if;(v2_min=1)#%else;%apply;url_set%with;v2%and;%if;(e.v2!="")%expr(e.v2-1)%else;%expr(e.v1-1)%end;%end;%end;"
            class="btn btn-link btn-sm%if;(v2_min=1) disabled%end;"
@@ -45,7 +45,7 @@
            title="+1 [ascending/descending (degree)]1"><i class="fas fa-plus fa-sm mt-1" aria-hidden="true"></i></a>
       </div>
     </div>
-    %let;both_max;%if;((e.v1!="" and e.v1=b.max_cousins_level) or (e.v2!="" and e.v2=b.max_cousins_level))1%else;0%end;%in;
+    %let;both_max;%if;((e.v1!="" and e.v1=cousins_limit) or (e.v2!="" and e.v2=cousins_limit))1%else;0%end;%in;
     <div>
       <a href="%if;(both_max=1)#%elseif;(e.v1="" and e.v2="")%apply;url_set%with;v1/v2%and;1/1%end;%else;%apply;url_set%with;v1/v2%and;%expr(e.v1+1)/%expr(e.v2+1)%end;%end;"
          class="btn btn-link btn-sm%if;(both_max=1) disabled%end;"

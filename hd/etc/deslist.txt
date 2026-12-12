@@ -27,9 +27,7 @@
 %include;buttons
 %include;perso_utils
 
-%let;l_v;%if;(bvar.max_desc_level="")%apply;min(e.v, max_desc_level, 12)
-  %else;%apply;min(e.v, max_desc_level, bvar.max_desc_level)%end;
-%in;
+%let;l_v;%apply;min(e.v, desc_v_max)%in;
 
 %define;tothegen(xx)
   [upto the %s generation:::xx]%nn;

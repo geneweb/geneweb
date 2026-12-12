@@ -115,9 +115,9 @@
       <a href="%prefix;m=A;%access;">[*ancestor/ancestors]1</a>
       <span class="s_menu">
         <a id="anc_tree" href="%prefix;m=A;t=T;v=4;image=on;marriage=on;%access;" %laY;>[tree]</a>%nn;
-        <a href="%prefix;m=A&t=Z&image=%evar.image;&v=7;maxv=%max_anc_level;&%access;">[table]</a>%nn;
-        <a href="%prefix;m=A&t=G&v=3&maxv=%max_anc_level;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on&%access;">[long display]</a>%nn;
-        <a href="%prefix;m=A&t=F&tf1=sb&v=%max_anc_level;&maxv=%max_anc_level;&i=%index;">[surnames branch]</a>%nn;
+        <a href="%prefix;m=A&t=Z&image=%evar.image;&v=7;maxv=%anc_v_max;&%access;">[table]</a>%nn;
+        <a href="%prefix;m=A&t=G&v=3&maxv=%anc_v_max;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on&%access;">[long display]</a>%nn;
+        <a href="%prefix;m=A&t=F&tf1=sb&v=%anc_v_max;&maxv=%anc_v_max;&i=%index;">[surnames branch]</a>%nn;
       </span>
     </span>
   %end;
@@ -126,9 +126,9 @@
       <a href="%prefix;m=D;%access;">[*descendants]</a>
       <span class="s_menu">
         <a href="%prefix;m=D;t=T;v=4;image=on;%access"%if;(not has_parents) %laY;%end;>[tree]</a>%nn;
-        <a href="%prefix;m=D&t=H&v=%max_desc_level;&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&death_age=on&occu=on&gen=1&%access;">[table]</a>%nn;
-        <a href="%prefix;m=D&t=L&v=3&maxv=%max_desc_level;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on&%access;">[long display]</a>%nn;
-        <a href="%prefix;m=D&t=A&num=on&v=%max_desc_level;&%access">d’Aboville</a>%nn;
+        <a href="%prefix;m=D&t=H&v=%desc_v_max;&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&death_age=on&occu=on&gen=1&%access;">[table]</a>%nn;
+        <a href="%prefix;m=D&t=L&v=3&maxv=%desc_v_max;&siblings=on&alias=on&spouse=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on&%access;">[long display]</a>%nn;
+        <a href="%prefix;m=D&t=A&num=on&v=%desc_v_max;&%access">d’Aboville</a>%nn;
       </span>
     </span>
   %end;

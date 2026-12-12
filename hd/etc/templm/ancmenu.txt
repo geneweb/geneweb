@@ -31,8 +31,8 @@
 %end;
 
 %let;l_maxtgen;
-  %if;(bvar.max_anc_tree != "" and max_anc_level > bvar.max_anc_tree)
-    ([maximum] %bvar.max_anc_tree; [generation/generations]1)%nn;
+  %if;(anc_v_max >= anc_tree_limit)
+    ([maximum] %anc_tree_limit; [generation/generations]1)%nn;
   %end;
 %in;
 
@@ -71,25 +71,16 @@
     %else;
       <input type="hidden" name="i" value="%index;"%/>
     %end;
-    <input type="hidden" name="maxv" value="%max_anc_level;"%/>
+    <input type="hidden" name="maxv" value="%anc_v_max;"%/>
   </p>
   <fieldset>
-    %let;l_mal0;
-      %if;(bvar.max_anc_level = "" and max_anc_level > 12)
-        12%nn;
-      %elseif;(bvar.max_anc_level != "" and max_anc_level > bvar.max_anc_level)
-        %bvar.max_anc_level;%nn;
-      %else;
-        99%nn;
-      %end;
-    %in;
-    %let;l_mal1;%if;(l_mal0 != 99)([maximum] %l_mal0; [generation/generations]1)%end;%in;
+    %let;l_mal1;%if;(anc_v_max >= anc_limit)([maximum] %anc_limit; [generation/generations]1)%end;%in;
     <legend><input type="submit" value="Ok"%/></legend>
     <label>[*specify::generation/generations]0 %l_mal1; :<br>
-      <select style="text-align:center" name="v" size="%expr(max_anc_level)">
+      <select style="text-align:center" name="v" size="%expr(anc_v_max)">
         %foreach;ancestor_level;
           %if;(level != 0)
-            <option value="%level;" %if;(level > l_mal0)disabled style="color:#AAAAAA;background-color:#DDDDDD;"%end;
+            <option value="%level;"
               %if;(level = 3) selected="selected"%end;>
               %if;(level = 1)[*to the parents]
               %elseif;(level = 2)[*to the grandparents]
@@ -178,10 +169,8 @@
       <legend>
         <label>
           [*tree]
-          %if;(bvar.max_anc_tree = "" and max_anc_level >= 7)
-            ([maximum] 7 [generation/generations]1)
-          %elseif;(bvar.max_anc_tree != "" and max_anc_level >= bvar.max_anc_tree)
-            ([maximum] %bvar.max_anc_tree; [generation/generations]1)
+          %if;(anc_v_max >= anc_tree_limit)
+            ([maximum] %anc_tree_limit; [generation/generations]1)
           %end;
         </label>
       </legend>

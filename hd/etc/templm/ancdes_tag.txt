@@ -208,7 +208,7 @@
       <input type="hidden" name="i" value="%evar.i;"%/>
     %end;
     <p>
-      %let;l_bmaxv;%if;(bvar.max_anc_level = "")%evar.maxv;%else;%bvar.max_anc_level;%end;%in;
+      %let;l_bmaxv;%anc_limit;%in;
       %let;l_emaxv;%if;(evar.maxv = "")%l_bmaxv;%elseif;(evar.maxv < l_bmaxv)%evar.maxv;%else;%l_bmaxv;%end;%in;
       <input type="hidden" name="maxv" value="%evar.maxv;"%/>
       <label>[*generation/generations]0 <code>(X)</code> <input id="v" name="v" class="number" size="1" value="%l_v;"

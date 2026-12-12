@@ -41,14 +41,13 @@ val max_cousin_level : config -> int
 val max_ancestor_level :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> int -> int
 (** [max_ancestor_level conf base ip max_lvl] returns the actual height of the
-    ascending tree rooted at [ip], capped from above. The cap is [max_lvl] when
-    positive, else [max_anc_level] from the [.gwf], else 12. Returns 0 if [ip]
-    has no parents. *)
+    ascending tree rooted at [ip], capped by {!Util.limit_anc} and by [max_lvl]
+    when positive. Returns 0 if [ip] has no parents. *)
 
 val max_descendant_level :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> int -> int
-(** Symmetric to [max_ancestor_level] for descent. Cap is [max_lvl] when
-    positive, else [max_desc_level] from the [.gwf], else 16. *)
+(** Symmetric to [max_ancestor_level] for descent, capped by {!Util.limit_desc}
+    and by [max_lvl] when positive. *)
 
 val children_of_fam :
   Geneweb_db.Driver.base ->

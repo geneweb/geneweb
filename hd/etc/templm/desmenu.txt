@@ -57,26 +57,17 @@
     %else;
       <input type="hidden" name="i" value="%index;"%/>
     %end;
-    <input type="hidden" name="maxv" value="%max_desc_level;"%/>
+    <input type="hidden" name="maxv" value="%desc_v_max;"%/>
     <input style="display:none" type="radio" id="tL1" name="tL1" value=""%/>
   </p>
   <fieldset>
-    %let;l_mdl0;
-      %if;(bvar.max_desc_level = "" and max_desc_level > 12)
-        12%nn;
-      %elseif;(bvar.max_desc_level != "" and max_desc_level > bvar.max_desc_level)
-        %bvar.max_desc_level;%nn;
-      %else;
-        99%nn;
-      %end;
-    %in;
-    %let;l_mdl1;%if;(l_mdl0 != 99)([maximum] %l_mdl0; [generation/generations]1)%end;%in;
+    %let;l_mdl1;%if;(desc_v_max >= desc_limit)([maximum] %desc_limit; [generation/generations]1)%end;%in;
     <legend><input type="submit" value="OK"%/></legend>
     <label>[*specify::generation/generations]0%l_mdl1;[:]<br>
-      <select style="text-align:center" name="v" size="%max_desc_level;">
+      <select style="text-align:center" name="v" size="%desc_v_max;">
         %foreach;descendant_level;
           %if;(level != 0)
-            <option value="%level;" %if;(level > l_mdl0)disabled style="color:#AAAAAA;background-color:#DDDDDD;"%end;
+            <option value="%level;"
               %if;(level = 3) selected="selected"%end;>
               %if;(level = 1)[*to the children]
               %elseif;(level = 2)[*to the grandchildren]
@@ -152,10 +143,8 @@
       <label>
         <input type="radio" id="tT" name="t" value="T" %l_on2; %l_on;%/>
         [*tree]
-        %if;(bvar.max_desc_tree = "" and max_desc_level >= 4)
-          ([maximum] 4 [generation/generations]1)
-        %elseif;(bvar.max_desc_tree != "" and max_desc_level >= bvar.max_desc_tree)
-          ([maximum] %bvar.max_desc_tree; [generation/generations]1)
+        %if;(desc_v_max >= desc_tree_limit)
+          ([maximum] %desc_tree_limit; [generation/generations]1)
         %end;
       </label>
     </legend>

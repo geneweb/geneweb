@@ -569,7 +569,7 @@
 %end;
 
 <div class="page_max mx-3">
-  %let;nb_gen;%apply;min(evar.v, max_anc_level)%in;
+  %let;nb_gen;%apply;min(evar.v, anc_v_max)%in;
   %if;(evar.v > 1)
     <hr>
     %apply;capitalize(nth([summary book ascendants], 3))%nn;
