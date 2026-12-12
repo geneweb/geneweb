@@ -131,25 +131,25 @@
 %end;
 
 %define;gend(xx)
-  %if;(e.xx=0)[specify::generation/generations]0%nn;
-  %elseif;(e.xx=1)[the children]%nn;
-  %elseif;(e.xx=2)[the grandchildren]%nn;
-  %elseif;(e.xx=3)[the great-grandchildren]%nn;
+  %if;(xx=0)[specify::generation/generations]0%nn;
+  %elseif;(xx=1)[the children]%nn;
+  %elseif;(xx=2)[the grandchildren]%nn;
+  %elseif;(xx=3)[the great-grandchildren]%nn;
   %else;
     %apply;thegen%with;
-      %apply;nth([nth (generation)], e.xx)
+      %apply;nth([nth (generation)], xx)
     %end;
   %end;
 %end;
 
 %define;gen(xx)
-  %if;(e.xx=0)[*specify::generation/generations]0%nn;
-  %elseif;(e.xx=1)[parents]%nn;
-  %elseif;(e.xx=2)[grand-parents]%nn;
-  %elseif;(e.xx=3)[great-grand-parents]%nn;
+  %if;(xx=0)[*specify::generation/generations]0%nn;
+  %elseif;(xx=1)[parents]%nn;
+  %elseif;(xx=2)[grand-parents]%nn;
+  %elseif;(xx=3)[great-grand-parents]%nn;
   %else;
     %apply;thegen%with;
-      %apply;nth([nth (generation)], e.xx)
+      %apply;nth([nth (generation)], xx)
     %end;
   %end;
 %end;

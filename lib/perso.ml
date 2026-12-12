@@ -1339,6 +1339,10 @@ let lineage_summary conf key = function
       str_val (Util.transl_args ~n:k conf key [ (n, n); (g, g) ])
   | Some _ | None -> null_val
 
+let generations_val = function
+  | Some (_, g) when g > 0 -> str_val (string_of_int g)
+  | Some _ | None -> null_val
+
 let date_val = function
   | Some t ->
       let d = (Mutil.sprintf_date (Unix.localtime t) :> string) in
@@ -2063,6 +2067,12 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       lineage_summary conf
         "%1 descendant/%1 descendants/%1 descendants over %2 generations"
         i.Inbreeding.descendants
+  | [ "ancestors_generations" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      generations_val (Some i.Inbreeding.ancestors)
+  | [ "descendants_generations" ] ->
+      let i = Inbreeding.of_person base (Driver.get_iper a) in
+      generations_val i.Inbreeding.descendants
   | [ "counts_date" ] -> date_val (Driver.counts_stamp base)
   | [ "consanguinity_date" ] -> date_val (Driver.consang_stamp base)
   | [ "has_consanguinity" ] ->
