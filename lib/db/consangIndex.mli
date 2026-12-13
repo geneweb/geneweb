@@ -88,8 +88,10 @@ val update :
 val record : t -> int list -> unit
 (** [record t roots] appends to the journal the persons [roots], whose ancestry
     changed, and outdates their coefficients, implexes and ancestors, under the
-    lock of the index, waited for. A failure to write the index is ignored: the
-    journal keeps them. *)
+    lock of the index, waited for.
+
+    @raise Unix.Unix_error
+      or [Sys_error] if the journal or the index cannot be written. *)
 
 val cache : t -> ((int -> entry) -> (int -> entry -> unit) -> unit) -> unit
 (** [cache t k] calls [k] with the reader and the writer of the records, for

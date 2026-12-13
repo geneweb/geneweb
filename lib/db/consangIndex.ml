@@ -268,10 +268,8 @@ let record t roots =
         [ Open_wronly; Open_creat; Open_append; Open_binary ] 0o666 t.journal
         (fun oc -> Out_channel.output_bytes oc buf);
       locked t (fun () ->
-          try
-            write t (fun get set ->
-                List.iter (fun i -> set i (outdate (get i))) roots)
-          with Unix.Unix_error _ | Sys_error _ -> ())
+          write t (fun get set ->
+              List.iter (fun i -> set i (outdate (get i))) roots))
 
 let cache t k =
   try
