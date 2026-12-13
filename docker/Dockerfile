@@ -2,7 +2,7 @@
 #                                                      STAGE 1: Build Geneweb
 ###############################################################################
 
-FROM ocaml/opam:debian-ocaml-4.14-nnp@sha256:6dd7a8b14d2d6dbdc5c0d7dcc5bb1bd1136d4b17abe12e9fece2464931bbf9f9 AS builder
+FROM ocaml/opam:debian-13-ocaml-5.5 AS builder
 
 ENV OPAMYES=yes
 ENV OPAMJOBS=2
@@ -14,16 +14,12 @@ RUN export DEBIAN_FRONTEND=noninteractive \
     && apt-get update \
     && apt-get install -yq --no-install-recommends \
     m4 libgmp-dev libpcre2-dev libipc-system-simple-perl xdot zlib1g-dev pkg-config brotli \
-    && ln -sf /usr/bin/opam-2.3 /usr/bin/opam
+    && ln -sf /usr/bin/opam-2.6 /usr/bin/opam
 
 # Update local opam repository
 USER opam
-WORKDIR /home/opam/opam-repository
-RUN git fetch origin master && git checkout b69889513d1dfe730791f2fffabe24ca1d944b5f && opam update
-
-# Initialize OPAM
 WORKDIR /home/opam
-RUN opam init --disable-sandboxing --auto-setup --bare
+RUN opam init --reinit --disable-sandboxing -n && opam update
 
 # Copy opam file for dependency resolution then install dependencies
 COPY --chown=opam:opam *.opam ./
