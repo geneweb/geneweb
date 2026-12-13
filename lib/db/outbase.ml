@@ -191,10 +191,7 @@ let test_size bpath =
      90% of that limit. *)
   let base_file = Filename.concat bpath "base" in
   let sz = (Unix.LargeFile.stat base_file).Unix.LargeFile.st_size in
-  let limit =
-    0x1_0000_0000L
-    (* 2^32 *)
-  in
+  let limit = 0x1_0000_0000L (* 2^32 *) in
   if Int64.compare sz (Int64.div (Int64.mul limit 9L) 10L) > 0 then
     Printf.eprintf
       "Warning: %s is %Ld bytes (%.1f%% of the 4 GiB limit of 32-bit positions \

@@ -162,9 +162,7 @@ let jpeg_size ic =
   then
     let exif_type = String.sub magic 6 4 = "Exif" in
     let rec loop found =
-      while Char.code (input_char ic) <> 0xFF do
-        ()
-      done;
+      while Char.code (input_char ic) <> 0xFF do () done;
       let ch =
         let rec loop ch =
           if Char.code ch = 0xFF then loop (input_char ic) else ch
