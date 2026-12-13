@@ -7,7 +7,7 @@ type entry = {
   descendants : (int * int) option;
 }
 
-type reader = Closed | Missing | Opened of Unix.file_descr * float * float
+type reader = Closed | Missing | Opened of in_channel * float * float
 
 type t = {
   fname : string;
@@ -39,7 +39,7 @@ let make ~unchanged bpath =
 
 let close t =
   (match t.reader with
-  | Opened (fd, _, _) -> Unix.close fd
+  | Opened (ic, _, _) -> close_in_noerr ic
   | Closed | Missing -> ());
   t.reader <- Closed
 
@@ -95,17 +95,10 @@ let encode buf pos e =
   Bytes.set_int32_be buf (pos + 16)
     (Int32.of_int ((gen e.ancestors lsl 16) lor gen e.descendants))
 
-let filled fd buf len =
-  let rec loop ofs =
-    ofs = len
-    ||
-    let n = Unix.read fd buf ofs (len - ofs) in
-    n > 0 && loop (ofs + n)
-  in
-  loop 0
-
-let seek fd pos =
-  ignore (Unix.LargeFile.lseek fd (Int64.of_int pos) Unix.SEEK_SET : int64)
+let filled ic buf len =
+  match really_input ic buf 0 len with
+  | () -> true
+  | exception End_of_file -> false
 
 let position i = header + (size * i)
 
@@ -120,33 +113,33 @@ let new_header () =
   Bytes.blit_string magic 0 buf 0 magic_len;
   buf
 
-let read_header fd buf =
-  if filled fd buf header && Bytes.sub_string buf 0 magic_len = magic then
+let read_header ic buf =
+  if filled ic buf header && Bytes.sub_string buf 0 magic_len = magic then
     Some (stamp_of buf 8, stamp_of buf 16)
   else None
 
-let input fd buf i =
-  seek fd (position i);
-  if filled fd buf size then decode buf 0 else unset
+let input ic buf i =
+  seek_in ic (position i);
+  if filled ic buf size then decode buf 0 else unset
 
 let reader t =
   (match t.reader with
   | Closed ->
       t.reader <-
-        (match Unix.openfile t.fname [ Unix.O_RDONLY ] 0 with
-        | exception Unix.Unix_error _ -> Missing
-        | fd -> (
-            match read_header fd t.buf with
-            | Some (consang, counts) -> Opened (fd, consang, counts)
+        (match open_in_bin t.fname with
+        | exception Sys_error _ -> Missing
+        | ic -> (
+            match read_header ic t.buf with
+            | Some (consang, counts) -> Opened (ic, consang, counts)
             | None ->
-                Unix.close fd;
+                close_in_noerr ic;
                 Missing))
   | Missing | Opened _ -> ());
   t.reader
 
 let get t i =
   match reader t with
-  | Opened (fd, _, _) -> input fd t.buf i
+  | Opened (ic, _, _) -> input ic t.buf i
   | Closed | Missing -> unset
 
 let date x = if x > 0. then Some x else None
@@ -160,12 +153,12 @@ let counts_stamp t =
 let write t k =
   close t;
   let fresh =
-    match Unix.openfile t.fname [ Unix.O_RDONLY ] 0 with
-    | exception Unix.Unix_error _ -> true
-    | fd ->
+    match open_in_bin t.fname with
+    | exception Sys_error _ -> true
+    | ic ->
         Fun.protect
-          ~finally:(fun () -> Unix.close fd)
-          (fun () -> read_header fd (Bytes.create header) = None)
+          ~finally:(fun () -> close_in_noerr ic)
+          (fun () -> read_header ic (Bytes.create header) = None)
   in
   let flags = [ Open_wronly; Open_creat; Open_binary ] in
   let oc =
@@ -175,10 +168,15 @@ let write t k =
   if fresh then (
     output_bytes oc (new_header ());
     flush oc);
-  let fd = Unix.openfile t.fname [ Unix.O_RDONLY ] 0 in
-  Fun.protect ~finally:(fun () -> Unix.close fd) @@ fun () ->
+  let ic = open_in_bin t.fname in
+  Fun.protect ~finally:(fun () -> close_in_noerr ic) @@ fun () ->
   let buf = Bytes.create header in
-  k (input fd buf) (fun i e ->
+  let written = Hashtbl.create 16 in
+  let get i =
+    match Hashtbl.find_opt written i with Some e -> e | None -> input ic buf i
+  in
+  k get (fun i e ->
+      Hashtbl.replace written i e;
       encode buf 0 e;
       seek_out oc (position i);
       output oc buf 0 size;
