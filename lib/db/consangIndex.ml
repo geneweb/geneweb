@@ -129,11 +129,6 @@ let input fd buf i =
   seek fd (position i);
   if filled fd buf size then decode buf 0 else unset
 
-let output fd buf i e =
-  encode buf 0 e;
-  seek fd (position i);
-  ignore (Unix.write fd buf 0 size : int)
-
 let reader t =
   (match t.reader with
   | Closed ->
@@ -164,23 +159,30 @@ let counts_stamp t =
 
 let write t k =
   close t;
-  let buf = Bytes.create header in
-  let fd =
-    let fd = Unix.openfile t.fname [ Unix.O_RDWR; Unix.O_CREAT ] 0o666 in
-    match read_header fd buf with
-    | Some _ -> fd
-    | None ->
-        Unix.close fd;
-        let fd =
-          Unix.openfile t.fname
-            [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_TRUNC ]
-            0o666
-        in
-        ignore (Unix.write fd (new_header ()) 0 header : int);
-        fd
+  let fresh =
+    match Unix.openfile t.fname [ Unix.O_RDONLY ] 0 with
+    | exception Unix.Unix_error _ -> true
+    | fd ->
+        Fun.protect
+          ~finally:(fun () -> Unix.close fd)
+          (fun () -> read_header fd (Bytes.create header) = None)
   in
+  let flags = [ Open_wronly; Open_creat; Open_binary ] in
+  let oc =
+    open_out_gen (if fresh then Open_trunc :: flags else flags) 0o666 t.fname
+  in
+  Fun.protect ~finally:(fun () -> close_out_noerr oc) @@ fun () ->
+  if fresh then (
+    output_bytes oc (new_header ());
+    flush oc);
+  let fd = Unix.openfile t.fname [ Unix.O_RDONLY ] 0 in
   Fun.protect ~finally:(fun () -> Unix.close fd) @@ fun () ->
-  k (input fd buf) (output fd buf)
+  let buf = Bytes.create header in
+  k (input fd buf) (fun i e ->
+      encode buf 0 e;
+      seek_out oc (position i);
+      output oc buf 0 size;
+      flush oc)
 
 let locked t k =
   Lock.control ~on_exn:Printexc.raise_with_backtrace ~wait:true
