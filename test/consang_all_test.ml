@@ -25,6 +25,8 @@ let consang base i =
    unknown, not that of its descendants. s becomes the aunt of c: k is
    consanguineous. *)
 let test_descendants () =
+  Logs.set_reporter (Logs.format_reporter ());
+  Logs.set_level (Some Logs.Warning);
   let g, h, c, p, q, s, k = (0, 1, 2, 3, 4, 5, 6) in
   let persons = Array.init 7 person in
   let ascends =

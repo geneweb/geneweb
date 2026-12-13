@@ -1576,7 +1576,10 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
   let commit_patches ?write_to_disk () =
     let roots = ancestry_changes () in
     commit_patches ?write_to_disk ();
-    ConsangIndex.record consang roots;
+    (try ConsangIndex.record consang roots
+     with (Unix.Unix_error _ | Sys_error _) as e ->
+       Log.warn (fun k ->
+           k "consang.dat not updated: %s" (Printexc.to_string e)));
     reset_dict_index ()
   in
   let base_func =
