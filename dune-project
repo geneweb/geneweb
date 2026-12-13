@@ -49,7 +49,7 @@
     conf-brotli
     crunch
     (utop :with-dev-setup)
-    (ocamlformat (and :with-dev-setup (= "0.29.0")))
+    (ocamlformat (and :with-dev-setup (= "0.30.0")))
   )
   (depopts
     (ancient (>= 0.10.0))

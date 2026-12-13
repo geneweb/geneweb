@@ -35,7 +35,7 @@ jobs:
           ocaml-compiler: 5
 
       - name: Install ocamlformat
-        run: opam install dune ocamlformat.0.29.0
+        run: opam install dune ocamlformat.0.30.0
 
       - name: Check formatting with dune
         id: format-check

@@ -43,7 +43,7 @@ depends: [
   "conf-brotli"
   "crunch"
   "utop" {with-dev-setup}
-  "ocamlformat" {with-dev-setup & = "0.29.0"}
+  "ocamlformat" {with-dev-setup & = "0.30.0"}
   "odoc" {with-doc}
 ]
 depopts: [

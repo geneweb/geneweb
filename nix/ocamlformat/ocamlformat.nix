@@ -17,7 +17,7 @@ buildDunePackage {
   pname = "ocamlformat";
   inherit src version;
 
-  minimalOCamlVersion = "4.08";
+  minimalOCamlVersion = "4.14";
 
   nativeBuildInputs = if lib.versionAtLeast version "0.25.1" then [ ] else [ menhir ];
 
