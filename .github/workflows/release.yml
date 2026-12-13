@@ -38,7 +38,7 @@ jobs:
             platform: linux
             is-unix: true
           - os: windows-latest
-            ocaml-version: 4.14.4
+            ocaml-version: 4
             platform: windows
             is-unix: false
 
