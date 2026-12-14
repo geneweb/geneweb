@@ -393,6 +393,59 @@ let get_descendants_at_level base p lev2 =
           Array.fold_left (fun acc ch -> ch :: acc) acc childrens)
         ifam_ht []
 
+let adoptions base p =
+  let ip = Driver.get_iper p in
+  List.concat_map
+    (fun ic ->
+      List.filter_map
+        (fun r ->
+          if r.r_type = Adoption && (r.r_fath = Some ip || r.r_moth = Some ip)
+          then Some (ic, r)
+          else None)
+        (Driver.get_rparents (Driver.poi base ic)))
+    (List.sort_uniq compare (Driver.get_related p))
+
+let is_couple fath moth r =
+  (r.r_fath = Some fath && r.r_moth = Some moth)
+  || (r.r_fath = Some moth && r.r_moth = Some fath)
+
+let adopted_children base fam =
+  let fath = Driver.get_father fam and moth = Driver.get_mother fam in
+  let natural = Driver.get_children fam in
+  let of_family r =
+    is_couple fath moth r
+    ||
+    match (r.r_fath, r.r_moth) with
+    | Some ip, None | None, Some ip ->
+        (ip = fath || ip = moth)
+        && Array.length (Driver.get_family (Driver.poi base ip)) = 1
+    | _ -> false
+  in
+  List.fold_left
+    (fun l (ic, r) ->
+      if of_family r && (not (Array.mem ic natural)) && not (List.mem ic l) then
+        ic :: l
+      else l)
+    []
+    (List.rev_append
+       (List.rev (adoptions base (Driver.poi base fath)))
+       (adoptions base (Driver.poi base moth)))
+  |> List.rev
+
+let sole_adopted_children base p =
+  let ip = Driver.get_iper p in
+  if Array.length (Driver.get_family p) = 1 then []
+  else
+    List.fold_left
+      (fun l (ic, r) ->
+        match (r.r_fath, r.r_moth) with
+        | (Some ip', None | None, Some ip') when ip' = ip && not (List.mem ic l)
+          ->
+            ic :: l
+        | _ -> l)
+      [] (adoptions base p)
+    |> List.rev
+
 let make_desc_level_table conf base max_level p =
   let line =
     match p_getenv conf.env "t" with
@@ -407,12 +460,13 @@ let make_desc_level_table conf base max_level p =
   let rec fill lev counts = function
     | [] -> counts
     | ipl ->
-        let n, new_ipl =
+        let (n, na), new_ipl =
           List.fold_left
-            (fun ((n, ipl) as acc) ip ->
+            (fun (((n, na), ipl) as acc) (ip, adop) ->
               if Hashtbl.mem levt ip then acc
               else if lev <= max_level then (
                 Hashtbl.replace levt ip ();
+                let cnt = if adop then (n, na + 1) else (n + 1, na) in
                 let down =
                   if ip = ini_ip then true
                   else
@@ -422,22 +476,32 @@ let make_desc_level_table conf base max_level p =
                     | Neuter -> true
                 in
                 if down then
-                  ( n + 1,
+                  let add a ipl ip = (ip, a) :: ipl in
+                  ( cnt,
                     Array.fold_left
                       (fun ipl ifam ->
                         if not (Hashtbl.mem flevt ifam) then
                           Hashtbl.replace flevt ifam lev;
-                        let ipa = Driver.get_children (Driver.foi base ifam) in
-                        Array.fold_left (fun ipl ip -> ip :: ipl) ipl ipa)
-                      ipl
+                        let fam = Driver.foi base ifam in
+                        let ipl =
+                          List.fold_left (add true) ipl
+                            (adopted_children base fam)
+                        in
+                        Array.fold_left (add adop) ipl (Driver.get_children fam))
+                      (List.fold_left (add true) ipl
+                         (sole_adopted_children base (get ip)))
                       (Driver.get_family (get ip)) )
-                else (n + 1, ipl))
+                else (cnt, ipl))
               else acc)
-            (0, []) ipl
+            ((0, 0), [])
+            ipl
         in
-        fill (succ lev) (if n > 0 then n :: counts else counts) new_ipl
+        let nat, adop = List.partition (fun (_, a) -> not a) new_ipl in
+        fill (succ lev)
+          (if n + na > 0 then (n, na) :: counts else counts)
+          (List.rev_append (List.rev nat) adop)
   in
-  (flevt, Array.of_list (List.rev (fill 0 [] [ ini_ip ])))
+  (flevt, Array.of_list (List.rev (fill 0 [] [ (ini_ip, false) ])))
 
 let max_descendant_level desc_level_table_l =
   let _, counts = Lazy.force desc_level_table_l in
@@ -1255,7 +1319,7 @@ type 'a env =
       list
       ref
   | Vcous_level of int ref * int ref
-  | Vdesclevtab of ((Driver.ifam, int) Hashtbl.t * int array) lazy_t
+  | Vdesclevtab of ((Driver.ifam, int) Hashtbl.t * (int * int) array) lazy_t
   | Vdmark of (Driver.iper, unit) Hashtbl.t
   | Vslist of SortedList.t ref
   | Vslistlm of string list list
@@ -1294,6 +1358,11 @@ let has_witness_for_event conf base p event_name =
 let get_env v env =
   try match Templ.Env.find v env with Vlazy l -> Lazy.force l | x -> x
   with Not_found -> Vnone
+
+let adopted_children_env base env =
+  match get_env "fam" env with
+  | Vfam (_, fam, _, _) -> adopted_children base fam
+  | _ -> []
 
 let get_vother = function Vother x -> Some x | _ -> None
 let set_vother x = Vother x
@@ -1467,14 +1536,16 @@ let get_nb_marriage_witnesses_of_kind fam wk =
     (fun acc (_, w, _) -> if wk = w then acc + 1 else acc)
     0 witnesses
 
-let number_of_descendants_aux conf env all_levels sl eval_int =
+let number_of_descendants_aux conf env ~adopted all_levels sl eval_int =
   match (get_env "level" env, get_env "desc_level_table" env) with
   | Vint i, Vdesclevtab t ->
       let _, counts = Lazy.force t in
+      let counts = Array.map (if adopted then snd else fst) counts in
       let len = Array.length counts in
       let cnt =
         if all_levels then
-          Array.fold_left ( + ) (-1)
+          Array.fold_left ( + )
+            (if adopted then 0 else -1)
             (Array.sub counts 0 (max 0 (min (i + 1) len)))
         else if i >= 0 && i < len then counts.(i)
         else 0
@@ -2175,9 +2246,13 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       | Vint n -> VVstring (eval_int conf n sl)
       | _ -> raise Not_found)
   | "number_of_descendants" :: sl | "nbr_desc" :: sl ->
-      number_of_descendants_aux conf env true sl eval_int
+      number_of_descendants_aux conf env ~adopted:false true sl eval_int
   | "number_of_descendants_at_level" :: sl | "nbr_desc_at_level" :: sl ->
-      number_of_descendants_aux conf env false sl eval_int
+      number_of_descendants_aux conf env ~adopted:false false sl eval_int
+  | "number_of_adopted_descendants" :: sl ->
+      number_of_descendants_aux conf env ~adopted:true true sl eval_int
+  | "number_of_adopted_descendants_at_level" :: sl ->
+      number_of_descendants_aux conf env ~adopted:true false sl eval_int
   | "parent" :: sl -> (
       match get_env "parent" env with
       | Vind p ->
@@ -3626,6 +3701,11 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       && Driver.sou base (Driver.get_burial_note p) <> ""
   | "has_burial_witnesses" ->
       p_auth && has_witness_for_event conf base p (Event.Pevent Epers_Burial)
+  | "has_adopted_children" ->
+      Array.exists
+        (fun ifam -> adopted_children base (Driver.foi base ifam) <> [])
+        (Driver.get_family p)
+      || sole_adopted_children base p <> []
   | "has_children" -> (
       match get_env "fam" env with
       | Vfam (_, fam, _, _) -> Array.length (Driver.get_children fam) > 0
@@ -3853,6 +3933,10 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       not (authorized_age conf base p)
   | "is_visible" -> authorized_age conf base p
   | "is_male" -> Driver.get_sex p = Male
+  | "is_adopted" -> (
+      match (get_env "child" env, get_env "child_adopted" env) with
+      | Vind c, Vbool b when Driver.get_iper c = Driver.get_iper p -> b
+      | _ -> List.exists (fun r -> r.r_type = Adoption) (Driver.get_rparents p))
   | "is_private" -> Driver.get_access p = Private
   | "is_public" -> Util.is_public conf base p
   | "has_titles" -> Driver.get_titles p <> []
@@ -4223,6 +4307,10 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
           n + Array.length (Driver.get_children (Driver.foi base ifam)))
         0 (Driver.get_family p)
       |> string_of_int |> str_val
+  | "nb_adopted_children" ->
+      adopted_children_env base env |> List.length |> string_of_int |> str_val
+  | "nb_sole_adopted_children" ->
+      sole_adopted_children base p |> List.length |> string_of_int |> str_val
   | "nb_children" -> (
       match get_env "fam" env with
       | Vfam (_, fam, _, _) ->
@@ -4919,44 +5007,73 @@ let print_foreach conf base print_ast eval_expr =
         List.iter (print_ast env ep) al)
       celll
   in
+  let print_children ?(offset = 0) env al adopted cl =
+    let auth =
+      List.for_all (fun ip -> authorized_age conf base (pget conf base ip)) cl
+    in
+    let env = Templ.Env.add "auth" (Vbool auth) env in
+    let n =
+      match get_env "p" env with
+      | Vind p ->
+          let rec loop i = function
+            | ip :: _ when ip = Driver.get_iper p -> i
+            | _ :: l -> loop (i + 1) l
+            | [] -> -2
+          in
+          loop 0 cl
+      | _ -> -2
+    in
+    List.iteri
+      (fun i ip ->
+        let p = pget conf base ip in
+        let env =
+          Templ.Env.(
+            env |> add "child" (Vind p)
+            |> add "child_cnt" (Vint (offset + i + 1))
+            |> add "child_adopted" (Vbool adopted)
+            |> add "first" (Vbool (i = 0))
+            |> add "last" (Vbool (i = List.length cl - 1)))
+        in
+        let env =
+          if i = n - 1 && not (is_hidden p) then
+            Templ.Env.add "pos" (Vstring "prev") env
+          else if i = n then Templ.Env.add "pos" (Vstring "self") env
+          else if i = n + 1 && not (is_hidden p) then
+            Templ.Env.add "pos" (Vstring "next") env
+          else env
+        in
+        let ep = (p, authorized_age conf base p) in
+        List.iter (print_ast env ep) al)
+      cl
+  in
   let print_foreach_child env al = function
     | Vfam (_, fam, _, _) ->
-        let auth =
-          Array.for_all
-            (fun ip -> authorized_age conf base (pget conf base ip))
-            (Driver.get_children fam)
-        in
-        let env = Templ.Env.add "auth" (Vbool auth) env in
-        let n =
-          let p =
-            match get_env "p" env with Vind p -> p | _ -> assert false
-          in
-          let rec loop i =
-            if i = Array.length (Driver.get_children fam) then -2
-            else if (Driver.get_children fam).(i) = Driver.get_iper p then i
-            else loop (i + 1)
-          in
-          loop 0
-        in
-        Array.iteri
-          (fun i ip ->
-            let p = pget conf base ip in
-            let env =
-              Templ.Env.(
-                env |> add "child" (Vind p) |> add "child_cnt" (Vint (i + 1)))
-            in
-            let env =
-              if i = n - 1 && not (is_hidden p) then
-                Templ.Env.add "pos" (Vstring "prev") env
-              else if i = n then Templ.Env.add "pos" (Vstring "self") env
-              else if i = n + 1 && not (is_hidden p) then
-                Templ.Env.add "pos" (Vstring "next") env
-              else env
-            in
-            let ep = (p, authorized_age conf base p) in
-            List.iter (print_ast env ep) al)
-          (Driver.get_children fam)
+        print_children env al false (Array.to_list (Driver.get_children fam))
     | _ -> ()
+  in
+  let adopted_offset p upto =
+    Array.fold_left
+      (fun (n, before) ifam ->
+        let fam = Driver.foi base ifam in
+        let n = n + Array.length (Driver.get_children fam) in
+        if before && Some ifam <> upto then
+          (n + List.length (adopted_children base fam), true)
+        else (n, false))
+      (0, true) (Driver.get_family p)
+    |> fst
+  in
+  let print_foreach_adopted_child env al (p, _) =
+    match get_env "fam" env with
+    | Vfam (ifam, fam, _, _) ->
+        print_children
+          ~offset:(adopted_offset p (Some ifam))
+          env al true
+          (adopted_children base fam)
+    | _ -> ()
+  in
+  let print_foreach_sole_adopted_child env al (p, _) =
+    print_children ~offset:(adopted_offset p None) env al true
+      (sole_adopted_children base p)
   in
   let print_foreach_descendant env al (p, _) count_paths =
     let lev =
@@ -5677,6 +5794,8 @@ let print_foreach conf base print_ast eval_expr =
     | "ancestor_surname" -> print_foreach_anc_surn env el al loc ep
     | "ancestor_tree_line" -> print_foreach_ancestor_tree env el al ep
     | "cell" -> print_foreach_cell env al ep
+    | "adopted_child" -> print_foreach_adopted_child env al ep
+    | "sole_adopted_child" -> print_foreach_sole_adopted_child env al ep
     | "child" -> print_foreach_child env al efam
     | "path" | "cous_path" -> print_foreach_cousin_path env el al ep false
     | "path_at_level" | "cous_path_at_level" ->

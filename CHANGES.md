@@ -517,6 +517,15 @@
 - New event: the adoption of a person, with its date, place, note,
   source and witnesses. It does not replace the adoptive parents
   relation, kept as it is.
+- Templates: the loop `%foreach;adopted_child;` of a family gives the
+  children adopted by its couple, or by one of them when the adoption
+  names a single parent having no other family; the loop
+  `%foreach;sole_adopted_child;` of a person gives the children adopted
+  by this person alone, having no family or several
+  (`nb_sole_adopted_children`). Both are numbered after all the children
+  of the person. `nb_adopted_children` counts those of a family,
+  `%child.is_adopted;` tells an adopted child and `has_adopted_children`
+  a person having some.
 - `m=IM`, `m=DOC` and `m=IM_C` refuse a file of the directory of a
   person to a visitor who may not see that person, as they do for a
   file under `private/`. Wizards and friends keep full access.
