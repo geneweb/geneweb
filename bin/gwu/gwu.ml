@@ -2,7 +2,7 @@ open GwuLib
 module Driver = Geneweb_db.Driver
 module Dirs = Geneweb_dirs
 
-let isolated = ref false
+let isolated = ref true
 let bname = ref None
 
 let parse_cmd () =
@@ -17,9 +17,11 @@ let parse_cmd () =
          Arg.String (fun s -> GwuLib.out_dir := s),
          "<dir> create files from original name in directory (else on -o file)"
        )
-    :: ( "-isolated",
-         Arg.Set isolated,
-         " export isolated persons (work only if export all database)." )
+    :: ( "-no_isolated",
+         Arg.Clear isolated,
+         " do not export the isolated persons (no parents, family nor \
+          relation); they are exported only when the whole database is." )
+    :: ("-isolated", Arg.Set isolated, " (default, kept for compatibility).")
     :: ( "-old_gw",
          Arg.Set GwuLib.old_gw,
          " do not export additional fields (for backward compatibility: < 7.00)"

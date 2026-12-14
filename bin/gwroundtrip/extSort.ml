@@ -12,7 +12,10 @@ type reader = { mutable heap : Heap.t; sources : source list; count : int }
 let write_block tmp_dir block_lines =
   let a = Array.of_list block_lines in
   Array.sort String.compare a;
-  let file, oc = Filename.open_temp_file ~mode:[ Open_binary ] ~temp_dir:tmp_dir "block" ".txt" in
+  let file, oc =
+    Filename.open_temp_file ~mode:[ Open_binary ] ~temp_dir:tmp_dir "block"
+      ".txt"
+  in
   Array.iter
     (fun l ->
       output_string oc l;
