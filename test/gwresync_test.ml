@@ -382,12 +382,6 @@ let v =
           test_commit_patches_in_memory;
         Alcotest.test_case "Privacy single parent robustness" `Quick
           test_privacy_single_parent;
-        Alcotest.test_case "Whitelist and blacklist overrides" `Quick
-          test_whitelist_and_blacklist;
-        Alcotest.test_case "Notes and wiki links indexing" `Quick
-          test_notes_links_indexing;
-        Alcotest.test_case "Consanguinity calculation and persistence" `Quick
-          test_consanguinity_persistence;
       ] );
     ( "gwresync-disk",
       [
@@ -395,5 +389,11 @@ let v =
           (test_preexisting_pending_patches ~fast:true);
         Alcotest.test_case "Pre-existing pending patches (slow)" `Quick
           (test_preexisting_pending_patches ~fast:false);
+        Alcotest.test_case "Whitelist and blacklist overrides" `Quick
+          test_whitelist_and_blacklist;
+        Alcotest.test_case "Notes and wiki links indexing" `Quick
+          test_notes_links_indexing;
+        Alcotest.test_case "Consanguinity calculation and persistence" `Quick
+          test_consanguinity_persistence;
       ] );
   ]
