@@ -109,21 +109,12 @@ No data lost between base 0 and base 2: no line of the GEDCOM export of base 0
 is missing from the export of base 2 (repeated lines counted, cross-references
 and export header aside).
 
-The only lines missing are a repeated link: in the former format, Lebrun Pierre
-is a witness of the Dupont marriage both on the [wit:] line of the [fam] block
-and on the [#marr] event, so gwc lists Dupont Jean twice among his related
-persons and gwb2ged writes the link to the family twice ([ged_asso]). He is
-written once in the new format, and the link once.
-
   $ for b in b0 b2; do
   >   gwb2ged -bd . $b -o $b.ged > /dev/null 2>&1
   >   sed -e 's/@[^@]*@/@@/g' -e '/^1 DATE /d' -e '/^2 TIME /d' \
   >     -e '/^1 FILE /d' -e '/^2 DATA /d' $b.ged | LC_ALL=C sort > $b.txt
   > done
   $ LC_ALL=C comm -23 b0.txt b2.txt
-  1 ASSO @@
-  2 RELA witness
-  2 TYPE FAM
 
 No line added: the main events now added to the event lists (death of the
 [od] person with another event) are exported by gwb2ged from the summary
