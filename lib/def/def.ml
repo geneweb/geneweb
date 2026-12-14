@@ -138,6 +138,7 @@ type 'string gen_pers_event_name =
   | Epers_Exhumation
   | Epers_AshesScattering
   | Epers_UrnDeposit
+  | Epers_Adoption
   | Epers_Name of 'string
 [@@deriving show { with_path = false }]
 

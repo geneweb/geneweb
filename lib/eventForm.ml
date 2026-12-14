@@ -60,6 +60,7 @@ let pevent_key (name : _ gen_pers_event_name) =
   | Epers_Exhumation -> Key "exhumation"
   | Epers_AshesScattering -> Key "scattering of ashes"
   | Epers_UrnDeposit -> Key "urn deposit"
+  | Epers_Adoption -> Key "adoption"
   | Epers_Name n -> Custom n
 
 let fevent_key (name : _ gen_fam_event_name) =

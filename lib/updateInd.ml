@@ -426,6 +426,7 @@ and eval_event_var e = function
           | Epers_Exhumation -> str_val "#exhu"
           | Epers_AshesScattering -> str_val "#scat"
           | Epers_UrnDeposit -> str_val "#urnd"
+          | Epers_Adoption -> str_val "#adop"
           | Epers_Name x -> safe_val (Util.escape_html x :> Adef.safe_string))
       | _ -> str_val "")
   | [ "e_place" ] -> (

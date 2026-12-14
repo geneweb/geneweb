@@ -136,7 +136,7 @@ let pevent conf base (e : pevent) =
     | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentParentLDS
     | Epers_ScellentSpouseLDS | Epers_VenteBien | Epers_Will
     | Epers_PrivateBaptism | Epers_CivilBaptism | Epers_Exhumation
-    | Epers_AshesScattering | Epers_UrnDeposit ) as e ->
+    | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption ) as e ->
       (Util.string_of_pevent_name conf base e :> string)
 
 let fevent conf base (e : fevent) =

@@ -267,6 +267,7 @@ module Make (H : Digestif.S) = struct
     | Epers_Exhumation -> string "Epers_Exhumation"
     | Epers_AshesScattering -> string "Epers_AshesScattering"
     | Epers_UrnDeposit -> string "Epers_UrnDeposit"
+    | Epers_Adoption -> string "Epers_Adoption"
     | Epers_Name s -> string "Epers_Name" <+> feed_string s
 
   let witness_kind (w : Def.witness_kind) =
