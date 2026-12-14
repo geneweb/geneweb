@@ -680,7 +680,12 @@ and eval_person_field_var _conf base _env (p, pauth) = function
       VVstring (Driver.sou base (Driver.get_first_name p))
   | _ -> raise Not_found
 
-and eval_dag_cell_var conf base env (colspan, align, td) = function
+and eval_dag_cell_var conf base env (colspan, align, td) sl =
+  let dashed, td =
+    match td with TDdashed td -> (true, td) | td -> (false, td)
+  in
+  match sl with
+  | [ "is_dashed" ] -> VVbool dashed
   | [ "access" ] -> (
       match td with
       | TDtext (ip, _s) ->

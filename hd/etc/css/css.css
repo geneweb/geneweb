@@ -1794,6 +1794,23 @@ table hr.right {
   text-shadow: .5px 0 currentColor, -.5px 0 currentColor;
 }
 
+/* line to an adopted child (dag.txt, drawn again by dagSvg.js): the
+   dashed bar fills its cell, the place of a missing spouse included */
+#dag td.dag-dashed hr {
+  border-top-style: dashed;
+}
+
+#dag td.dag-bar.dag-dashed,
+#dag td.dag-bar.dag-dashed a {
+  color: transparent;
+  text-shadow: none;
+}
+
+#dag td.dag-bar.dag-dashed {
+  background: linear-gradient(#7c7c7c 4px, transparent 0) center / 1.5px 7px
+    repeat-y;
+}
+
 
 /* ==========================================================================
    10. Cousins (m=C)

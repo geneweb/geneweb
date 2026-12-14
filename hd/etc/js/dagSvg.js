@@ -209,8 +209,28 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
           const link = td.querySelector('a');
           makeBar(svg, cx, y1, y2, STROKE,
             link ? link.getAttribute('href') : null,
-            link ? link.getAttribute('title') : null);
+            link ? link.getAttribute('title') : null,
+            td.classList.contains('dag-dashed'));
         }
+      }
+    });
+
+    /* Bars in a row of persons: the place of the spouse of a union of
+       children adopted by a person alone */
+    rows.forEach(function (tr, ri) {
+      if (rowType[ri] !== 'content') return;
+      const colMap = colStarts[ri];
+      for (const td of tr.cells) {
+        if (!td.classList.contains('dag-bar')) continue;
+        const r = toSVG(td.getBoundingClientRect());
+        if (r.w < 1) continue;
+        const cs = colMap.get(td);
+        const ce = cs + parseInt(td.getAttribute('colspan') || '1', 10);
+        const above = nearestSig(ri, -1);
+        const e = above && above.type === 'content'
+          ? findOverlap(contentIdx, above.ri, cs, ce) : null;
+        makeBar(svg, r.cx, e ? e.contentBottom : r.y, r.y + r.h, STROKE,
+          null, null, td.classList.contains('dag-dashed'));
       }
     });
 
@@ -248,12 +268,13 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
           const r = toSVG(c.td.getBoundingClientRect());
           if (r.w < 1) return;
           const y = midY !== null ? midY : r.cy;
+          const adopted = c.td.classList.contains('dag-dashed');
           if (c.cls === 'full') {
-            svg.appendChild(makeLine(r.x, y, r.x + r.w, y, STROKE, '1', dashed));
+            svg.appendChild(makeLine(r.x, y, r.x + r.w, y, STROKE, '1', dashed || adopted));
           } else if (c.cls === 'right') {
-            svg.appendChild(makeLine(r.cx, y, r.x + r.w, y, STROKE, '1', false));
+            svg.appendChild(makeLine(r.cx, y, r.x + r.w, y, STROKE, '1', adopted));
           } else if (c.cls === 'left') {
-            svg.appendChild(makeLine(r.x, y, r.cx, y, STROKE, '1', false));
+            svg.appendChild(makeLine(r.x, y, r.cx, y, STROKE, '1', adopted));
           }
         });
       });
@@ -306,8 +327,8 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
     if (overflow > 0) table.style.marginBottom = Math.ceil(overflow + 4) + 'px';
   }
 
-function makeBar(svg, cx, y1, y2, stroke, href, title) {
-    const visible = makeLine(cx, y1, cx, y2, stroke, '1', false);
+function makeBar(svg, cx, y1, y2, stroke, href, title, dashed) {
+    const visible = makeLine(cx, y1, cx, y2, stroke, '1', dashed);
     if (!href) { svg.appendChild(visible); return; }
     const SVG = 'http://www.w3.org/2000/svg';
     const a = document.createElementNS(SVG, 'a');
@@ -334,7 +355,11 @@ function makeBar(svg, cx, y1, y2, stroke, href, title) {
     l.setAttribute('stroke', stroke);
     l.setAttribute('stroke-width', sw);
     l.setAttribute('stroke-linecap', 'round');
-    if (dashed) l.setAttribute('stroke-dasharray', '4 3');
+    if (dashed) {
+      /* Phase bound to the page, so that overlapping dashed lines match */
+      l.setAttribute('stroke-dasharray', '4 3');
+      l.setAttribute('stroke-dashoffset', String((x1 + y1) % 7));
+    }
     return l;
   }
 

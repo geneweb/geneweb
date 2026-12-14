@@ -593,16 +593,38 @@ let person_lines ?(pre = Adef.safe "") ~link conf base p auth =
 let make_tree_hts conf base gv p =
   let sps = Util.get_opt conf "sp" true in
   let img = Util.get_opt conf "im" true in
-  let all_children p =
-    Array.concat
-      (List.map
-         (fun ifam -> Driver.get_children (Driver.foi base ifam))
-         (Array.to_list (Driver.get_family p)))
+  let unions p =
+    let l =
+      Array.fold_right
+        (fun ifam l ->
+          let fam = Driver.foi base ifam in
+          ( Some fam,
+            Driver.get_children fam,
+            Array.of_list (Perso.adopted_children base fam) )
+          :: l)
+        (Driver.get_family p) []
+    in
+    match Perso.sole_adopted_children base p with
+    | [] -> l
+    | cl -> List.rev_append (List.rev l) [ (None, [||], Array.of_list cl) ]
   in
+  let children (_, nat, adop) = Array.append nat adop in
+  let is_adopted (_, nat, _) i = i >= Array.length nat in
+  let all_children p = Array.concat (List.map children (unions p)) in
+  let all_adopted p i =
+    let rec loop i = function
+      | u :: ul ->
+          let n = Array.length (children u) in
+          if i < n then is_adopted u i else loop (i - n) ul
+      | [] -> false
+    in
+    loop i (unions p)
+  in
+  let dash adop td = if adop then Dag2html.TDdashed td else td in
   let rec nb_column n v u =
-    if v = 0 then
-      n + if sps then max 1 (Array.length (Driver.get_family u)) else 1
-    else if Array.length (Driver.get_family u) = 0 then n + 1
+    let ul = unions u in
+    if v = 0 then n + if sps then max 1 (List.length ul) else 1
+    else if ul = [] then n + 1
     else if not sps then
       let ch = all_children u in
       if Array.length ch = 0 then n + 1
@@ -610,18 +632,16 @@ let make_tree_hts conf base gv p =
         Array.fold_left
           (fun n ip -> nb_column n (v - 1) (Util.pget conf base ip))
           n ch
-    else
-      Array.fold_left
-        (fun n ifam -> fam_nb_column n v (Driver.foi base ifam))
-        n (Driver.get_family u)
-  and fam_nb_column n v des =
-    if Array.length (Driver.get_children des) = 0 then n + 1
+    else List.fold_left (fun n un -> fam_nb_column n v un) n ul
+  and fam_nb_column n v un =
+    let ch = children un in
+    if Array.length ch = 0 then n + 1
     else
       Array.fold_left
         (fun n iper -> nb_column n (v - 1) (Util.pget conf base iper))
-        n (Driver.get_children des)
+        n ch
   in
-  let bracket_over v children tdl =
+  let bracket_over v children adopted tdl =
     let len = Array.length children in
     if len = 0 then (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
     else if len = 1 then
@@ -635,7 +655,10 @@ let make_tree_hts conf base gv p =
           let u = Util.pget conf base children.(i) in
           let tdl =
             if i > 0 then
-              (1, Dag2html.CenterA, Dag2html.TDhr Dag2html.CenterA) :: tdl
+              ( 1,
+                Dag2html.CenterA,
+                dash (adopted i) (Dag2html.TDhr Dag2html.CenterA) )
+              :: tdl
             else tdl
           in
           let ncol = nb_column 0 (v - 1) u in
@@ -644,7 +667,10 @@ let make_tree_hts conf base gv p =
             else if i = len - 1 then Dag2html.LeftA
             else Dag2html.CenterA
           in
-          loop (((2 * ncol) - 1, align, Dag2html.TDhr align) :: tdl) (i + 1)
+          loop
+            (((2 * ncol) - 1, align, dash (adopted i) (Dag2html.TDhr align))
+            :: tdl)
+            (i + 1)
       in
       loop tdl 0
   in
@@ -654,15 +680,16 @@ let make_tree_hts conf base gv p =
     in
     let td =
       match po with
-      | Some (p, _) ->
-          (* Récupère les options d'affichage. *)
+      | Some (p, _, adop) ->
           let options = Util.display_options conf in
           let ncol = nb_column 0 (v - 1) p in
           let vbar_txt =
             Util.commd conf ^^^ "m=D&t=T&v=" ^<^ string_of_int gv ^<^ "&"
             ^<^ options ^^^ "&" ^<^ Util.acces conf base p
           in
-          ((2 * ncol) - 1, Dag2html.CenterA, Dag2html.TDbar (Some vbar_txt))
+          ( (2 * ncol) - 1,
+            Dag2html.CenterA,
+            dash adop (Dag2html.TDbar (Some vbar_txt)) )
       | None -> (1, Dag2html.LeftA, Dag2html.TDnothing)
     in
     td :: tdl
@@ -676,31 +703,38 @@ let make_tree_hts conf base gv p =
       if tdl = [] then [] else (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
     in
     match po with
-    | Some (p, _) when Array.length (Driver.get_family p) > 0 ->
+    | Some (p, _, _) when unions p <> [] ->
         if not sps then
           if Array.length (all_children p) = 0 then
             (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
           else
             let ncol = nb_column 0 (v - 1) p in
-            ((2 * ncol) - 1, Dag2html.CenterA, Dag2html.TDbar None) :: tdl
+            let ch = all_children p in
+            let adop =
+              Array.for_all Fun.id (Array.mapi (fun i _ -> all_adopted p i) ch)
+            in
+            ((2 * ncol) - 1, Dag2html.CenterA, dash adop (Dag2html.TDbar None))
+            :: tdl
         else
           fst
-          @@ Array.fold_left
-               (fun (tdl, first) ifam ->
+          @@ List.fold_left
+               (fun (tdl, first) un ->
                  let tdl =
                    if first then tdl
                    else (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
                  in
-                 let des = Driver.foi base ifam in
                  let td =
-                   if Array.length (Driver.get_children des) = 0 then
+                   if Array.length (children un) = 0 then
                      (1, Dag2html.LeftA, Dag2html.TDnothing)
                    else
-                     let ncol = fam_nb_column 0 (v - 1) des in
-                     ((2 * ncol) - 1, Dag2html.CenterA, Dag2html.TDbar None)
+                     let ncol = fam_nb_column 0 (v - 1) un in
+                     let _, nat, _ = un in
+                     ( (2 * ncol) - 1,
+                       Dag2html.CenterA,
+                       dash (Array.length nat = 0) (Dag2html.TDbar None) )
                  in
                  (td :: tdl, false))
-               (tdl, true) (Driver.get_family p)
+               (tdl, true) (unions p)
     | _ -> (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
   in
   let spouses_vertical_bar v gen =
@@ -712,21 +746,18 @@ let make_tree_hts conf base gv p =
       if tdl = [] then [] else (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
     in
     match po with
-    | Some (p, _) when Array.length (Driver.get_family p) > 0 ->
-        if not sps then bracket_over v (all_children p) tdl
+    | Some (p, _, _) when unions p <> [] ->
+        if not sps then bracket_over v (all_children p) (all_adopted p) tdl
         else
           fst
-          @@ Array.fold_left
-               (fun (tdl, first) ifam ->
+          @@ List.fold_left
+               (fun (tdl, first) un ->
                  let tdl =
                    if first then tdl
                    else (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
                  in
-                 ( bracket_over v
-                     (Driver.get_children (Driver.foi base ifam))
-                     tdl,
-                   false ))
-               (tdl, true) (Driver.get_family p)
+                 (bracket_over v (children un) (is_adopted un) tdl, false))
+               (tdl, true) (unions p)
     | _ -> (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
   in
   let horizontal_bars v gen =
@@ -739,10 +770,9 @@ let make_tree_hts conf base gv p =
     in
     let td =
       match po with
-      | Some (p, auth) ->
+      | Some (p, auth, _) ->
           let ncol =
-            if v > 1 then nb_column 0 (v - 1) p
-            else Array.length (Driver.get_family p)
+            if v > 1 then nb_column 0 (v - 1) p else List.length (unions p)
           in
           let txt =
             person_lines ~link:(Util.reference conf base p) conf base p auth
@@ -764,83 +794,83 @@ let make_tree_hts conf base gv p =
       if tdl = [] then [] else (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
     in
     match po with
-    | Some (p, auth) when Array.length (Driver.get_family p) > 0 ->
-        let rec loop tdl i =
-          if i = Array.length (Driver.get_family p) then tdl
-          else
-            let ifam = (Driver.get_family p).(i) in
-            let tdl =
-              if i > 0 then
-                ( 1,
-                  Dag2html.LeftA,
-                  Dag2html.TDtext (Driver.Iper.dummy, Adef.safe "...") )
-                :: tdl
-              else tdl
-            in
-            let td =
-              let fam = Driver.foi base ifam in
-              let ncol = if v > 1 then fam_nb_column 0 (v - 1) fam else 1 in
-              let sp =
-                Util.pget conf base (Gutil.spouse (Driver.get_iper p) fam)
+    | Some (p, auth, _) when unions p <> [] ->
+        let rec loop tdl i = function
+          | [] -> tdl
+          | ((fam, _, _) as un) :: ul ->
+              let tdl =
+                if i > 0 then
+                  ( 1,
+                    Dag2html.LeftA,
+                    Dag2html.TDtext (Driver.Iper.dummy, Adef.safe "...") )
+                  :: tdl
+                else tdl
               in
-              let s =
-                let md =
-                  if auth then
-                    DateDisplay.short_marriage_date_text conf base fam p sp
-                  else Adef.safe ""
-                in
-                let pre = {|<i>|} ^<^ "&amp;" ^<^ md ^>^ "</i>" in
-                person_lines ~pre
-                  ~link:(Util.reference conf base sp)
-                  conf base sp auth
-                ^^^ DagDisplay.image_txt conf base sp
+              let ncol = if v > 1 then fam_nb_column 0 (v - 1) un else 1 in
+              let td =
+                match fam with
+                | None ->
+                    ( (2 * ncol) - 1,
+                      Dag2html.CenterA,
+                      Dag2html.TDdashed (Dag2html.TDbar None) )
+                | Some fam ->
+                    let sp =
+                      Util.pget conf base (Gutil.spouse (Driver.get_iper p) fam)
+                    in
+                    let s =
+                      let md =
+                        if auth then
+                          DateDisplay.short_marriage_date_text conf base fam p
+                            sp
+                        else Adef.safe ""
+                      in
+                      let pre = {|<i>|} ^<^ "&amp;" ^<^ md ^>^ "</i>" in
+                      person_lines ~pre
+                        ~link:(Util.reference conf base sp)
+                        conf base sp auth
+                      ^^^ DagDisplay.image_txt conf base sp
+                    in
+                    ( (2 * ncol) - 1,
+                      Dag2html.CenterA,
+                      Dag2html.TDitem
+                        (Driver.get_iper sp, s, Adef.safe "spouse_x") )
               in
-              ( (2 * ncol) - 1,
-                Dag2html.CenterA,
-                Dag2html.TDitem (Driver.get_iper sp, s, Adef.safe "spouse_x") )
-            in
-            loop (td :: tdl) (i + 1)
+              loop (td :: tdl) (i + 1) ul
         in
-        loop tdl 0
+        loop tdl 0 (unions p)
     | _ -> (1, Dag2html.LeftA, Dag2html.TDnothing) :: tdl
   in
   let next_gen gen =
+    let add ch adopted gen =
+      let age_auth =
+        Array.for_all
+          (fun ip -> Util.authorized_age conf base (Util.pget conf base ip))
+          ch
+      in
+      Array.fold_right
+        (fun (i, iper) gen ->
+          Some (Util.pget conf base iper, age_auth, adopted i) :: gen)
+        (Array.mapi (fun i ip -> (i, ip)) ch)
+        gen
+    in
     List.fold_right
       (fun po gen ->
         match po with
-        | Some (p, _) ->
+        | Some (p, _, _) ->
             if not sps then
               let ch = all_children p in
               if Array.length ch = 0 then None :: gen
-              else
-                let age_auth =
-                  Array.for_all
-                    (fun ip ->
-                      Util.authorized_age conf base (Util.pget conf base ip))
-                    ch
-                in
-                Array.fold_right
-                  (fun iper gen ->
-                    Some (Util.pget conf base iper, age_auth) :: gen)
-                  ch gen
-            else if Array.length (Driver.get_family p) = 0 then None :: gen
+              else add ch (all_adopted p) gen
             else
-              Array.fold_right
-                (fun ifam gen ->
-                  let des = Driver.foi base ifam in
-                  if Array.length (Driver.get_children des) = 0 then None :: gen
-                  else
-                    let age_auth =
-                      Array.for_all
-                        (fun ip ->
-                          Util.authorized_age conf base (Util.pget conf base ip))
-                        (Driver.get_children des)
-                    in
-                    Array.fold_right
-                      (fun iper gen ->
-                        Some (Util.pget conf base iper, age_auth) :: gen)
-                      (Driver.get_children des) gen)
-                (Driver.get_family p) gen
+              let ul = unions p in
+              if ul = [] then None :: gen
+              else
+                List.fold_right
+                  (fun un gen ->
+                    let ch = children un in
+                    if Array.length ch = 0 then None :: gen
+                    else add ch (is_adopted un) gen)
+                  ul gen
         | None -> None :: gen)
       gen []
   in
@@ -866,7 +896,7 @@ let make_tree_hts conf base gv p =
       in
       if v > 1 then loop tdal gen (next_gen gen) (v - 1) else tdal
     in
-    loop [] [] [ Some (p, true) ] (gv + 1)
+    loop [] [] [ Some (p, true, false) ] (gv + 1)
   in
   Array.of_list (List.rev tdal)
 

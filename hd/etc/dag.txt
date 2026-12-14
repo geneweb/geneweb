@@ -109,19 +109,22 @@
                               cells — skip clickable navigation in that case)
      dag_cell.bar_link        href for clickable bars: re-root navigation
                               link (m=D/A trees); empty otherwise
+     dag_cell.is_dashed       bar or divider drawn dashed (TDdashed): line
+                              to an adopted child (m=D&t=T)
 ============================================================================ %)
 <table id="dag" class="mt-2 ms-4%if;(e.m="D") dag-top%elseif;(e.m="A") dag-bottom%end;">
 %foreach;dag_line;
   <tr>
   %foreach;dag_cell;
-    <td%if;dag_cell.is_bar; class="dag-bar"
-        %elseif;(e.m="D" and e.t="T" and e.sp!="0" and dag_cell.item!="" and dag_cell.flags="") class="dag-pers"%end;
+    <td%if;dag_cell.is_bar; class="dag-bar%if;dag_cell.is_dashed; dag-dashed%end;"
+        %elseif;(e.m="D" and e.t="T" and e.sp!="0" and dag_cell.item!="" and dag_cell.flags="") class="dag-pers"%nn;
+        %elseif;dag_cell.is_dashed; class="dag-dashed"%end;
         %if;(dag_cell.colspan>1) colspan="%dag_cell.colspan;"%end;>%nn;
       %if;dag_cell.is_nothing;%elseif;dag_cell.is_bar;
         %if;(dag_cell.bar_link!="" and not cancel_links)
           <a href="%dag_cell.bar_link;" title="[*navigation with this individual]"
-            aria-label="[*navigation with this individual]">│</a>%nn;
-        %else;│%end;
+            aria-label="[*navigation with this individual]">%if;dag_cell.is_dashed;╎%else;│%end;</a>%nn;
+        %elseif;dag_cell.is_dashed;╎%else;│%end;
       %elseif;(dag_cell.text!="")%dag_cell.text;
       %elseif;(dag_cell.item!="")%dag_cell.item;
       %else;

@@ -70,6 +70,7 @@ type 'a table_data =
   | TDhr of align
   | TDbar of Adef.escaped_string option
   | TDnothing
+  | TDdashed of 'a table_data
 
 module IdagSet = Set.Make (struct
   type t = idag
