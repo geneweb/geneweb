@@ -645,6 +645,18 @@
   `gwb2ged` exports it as an `ADOP` event, which `ged2gwb` reads back, as
   well as an `EVEN` with the `TYPE` `Adoption`; an `ADOP` holding only a
   `FAMC` still gives the adoptive parents relation alone.
+- `gwb2ged` exports the parent relations of a person again (lost since
+  GeneWeb 7): an adoption or a foster parents relation links the person
+  to the family of the couple with a `FAMC` of `PEDI` `adopted` or
+  `foster`, the family listing the person as `CHIL`; without such a
+  family (single parent, or couple without a family), a family is written
+  for the relation alone, marked by `_GW_RELATION`. Each adoption is a
+  single `ADOP` record: the adoption event, paired in order with the
+  adoption relations, and its `FAMC` with `ADOP` `BOTH`, `HUSB` or
+  `WIFE`. A recognition and a candidate parent are exported as `ASSO`
+  with the `RELA` `Recognizing father`, `Recognizing mother`, `Candidate
+  father` and `Candidate mother`. The sources of a relation are exported
+  as `SOUR` of its `FAMC` or `ASSO`.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds
