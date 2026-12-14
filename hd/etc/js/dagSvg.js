@@ -280,7 +280,57 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
       });
     });
 
+    drawInlineBars(table, svg, rows, rowType, branchIdx, toSVG, STROKE);
     drawSpouseLinks(table, svg, toSVG, STROKE);
+  }
+
+  /* Compact tree (t=TV): the bars are characters inside the cells of the
+     persons (span.dag-vbar, up above a person, down under a spouse) and the
+     place of a missing spouse is a cell with a dashed background
+     (td.dag-sole). Draw them up to the bracket of the next row, or to the
+     middle of an empty row between, where the bar of the other side ends. */
+  function drawInlineBars(table, svg, rows, rowType, branchIdx, toSVG, stroke) {
+    function edge(ri) {
+      const tr = rows[ri];
+      if (!tr) return null;
+      if (rowType[ri] === 'branch' || rowType[ri] === 'sibling') {
+        const b = branchIdx[ri];
+        return b && b.y !== null ? b.y : null;
+      }
+      if (rowType[ri] === 'empty') {
+        const r = toSVG(tr.getBoundingClientRect());
+        return r.y + r.h / 2;
+      }
+      return null;
+    }
+    table.querySelectorAll('span.dag-vbar').forEach(function (span) {
+      const td = span.closest('td');
+      const ri = rows.indexOf(td.parentElement);
+      const s = toSVG(span.getBoundingClientRect());
+      const t = toSVG(td.getBoundingClientRect());
+      if (s.w < 1) return;
+      const up = span.getAttribute('data-dir') === 'up';
+      const e = edge(up ? ri - 1 : ri + 1);
+      const y1 = up ? (e !== null ? e : t.y) : s.y;
+      const y2 = up ? s.y + s.h : (e !== null ? e : t.y + t.h);
+      const link = span.querySelector('a');
+      span.style.visibility = 'hidden';
+      makeBar(svg, s.cx, y1, y2, stroke,
+        link ? link.getAttribute('href') : null,
+        link ? link.getAttribute('title') : null,
+        span.classList.contains('dag-dashed'));
+    });
+    table.querySelectorAll('td.dag-sole').forEach(function (td) {
+      const ri = rows.indexOf(td.parentElement);
+      const t = toSVG(td.getBoundingClientRect());
+      const first = td.querySelector('span');
+      const f = first ? toSVG(first.getBoundingClientRect()) : null;
+      const y1 = f ? f.y + f.h : t.y;
+      const e = edge(ri + 1);
+      td.style.background = 'none';
+      makeBar(svg, t.cx, y1, e !== null ? e : t.y + t.h, stroke,
+        null, null, true);
+    });
   }
 
   /* One person married to several people of the graph is shown inline

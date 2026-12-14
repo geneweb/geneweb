@@ -1735,6 +1735,14 @@ table hr.right {
   vertical-align: bottom;
 }
 
+/* place of the missing spouse of a person adopting alone (t=TV): a dashed
+   bar filling the cell under its first line (… of the other unions) */
+#dag td.dag-sole {
+  background:
+    linear-gradient(var(--bs-body-bg) 1.1em, transparent 1.1em),
+    linear-gradient(#7c7c7c 4px, transparent 0) center / 1.5px 7px repeat-y;
+}
+
 #dag.dag-bottom td {
   vertical-align: bottom;
 }
