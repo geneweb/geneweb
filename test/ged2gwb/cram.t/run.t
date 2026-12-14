@@ -13,11 +13,6 @@
   Not implemented typ = SUBN
   Not implemented typ = This
   *** Trailer ok
-  Other parents for given name.0 surname
-  - ?.9 ?
-  - x.0 Adoptive mother
-  => deleted in this family
-  
   given name.0 surname's benediction before his/her birth
   
   given name.0 surname's death before his/her bat mitzvah
@@ -28,6 +23,7 @@
   
   given name.0 surname married at age 0
   
+
 
   $ ged2gwb -bd . LTERCR.GED -o LTERCR
   info  Config         LTERCR.gwf created
