@@ -68,6 +68,9 @@ type 'a table_data =
       (** Vertical bar; the optional payload is a URL target attached to the
           first occurrence of the bar in a multi-row run. *)
   | TDnothing  (** Padding cell. *)
+  | TDdashed of 'a table_data
+      (** Bar or horizontal-rule fragment drawn dashed (line to an adopted
+          child). *)
 
 val html_table_struct :
   ('a node -> Geneweb_db.Driver.iper) ->

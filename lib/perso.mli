@@ -33,6 +33,21 @@ val linked_page_text :
 
 (**)
 
+val adopted_children :
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.family ->
+  Geneweb_db.Driver.iper list
+(** [adopted_children base fam] is the list of the children adopted by the
+    couple of [fam], or by one of them when the adoption names a single parent
+    having no other family; the children of [fam] are excluded. *)
+
+val sole_adopted_children :
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  Geneweb_db.Driver.iper list
+(** [sole_adopted_children base p] is the list of the children adopted by [p]
+    alone when [p] has no family or several. *)
+
 val make_desc_level_table :
   config ->
   Geneweb_db.Driver.base ->
