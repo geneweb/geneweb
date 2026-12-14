@@ -235,7 +235,7 @@ let print_oldest_alive conf base =
       Output.print_string conf
         (DateDisplay.string_of_ondate conf (Dgreg (d, cal)));
       Output.print_sstring conf "</em>";
-      if Driver.get_death p = NotDead && d.prec = Sure then (
+      if Util.effective_death conf p = NotDead && d.prec = Sure then (
         let a = Date.time_elapsed d conf.today in
         Output.print_sstring conf " <em>(";
         Output.print_string conf (DateDisplay.string_of_age conf a);

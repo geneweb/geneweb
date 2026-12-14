@@ -24,7 +24,7 @@ let person_living_age conf p p_auth =
   match
     ( p_auth,
       Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p),
-      Driver.get_death p )
+      Util.effective_death conf p )
   with
   | true, Some d, NotDead -> Some (elapsed_age d conf.today)
   | _ -> None
@@ -3565,7 +3565,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "birthday" -> (
       match (p_auth, Date.cdate_to_dmy_opt (Driver.get_birth p)) with
       | true, Some d ->
-          if d.prec = Sure && Driver.get_death p = NotDead then
+          if d.prec = Sure && Util.effective_death conf p = NotDead then
             d.day = conf.today.day && d.month = conf.today.month
             && d.year < conf.today.year
             || (not (Date.leap_year conf.today.year))
@@ -3591,9 +3591,9 @@ and eval_bool_person_field conf base env (p, p_auth) = function
                   if
                     d.prec = Sure
                     && authorized_age conf base father
-                    && Driver.get_death father = NotDead
+                    && Util.effective_death conf father = NotDead
                     && authorized_age conf base mother
-                    && Driver.get_death mother = NotDead
+                    && Util.effective_death conf mother = NotDead
                   then
                     d.day = conf.today.day && d.month = conf.today.month
                     && d.year < conf.today.year
@@ -3607,7 +3607,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "computable_age" ->
       if p_auth then
         match
-          (Date.cdate_to_dmy_opt (Driver.get_birth p), Driver.get_death p)
+          (Date.cdate_to_dmy_opt (Driver.get_birth p), Util.effective_death conf p)
         with
         | Some d, NotDead -> not (d.day = 0 && d.month = 0 && d.prec <> Sure)
         | _ -> false
@@ -3912,7 +3912,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       | Death _ | DeadYoung | DeadDontKnowWhen -> p_auth
       | NotDead | DontKnowIfDead | OfCourseDead -> false)
   | "is_certainly_dead" -> (
-      match Driver.get_death p with
+      match Util.effective_death conf p with
       | OfCourseDead -> p_auth
       (* TODOWHY : why not: | Death _ | DeadYoung -> true *)
       | Death _ | DeadYoung | DeadDontKnowWhen | NotDead | DontKnowIfDead ->

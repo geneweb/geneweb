@@ -797,6 +797,52 @@ let gwf_generations conf key default =
       | None -> default)
   | None -> default
 
+(* Beyond this age, a person without death information is considered
+   certainly dead. *)
+let maximum_lifespan = 125
+
+(* Up to this age (gwf variable max_living_age, default 80), a person
+   without death information is considered alive. *)
+let max_living_age conf = gwf_generations conf "max_living_age" 80
+
+(* Death status of [p] as of today. DontKnowIfDead is the default status
+   of a person created without death information: it is resolved here,
+   at each call, from the birth (or else baptism) date, so that a person
+   goes from alive to unknown and then to certainly dead without any
+   change in the base. The other statuses are returned as stored.
+   NotDead uses the earliest possible birth date (none for "before"),
+   OfCourseDead the latest one (none for "after"). *)
+let effective_death conf p =
+  match Driver.get_death p with
+  | DontKnowIfDead -> (
+      let born =
+        match Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p) with
+        | None -> Date.cdate_to_gregorian_dmy_opt (Driver.get_baptism p)
+        | d -> d
+      in
+      match born with
+      | None -> DontKnowIfDead
+      | Some d -> (
+          let age d = (Date.time_elapsed d conf.today).Adef.year in
+          let latest =
+            match d.Adef.prec with
+            | Adef.After -> None
+            | OrYear d2 | YearInt d2 -> Some (Date.dmy_of_dmy2 d2)
+            | Sure | About | Maybe | Before -> Some d
+          in
+          let earliest =
+            match d.prec with
+            | Adef.Before -> None
+            | Sure | About | Maybe | After | OrYear _ | YearInt _ -> Some d
+          in
+          match (latest, earliest) with
+          | Some l, _ when age l > maximum_lifespan -> OfCourseDead
+          | _, Some e when age e <= max_living_age conf -> NotDead
+          | _ -> DontKnowIfDead))
+  | (NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead) as death
+    ->
+      death
+
 let limit_anc conf = gwf_generations conf "max_anc_level" 7
 let limit_desc conf = gwf_generations conf "max_desc_level" 5
 
@@ -828,7 +874,7 @@ let age_days conf _base p =
               in
               Some (Date.to_sdn ~from:from2 death_dmy)
           | _ -> (
-              match Driver.get_death p with
+              match effective_death conf p with
               | NotDead | DontKnowIfDead ->
                   Some (Date.to_sdn ~from:Dgregorian conf.today)
               | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> None)

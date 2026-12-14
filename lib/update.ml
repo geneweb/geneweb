@@ -38,7 +38,7 @@ type create_info = {
 type create = Create of sex * create_info option | Link
 type key = string * string * int * create * string
 
-let maximum_lifespan = 125
+let maximum_lifespan = Util.maximum_lifespan
 
 let child_surname conf base ~father ~mother =
   match List.assoc_opt "child_surname" conf.base_env with

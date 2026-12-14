@@ -508,7 +508,7 @@ let collect_persons conf base ipers =
         let p = Driver.poi base ip in
         let alive =
           let p_auth = Util.authorized_age conf base p in
-          match Driver.get_death p with
+          match Util.effective_death conf p with
           | NotDead | DontKnowIfDead -> true
           | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> not p_auth
         in

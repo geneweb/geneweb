@@ -127,6 +127,23 @@ val authorized_age :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
 (** Alias to !GWPARAM.p_auth *)
 
+val maximum_lifespan : int
+(** Age beyond which a person without death information is considered
+    certainly dead (125). *)
+
+val max_living_age : config -> int
+(** Age up to which a person without death information is considered alive:
+    [max_living_age] of the [.gwf], 80 when unset. *)
+
+val effective_death : config -> Geneweb_db.Driver.person -> Def.death
+(** [effective_death conf p] is the death status of [p] as of [conf.today].
+    [DontKnowIfDead], the default status of a person created without death
+    information, is resolved from the birth (or else baptism) date:
+    [OfCourseDead] beyond {!maximum_lifespan}, [NotDead] up to
+    {!max_living_age}, [DontKnowIfDead] otherwise or without date. The status
+    thus changes with time without any change in the base. Other statuses
+    are returned as stored. *)
+
 val age_days :
   Config.config ->
   Geneweb_db.Driver.base ->

@@ -30,7 +30,7 @@ let date_interval conf base t x =
     in
     Option.iter set (Date.cdate_to_dmy_opt (Driver.get_birth x));
     Option.iter set (Date.cdate_to_dmy_opt (Driver.get_baptism x));
-    let death = Driver.get_death x in
+    let death = Util.effective_death conf x in
     (match Date.dmy_of_death death with
     | Some d -> set d
     | None -> if death = NotDead then set conf.today);
