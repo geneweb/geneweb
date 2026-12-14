@@ -396,12 +396,12 @@
                 <a class="dropdown-item" href="%prefix;%access;&m=D&t=TV&v=%apply;min(dg, 3)"%if;(not has_parents) %laY;%end;><i class="fa fa-sitemap fa-fw me-2" aria-hidden="true"></i>[*compact descendants tree]</a>
                 %end;
                 <a class="dropdown-item" href="%prefix;%access;&m=D&t=D&v=%apply;min(dg, 6)"><i class="fa fa-code-branch fa-rotate-90 fa-flip-vertical fa-fw me-2" aria-hidden="true"></i>[*descendant tree view]</a>
-                %if;has_children;
                 <a class="dropdown-item" href="%prefix;%access;&m=D&t=I&v=%apply;min(dg, 6)&num=on&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&age=on&occu=on&gen=1&ns=1&hl=1%if;(e.im="0")&im=0%end;"><i class="fa fa-table fa-fw me-2" aria-hidden="true"></i>[*table] [descendants]</a>
+                %if;has_children;
                 <a class="dropdown-item" href="%prefix;%access;&m=D&t=L&v=%apply;min(dg, 3)&siblings=on&alias=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on"><i class="fa fa-newspaper fa-fw me-2" aria-hidden="true"></i>[*long display]</a>
+                %end;
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="%prefix;%access;&m=D&t=A&num=on&v=%apply;min(dg, 6)"><i class="fa fa-code-branch fa-flip-vertical fa-fw me-2" aria-hidden="true"></i>D’Aboville</a>
-                %end;
               </div>
             </li>
           %end;

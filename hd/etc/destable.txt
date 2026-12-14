@@ -54,7 +54,8 @@
    fam_cells and spouse_row use the current family %)
 %define;num_cell(p_imp)
   %if;(e.num="on")
-    <td id="%labl;" class="text-center align-middle%if;(not cancel_links and labl!=1) table_big_cell%end;%if;(p_imp!=0 and not cancel_links) implex%end;"%rowspan;>
+    %let;adop;%if;(labl!=1 and is_adopted)1%end;%in;
+    <td id="%labl;" class="text-center align-middle%if;(not cancel_links and labl!=1) table_big_cell%end;%if;(p_imp!=0 and not cancel_links) implex%end;%if;(adop=1) adopted%end;"%rowspan;%if;(adop=1) title="[*adoptive son/adoptive daughter/adoptive child]2"%end;>
       %if;(labl!=1 and not cancel_links)
         <a class="table_big_anchor" title="[*navigation] [with] %self;"
           href="%apply;url_set%with;i/p/n/oc%end;&%access;"></a>
@@ -177,6 +178,7 @@
       %if;(kids=1)<a href="#%labl;%if;(nb_families>1)%apply;letter(family_cnt)%end;.%expr(nb_children_before+1)" title="[*link to children]">%end;
       %nb_children;%if;(nb_children!=tot)/%tot;%end;
       %if;(kids=1)</a>%end;
+      %if;(nb_adopted_children>0)+<abbr title="[*adoptive son/adoptive daughter/adoptive child]2">%nb_adopted_children;</abbr>%end;
     </td>
   %end;
 %end;
@@ -228,13 +230,23 @@
     %apply;tail_cells("spouse")
   </tr>
 %end;
+%( Union cells of the children adopted by the person alone: no spouse nor
+   union letter (their numbers have none), the number of these children %)
+%define;sole_cells()
+  %if;(e.marr="on" and e.t="H")<td></td>%end;
+  %if;(e.marr_date="on")<td></td>%end;
+  %if;(e.marr_place="on")<td></td>%end;
+  %if;(e.child="on")<td class="align-middle text-center">+<abbr title="[*adoptive son/adoptive daughter/adoptive child]2">%nb_sole_adopted_children;</abbr></td>%end;
+%end;
 %( H: one row per union, the cells of the person spanning them;
    I: one row for the descendant, then one row per spouse %)
 %define;one_child(prefx, fff, ch_cnt)
   %let;up;prefx%in;
   %let;labl;%if;("prefx"!="")prefxfff.%end;ch_cnt%in;
   %let;seen;%apply;mem_sorted_list("listc", index)%in;
-  %let;rowspan;%if;(e.t="H" and nb_families>1 and famcols=1) rowspan="%nb_families;"%end;%in;
+  %let;nsa;%nb_sole_adopted_children;%in;
+  %let;nu;%if;(nsa>0)%expr(nb_families+1)%else;%nb_families;%end;%in;
+  %let;rowspan;%if;(e.t="H" and nu>1 and famcols=1) rowspan="%nu;"%end;%in;
   %if;(e.t="H" and has_families)
     %foreach;family;
       %if;((seen=0 or e.implx="") and (family_cnt=1 or famcols=1))
@@ -250,6 +262,7 @@
       %end;
       %apply;add_in_sorted_listb(family.index)
     %end;
+    %if;((seen=0 or e.implx="") and famcols=1 and nsa>0)<tr>%apply;sole_cells()</tr>%end;
   %else;
     %if;(seen=0 or e.implx="")
       <tr>
@@ -260,13 +273,15 @@
           %if;(e.marr="on" and e.t="H")<td%if;(e.hl=1) class="bg-lg"%end;></td>%end;
           %if;(e.marr_date="on")<td%if;(e.hl=1) class="bg-lg"%end;></td>%end;
           %if;(e.marr_place="on")<td%if;(e.hl=1) class="bg-lg"%end;></td>%end;
-          %if;(e.child="on")<td%if;(e.hl=1) class="bg-lg"%end;></td>%end;
+          %if;(e.child="on")<td class="align-middle text-center%if;(e.hl=1) bg-lg%end;">%nn;
+            %if;(nb_sole_adopted_children>0)+<abbr title="[*adoptive son/adoptive daughter/adoptive child]2">%nb_sole_adopted_children;</abbr>%end;</td>%end;
         %elseif;(nb_families=1)
           %foreach;family;%apply;fam_cells(2)%end;
         %else;
           %if;(e.marr_date="on")<td%if;(e.hl=1) class="bg-lg"%end; title="[*edit family on spouse]"></td>%end;
           %if;(e.marr_place="on")<td%if;(e.hl=1) class="bg-lg"%end;></td>%end;
-          %if;(e.child="on")<td class="align-middle text-center">%nb_children_total;</td>%end;
+          %if;(e.child="on")<td class="align-middle text-center">%nb_children_total;%nn;
+            %if;(nsa>0)+<abbr title="[*adoptive son/adoptive daughter/adoptive child]2">%nsa;</abbr>%end;</td>%end;
         %end;
         %apply;tail_cells("self")
       </tr>
@@ -289,12 +304,21 @@
     %foreach;child;
       %apply;one_child("prefx", fam, off+child_cnt)
     %end;
+    %foreach;adopted_child;
+      %let;acnt;%child_cnt;ᵃ%in;
+      %apply;one_child("prefx", fam, acnt)
+    %end;
+  %end;
+  %foreach;sole_adopted_child;
+    %let;acnt;%child_cnt;ᵃ%in;
+    %apply;one_child("prefx", "", acnt)
   %end;
 %end;
 
 %( d’Aboville %)
 %define;list_row(prefx)
-  %if;("prefx"!="")<span class="font-monospace">prefx</span>%end;
+  %if;("prefx"!="1" and is_adopted)<abbr class="font-monospace" title="[*adoptive son/adoptive daughter/adoptive child]2">prefx</abbr>%nn;
+  %elseif;("prefx"!="")<span class="font-monospace">prefx</span>%end;
   %apply;person_sex_icon("self")
   %apply;link%with;%access;%and;%first_name; %surname;%end;%nn;
   %if;(title!=""), %title;%end;
@@ -325,6 +349,14 @@
         %let;npref;prefx%fam;.%expr(off+child_cnt)%in;
         %apply;one_person(lv+1, max_l, npref)
       %end;
+      %foreach;adopted_child;
+        %let;npref;prefx%fam;.%child_cnt;ᵃ%in;
+        %apply;one_person(lv+1, max_l, npref)
+      %end;
+    %end;
+    %foreach;sole_adopted_child;
+      %let;npref;prefx.%child_cnt;ᵃ%in;
+      %apply;one_person(lv+1, max_l, npref)
     %end;
   %end;
 %end;
@@ -340,6 +372,14 @@
       %foreach;child;
         %apply;one_level(lv+1, max_l, npref, fam, off+child_cnt)
       %end;
+      %foreach;adopted_child;
+        %let;acnt;%child_cnt;ᵃ%in;
+        %apply;one_level(lv+1, max_l, npref, fam, acnt)
+      %end;
+    %end;
+    %foreach;sole_adopted_child;
+      %let;acnt;%child_cnt;ᵃ%in;
+      %apply;one_level(lv+1, max_l, npref, "", acnt)
     %end;
   %else;
     %apply;families_of_one_p(npref)
@@ -349,12 +389,14 @@
   %foreach;descendant_level;
     %if;(level=p_lev)
       %let;nb;%number_of_descendants_at_level;%in;
+      %let;nba;%number_of_adopted_descendants_at_level;%in;
       %nb;%sp;
       %if;([cousins.0.p_lev]="[cousins.0.p_lev]")
         %if;(nb=1)[person/persons]0%else;[person/persons]1%end;
       %elseif;(nb=1)[cousins.0.p_lev]0
       %else;[cousins.0.p_lev]1
       %end;
+      %if;(nba>0) + %nba; [by adoption]%end;
     %end;
   %end;
 %end;
@@ -404,8 +446,9 @@
   %foreach;descendant_level;
     %if;(level=tot_lev)
       %let;nb;%if;(only=1)%number_of_descendants_at_level;%else;%number_of_descendants;%end;%in;
-      %nb; %if;(nb=1)[person/persons]0%else;[descendants]%end;
-      %if;(e.t!="A" and nb!=list_size and (e.marr="on" or (e.t="I" and famcols=1))) (%list_size; [person/persons]1
+      %let;nba;%if;(only=1)%number_of_adopted_descendants_at_level;%else;%number_of_adopted_descendants;%end;%in;
+      %nb; %if;(nb=1)[person/persons]0%else;[descendants]%end;%if;(nba>0) + %nba; [by adoption]%end;
+      %if;(e.t!="A" and nb+nba!=list_size and (e.marr="on" or (e.t="I" and famcols=1))) (%list_size; [person/persons]1
         %if;(only=1)[with] [spouse/spouses]1%else;[with root, spouses and unknowns]%end;)%nn;
       %end;
     %end;
