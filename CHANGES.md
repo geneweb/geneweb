@@ -514,6 +514,9 @@
   ossuary if so; an urn put in the ground or in a vault is a burial, as
   in the glossary of the French ministry of Culture; the kind of a
   funeral (civil, religious or other) goes to its note.
+- New event: the adoption of a person, with its date, place, note,
+  source and witnesses. It does not replace the adoptive parents
+  relation, kept as it is.
 - `m=IM`, `m=DOC` and `m=IM_C` refuse a file of the directory of a
   person to a visitor who may not see that person, as they do for a
   file under `private/`. Wizards and friends keep full access.
@@ -638,6 +641,10 @@
   exported by `gwb2ged` as `EVEN` with the `TYPE` `Exhumation`, `Urn
   deposit` and `Scattering of ashes`, read back by `ged2gwb`; as for the
   previous ones, an older `gwc` and Geneanet read them as custom events.
+- The adoption event is written `#adop` in `.gw` files, as Geneanet does.
+  `gwb2ged` exports it as an `ADOP` event, which `ged2gwb` reads back, as
+  well as an `EVEN` with the `TYPE` `Adoption`; an `ADOP` holding only a
+  `FAMC` still gives the adoptive parents relation alone.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds

@@ -2284,6 +2284,33 @@ no: til medlemskapet
 pl: członkostwa
 ru: вступления
 
+    adoption
+de: Adoption
+en: adoption
+es: adopción
+fr: adoption
+it: adozione
+nl: adoptie
+pt: adoção
+
+    adoption (at)
+de: bei der Adoption
+en: at the adoption
+es: en la adopción
+fr: à l’adoption
+it: all’adozione
+nl: bij de adoptie
+pt: na adoção
+
+    adoption (of)
+de: der Adoption
+en: of the adoption
+es: de la adopción
+fr: de l’adoption
+it: dell’adozione
+nl: van de adoptie
+pt: da adoção
+
     adoptive father/adoptive mother/adoptive parents
 af: aangenome vader/angenome moeder/aangenome ouers
 bg: осиновител/осиновителка/осиновители

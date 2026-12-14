@@ -1628,10 +1628,12 @@ let find_pevent_name_from_tag gen tag tagv =
   | "exhumation" -> Epers_Exhumation
   | "scattering of ashes" -> Epers_AshesScattering
   | "urn deposit" -> Epers_UrnDeposit
+  | "ADOP" | "adoption" -> Epers_Adoption
   | _ -> Epers_Name (add_string gen (strip_spaces tagv))
 
 let primary_pevents =
   [
+    "ADOP";
     "BAPM";
     "CHR";
     "BAPL";

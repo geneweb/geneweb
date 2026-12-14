@@ -71,6 +71,7 @@ let string_of_epers_name base epers_name =
   | Epers_Exhumation -> "exhumation"
   | Epers_AshesScattering -> "scattering of ashes"
   | Epers_UrnDeposit -> "urn deposit"
+  | Epers_Adoption -> "adoption"
   | Epers_Name n -> Driver.sou base n
 
 let string_of_efam_name base efam_name =

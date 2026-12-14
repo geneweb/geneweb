@@ -368,6 +368,7 @@ let string_of_epers_name conf epers_name =
       Adef.safe @@ Utf8.capitalize_fst (transl conf "scattering of ashes")
   | Epers_UrnDeposit ->
       Adef.safe @@ Utf8.capitalize_fst (transl conf "urn deposit")
+  | Epers_Adoption -> Adef.safe @@ Utf8.capitalize_fst (transl conf "adoption")
   | Epers_Name n ->
       Adef.safe
       @@ Utf8.capitalize_fst (escape_html n : Adef.safe_string :> string)

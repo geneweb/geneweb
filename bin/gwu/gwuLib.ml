@@ -723,6 +723,7 @@ let print_pevent ?main opts base gen e =
   | Epers_Exhumation -> Printf.ksprintf (oc opts) "#exhu"
   | Epers_AshesScattering -> Printf.ksprintf (oc opts) "#scat"
   | Epers_UrnDeposit -> Printf.ksprintf (oc opts) "#urnd"
+  | Epers_Adoption -> Printf.ksprintf (oc opts) "#adop"
   | Epers_Name s -> Printf.ksprintf (oc opts) "#%s" (correct_string base s));
   if show_date then (
     Printf.ksprintf (oc opts) " ";

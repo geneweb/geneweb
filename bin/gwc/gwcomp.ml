@@ -742,6 +742,7 @@ let get_pevent_name str l =
   | "#exhu" :: l' -> (Epers_Exhumation, l')
   | "#scat" :: l' -> (Epers_AshesScattering, l')
   | "#urnd" :: l' -> (Epers_UrnDeposit, l')
+  | "#adop" :: l' -> (Epers_Adoption, l')
   | s :: l' ->
       if s.[0] = '#' then (Epers_Name (String.sub s 1 (String.length s - 1)), l')
       else failwith str
