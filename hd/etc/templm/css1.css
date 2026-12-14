@@ -2,8 +2,8 @@
 /*! Small webfont with 50 monospaced glyphs for descending tree view */
 @font-face {
     font-family: 'dejavu_sans_mono';
-    src: url('../webfonts/dejavusansmono-genewebfont.woff2') format('woff2'),
-         url('../webfonts/dejavusansmono-genewebfont.woff') format('woff');
+    src: url('../webfonts/dejavusansmono-genewebfont.woff2?v=2') format('woff2'),
+         url('../webfonts/dejavusansmono-genewebfont.woff?v=2') format('woff');
     font-weight: normal;
     font-style: normal;}
 tt {font-family: 'dejavu_sans_mono';}

@@ -5150,6 +5150,15 @@ sv: sorterade i
 tr: tarafından
 zh: 根据
 
+    by adoption
+de: durch Adoption
+en: by adoption
+es: por adopción
+fr: par adoption
+it: per adozione
+nl: door adoptie
+pt: por adoção
+
     by couple
 co: da coppiu/classicu
 de: nach Paar

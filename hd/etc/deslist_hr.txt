@@ -71,42 +71,66 @@
   %end;
 %end;
 
-%( A person of the tree, one line per union, then the children of each union.
+%( A person of the tree, one line per union, then the children of each union;
+   the children adopted by the person alone have a last line of their own.
    p_pre: line start up to the child number, p_ind: column under the person,
-   p_lev: generation %)
+   p_lev: generation; dsh: an adopted child, drawn with dashes; sup: its
+   number has a superscript a, in place of the bar after it (one digit, one
+   union at most) %)
 %define;desc1(p_pre,p_ind,p_lev)
   %let;seen;%apply;mem_sorted_list("listc", index)%in;
-  %let;num;%if;(p_lev!=0)%if;cancel_links;%child_cnt;%else;<a href="%prefix;%access;&m=D&t=D&v=%expr(l_v-p_lev)" title="[navigate on tree] [with] %self;">%child_cnt;</a>%end;%end;%in;
+  %let;dsh;%if;(p_lev!=0 and is_adopted)1%end;%in;
+  %let;sup;%if;(dsh=1)%if;(child_cnt<10 and nb_families<2)1%end;%end;%in;
+  %let;cnt;%if;(p_lev=0)%elseif;(dsh=1)<abbr title="[*adoptive son/adoptive daughter/adoptive child]2">%child_cnt;%if;(sup=1)ᵃ%end;</abbr>%else;%child_cnt;%end;%in;
+  %let;num;%if;(p_lev!=0)%if;cancel_links;%cnt;%else;<a href="%prefix;%access;&m=D&t=D&v=%expr(l_v-p_lev)" title="[navigate on tree] [with] %self;">%cnt;</a>%end;%end;%in;
   %apply;add_in_sorted_list(index)
   %apply;add_in_sorted_listc(index)
-  %if;has_families;
+  %let;nsa;%nb_sole_adopted_children;%in;
+  %let;nbu;%if;(nsa>0)%expr(nb_families+1)%else;%nb_families;%end;%in;
+  %let;c_ind;p_ind%in;
+  %let;c_lev;p_lev%in;
+  %if;(nbu>0)
     %let;hv;%if;is_male;1%end;%in;
     %let;smark;%if;(browsing_with_sosa_ref and has_sosa)%if;has_siblings;▶%else;▷%end;%end;%in;
     %foreach;family;
       <span data-surname="_%surname;" class="text-nowrap"><span class="tt">%nn;
         %if;(family_cnt=1 or p_lev=0)p_pre%num;%else;p_ind%if;(child_cnt<10) %end;%child_cnt;%end;%nn;
-        %if;(nb_families>1)%apply;letter(family_cnt)%elseif;(hv=1)━%else;─%end;%nn;
-        %if;has_children;%if;(hv=1)┳%else;┬%end;%elseif;(hv=1)━%else;─%end;%smark;</span>
+        %if;(nb_families>1)%apply;letter(family_cnt)%elseif;(sup=1)%elseif;(hv=1)%if;(dsh=1)╍%else;━%end;%elseif;(dsh=1)╌%else;─%end;%nn;
+        %if;(nb_children+nb_adopted_children>0)%if;(hv=1)┳%else;┬%end;%elseif;(hv=1)%if;(dsh=1)╍%else;━%end;%elseif;(dsh=1)╌%else;─%end;%smark;</span>
         %apply;union_line()
       </span>
       <br data-surname="_%surname;">
       %if;(p_lev<l_v)
-        %let;l1;%if;(family_cnt=nb_families)   %else;  ┊%end;%in;
+        %let;l1;%if;(family_cnt=nbu)   %else;  ┊%end;%in;
         %let;fseen;%if;(e.implx!="")%apply;mem_sorted_list("listb", family.index)%end;%in;
+        %let;nba;%nb_adopted_children;%in;
         %foreach;child;
-          %let;lst;%if;(child_cnt=nb_children)1%end;%in;
-          %let;pre;p_ind%l1;%if;(hv=1)%if;(lst=1)┗%else;┣%end;%if;(child_cnt<10)━%end;%else;%if;(lst=1)└%else;├%end;%if;(child_cnt<10)─%end;%end;%in;
-          %if;(fseen=1 and mem_sorted_list("listc", index)=1)%apply;desc2(pre)
-          %else;
-            %let;ind;p_ind%l1;%if;(lst=1) %elseif;(hv=1)┃%else;│%end;%in;
-            %apply;desc1(pre, ind, p_lev+1)
-          %end;
+          %apply;desc_child(c_ind, c_lev, l1, hv, nba, fseen)
+        %end;
+        %foreach;adopted_child;
+          %apply;desc_child(c_ind, c_lev, l1, hv, nba, fseen)
         %end;
       %end;
       %apply;add_in_sorted_listb(family.index)
     %end;
+    %if;(nsa>0)
+      <span data-surname="_%surname;" class="text-nowrap"><span class="tt">%nn;
+        %if;(nbu=1 or p_lev=0)p_pre%num;%else;p_ind%if;(child_cnt<10) %end;%child_cnt;%end;%nn;
+        %if;(sup=1)%elseif;(hv=1)%if;(dsh=1)╍%else;━%end;%elseif;(dsh=1)╌%else;─%end;%nn;
+        %if;(hv=1)┳%else;┬%end;%smark;</span>
+        %if;(nbu>1 or cancel_links)%self;%else;<a href="%prefix;%access;" data-index="%index;">%self;</a>%end;%sp;
+        %dates_notag;%if;(title!=""), %title;%end;
+      </span>
+      <br data-surname="_%surname;">
+      %if;(p_lev<l_v)
+        %let;l1;   %in;
+        %foreach;sole_adopted_child;
+          %apply;desc_child(c_ind, c_lev, l1, hv, nsa, "")
+        %end;
+      %end;
+    %end;
   %else;
-    %let;tail;%if;is_male;━━%elseif;is_female;──%else;╍%end;%in;
+    %let;tail;%if;is_male;%if;(sup=1)╍%elseif;(dsh=1)╍╍%else;━━%end;%elseif;is_female;%if;(sup=1)╌%elseif;(dsh=1)╌╌%else;──%end;%else;╍%end;%in;
     <span data-surname="_%surname;" class="text-nowrap"><span class="tt">p_pre%num;%tail;%nn;
       %if;(browsing_with_sosa_ref and has_sosa)%if;has_siblings;◀%else;◁%end;%end;%if;(seen=1)%tail;%end;</span>
       %if;cancel_links;%self;%else;<a href="%prefix;%access;" data-index="%index;">%self;</a>%if;(title!=""), %title;%end;%end;%dates;
@@ -115,10 +139,23 @@
   %end;
 %end;
 
+%( A child of a union, then its descendants; p_l1: column of the union,
+   p_hv: father (1), p_nba: number of adopted children,
+   p_fseen: union already shown (1); an adopted child has a dashed connector %)
+%define;desc_child(p_ind,p_lev,p_l1,p_hv,p_nba,p_fseen)
+  %let;lst;%if;(is_last and (is_adopted or p_nba=0))1%end;%in;
+  %let;hz;%if;(child_cnt<10)%if;is_adopted;%if;("p_hv"="1")╍%else;╌%end;%elseif;("p_hv"="1")━%else;─%end;%end;%in;
+  %let;pre;p_indp_l1%if;("p_hv"="1")%if;(lst=1)┗%else;┣%end;%elseif;(lst=1)└%else;├%end;%hz;%in;
+  %if;("p_fseen"="1" and mem_sorted_list("listc", index)=1)%apply;desc2(pre)
+  %else;
+    %let;ind;p_indp_l1%if;(lst=1) %elseif;("p_hv"="1")┃%else;│%end;%in;
+    %apply;desc1(pre, ind, p_lev+1)
+  %end;
+%end;
 %( Child already shown under the other spouse of its parent (implx=on); its
    descendants are not repeated, even those cut by the depth limit there %)
 %define;desc2(p_pre)
-  <span data-surname="_%surname;" class="text-nowrap"><span class="tt">p_pre%child_cnt;</span>
+  <span data-surname="_%surname;" class="text-nowrap"><span class="tt">p_pre%child_cnt;%if;(is_adopted and child_cnt<10)ᵃ%end;</span>
     %self;%apply;implex_btn(index)</span>
   <br data-surname="_%surname;">
 %end;
@@ -187,7 +224,7 @@
   </div>
 %end;
 <h3 class="mt-2 ms-2">%nn;
-  %let;slf;%if;(public_name!="")%public_name;%else;%first_name;%end; %surname; %dates%in;
+  %let;slf;%if;(public_name!="")%public_name;%else;%first_name;%end; %surname;%dates%in;
   %if;(l_v=0)%slf;%else;
     %apply;a_of_b_gr_eq_lev%with;[*descendants]%and;%slf;<small class="fw-lighter text-body-secondary"> %apply;togend(l_v)</small>%end;
   %end;
@@ -203,7 +240,13 @@
 </div>
 %if;(l_v>0)
   <div id="total" class="mt-2 ms-2" title="[unfiltered total]">[*total][:]
-    %expr(sorted_list_size("listc")-1) [descendants] (%apply;sorted_list_size("list") [person/persons]1 [with] [spouse/spouses]1)</div>
+    %foreach;descendant_level;
+      %if;(level=l_v)
+        %number_of_descendants; [descendants]%nn;
+        %if;(number_of_adopted_descendants>0) + %number_of_adopted_descendants; [by adoption]%end;
+      %end;
+    %end;
+    %sp;(%apply;sorted_list_size("list") [person/persons]1 [with] [spouse/spouses]1)</div>
 %end;
 %include;trl
 %include;copyr
