@@ -452,7 +452,23 @@ let relation_format_of_witness_kind :
 let oc' opts s = Printf.ksprintf (oc opts) (s ^^ "\n")
 let oc_witness_kind opts wk = oc' opts (relation_format_of_witness_kind wk)
 
-let ged_pevent opts base per_sel evt =
+type rel_famc = {
+  rf_fam : int;
+  rf_type : relation_type;
+  rf_which : string;
+  rf_src : Driver.istr;
+}
+
+type rel_fams = {
+  famc : (Driver.iper, rel_famc list) Hashtbl.t;
+  chil : (Driver.ifam, Driver.iper list) Hashtbl.t;
+  fict : (int * Driver.iper option * Driver.iper option * Driver.iper) list;
+}
+
+let ged_adop_famc opts rf =
+  Printf.ksprintf (oc opts) "2 FAMC @F%d@\n3 ADOP %s\n" rf.rf_fam rf.rf_which
+
+let ged_pevent opts base per_sel ?famc evt =
   let typ =
     if is_primary_pevents evt.epers_name then (
       let tag = ged_tag_pevent base evt in
@@ -476,21 +492,40 @@ let ged_pevent opts base per_sel evt =
         let wnote = Driver.sou base wnote in
         if opts.Gwexport.no_notes <> `nnn && wnote <> "" then
           display_note opts 3 wnote))
-    evt.epers_witnesses
+    evt.epers_witnesses;
+  Option.iter (ged_adop_famc opts) famc
 
-let adop_fam_list = ref []
+let ged_fict_fam opts (x, fath, moth, child) =
+  let ged_spouse tag = function
+    | Some ip ->
+        Printf.ksprintf (oc opts) "1 %s @I%d@\n" tag (int_of_iper ip + 1)
+    | None -> ()
+  in
+  Printf.ksprintf (oc opts) "0 @F%d@ FAM\n" x;
+  ged_spouse "HUSB" fath;
+  ged_spouse "WIFE" moth;
+  Printf.ksprintf (oc opts) "1 CHIL @I%d@\n1 _GW_RELATION\n"
+    (int_of_iper child + 1)
 
-let ged_fam_adop opts i (fath, moth, _) =
-  Printf.ksprintf (oc opts) "0 @F%d@ FAM\n" i;
-  (match fath with
-  | Some i -> Printf.ksprintf (oc opts) "1 HUSB @I%d@\n" (int_of_iper i + 1)
-  | _ -> ());
-  match moth with
-  | Some i -> Printf.ksprintf (oc opts) "1 WIFE @I%d@\n" (int_of_iper i + 1)
-  | _ -> ()
-
-let ged_ind_ev_str opts base per per_sel =
-  List.iter (ged_pevent opts base per_sel) (Driver.get_pevents per)
+let ged_ind_ev_str opts base per per_sel rfl =
+  let adops =
+    List.fold_left
+      (fun adops evt ->
+        match (evt.epers_name, adops) with
+        | Epers_Adoption, rf :: adops ->
+            ged_pevent opts base per_sel ~famc:rf evt;
+            adops
+        | _ ->
+            ged_pevent opts base per_sel evt;
+            adops)
+      (List.filter (fun rf -> rf.rf_type = Adoption) rfl)
+      (Driver.get_pevents per)
+  in
+  List.iter
+    (fun rf ->
+      Printf.ksprintf (oc opts) "1 ADOP\n";
+      ged_adop_famc opts rf)
+    adops
 
 let ged_title opts base per tit =
   Printf.ksprintf (oc opts) "1 TITL ";
@@ -532,24 +567,36 @@ let ged_ind_attr_str opts base per =
   | occu -> Printf.ksprintf (oc opts) "1 OCCU %s\n" (encode opts occu));
   List.iter (ged_title opts base per) (Driver.get_titles per)
 
-let ged_famc opts fam_sel asc =
-  match Driver.get_parents asc with
+let ged_rel_sour opts base n src =
+  if opts.Gwexport.source = None then
+    match Driver.sou base src with
+    | "" -> ()
+    | s -> print_sour opts n (encode opts s)
+
+let ged_famc opts base fam_sel asc rfl =
+  (match Driver.get_parents asc with
   | Some ifam ->
       if fam_sel ifam then
         Printf.ksprintf (oc opts) "1 FAMC @F%d@\n" (int_of_ifam ifam + 1)
-  | None -> ()
+  | None -> ());
+  List.iter
+    (fun rf ->
+      Printf.ksprintf (oc opts) "1 FAMC @F%d@\n2 PEDI %s\n" rf.rf_fam
+        (if rf.rf_type = Adoption then "adopted" else "foster");
+      ged_rel_sour opts base 2 rf.rf_src)
+    rfl
 
 let ged_fams opts fam_sel ifam =
   if fam_sel ifam then
     Printf.ksprintf (oc opts) "1 FAMS @F%d@\n" (int_of_ifam ifam + 1)
 
-let ged_godparent opts per_sel godp = function
-  | Some ip ->
-      if per_sel ip then (
-        Printf.ksprintf (oc opts) "1 ASSO @I%d@\n" (int_of_iper ip + 1);
-        Printf.ksprintf (oc opts) "2 TYPE INDI\n";
-        Printf.ksprintf (oc opts) "2 RELA %s\n" godp)
-  | None -> ()
+let ged_rparent opts base per_sel src rela = function
+  | Some ip when per_sel ip ->
+      Printf.ksprintf (oc opts) "1 ASSO @I%d@\n2 TYPE INDI\n2 RELA %s\n"
+        (int_of_iper ip + 1)
+        rela;
+      ged_rel_sour opts base 2 src
+  | _ -> ()
 
 let ged_witness opts fam_sel ifam =
   if fam_sel ifam then (
@@ -560,9 +607,15 @@ let ged_witness opts fam_sel ifam =
 let ged_asso opts base (per_sel, fam_sel) per =
   List.iter
     (fun r ->
-      if r.r_type = GodParent then (
-        ged_godparent opts per_sel "GODF" r.r_fath;
-        ged_godparent opts per_sel "GODM" r.r_moth))
+      let rela fath moth =
+        ged_rparent opts base per_sel r.r_sources fath r.r_fath;
+        ged_rparent opts base per_sel r.r_sources moth r.r_moth
+      in
+      match r.r_type with
+      | GodParent -> rela "GODF" "GODM"
+      | Recognition -> rela "Recognizing father" "Recognizing mother"
+      | CandidateParent -> rela "Candidate father" "Candidate mother"
+      | Adoption | FosterParent -> ())
     (Driver.get_rparents per);
   List.iter
     (fun ic ->
@@ -692,23 +745,82 @@ let has_personal_infos base per =
   || Driver.sou base (Driver.get_occupation per) <> ""
   || Driver.get_titles per <> []
 
-let ged_ind_record with_indexes opts base ((per_sel, fam_sel) as sel) i =
+let couple_family base fam_sel fath moth =
+  match (fath, moth) with
+  | Some f, Some m ->
+      Array.find_opt
+        (fun ifam ->
+          let fam = Driver.foi base ifam in
+          fam_sel ifam && Driver.get_father fam = f && Driver.get_mother fam = m)
+        (Driver.get_family (Driver.poi base f))
+  | _ -> None
+
+let rel_fams base (per_sel, fam_sel) =
+  let famc = Hashtbl.create 61 in
+  let chil = Hashtbl.create 61 in
+  let next = ref (Driver.nb_of_families base + 1) in
+  let fict = ref [] in
+  let sel =
+    Option.fold ~none:true ~some:(fun ip ->
+        per_sel ip && has_personal_infos base (Driver.poi base ip))
+  in
+  Collection.iter
+    (fun ip ->
+      let per = Driver.poi base ip in
+      if per_sel ip && has_personal_infos base per then
+        let rel_famc r =
+          if
+            (r.r_type = Adoption || r.r_type = FosterParent)
+            && (r.r_fath <> None || r.r_moth <> None)
+            && sel r.r_fath && sel r.r_moth
+          then
+            let rf_fam =
+              match couple_family base fam_sel r.r_fath r.r_moth with
+              | Some ifam ->
+                  let l =
+                    Option.value ~default:[] (Hashtbl.find_opt chil ifam)
+                  in
+                  Hashtbl.replace chil ifam (ip :: l);
+                  int_of_ifam ifam + 1
+              | None ->
+                  let x = !next in
+                  incr next;
+                  fict := (x, r.r_fath, r.r_moth, ip) :: !fict;
+                  x
+            in
+            let rf_which =
+              match (r.r_fath, r.r_moth) with
+              | Some _, Some _ -> "BOTH"
+              | Some _, None -> "HUSB"
+              | _ -> "WIFE"
+            in
+            Some { rf_fam; rf_type = r.r_type; rf_which; rf_src = r.r_sources }
+          else None
+        in
+        match List.filter_map rel_famc (Driver.get_rparents per) with
+        | [] -> ()
+        | l -> Hashtbl.replace famc ip l)
+    (Driver.ipers base);
+  { famc; chil; fict = List.rev !fict }
+
+let ged_ind_record with_indexes opts base rel ((per_sel, fam_sel) as sel) i =
   let per = Driver.poi base i in
+  let rfl = Option.value ~default:[] (Hashtbl.find_opt rel.famc i) in
   if has_personal_infos base per then (
     Printf.ksprintf (oc opts) "0 @I%d@ INDI\n" (int_of_iper i + 1);
     ged_name opts base per;
     if with_indexes then ged_index opts per;
     ged_sex opts per;
-    ged_ind_ev_str opts base per per_sel;
+    ged_ind_ev_str opts base per per_sel rfl;
     ged_ind_attr_str opts base per;
-    ged_famc opts fam_sel per;
+    ged_famc opts base fam_sel per rfl;
     Array.iter (ged_fams opts fam_sel) (Driver.get_family per);
     ged_asso opts base sel per;
     ged_psource opts base per;
     ged_multimedia_link opts base per;
     ged_note opts base per)
 
-let ged_fam_record opts base (per_sel, _fam_sel) ifam =
+let ged_fam_record opts base rel (per_sel, _fam_sel) ifam =
   let fam = Driver.foi base ifam in
   Printf.ksprintf (oc opts) "0 @F%d@ FAM\n" (int_of_ifam ifam + 1);
   List.iter (ged_fevent opts base per_sel) (Driver.get_fevents fam);
@@ -725,6 +837,8 @@ let ged_fam_record opts base (per_sel, _fam_sel) ifam =
     Printf.ksprintf (oc opts) "1 WIFE @I%d@\n"
       (int_of_iper (Driver.get_mother fam) + 1);
   Array.iter (ged_child opts per_sel) (Driver.get_children fam);
+  List.iter (ged_child opts per_sel)
+    (List.rev (Option.value ~default:[] (Hashtbl.find_opt rel.chil ifam)));
   ged_fsource opts base fam;
   ged_comment opts base fam
 
@@ -737,19 +851,13 @@ let gwb2ged base with_indexes opts ((per_sel, fam_sel) as sel) =
     Driver.load_couples_array base;
     Driver.load_descends_array base);
   ged_header opts base bname ofile;
+  let rel = rel_fams base sel in
   Collection.iter
-    (fun i -> if per_sel i then ged_ind_record with_indexes opts base sel i)
+    (fun i -> if per_sel i then ged_ind_record with_indexes opts base rel sel i)
     (Driver.ipers base);
   Collection.iter
-    (fun i -> if fam_sel i then ged_fam_record opts base sel i)
+    (fun i -> if fam_sel i then ged_fam_record opts base rel sel i)
     (Driver.ifams base);
-  let _ =
-    List.fold_right
-      (fun adop i ->
-        ged_fam_adop opts i adop;
-        i + 1)
-      !adop_fam_list
-      (Driver.nb_of_families base + 1)
-  in
+  List.iter (ged_fict_fam opts) rel.fict;
   Printf.ksprintf oc "0 TRLR\n";
   close ()
