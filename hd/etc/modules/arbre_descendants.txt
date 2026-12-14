@@ -67,15 +67,19 @@
   %for;i;0;nnn;%incr_count;%end;
 %end;
 %define;nb_column(vvv)
-  %( Width of the descendnace of one person %)
-  %if;has_families;
+  %( Width of the descendance of one person, its children adopted alone
+     making one more union %)
+  %let;nsa;%nb_sole_adopted_children;%in;
+  %if;(has_families or nsa>0)
     %if;(vvv=0)
-      %let;mmm;%if;(nb_families>1)%nb_families;%else;1%end;%in;
+      %let;nu;%if;(nsa>0)%expr(nb_families+1)%else;%nb_families;%end;%in;
+      %let;mmm;%if;(nu>1)%nu;%else;1%end;%in;
       %apply;add_to_count(mmm)
     %else;
       %foreach;family;
         %apply;fam_nb_column(vvv)
       %end;
+      %if;(nsa>0)%apply;sole_nb_column(vvv)%end;
     %end;
   %else;
     %incr_count;
@@ -83,14 +87,42 @@
 %end;
 
 %define;fam_nb_column(vvv)
-  %( Width of the descendnace of one family %)
-  %if;has_children;
+  %( Width of the descendance of one family, adopted children included %)
+  %if;(nb_children+nb_adopted_children>0)
     %foreach;child;
+      %apply;nb_column(vvv-1)
+    %end;
+    %foreach;adopted_child;
       %apply;nb_column(vvv-1)
     %end;
   %else;
     %incr_count;
   %end;
+%end;
+
+%define;sole_nb_column(vvv)
+  %( Width of the descendance of the children adopted by the person alone %)
+  %foreach;sole_adopted_child;
+    %apply;nb_column(vvv-1)
+  %end;
+%end;
+
+%( One child of a union going down to level p_tg: p_tot children in the
+   union, p_bef of them before this loop and p_aft after it %)
+%define;child_at_level(p_lv,p_tg,p_ty,p_tot,p_bef,p_aft)
+  %let;chpos;%nn;
+    %if;(p_tot>1)%nn;
+      %if;(is_first and p_bef=0)right%nn;
+      %elseif;(is_last and p_aft=0)left%nn;
+      %else;full%nn;
+      %end;%nn;
+    %else;none%nn;
+    %end;%nn;
+  %in;
+  %reset_count;
+  %apply;nb_column(evarv-p_lv)
+  %let;pcount;%expr(2*count-1)%in;
+  %apply;descendants_at_level("child",p_lv+1,p_tg,"p_ty",chpos,pcount)
 %end;
 
 %define;multiple_marriages(lll)
@@ -131,8 +163,9 @@ Person:            Child1     Child2          Child3
         %if;("fff"="none")
           <td colspan="www" class="text-center"></td><td></td>
         %else;
-          <td colspan="www" class="text-fff"><hr class="fff"></td>
-          <td>%if;("fff"="full" or "fff"="right")<hr class="full">%end;</td>
+          %let;adp;%if;xxx.is_adopted; adopted%end;%in;
+          <td colspan="www" class="text-fff"><hr class="fff%adp;"></td>
+          <td>%if;("fff"="full" or "fff"="right")<hr class="full%adp;">%end;</td>
         %end;
       %elseif;("ttt"="vbar" and lll>0 and "xxx"!="self")
         %if;(nb_children>0)
@@ -142,7 +175,7 @@ Person:            Child1     Child2          Child3
         %end;
       %elseif;("ttt"="person" and "xxx"!="")
         <td colspan="www" class="text-center align-top">
-        %if;(xxx.index!=baseindex)│%end;%apply;display_person("xxx")
+        %if;(xxx.index!=baseindex)%if;xxx.is_adopted;╎%else;│%end;%end;%apply;display_person("xxx")
         %if;(xxx.has_families)
           %reset_count1;
           %foreach;family;%if;(nb_children>1)%incr_count1;%end;%end;
@@ -161,15 +194,17 @@ Person:            Child1     Child2          Child3
       %elseif;("ttt"="skip")
         <td></td><td></td>
       %end;
-      %if;has_families;
+      %let;nsa;%nb_sole_adopted_children;%in;
+      %let;nu;%if;(nsa>0)%expr(nb_families+1)%else;%nb_families;%end;%in;
+      %if;(nu>0)
         %foreach;family;
           %reset_count;
           %apply;fam_nb_column(evarv+1-lll)
           %let;fcount;%expr(2*count-1)%in;
           %let;fmpos;%nn;
-            %if;(nb_families>1)%nn;
+            %if;(nu>1)%nn;
               %if;(family_cnt=1)right%nn;
-              %elseif;(family_cnt=nb_families)left%nn;
+              %elseif;(family_cnt=nu)left%nn;
               %else;center%nn;
               %end;%nn;
             %else;none%nn;
@@ -208,6 +243,19 @@ Person:            Child1     Child2          Child3
             %end;
           %end;
         %end;
+        %( The children adopted by the person alone: a union without spouse %)
+        %if;(nsa>0)
+          %reset_count;
+          %apply;sole_nb_column(evarv+1-lll)
+          %let;fcount;%expr(2*count-1)%in;
+          %if;("ttt"="hbars" and (e_ma=1 or e_sp=1 or has_multiple_marriages=1))
+            <td colspan="%fcount;" class="text-center align-top">%nn;
+              %if;(nu>1)<hr class="left" style="valign:top;border-top: 2px dashed">%end;</td>
+            <td>&nbsp;</td>
+          %elseif;("ttt"="spouse")
+            <td colspan="%fcount;"></td><td>&nbsp;</td>
+          %end;
+        %end;
       %else;
         %if;("ttt"="spouse" or "ttt"="vbars" or "ttt"="hbars")
           <td></td><td></td>
@@ -215,27 +263,25 @@ Person:            Child1     Child2          Child3
       %end;
     %elseif;("ttt"!="skip")
       %( Continue the recursion %)
-      %if;has_families;
+      %let;nsa;%nb_sole_adopted_children;%in;
+      %if;(has_families or nsa>0)
         %foreach;family;
-          %if;has_children;
+          %let;nbn;%nb_children;%in;
+          %let;nba;%nb_adopted_children;%in;
+          %let;nbt;%expr(nbn+nba)%in;
+          %if;(nbt>0)
             %foreach;child;
-              %let;chpos;%nn;
-                %if;(nb_children>1)%nn;
-                  %if;(child_cnt=1)right%nn;
-                  %elseif;(child_cnt=nb_children)left%nn;
-                  %else;full%nn;
-                  %end;%nn;
-                %else;none%nn;
-                %end;%nn;
-              %in;
-              %reset_count;
-              %apply;nb_column(evarv-lll)
-              %let;pcount;%expr(2*count-1)%in;
-              %apply;descendants_at_level("child",lll+1,nnn,"ttt",chpos,pcount)
+              %apply;child_at_level(lll,nnn,"ttt",nbt,0,nba)
+            %end;
+            %foreach;adopted_child;
+              %apply;child_at_level(lll,nnn,"ttt",nbt,nbn,0)
             %end;
           %else;
             %apply;descendants_at_level("none",lll+1,nnn,"skip","",0)
           %end;
+        %end;
+        %foreach;sole_adopted_child;
+          %apply;child_at_level(lll,nnn,"ttt",nsa,0,0)
         %end;
       %else;
         %( If no family, count 1 slot %)
