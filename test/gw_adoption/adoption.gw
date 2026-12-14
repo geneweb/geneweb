@@ -1,0 +1,39 @@
+encoding: utf-8
+gwplus
+
+fam Martin Pierre 1850 + Durand Anne 1852
+beg
+- m Louis 1880
+end
+
+fam Bernard Paul 1848 + Petit Rose 1849
+beg
+- f Jeanne 1875
+end
+
+fam Leroy Marc 1855 + Roux Claire 1857
+beg
+- m Henri 1882
+end
+
+pevt Martin Louis
+#adop 1/1/1890 #p Caen #s Jugement
+wit m: Bernard Paul
+end pevt
+
+pevt Leroy Henri
+#adop 1895
+end pevt
+
+rel Martin Louis
+beg
+- reco fath: Bernard Paul
+- cand moth: Petit Rose
+- adop: Leroy Marc + Roux Claire
+- fost moth: Petit Rose
+end
+
+rel Bernard Jeanne
+beg
+- adop fath: Martin Pierre
+end
