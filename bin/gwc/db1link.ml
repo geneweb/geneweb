@@ -693,6 +693,9 @@ let insert_person gen so =
     output_item_value gen.g_per (x : person));
   (x, ip)
 
+let add_related p ip =
+  if not (List.mem ip p.m_related) then p.m_related <- ip :: p.m_related
+
 (** Insert definition or reference in [gen] and returns its entry and entry's
     index in the [gen.g_base]. Calls [insert_person] for definition and
     [insert_undefined] for reference. *)
@@ -986,7 +989,7 @@ let insert_family gen co fath_sex moth_sex witl fevtl fo deo =
         let p, ip = insert_somebody gen wit in
         notice_sex gen p sex;
         (* add father to witness' related persons *)
-        p.m_related <- ifath :: p.m_related;
+        add_related p ifath;
         ip)
       witl
   in
@@ -1007,7 +1010,7 @@ let insert_family gen co fath_sex moth_sex witl fevtl fo deo =
             (fun (wit, sex, wk, wnote) ->
               let p, ip = insert_somebody gen wit in
               notice_sex gen p sex;
-              p.m_related <- ifath :: p.m_related;
+              add_related p ifath;
               (ip, wk, unique_string gen wnote))
             witl
         in
@@ -1154,7 +1157,7 @@ let insert_pevents fname gen sb pevtl =
                 let wp, wip = insert_somebody gen wit in
                 notice_sex gen wp sex;
                 (* add concerned person as witness' relation *)
-                wp.m_related <- ip :: wp.m_related;
+                add_related wp ip;
                 (wip, wk, unique_string gen wnote))
               witl
           in
@@ -1241,7 +1244,7 @@ let map_option f = function Some x -> Some (f x) | None -> None
     added in the list of parent's related persons. *)
 let insert_relation_parent gen ip s k =
   let par, ipar = insert_somebody gen k in
-  par.m_related <- ip :: par.m_related;
+  add_related par ip;
   if par.m_sex = Neuter then par.m_sex <- s;
   ipar
 
