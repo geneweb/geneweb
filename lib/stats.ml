@@ -21,8 +21,23 @@ let birth_year p =
   | Some { year; prec = Sure; _ } -> Some year
   | Some _ | None -> None
 
+(* death status as of today, the tool having no config: age limit of the
+   living at its default value *)
+let death_today p =
+  let tm = Unix.localtime (Unix.time ()) in
+  let today =
+    {
+      Adef.day = tm.Unix.tm_mday;
+      month = tm.tm_mon + 1;
+      year = tm.tm_year + 1900;
+      prec = Sure;
+      delta = 0;
+    }
+  in
+  Util.death_as_of ~today ~living_age:80 p
+
 let death_year current_year p =
-  match Driver.get_death p with
+  match death_today p with
   | Death (_, d) -> (
       match Date.cdate_to_dmy_opt d with
       | Some { year = y; prec = Sure; _ } -> Some y
@@ -42,9 +57,9 @@ let update_stats base current_year s p =
   (match (birth_year p, death_year current_year p) with
   | Some y1, Some y2 ->
       let age = y2 - y1 in
-      if age > fst s.oldest_dead && Driver.get_death p <> NotDead then
-        s.oldest_dead <- (age, p);
-      if age > fst s.oldest_still_alive && Driver.get_death p = NotDead then
+      let alive = death_today p = NotDead in
+      if age > fst s.oldest_dead && not alive then s.oldest_dead <- (age, p);
+      if age > fst s.oldest_still_alive && alive then
         s.oldest_still_alive <- (age, p)
   | _ -> ());
   match (birth_year p, Driver.get_parents p) with

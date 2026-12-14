@@ -3607,7 +3607,8 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "computable_age" ->
       if p_auth then
         match
-          (Date.cdate_to_dmy_opt (Driver.get_birth p), Util.effective_death conf p)
+          ( Date.cdate_to_dmy_opt (Driver.get_birth p),
+            Util.effective_death conf p )
         with
         | Some d, NotDead -> not (d.day = 0 && d.month = 0 && d.prec <> Sure)
         | _ -> false

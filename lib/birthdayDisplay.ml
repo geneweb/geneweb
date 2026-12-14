@@ -162,7 +162,8 @@ let gen_print conf base mois f_scan ?max_d ?mode ?root dead_people =
        let p, txt_of = f_scan () in
        if not dead_people then
          match
-           (Date.cdate_to_dmy_opt (Driver.get_birth p), Util.effective_death conf p)
+           ( Date.cdate_to_dmy_opt (Driver.get_birth p),
+             Util.effective_death conf p )
          with
          | Some d, (NotDead | DontKnowIfDead) ->
              if
@@ -454,7 +455,8 @@ let gen_print_menu_birth conf base f_scan ?root mode =
      while true do
        let p, txt_of = f_scan () in
        match
-         (Date.cdate_to_dmy_opt (Driver.get_birth p), Util.effective_death conf p)
+         ( Date.cdate_to_dmy_opt (Driver.get_birth p),
+           Util.effective_death conf p )
        with
        | Some d, (NotDead | DontKnowIfDead) ->
            if d.prec = Sure && d.day <> 0 && d.month <> 0 then

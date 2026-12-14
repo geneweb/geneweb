@@ -213,16 +213,17 @@ let advanced_search conf base max_answers =
   in
 
   let match_death p empty_default_value =
-    let is_dead p =
-      match Driver.get_death p with
+    let death = Util.effective_death conf p in
+    let is_dead =
+      match death with
       | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> true
-      | _ -> false
+      | NotDead | DontKnowIfDead -> false
     in
     apply_to_field_value_raw p "death"
       (function
-        | "Dead" -> is_dead p
-        | "NotDead" -> Driver.get_death p = NotDead
-        | "DontKnowIfDead" -> Driver.get_death p = DontKnowIfDead
+        | "Dead" -> is_dead
+        | "NotDead" -> death = NotDead
+        | "DontKnowIfDead" -> death = DontKnowIfDead
         | _ -> true)
       empty_default_value
   in

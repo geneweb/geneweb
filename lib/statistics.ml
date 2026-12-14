@@ -233,7 +233,7 @@ let person_pass conf base a by_cache auth_cache =
         if (not has_parents) && not has_family then
           a.n_isolated <- a.n_isolated + 1;
         if has_parents then a.has_parents <- a.has_parents + 1;
-        (match Driver.get_death p with
+        (match Util.effective_death conf p with
         | NotDead -> a.n_alive <- a.n_alive + 1
         | DontKnowIfDead -> a.n_unknown_status <- a.n_unknown_status + 1
         | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead ->

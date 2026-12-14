@@ -177,7 +177,7 @@ let max_descendant_level conf base ip max_lvl =
   in
   loop [ ip ] 0
 
-let get_min_max_dates base l =
+let get_min_max_dates conf base l =
   let today_year =
     let tm = Unix.localtime (Unix.time ()) in
     tm.Unix.tm_year + 1900
@@ -187,7 +187,9 @@ let get_min_max_dates base l =
     | [] -> (lo, hi)
     | one_cousin :: l -> (
         let ip, _, _, _ = one_cousin in
-        let not_dead = Driver.get_death (Driver.poi base ip) = NotDead in
+        let not_dead =
+          Util.effective_death conf (Driver.poi base ip) = NotDead
+        in
         let birth_date, death_date, _ =
           Gutil.get_birth_death_date (Driver.poi base ip)
         in
@@ -450,13 +452,13 @@ let init_cousins_cnt conf base ?up_to p =
     let initial_list =
       [ (Driver.get_iper p, [ Driver.Ifam.dummy ], Driver.Iper.dummy, 0) ]
     in
-    let initial_dates = get_min_max_dates base initial_list in
+    let initial_dates = get_min_max_dates conf base initial_list in
     let sparse = set_cell empty_sparse 0 0 initial_list initial_dates in
     let rec loop0 j s =
       let liste = descendants base s 0 j in
       if liste = [] then s
       else
-        let dates = get_min_max_dates base liste in
+        let dates = get_min_max_dates conf base liste in
         loop0 (j + 1) (set_cell s 0 j liste dates)
     in
     loop0 1 sparse
@@ -467,7 +469,7 @@ let init_cousins_cnt conf base ?up_to p =
       if cell_prev = [] then s
       else
         let liste = descendants base s i j in
-        let dates = get_min_max_dates base liste in
+        let dates = get_min_max_dates conf base liste in
         let s = set_cell s i j liste dates in
         if liste = [] then s else loop2 (j + 1) s
     in
@@ -477,7 +479,7 @@ let init_cousins_cnt conf base ?up_to p =
       let liste = ascendants base [] cell in
       if liste = [] then cumul_sparse
       else
-        let dates = get_min_max_dates base liste in
+        let dates = get_min_max_dates conf base liste in
         let s = set_cell cumul_sparse i 0 liste dates in
         loop2 1 s
   in

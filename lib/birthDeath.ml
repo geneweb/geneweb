@@ -112,7 +112,7 @@ let select_family conf base get_date find_oldest =
 
 let death_date p = Date.date_of_death (Driver.get_death p)
 
-let make_population_pyramid ~nb_intervals ~interval ~limit ~at_date base =
+let make_population_pyramid conf ~nb_intervals ~interval ~limit ~at_date base =
   let men = Array.make (nb_intervals + 1) 0 in
   let wom = Array.make (nb_intervals + 1) 0 in
   (* TODO? Load person array *)
@@ -120,7 +120,7 @@ let make_population_pyramid ~nb_intervals ~interval ~limit ~at_date base =
     (fun i ->
       let p = Driver.poi base i in
       let sex = Driver.get_sex p in
-      let dea = Driver.get_death p in
+      let dea = Util.effective_death conf p in
       if sex <> Neuter then
         match Date.cdate_to_dmy_opt (Driver.get_birth p) with
         | None -> ()

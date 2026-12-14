@@ -202,7 +202,7 @@ let print_death conf base =
 let print_oldest_alive conf base =
   let limit = match p_getint conf.env "lim" with Some x -> x | _ -> 0 in
   let get_oldest_alive p =
-    match Driver.get_death p with
+    match Util.effective_death conf p with
     | NotDead -> (
         match Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p) with
         | Some d -> Some (Adef.Dgreg (d, Dgregorian))
@@ -360,10 +360,8 @@ let print_oldest_engagements conf base =
   let max_suspects = 1000 in
   let k = get_k conf in
   let perhaps_alive p =
-    match Driver.get_death p with
-    | NotDead -> true
-    | DontKnowIfDead ->
-        Update.infer_death_from_cdate conf (Driver.get_birth p) = DontKnowIfDead
+    match Util.effective_death conf p with
+    | NotDead | DontKnowIfDead -> true
     | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> false
   in
   let still_together fam =
@@ -643,7 +641,7 @@ let print_population_pyramid conf base =
       | None -> conf.today
     in
     let men, wom =
-      make_population_pyramid ~nb_intervals ~interval ~limit ~at_date base
+      make_population_pyramid conf ~nb_intervals ~interval ~limit ~at_date base
     in
     let at_year = at_date.year in
     let title _ =

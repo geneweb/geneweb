@@ -812,7 +812,7 @@ let max_living_age conf = gwf_generations conf "max_living_age" 80
    change in the base. The other statuses are returned as stored.
    NotDead uses the earliest possible birth date (none for "before"),
    OfCourseDead the latest one (none for "after"). *)
-let effective_death conf p =
+let death_as_of ~today ~living_age p =
   match Driver.get_death p with
   | DontKnowIfDead -> (
       let born =
@@ -823,7 +823,7 @@ let effective_death conf p =
       match born with
       | None -> DontKnowIfDead
       | Some d -> (
-          let age d = (Date.time_elapsed d conf.today).Adef.year in
+          let age d = (Date.time_elapsed d today).Adef.year in
           let latest =
             match d.Adef.prec with
             | Adef.After -> None
@@ -837,11 +837,14 @@ let effective_death conf p =
           in
           match (latest, earliest) with
           | Some l, _ when age l > maximum_lifespan -> OfCourseDead
-          | _, Some e when age e <= max_living_age conf -> NotDead
+          | _, Some e when age e <= living_age -> NotDead
           | _ -> DontKnowIfDead))
   | (NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead) as death
     ->
       death
+
+let effective_death conf p =
+  death_as_of ~today:conf.today ~living_age:(max_living_age conf) p
 
 let limit_anc conf = gwf_generations conf "max_anc_level" 7
 let limit_desc conf = gwf_generations conf "max_desc_level" 5

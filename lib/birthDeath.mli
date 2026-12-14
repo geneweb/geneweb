@@ -44,13 +44,14 @@ val death_date : Geneweb_db.Driver.person -> Adef.date option
 (** Returns person's death date (if exists) *)
 
 val make_population_pyramid :
+  Config.config ->
   nb_intervals:int ->
   interval:int ->
   limit:int ->
   at_date:Adef.dmy ->
   Geneweb_db.Driver.base ->
   int array * int array
-(** [make_population_pyramid nb_intervals interval limit at_date base]
+(** [make_population_pyramid conf nb_intervals interval limit at_date base]
     Calculates population pyramid of all persons in the base, regardless of
     access rights (only counts are returned). Population pyramid consists of two
     separated arrays that regroups number of men's and women's born in each time
