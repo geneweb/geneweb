@@ -264,9 +264,35 @@ let dag_of_ind_dag_list indl =
       })
     numbered
 
-let dag_of_relation_path conf base path =
+(* Put each adopted person of [grafts] among the children of its adoptive
+   parents found in [indl]: the family of the couple when both are there
+   (instead of a phony child joining them), else the family of the one. *)
+let graft_adopted indl grafts =
+  let find ip = List.find_opt (fun di -> di.di_val = Some ip) indl in
+  List.iter
+    (fun (apl, ip) ->
+      match (find ip, List.filter_map find apl) with
+      | Some c, (p :: _ as pl) ->
+          let fam =
+            if List.for_all (fun q -> List.memq q p.di_fams.df_pare) pl then
+              p.di_fams
+            else { df_pare = [ p ]; df_chil = [] }
+          in
+          let fam =
+            {
+              df_pare = fam.df_pare;
+              df_chil = List.rev (c :: List.rev fam.df_chil);
+            }
+          in
+          List.iter (fun q -> q.di_fams <- fam) fam.df_pare;
+          List.iter (fun ch -> ch.di_famc <- fam) fam.df_chil
+      | _ -> ())
+    grafts
+
+let dag_of_relation_path conf base ?(grafts = []) path =
   let indl = dag_ind_list_of_path base path in
   let indl = add_missing_parents_of_siblings conf base indl in
+  graft_adopted indl grafts;
   let faml = dag_fam_list_of_ind_list indl in
   let indl = add_phony_children indl faml in
   let nl = dag_of_ind_dag_list indl in
@@ -282,20 +308,24 @@ let dag_of_relation_path conf base path =
   in
   (set, d)
 
-let old_print_relationship_dag conf base elem_txt vbar_txt path next_txt =
+let old_print_relationship_dag conf base elem_txt vbar_txt ?(grafts = []) path
+    next_txt =
   let invert = Util.p_getenv conf.env "invert" = Some "on" in
-  let set, d = dag_of_relation_path conf base path in
+  let set, d = dag_of_relation_path conf base ~grafts path in
   let page_title =
     Util.transl conf "relationship" |> Utf8.capitalize_fst |> Adef.safe
   in
   let hts =
     DagDisplay.make_tree_hts conf base elem_txt vbar_txt invert set [] d
   in
+  let hts =
+    DagDisplay.mark_adopted (Iper.Set.of_list (List.map snd grafts)) hts
+  in
   DagDisplay.print_dag_page conf base page_title hts next_txt
 
-let print_relationship_dag conf base elem_txt vbar_txt path next_txt =
+let print_relationship_dag conf base elem_txt vbar_txt ?grafts path next_txt =
   if Util.p_getenv conf.env "new" <> Some "on" then
-    old_print_relationship_dag conf base elem_txt vbar_txt path next_txt
+    old_print_relationship_dag conf base elem_txt vbar_txt ?grafts path next_txt
   else
     let invert = Util.p_getenv conf.env "invert" = Some "on" in
     let set = ind_set_of_relation_path base path in
@@ -1141,6 +1171,63 @@ let print_multi_relation conf base pl lim
           | None -> path)
     | _ -> path
   in
+  (* An adopted person reached by no path is grafted under its adoptive
+     parents already in the graph, otherwise under the one reached by the
+     shortest path from the head of the path (or from another person of the
+     list), which joins the graph: the graph shows the other one as its
+     spouse, a second node would duplicate it. *)
+  let grafts, path =
+    List.fold_left
+      (fun (grafts, path) p ->
+        let ip = Driver.get_iper p in
+        let aps =
+          List.concat_map
+            (fun r ->
+              if r.Def.r_type = Def.Adoption then
+                List.filter_map Fun.id [ r.Def.r_fath; r.r_moth ]
+              else [])
+            (Driver.get_rparents p)
+        in
+        if Iper.Set.mem ip !linked || aps = [] then (grafts, path)
+        else
+          match List.filter (fun ap -> Iper.Set.mem ap !linked) aps with
+          | _ :: _ as apl -> ((apl, ip) :: grafts, path)
+          | [] -> (
+              let anchors ap =
+                match path with
+                | (ih, _) :: _ -> [ ih ]
+                | [] ->
+                    List.filter_map
+                      (fun q ->
+                        let iq = Driver.get_iper q in
+                        if iq = ip || iq = ap then None else Some iq)
+                      pl1
+              in
+              let best =
+                List.fold_left
+                  (fun best ap ->
+                    List.fold_left
+                      (fun best iq ->
+                        match
+                          Relation.get_shortest_path_relation conf base iq ap []
+                        with
+                        | Some (path1, _) -> (
+                            match best with
+                            | Some (_, p1)
+                              when List.length p1 <= List.length path1 ->
+                                best
+                            | _ -> Some (ap, path1))
+                        | None -> best)
+                      best (anchors ap))
+                  None aps
+              in
+              match best with
+              | Some (ap, path1) ->
+                  note path1;
+                  (([ ap ], ip) :: grafts, merge path path1)
+              | None -> (grafts, path)))
+      ([], path) pl1
+  in
   (* Persons reached by no path become standalone nodes, prepended so
      dag_ind_list_of_path, folding the reversed path, processes them last
      and leaves the connected chain's prev_ind intact. *)
@@ -1164,7 +1251,7 @@ let print_multi_relation conf base pl lim
     in
     let vbar_txt _ = Adef.escaped "" in
     let next_txt = multi_relation_next_txt conf pl2 lim assoc_txt in
-    print_relationship_dag conf base elem_txt vbar_txt path next_txt
+    print_relationship_dag conf base elem_txt vbar_txt ~grafts path next_txt
 
 let print_base_loop conf base p =
   let title _ =

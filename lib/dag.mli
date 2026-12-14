@@ -15,6 +15,14 @@ val get_dag_elems :
     For each (person, sosa) pair, collects all ancestors along the Sosa branch.
     Returns the union of all collected persons without duplicates. *)
 
+val adopted :
+  Config.config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.iper list ->
+  Geneweb_db.Driver.Iper.Set.t
+(** [adopted conf base ipers] is the set of the persons of [ipers] having an
+    adoptive parent in [ipers]: {!make_dag} links them to that parent. *)
+
 val make_dag :
   Config.config ->
   Geneweb_db.Driver.base ->
@@ -24,7 +32,8 @@ val make_dag :
 
     The DAG structure:
     - Each person in [ipers] becomes a node with [valu = Left iper]
-    - Parent/child links are restricted to persons within [ipers]
+    - Parent/child links are restricted to persons within [ipers]; an adopted
+      person is also a child of its adoptive parents
     - Couples without common children in [ipers] get a synthetic "spouse node"
       with [valu = Right n] to maintain graph connectivity.
 

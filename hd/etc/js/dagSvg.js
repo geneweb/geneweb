@@ -91,7 +91,7 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
         const cs = colMap.get(td);
         const ce = cs + parseInt(td.getAttribute('colspan') || '1', 10);
         idx[ri].push({
-          cs, ce, cx: tdR.cx,
+          cs, ce, cx: tdR.cx, adopted: td.hasAttribute('data-adopted'),
           contentTop: top !== null ? top : tdR.y,
           contentBottom: bottom !== null ? bottom : tdR.y + tdR.h,
         });
@@ -186,12 +186,13 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
         }
 
         let y2 = barR.y + barR.h;
+        let toAdopted = false;
         if (belowIsBranch) {
           const b = branchIdx[sigBelow.ri];
           if (b && b.y !== null) y2 = b.y;
         } else if (sigBelow && sigBelow.type === 'content') {
           const e = findOverlap(contentIdx, sigBelow.ri, cs, ce);
-          if (e) y2 = e.contentTop;
+          if (e) { y2 = e.contentTop; toAdopted = e.adopted; }
         }
 
         let cx = barR.cx;
@@ -210,7 +211,7 @@ function buildContentIndex(rows, rowType, colStarts, toSVG) {
           makeBar(svg, cx, y1, y2, STROKE,
             link ? link.getAttribute('href') : null,
             link ? link.getAttribute('title') : null,
-            td.classList.contains('dag-dashed'));
+            td.classList.contains('dag-dashed') || toAdopted);
         }
       }
     });
