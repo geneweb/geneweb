@@ -657,6 +657,19 @@
   with the `RELA` `Recognizing father`, `Recognizing mother`, `Candidate
   father` and `Candidate mother`. The sources of a relation are exported
   as `SOUR` of its `FAMC` or `ASSO`.
+- `ged2gwb` reads these relations back: a `FAMC` of `PEDI` `adopted` or
+  `foster` gives an adoption or foster parents relation with the spouses
+  of the family (restricted by the `ADOP` of an `ADOP.FAMC` to the same
+  family), and its `SOUR` the source of the relation; the parents of the
+  person are its first `FAMC` of another `PEDI` (`birth` or none), no
+  longer its first `FAMC`. An `ADOP.FAMC` without such a `FAMC` still
+  gives an adoption relation, as written by GeneWeb 6 and other
+  software. The person is no longer a child of the family of a relation,
+  and a family marked `_GW_RELATION` is not created. The `ASSO` of
+  `RELA` `Recognizing father`, `Recognizing mother`, `Candidate father`
+  and `Candidate mother` give the recognition and the candidate parents,
+  and the `SOUR` of an `ASSO` the source of the relation, godparents
+  included.
 - `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
   the linked pages cache (`cache_linked_pages`) once the base is written:
   `update_nldb` no longer has to be run after them. `update_nldb` rebuilds

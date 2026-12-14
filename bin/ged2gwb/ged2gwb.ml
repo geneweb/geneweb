@@ -947,7 +947,7 @@ type gen = {
   g_hfam : (string, int) Hashtbl.t;
   g_hstr : (string, int) Hashtbl.t;
   g_hnam : (string, int ref) Hashtbl.t;
-  g_adop : (string, int * string) Hashtbl.t;
+  g_adop : (string, int * relation_type * string * string) Hashtbl.t;
   mutable g_godp : (int * int) list;
   mutable g_prelated : (int * int) list;
   mutable g_frelated : (int * int) list;
@@ -1317,6 +1317,12 @@ let source gen r =
   | Some r -> treat_source gen r
   | _ -> ("", [])
 
+let sources_of gen r =
+  String.concat " "
+    (List.filter_map
+       (fun r -> match fst (treat_source gen r) with "" -> None | s -> Some s)
+       (find_all_fields "SOUR" r.rsons))
+
 let p_index_from s i c =
   if i >= String.length s then String.length s
   else try String.index_from s i c with Not_found -> String.length s
@@ -1388,11 +1394,14 @@ let treat_indi_title gen public_name r =
     t_nth = nth;
   }
 
-let forward_adop gen ip lab which_parent =
+let forward_rel gen ip lab r_type which_parent src =
   Hashtbl.add gen.g_adop lab
     ( ip,
-      match which_parent with Some r when r.rval <> "" -> r.rval | _ -> "BOTH"
-    )
+      r_type,
+      (match which_parent with
+      | Some r when r.rval <> "" -> r.rval
+      | _ -> "BOTH"),
+      src )
 
 let adop_parent gen ip r =
   let i = per_index gen r.rval in
@@ -1406,7 +1415,7 @@ let adop_parent gen ip r =
       end;
       Some p.key_index
 
-let set_adop_fam gen ip which_parent fath moth =
+let set_adop_fam gen ip r_type which_parent src fath moth =
   match gen.g_per.arr.(ip) with
   | Left3 _ -> ()
   | Right3 (per, asc, uni) ->
@@ -1420,11 +1429,13 @@ let set_adop_fam gen ip which_parent fath moth =
         | ("WIFE" | "BOTH"), Some r -> adop_parent gen ip r
         | _ -> None
       in
-      let r = { r_type = Adoption; r_fath; r_moth; r_sources = string_empty } in
-      let per = { per with rparents = r :: per.rparents } in
+      let r = { r_type; r_fath; r_moth; r_sources = add_string gen src } in
+      let per =
+        { per with rparents = List.rev_append (List.rev per.rparents) [ r ] }
+      in
       gen.g_per.arr.(ip) <- Right3 (per, asc, uni)
 
-let forward_godp gen ip rval =
+let forward_rparent gen ip rval =
   let ipp = per_index gen rval in
   gen.g_godp <- (ipp, ip) :: gen.g_godp;
   ipp
@@ -1498,7 +1509,7 @@ let rec find_all_rela nl = function
                 if
                   String.length r1.rval >= len
                   && String.lowercase_ascii (String.sub r1.rval 0 len) = n
-                then (n, r.rval) :: find_all_rela nl rl
+                then (n, r) :: find_all_rela nl rl
                 else loop nl1
             | [] -> find_all_rela nl rl
           in
@@ -2056,10 +2067,17 @@ let add_indi gen r =
         end
     | None -> ""
   in
+  let famcs = find_all_fields "FAMC" r.rsons in
+  let pedi r =
+    match find_field "PEDI" r.rsons with
+    | Some r -> String.lowercase_ascii (strip_spaces r.rval)
+    | None -> ""
+  in
   let parents =
-    match find_field "FAMC" r.rsons with
-    | Some r -> Some (fam_index gen r.rval)
-    | None -> None
+    List.find_opt
+      (fun r -> match pedi r with "adopted" | "foster" -> false | _ -> true)
+      famcs
+    |> Option.map (fun r -> fam_index gen r.rval)
   in
   (* On ne prend que les professions sans info supplémentaires. *)
   let occupation =
@@ -2091,51 +2109,51 @@ let add_indi gen r =
   in
   let rasso = find_all_fields "ASSO" r.rsons in
   let rparents =
-    let godparents = find_all_rela [ "godf"; "godm"; "godp" ] rasso in
-    let godparents =
-      if godparents = [] then
-        let ro =
-          match find_field "BAPM" r.rsons with
-          | None -> find_field "CHR" r.rsons
-          | x -> x
-        in
-        if ro <> None then find_all_rela [ "godf"; "godm"; "godp" ] rasso
-        else []
-      else godparents
-    in
-    let rec loop rl =
-      if rl <> [] then
-        let r_fath, rl =
-          match rl with
-          | ("godf", r) :: rl -> (Some (forward_godp gen ip r), rl)
-          | _ -> (None, rl)
-        in
-        let r_moth, rl =
-          match rl with
-          | ("godm", r) :: rl -> (Some (forward_godp gen ip r), rl)
-          | _ -> (None, rl)
-        in
-        let r_fath, r_moth, rl =
-          if r_fath <> None || r_moth <> None then (r_fath, r_moth, rl)
-          else
-            let r_fath, rl =
+    let rparents r_type f m p =
+      let rec loop = function
+        | [] -> []
+        | rl ->
+            let fath, rl =
               match rl with
-              | ("godp", r) :: rl -> (Some (forward_godp gen ip r), rl)
+              | (n, r) :: rl when n = f -> (Some r, rl)
               | _ -> (None, rl)
             in
-            (r_fath, None, rl)
-        in
-        let r =
-          { r_type = GodParent; r_fath; r_moth; r_sources = string_empty }
-        in
-        r :: loop rl
-      else []
+            let moth, rl =
+              match rl with
+              | (n, r) :: rl when n = m -> (Some r, rl)
+              | _ -> (None, rl)
+            in
+            let fath, rl =
+              match (fath, moth, rl) with
+              | None, None, (_, r) :: rl -> (Some r, rl)
+              | _ -> (fath, rl)
+            in
+            let src =
+              match (fath, moth) with
+              | Some r, _ | None, Some r -> sources_of gen r
+              | None, None -> ""
+            in
+            let ip_of = Option.map (fun r -> forward_rparent gen ip r.rval) in
+            {
+              r_type;
+              r_fath = ip_of fath;
+              r_moth = ip_of moth;
+              r_sources = add_string gen src;
+            }
+            :: loop rl
+      in
+      loop (find_all_rela (List.filter (( <> ) "") [ f; m; p ]) rasso)
     in
-    loop godparents
+    List.concat
+      [
+        rparents GodParent "godf" "godm" "godp";
+        rparents Recognition "recognizing father" "recognizing mother" "";
+        rparents CandidateParent "candidate father" "candidate mother" "";
+      ]
   in
   let witn = find_all_rela [ "witness" ] rasso in
   let () =
-    List.iter (fun (_, rval) -> ignore @@ forward_witn gen ip rval) witn
+    List.iter (fun (_, r) -> ignore @@ forward_witn gen ip r.rval) witn
   in
   let birth, birth_place, (birth_note, _), (birth_src, birth_nt) =
     match find_field "BIRT" r.rsons with
@@ -2386,14 +2404,31 @@ let add_indi gen r =
   let ascend = { parents; consang = Adef.fix (-1) } in
   let union = { family = Array.of_list family } in
   gen.g_per.arr.(ip) <- Right3 (person, ascend, union);
-  begin match find_field "ADOP" r.rsons with
-  | Some r ->
-      begin match find_field "FAMC" r.rsons with
-      | Some r -> forward_adop gen ip r.rval (find_field "ADOP" r.rsons)
-      | _ -> ()
-      end
-  | _ -> ()
-  end;
+  let adop_famcs =
+    List.filter_map
+      (fun r -> find_field "FAMC" r.rsons)
+      (find_all_fields "ADOP" r.rsons)
+  in
+  List.iter
+    (fun r ->
+      let rel r_type which =
+        forward_rel gen ip r.rval r_type which (sources_of gen r)
+      in
+      match pedi r with
+      | "adopted" ->
+          rel Adoption
+            (Option.bind
+               (List.find_opt (fun a -> a.rval = r.rval) adop_famcs)
+               (fun a -> find_field "ADOP" a.rsons))
+      | "foster" -> rel FosterParent None
+      | _ -> ())
+    famcs;
+  List.iter
+    (fun a ->
+      if
+        not (List.exists (fun r -> r.rval = a.rval && pedi r = "adopted") famcs)
+      then forward_rel gen ip a.rval Adoption (find_field "ADOP" a.rsons) "")
+    adop_famcs;
   r.rused <- true
 
 let find_fevent_name_from_tag gen tag tagv =
@@ -2754,17 +2789,13 @@ let add_fam_norm gen r adop_list =
     List.fold_right
       begin fun r ipl ->
         let ip = per_index gen r.rval in
-        if List.mem_assoc ip adop_list then
-          match gen.g_per.arr.(ip) with
-          | Right3 (p, a, u) ->
-              begin match a.parents with
-              | Some ifam when ifam = i ->
-                  let a = { a with parents = None } in
-                  gen.g_per.arr.(ip) <- Right3 (p, a, u);
-                  ipl
-              | _ -> ip :: ipl
-              end
-          | _ -> ip :: ipl
+        if List.exists (fun (j, _, _, _) -> j = ip) adop_list then
+          begin match gen.g_per.arr.(ip) with
+          | Right3 (p, ({ parents = Some ifam; _ } as a), u) when ifam = i ->
+              gen.g_per.arr.(ip) <- Right3 (p, { a with parents = None }, u);
+              ipl
+          | _ -> ipl
+          end
         else ip :: ipl
       end
       rl []
@@ -2950,15 +2981,17 @@ let add_fam gen r =
   let list = Hashtbl.find_all gen.g_adop r.rval in
   match list with
   | [] -> add_fam_norm gen r []
-  | list -> (
+  | list ->
       let husb = find_field "HUSB" r.rsons in
       let wife = find_field "WIFE" r.rsons in
       List.iter
-        (fun (ip, which_parent) -> set_adop_fam gen ip which_parent husb wife)
+        (fun (ip, r_type, which_parent, src) ->
+          set_adop_fam gen ip r_type which_parent src husb wife)
         list;
-      match find_field "CHIL" r.rsons with
-      | Some _ -> add_fam_norm gen r list
-      | _ -> ())
+      if
+        find_field "_GW_RELATION" r.rsons = None
+        && find_field "CHIL" r.rsons <> None
+      then add_fam_norm gen r list
 
 let treat_header2 r =
   begin match !charset_option with
