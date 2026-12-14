@@ -1691,6 +1691,11 @@ table hr {
   opacity: .5;
 }
 
+/* the line to an adopted child (modules/arbre_descendants) */
+table hr.adopted {
+  border-top-style: dashed;
+}
+
 table hr.left {
   width: 50%;
   margin-right: 50%;
