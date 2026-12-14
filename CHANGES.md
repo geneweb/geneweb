@@ -710,6 +710,9 @@
   the most ancestors and with the most descendants, one per lineage, the
   longest line of the base, and how many persons have at least 1, 10,
   100… ancestors and descendants.
+- `gwu` exports the isolated persons (no parents, family nor relation) by
+  default, as the export of gwd does: `-no_isolated` leaves them out,
+  `-isolated` is kept for compatibility.
 
 ## Templates
 - The menu of the descendants (m=D) walks them once instead of twice and
