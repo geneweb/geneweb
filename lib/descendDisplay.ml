@@ -952,16 +952,34 @@ let print_tree conf base v p =
 
 let td_fill x1 xn = [ (xn - x1, Dag2html.CenterA, Dag2html.TDnothing) ]
 
-let td_hbar x1 xn =
+let td_hbar ?xa x1 xn =
+  let adop x = match xa with Some xa -> x <= xa | None -> false in
+  let hr x align =
+    if adop x then Dag2html.TDdashed (Dag2html.TDhr align)
+    else Dag2html.TDhr align
+  in
   match xn - x1 with
   | 0 -> [ (1, Dag2html.CenterA, Dag2html.TDnothing) ]
-  | 1 -> [ (1, Dag2html.CenterA, Dag2html.TDhr Dag2html.CenterA) ]
-  | _ ->
-      [
-        (1, Dag2html.LeftA, Dag2html.TDhr Dag2html.LeftA);
-        (xn - x1 - 1, Dag2html.CenterA, Dag2html.TDhr Dag2html.CenterA);
-        (1, Dag2html.RightA, Dag2html.TDhr Dag2html.RightA);
-      ]
+  | 1 -> [ (1, Dag2html.CenterA, hr x1 Dag2html.CenterA) ]
+  | n ->
+      let nd =
+        match xa with Some xa -> max 0 (min (xa - x1) (n - 1)) | None -> 0
+      in
+      let seg cols td =
+        if cols > 0 then [ (cols, Dag2html.CenterA, td) ] else []
+      in
+      List.concat
+        [
+          [ (1, Dag2html.LeftA, hr x1 Dag2html.LeftA) ];
+          seg nd (Dag2html.TDdashed (Dag2html.TDhr Dag2html.CenterA));
+          seg (n - 1 - nd) (Dag2html.TDhr Dag2html.CenterA);
+          [ (1, Dag2html.RightA, hr xn Dag2html.RightA) ];
+        ]
+
+let vbar dir dashed s =
+  Printf.sprintf {|<span class="dag-vbar%s" data-dir="%s">%s</span>|}
+    (if dashed then " dag-dashed" else "")
+    dir s
 
 let td_cell cols align ip text flags =
   [ (cols, align, Dag2html.TDitem (ip, text, flags)) ]
@@ -1002,18 +1020,27 @@ let get_spouse base iper ifam =
    (the vertical connector is carried inline in the text) and [ir + 2]
    the bracket over the children; each child recurses at [ir + 3].
    [f_pos] is called by [p_pos] at [ir + 1]. *)
-let rec p_pos conf base p x0 v ir tdal only_anc sps img marr cgl =
+let rec p_pos conf base p ?(adop = false) x0 v ir tdal only_anc sps img marr cgl
+    =
   let lx = lastx tdal ir in
   let x = if lx + 2 > x0 then lx + 2 else x0 in
-  let ifaml = List.rev (Array.to_list (Driver.get_family p)) in
-  let ifam_nbr = List.length ifaml in
+  let fams = List.rev (Array.to_list (Driver.get_family p)) in
+  let ifam_nbr = List.length fams in
+  let ifaml =
+    let fams = List.map Option.some fams in
+    if Perso.sole_adopted_children base p = [] then fams else None :: fams
+  in
   let descendants = ifaml <> [] in
   let ifaml =
     if sps then ifaml
     else if v > 0 then
       List.filter
-        (fun ifam ->
-          Array.length (Driver.get_children (Driver.foi base ifam)) > 0)
+        (function
+          | Some ifam ->
+              let fam = Driver.foi base ifam in
+              Array.length (Driver.get_children fam) > 0
+              || Perso.adopted_children base fam <> []
+          | None -> true)
         ifaml
     else []
   in
@@ -1029,14 +1056,13 @@ let rec p_pos conf base p x0 v ir tdal only_anc sps img marr cgl =
                 f_pos conf base ifam ifam_nbr only_one first last p (xn + 2) v
                   (ir + 1) tdal only_anc sps img marr cgl
               in
-              loop ifaml (ifam_nbr - 1) only_one false
+              let ifam_nbr = if ifam = None then ifam_nbr else ifam_nbr - 1 in
+              loop ifaml ifam_nbr only_one false
                 (List.length ifaml = 1)
                 (if first then xn else x1)
                 xn tdal
         in
-        loop ifaml ifam_nbr
-          (List.length ifaml = 1)
-          true
+        loop ifaml ifam_nbr (ifam_nbr = 1) true
           (List.length ifaml = 1)
           0 xn tdal
       in
@@ -1059,10 +1085,11 @@ let rec p_pos conf base p x0 v ir tdal only_anc sps img marr cgl =
     | None -> ""
   in
   let txt = get_text conf base p img cgl in
+  let bar = if adop then "╎" else "│" in
   let only =
-    if cgl then "│"
+    if cgl then bar
     else
-      Printf.sprintf "<a href=\"%sm=D&t=TV%s%s%s%s%s%s\" %s title=\"%s\">│</a>"
+      Printf.sprintf "<a href=\"%sm=D&t=TV%s%s%s%s%s%s\" %s title=\"%s\">%s</a>"
         (Util.commd conf :> string)
         vv pz_index pp_index
         ("&oi=" ^ Driver.Iper.to_string (Driver.get_iper p))
@@ -1070,8 +1097,11 @@ let rec p_pos conf base p x0 v ir tdal only_anc sps img marr cgl =
         (if img then "" else "&im=0")
         "class=\"normal_anchor px-3 btn-outline-primary border-0\""
         (Utf8.capitalize_fst (Util.transl conf "partial"))
+        bar
   in
-  let txt = if ir > 0 then Adef.safe (only ^ "<br>") ^^^ txt else txt in
+  let txt =
+    if ir > 0 then Adef.safe (vbar "up" adop only ^ "<br>") ^^^ txt else txt
+  in
   let continue = only_anc = [] || ifaml <> [] in
   let br = if img then "" else "<br>" in
   let txt =
@@ -1089,77 +1119,99 @@ let rec p_pos conf base p x0 v ir tdal only_anc sps img marr cgl =
 
 and f_pos conf base ifam ifam_nbr only_one first last p x0 v ir2 tdal only_anc
     sps img marr cgl =
-  let sp = get_spouse base (Driver.get_iper p) ifam in
-  let continue = only_anc = [] || List.mem ifam only_anc in
+  let continue =
+    only_anc = []
+    || match ifam with Some ifam -> List.mem ifam only_anc | None -> false
+  in
   let lx = lastx tdal ir2 + 2 in
   let x = if lx > x0 then lx else x0 in
-  let kids =
-    Array.fold_left
-      (fun l k -> Driver.poi base k :: l)
-      []
-      (Driver.get_children (Driver.foi base ifam))
+  let nat, adop =
+    match ifam with
+    | Some ifam ->
+        let fam = Driver.foi base ifam in
+        ( Array.to_list (Driver.get_children fam),
+          Perso.adopted_children base fam )
+    | None -> ([], Perso.sole_adopted_children base p)
   in
-  let tdal, x, x1, xn =
+  let kids =
+    List.fold_left (fun l k -> (Driver.poi base k, false) :: l) [] nat
+  in
+  let kids =
+    List.fold_left (fun l k -> (Driver.poi base k, true) :: l) kids adop
+  in
+  let tdal, x, x1, xn, xa =
     if kids <> [] && continue && v > 0 then
       let xn = x - List.length kids - 1 in
-      let tdal, x1, xn =
-        let rec loop kids first_kid tdal x1 xn =
+      let tdal, x1, xn, xa =
+        let rec loop kids first_kid tdal x1 xn xa =
           match kids with
-          | [] -> (tdal, x1, xn)
-          | kid :: kids ->
+          | [] -> (tdal, x1, xn, xa)
+          | (kid, adop) :: kids ->
               let tdal, xn =
-                p_pos conf base kid (xn + 2) (v - 1) (ir2 + 2) tdal only_anc sps
-                  img marr cgl
+                p_pos conf base kid ~adop (xn + 2) (v - 1) (ir2 + 2) tdal
+                  only_anc sps img marr cgl
               in
-              loop kids false tdal (if first_kid then xn else x1) xn
+              loop kids false tdal
+                (if first_kid then xn else x1)
+                xn
+                (if adop then Some xn else xa)
         in
-        loop kids true tdal 0 xn
+        loop kids true tdal 0 xn None
       in
-      (tdal, (x1 + xn) / 2, x1, xn)
-    else (tdal, x, x, x)
+      (tdal, (x1 + xn) / 2, x1, xn, xa)
+    else (tdal, x, x, x, None)
   in
-  let txt = get_text conf base sp img cgl in
-  let has_image = DagDisplay.has_image conf base sp in
-  let br_sp = if has_image && img then "" else "<br>" in
-  let auth =
-    Util.authorized_age conf base p && Util.authorized_age conf base sp
-  in
-  let fam = Driver.foi base ifam in
-  let marr_d =
-    if marr && auth then DateDisplay.short_family_dates_text conf base true fam
-    else Adef.safe " "
-  in
+  let bar = vbar "down" (nat = []) (if nat = [] then "╎" else "│") in
   let m_txt =
     (* families are scanned in reverse order *)
-    let f_nbr = string_of_int ifam_nbr in
     Adef.safe "<span class=\"text-nowrap\">"
     ^^^ (if last || only_one then Adef.safe "" else Adef.safe "…")
-    ^^^ (if only_one then Adef.safe " &amp;"
-         else Adef.safe (" &amp;<sup>" ^ f_nbr ^ "</sup>"))
-    ^^^ marr_d
+    ^^^ (match ifam with
+      | None -> Adef.safe ""
+      | Some ifam ->
+          let fam = Driver.foi base ifam in
+          let sp = get_spouse base (Driver.get_iper p) ifam in
+          let auth =
+            Util.authorized_age conf base p && Util.authorized_age conf base sp
+          in
+          (if only_one then Adef.safe " &amp;"
+           else Adef.safe (" &amp;<sup>" ^ string_of_int ifam_nbr ^ "</sup>"))
+          ^^^
+          if marr && auth then
+            DateDisplay.short_family_dates_text conf base true fam
+          else Adef.safe " ")
     ^^^ (if first || only_one then Adef.safe "" else Adef.safe "…")
     ^^^ Adef.safe "</span>"
     ^^^ if only_one && not marr then Adef.safe "" else Adef.safe "<br>"
   in
-  let txt =
-    if sps then
-      let txt = if kids <> [] then txt ^^^ Adef.safe br_sp else txt in
-      let txt = m_txt ^^^ txt in
-      if v > 0 && kids <> [] then txt ^^^ Adef.safe "│" else txt
-    else if v > 0 && kids <> [] then Adef.safe "│"
-    else Adef.safe ""
+  let ip, txt, fl =
+    match ifam with
+    | Some ifam ->
+        let sp = get_spouse base (Driver.get_iper p) ifam in
+        let txt = get_text conf base sp img cgl in
+        let has_image = DagDisplay.has_image conf base sp in
+        let br_sp = if has_image && img then "" else "<br>" in
+        let txt =
+          if sps then
+            let txt = if kids <> [] then txt ^^^ Adef.safe br_sp else txt in
+            let txt = m_txt ^^^ txt in
+            if v > 0 && kids <> [] then txt ^^^ Adef.safe bar else txt
+          else if v > 0 && kids <> [] then Adef.safe bar
+          else Adef.safe ""
+        in
+        (Driver.get_iper sp, txt, Driver.Ifam.to_string ifam)
+    | None ->
+        let txt = if sps then m_txt else Adef.safe "<br>" in
+        (Driver.Iper.dummy, txt, "sole")
   in
-  let flag =
-    Driver.Ifam.to_string ifam
-    ^ if v > 0 && kids <> [] then "-spouse_no_d" else "-spouse"
-  in
+  let flag = fl ^ if v > 0 && kids <> [] then "-spouse_no_d" else "-spouse" in
   let lx = lastx tdal ir2 in
   let lx = if lx > -1 then lx else -1 in
   let tdal =
     tdal_add tdal ir2
       (List.rev_append
          (td_fill lx (x - 1))
-         (td_cell 1 Dag2html.CenterA (Driver.get_iper sp) txt (Adef.safe flag)))
+         (td_cell 1 Dag2html.CenterA ip txt (Adef.safe flag)))
       x
   in
   if v > 0 && kids <> [] then
@@ -1167,7 +1219,7 @@ and f_pos conf base ifam ifam_nbr only_one first last p x0 v ir2 tdal only_anc
     let lx = if lx > -1 then lx else -1 in
     let tdal =
       tdal_add tdal (ir2 + 1)
-        (List.rev_append (td_fill lx (x1 - 1)) (td_hbar x1 xn))
+        (List.rev_append (td_fill lx (x1 - 1)) (td_hbar ?xa x1 xn))
         xn
     in
     (tdal, x)
