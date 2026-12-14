@@ -1390,6 +1390,11 @@ table.display_search {
   border: 1px dotted #a0a0a0;
 }
 
+/* an adopted child (destable.txt) */
+.asc-desc-table td.adopted {
+  border-left: 1px dashed var(--bs-secondary-color);
+}
+
 /* a descendant of the person among its ancestors (anctableX.txt) */
 .asc-desc-table td.side-border-male,
 .asc-desc-table td.side-border-female {
