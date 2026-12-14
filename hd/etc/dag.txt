@@ -119,7 +119,8 @@
     <td%if;dag_cell.is_bar; class="dag-bar%if;dag_cell.is_dashed; dag-dashed%end;"
         %elseif;(e.m="D" and e.t="T" and e.sp!="0" and dag_cell.item!="" and dag_cell.flags="") class="dag-pers"%nn;
         %elseif;dag_cell.is_dashed; class="dag-dashed"%nn;
-        %elseif;(e.t="TV" and dag_cell.flags="sole-spouse_no_d") class="dag-sole"%end;
+        %elseif;(e.t="TV" and dag_cell.flags="sole-spouse_no_d") class="dag-sole"%end;%nn;
+        %if;(dag_cell.flags="adopted") data-adopted="1"%end;
         %if;(dag_cell.colspan>1) colspan="%dag_cell.colspan;"%end;>%nn;
       %if;dag_cell.is_nothing;%elseif;dag_cell.is_bar;
         %if;(dag_cell.bar_link!="" and not cancel_links)

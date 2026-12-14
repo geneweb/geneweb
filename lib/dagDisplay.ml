@@ -340,7 +340,32 @@ let make_tree_hts conf base elem_txt vbar_txt invert set spl d =
                 let cn = d.Dag2html.dag.(Dag2html.int_of_idag id) in
                 match cn.Dag2html.valu with
                 | Left cip -> (
-                    match Driver.get_parents (Util.pget conf base cip) with
+                    let cp = Util.pget conf base cip in
+                    let adoptive () =
+                      (* adopted child: the other adoptive parent *)
+                      List.fold_left
+                        (fun (list, vcs) r ->
+                          let other =
+                            if r.r_type <> Adoption then None
+                            else if r.r_fath = Some ip then r.r_moth
+                            else if r.r_moth = Some ip then r.r_fath
+                            else None
+                          in
+                          match other with
+                          | Some sp when not (List.mem_assoc sp list) ->
+                              let ifam =
+                                Array.find_opt
+                                  (fun ifam ->
+                                    Geneweb_db.Gutil.spouse ip
+                                      (Driver.foi base ifam)
+                                    = sp)
+                                  (Driver.get_family (Util.pget conf base ip))
+                              in
+                              ((sp, ifam) :: list, vcs)
+                          | _ -> (list, vcs))
+                        (list, vcs) (Driver.get_rparents cp)
+                    in
+                    match Driver.get_parents cp with
                     | Some ifam ->
                         let cpl = Driver.foi base ifam in
                         if ip = Driver.get_father cpl then
@@ -351,8 +376,8 @@ let make_tree_hts conf base elem_txt vbar_txt invert set spl d =
                           if List.mem_assoc (Driver.get_father cpl) list then
                             (list, vcs)
                           else ((Driver.get_father cpl, Some ifam) :: list, vcs)
-                        else (list, vcs)
-                    | None -> (list, vcs))
+                        else adoptive ()
+                    | None -> adoptive ())
                 | Right _ -> (
                     match other_left_parent cn ip with
                     | Some sp_ip
@@ -816,10 +841,22 @@ let print_dag_page conf base page_title hts next_txt =
   in
   Templ.output conf ifun env () "dag"
 
+let mark_adopted adopted hts =
+  if Driver.Iper.Set.is_empty adopted then hts
+  else
+    Array.map
+      (Array.map (function
+        | colspan, align, Dag2html.TDitem (ip, s, f)
+          when (f :> string) = "" && Driver.Iper.Set.mem ip adopted ->
+            (colspan, align, Dag2html.TDitem (ip, s, Adef.safe "adopted"))
+        | cell -> cell))
+      hts
+
 let make_and_print_dag conf base elem_txt vbar_txt invert set spl page_title
     next_txt =
   let d = Dag.make_dag conf base set in
   let hts = make_tree_hts conf base elem_txt vbar_txt invert set spl d in
+  let hts = mark_adopted (Dag.adopted conf base set) hts in
   print_dag_page conf base page_title hts next_txt
 
 let print _conn conf base =

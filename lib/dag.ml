@@ -26,6 +26,22 @@ let get_dag_elems conf base =
   in
   Iper.Set.elements (loop None Iper.Set.empty 1)
 
+let adoptive_parents in_set p =
+  List.concat_map
+    (fun r ->
+      if r.r_type = Adoption then
+        List.filter in_set (List.filter_map Fun.id [ r.r_fath; r.r_moth ])
+      else [])
+    (Driver.get_rparents p)
+
+let adopted conf base ipers =
+  let set = Iper.Set.of_list ipers in
+  let in_set ip = Iper.Set.mem ip set in
+  List.filter
+    (fun ip -> adoptive_parents in_set (Util.pget conf base ip) <> [])
+    ipers
+  |> Iper.Set.of_list
+
 let make_dag conf base ipers =
   let ipers_arr = Array.of_list ipers in
   let n = Array.length ipers_arr in
@@ -47,6 +63,16 @@ let make_dag conf base ipers =
                 [ Driver.get_father fam; Driver.get_mother fam ]
           | None -> []
         in
+        let pare =
+          List.fold_left
+            (fun pare ip ->
+              match find_idag ip with
+              | Some idag when not (List.mem idag pare) ->
+                  List.rev_append (List.rev pare) [ idag ]
+              | _ -> pare)
+            pare
+            (adoptive_parents (fun ip -> find_idag ip <> None) person)
+        in
         let chil =
           Driver.get_family person
           |> Array.fold_left
@@ -64,6 +90,16 @@ let make_dag conf base ipers =
         { Dag2html.pare; valu = Left ip; chil })
       ipers_arr
   in
+  Array.iteri
+    (fun i node ->
+      let idag = Dag2html.idag_of_int i in
+      List.iter
+        (fun pidag ->
+          let parent = nodes.(Dag2html.int_of_idag pidag) in
+          if not (List.mem idag parent.Dag2html.chil) then
+            parent.chil <- List.rev (idag :: List.rev parent.chil))
+        node.Dag2html.pare)
+    nodes;
   let max_extra =
     Array.fold_left
       (fun acc -> function

@@ -79,6 +79,14 @@ val print_dag_page :
     - [hts]: HTML table structure from {!make_tree_hts}
     - [next_txt]: link text for pagination (empty if none) *)
 
+val mark_adopted :
+  Geneweb_db.Driver.Iper.Set.t ->
+  (int * Dag2html.align * Adef.safe_string Dag2html.table_data) array array ->
+  (int * Dag2html.align * Adef.safe_string Dag2html.table_data) array array
+(** [mark_adopted adopted hts] flags [adopted] the cells of the persons of
+    [adopted] (linked to an adoptive parent), so that the bar going down to them
+    is drawn dashed. *)
+
 val make_and_print_dag :
   Config.config ->
   Geneweb_db.Driver.base ->
