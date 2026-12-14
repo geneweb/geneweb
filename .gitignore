@@ -37,3 +37,10 @@ lib/gwlib.ml
 lib/dev_config.ml
 *~
 /_opam
+
+# Test generated artifacts
+test/*.gw
+test/*.gwo
+test/*.gwb
+test/*.lck
+test/assets/*_exported.*
