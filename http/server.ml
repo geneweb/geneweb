@@ -154,16 +154,25 @@ let get_request strm =
 
 exception Payload_too_large of int
 
+let read_content strm len =
+  let buf = Buffer.create (min len 65536) in
+  for _ = 1 to len do
+    Buffer.add_char buf (Stream.next strm)
+  done;
+  Buffer.contents buf
+
 let get_request_and_content ?max_content strm =
   let request = get_request strm in
   let content =
-    match Header.extract_param "content-length: " ' ' request with
-    | "" -> ""
-    | x -> (
-        let len = int_of_string x in
+    match
+      int_of_string_opt (Header.extract_param "content-length: " ' ' request)
+    with
+    | None -> ""
+    | Some len when len <= 0 -> ""
+    | Some len -> (
         match max_content with
         | Some limit when len > limit -> raise (Payload_too_large len)
-        | Some _ | None -> String.init len (fun _ -> Stream.next strm))
+        | Some _ | None -> read_content strm len)
   in
   (request, content)
 
