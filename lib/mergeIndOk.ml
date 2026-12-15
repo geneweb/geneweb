@@ -578,6 +578,7 @@ let effective_mod_merge o_conf base o_p1 o_p2 sp print_mod_merge_ok =
   let remains = List.sort_uniq compare (List.rev_append remains1 remains2) in
   let u = { family = Array.append p_family p2_family } in
   if p2_family <> [||] then Driver.patch_union base p.key_index u;
+  Driver.reindex_names base p.key_index;
   Consang.check_noloop_for_person_list base
     (Update.def_error conf base)
     [ p.key_index ];

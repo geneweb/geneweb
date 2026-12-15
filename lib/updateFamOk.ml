@@ -864,6 +864,7 @@ let effective_mod conf base nsck sfam scpl sdes =
   in
   let pi = Adef.father ncpl in
   Update.update_related_pointers base pi ol nl;
+  Driver.reindex_names base pi;
   (fi, nfam, ncpl, ndes)
 
 let effective_add conf base nsck sfam scpl sdes =
@@ -897,6 +898,7 @@ let effective_add conf base nsck sfam scpl sdes =
   let nl_fevents = fwitnesses_of nfam.fevents in
   let nl = List.append nl_witnesses nl_fevents in
   Update.update_related_pointers base (Adef.father ncpl) [] nl;
+  Driver.reindex_names base (Adef.father ncpl);
   (fi, nfam, ncpl, ndes)
 
 let effective_del conf base fam =
