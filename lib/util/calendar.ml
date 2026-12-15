@@ -7,9 +7,18 @@ let of_sdn : type a. a Calendars.kind -> Calendars.sdn -> a Calendars.date =
   | Calendars.Hebrew -> Calendars.hebrew_of_sdn sdn
   | Calendars.Islamic -> Calendars.islamic_of_sdn sdn
 
-let to_calendar_date kind { Adef.day; month; year; delta; _ } =
+let to_calendar_date : type a. a Calendars.kind -> Adef.dmy -> a Calendars.date
+    =
+ fun kind { Adef.day; month; year; delta; _ } ->
   let day = max 1 day in
   let month = max 1 month in
+  let year =
+    match kind with
+    | Calendars.Hebrew -> max 1 year
+    | Calendars.Gregorian | Calendars.Julian | Calendars.French
+    | Calendars.Islamic ->
+        year
+  in
   match Calendars.make kind ~day ~month ~year ~delta with
   | Ok d -> d
   | Error { kind = Invalid_day; _ } -> (

@@ -80,6 +80,11 @@ let year_zero_rejected () =
       | Some _ -> Alcotest.fail (name ^ " accepted year 0"))
     [ ("gregorian", sdn_of_gregorian); ("julian", sdn_of_julian) ]
 
+let hebrew_year_zero () =
+  let one = sdn_of_hebrew (mk 1 1 1) in
+  (check int) "1/1/0 = 1/1/1" one (sdn_of_hebrew (mk 1 1 0));
+  (check int) "0/0/0 = 1/1/1" one (sdn_of_hebrew (mk 0 0 0))
+
 (* -- Invalid day auto-correction via SDN -- *)
 
 let invalid_day_autocorrect () =
@@ -338,6 +343,7 @@ let v =
     ( "calendar-validity",
       [
         test_case "year 0 rejected" `Quick year_zero_rejected;
+        test_case "hebrew year 0 read as 1" `Quick hebrew_year_zero;
         test_case "feb 30" `Quick invalid_day_autocorrect;
         test_case "feb 29 non-leap" `Quick feb29_non_leap;
         test_case "apr 31" `Quick apr31;
