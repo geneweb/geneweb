@@ -186,6 +186,7 @@ let effective_merge_ind conf base (warning : CheckItem.base_warning -> unit) p1
   in
   Driver.patch_person base p1.key_index p1;
   reparent_ind base warning p1.key_index (Driver.get_iper p2);
+  Driver.reindex_names base p1.key_index;
   UpdateIndOk.effective_del conf base p2;
   Notes.update_notes_links_person conf base p1
 
@@ -252,6 +253,7 @@ let effective_merge_fam conf base ifam1 fam1 fam2 =
   done;
   Driver.patch_family base ifam1 fam1;
   Driver.patch_descend base ifam1 des1;
+  Driver.reindex_names base (Driver.get_father (Driver.foi base ifam1));
   Notes.update_notes_links_family conf ~old_text base fam1
 
 let merge_fam conf base branches ifam1 ifam2 fam1 fam2 ip1 ip2 changes_done

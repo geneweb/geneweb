@@ -414,10 +414,17 @@ val bname : base -> string
 (** Returns database name *)
 
 val patch_person : base -> iper -> (iper, iper, istr) Def.gen_person -> unit
-(** Modify/add person with the giving id in the base. New names are added to the
-    patched name index for the cosidered person and for evey member of family to
-    which he belongs. Modification stay blocked until call of [commit_patches].
-*)
+(** Modify/add person with the giving id in the base. When a name, title or the
+    sex changes, new names are added to the patched name index for the person
+    and for the spouses and children of his families. Modification stay blocked
+    until call of [commit_patches]. *)
+
+val reindex_names : base -> iper -> unit
+(** [reindex_names base ip] adds to the patched name index the names of person
+    [ip], of his spouses and of his children, as they stand in the patches. Call
+    it after changing the couples, unions or children of [ip] without changing
+    his names: the misc names of a wife include her husbands' surnames, those of
+    a child his father's title places. *)
 
 val patch_ascend : base -> iper -> ifam Def.gen_ascend -> unit
 (** Modify/add ascendants of a person with a giving id. Modification stay

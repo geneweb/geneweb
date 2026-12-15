@@ -213,8 +213,20 @@ let patch_misc_names base ip (p : (iper, iper, istr) Def.gen_person) =
     (fun s -> base.func.Dbdisk.patch_name s ip)
     (gen_gen_person_misc_names base p (fun p -> p.Def.titles))
 
-let patch_person base ip (p : (iper, iper, istr) Def.gen_person) =
-  base.func.Dbdisk.patch_person ip p;
+let names_changed base ip (p : (iper, iper, istr) Def.gen_person) =
+  match base.data.persons.get ip with
+  | exception Failure _ -> true
+  | o ->
+      p.first_name <> o.first_name
+      || p.surname <> o.surname
+      || p.public_name <> o.public_name
+      || p.qualifiers <> o.qualifiers
+      || p.aliases <> o.aliases
+      || p.first_names_aliases <> o.first_names_aliases
+      || p.surnames_aliases <> o.surnames_aliases
+      || p.titles <> o.titles || p.sex <> o.sex
+
+let patch_names base ip (p : (iper, iper, istr) Def.gen_person) =
   let s = sou base p.first_name ^ " " ^ sou base p.surname in
   base.func.Dbdisk.patch_name s ip;
   patch_misc_names base ip p;
@@ -230,6 +242,12 @@ let patch_person base ip (p : (iper, iper, istr) Def.gen_person) =
         (base.data.descends.get i).children)
     (base.data.unions.get ip).family
 
+let patch_person base ip p =
+  let changed = names_changed base ip p in
+  base.func.Dbdisk.patch_person ip p;
+  if changed then patch_names base ip p
+
+let reindex_names base ip = patch_names base ip (base.data.persons.get ip)
 let patch_ascend base ip a = base.func.Dbdisk.patch_ascend ip a
 let patch_union base ip u = base.func.Dbdisk.patch_union ip u
 let patch_family base ifam f = base.func.Dbdisk.patch_family ifam f
