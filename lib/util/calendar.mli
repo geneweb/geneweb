@@ -8,7 +8,9 @@
     followed by AD 1). Astronomical year numbering (ISO 8601:2019) uses year 0 =
     1 BC; all SDN/JDN formulas assume this convention internally. Callers must
     ensure year <> 0 for Gregorian/Julian inputs; Calendars.make rejects it as
-    Invalid_year.
+    Invalid_year. A Hebrew year <= 0 precedes the epoch of that calendar: a
+    stored one (e.g. Adam and Eve dated in Hebrew year 0) is converted as year
+    1. French and Islamic years <= 0 are kept as proleptic years.
 
     French Republican calendar uses the astronomical equinox method (Remy
     Pialat), not the Romme arithmetic rule. This matches the original decree
