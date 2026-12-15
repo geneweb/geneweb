@@ -58,20 +58,21 @@ start() {
 
 	GWD_AUTH_FILE=${GWD_AUTH_FILE:=${GENEWEB_HOME}/etc/gwd_passwd}
 	if [ -f $GWD_AUTH_FILE ]; then
-		AUTH_ARG="-auth $GWD_AUTH_FILE"
+		AUTH_ARG="--authorization-file $GWD_AUTH_FILE"
 	else
 		AUTH_ARG=""
 	fi
 
 	gwlaunch_log "Starting gwd."
 	${GENEWEB_HOME}/share/dist/gw/gwd \
-	-daemon \
-	-plugins -unsafe ${GENEWEB_HOME}/share/dist/gw/plugins \
-	-trace_failed_passwd \
-	-bd ${GENEWEB_BASE_PATH} \
-	-hd ${GENEWEB_HOME}/share/dist/gw \
-	-cache-in-memory ${GENEWEB_DB} \
-	-log ${GENEWEB_HOME}/log/gwd.log \
+	--daemon \
+	--load-all-plugins \
+	--trace-failed-password \
+	--default-lang ${GENEWEB_LANG} \
+	--bd ${GENEWEB_BASE_PATH} \
+	--gw-prefix ${GENEWEB_HOME}/share/dist/gw \
+	--cache-database ${GENEWEB_DB} \
+	--log ${GENEWEB_HOME}/log/gwd.log \
 	$AUTH_ARG 2>&1
 	gwlaunch_log "-- Started gwd!"
 
