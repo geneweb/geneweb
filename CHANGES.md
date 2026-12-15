@@ -78,6 +78,12 @@
   when unset, instead of 12 and 12 or 16, the trees at most these
   limits. The menus open the tools on few generations, at most the ones
   of the person; the limits are documented in `a.gwf`.
+- The search (`m=S`) finds again a person by first name and estate, as
+  GeneWeb 6 did: "jehan de vezins" lists, in a section of their own, the
+  Jehan who are lords of Vezins or sons of a lord of Vezins, whether the
+  place of the title is entered with its particle ("de Vezins") or
+  without it. The title that made each one found is shown in brackets
+  after the name, the father's one prefixed ("[father: lord of Vezins]").
 - The person form refuses a witness who is the person edited, or a
   related person (godparent, adoptive or foster parent…) who is the
   person, and the family form a witness who is one of the spouses, with

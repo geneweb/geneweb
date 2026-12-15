@@ -28,7 +28,10 @@ type search_results = {
   exact : Driver.Iper.t list;
   partial : Driver.Iper.t list;
   spouse : Driver.Iper.t list;
+  titled : Driver.Iper.t list;
 }
+
+let no_results = { exact = []; partial = []; spouse = []; titled = [] }
 
 type search_case =
   | NoInput
@@ -63,7 +66,14 @@ type name_components = {
   case : search_case;
 }
 
-type search_method = Sosa | Key | Surname | FullName | ApproxKey | PartialKey
+type search_method =
+  | Sosa
+  | Key
+  | Surname
+  | FullName
+  | ApproxKey
+  | TitlePlace
+  | PartialKey
 
 type firstname_section = {
   persons : Driver.Iper.t list;
@@ -329,6 +339,117 @@ let select_approx_key alias_cache conf base pl k =
               p :: pl)
             else pl)
     pl []
+
+(* Equality of names for the search by title place: particles are dropped
+   ([Name.abbrev]), as in the key of the names index, since the place of a
+   title is entered with or without its particle ("seigneur" + "de Vezins",
+   "seigneur de" + "Vezins"). *)
+let norm_title_name s = Name.strip (Name.abbrev (Name.lower (norm_apo s)))
+
+(* The names "first name + place of a title" of [p] accepted by [same] (see
+   [Futil.gen_person_misc_names], which indexes these names): the titles of
+   [p] himself, else those of his father, with the father. *)
+let match_title_place conf base same p =
+  let sou = Driver.sou base in
+  let first_names =
+    sou (Driver.get_first_name p)
+    :: List.map sou (Driver.get_first_names_aliases p)
+  in
+  let matches first_names (t : _ Def.gen_title) =
+    let place = sou t.t_place in
+    place <> "" && List.exists (fun fn -> same (fn_sn fn place)) first_names
+  in
+  let own =
+    List.filter
+      (fun (t : _ Def.gen_title) ->
+        let name =
+          match t.t_name with
+          | Tname n -> sou n
+          | Tmain | Tnone -> sou (Driver.get_public_name p)
+        in
+        matches (if name = "" then first_names else name :: first_names) t)
+      (nobtit conf base p)
+  in
+  let father =
+    match (own, Driver.get_parents p) with
+    | _ :: _, _ | [], None -> None
+    | [], Some ifam -> (
+        let father =
+          Driver.poi base (Driver.get_father (Driver.foi base ifam))
+        in
+        match List.filter (matches first_names) (nobtit conf base father) with
+        | [] -> None
+        | tl -> Some (father, tl))
+  in
+  (own, father)
+
+let title_place_found (own, father) = own <> [] || father <> None
+
+let is_title_place_name conf base query p =
+  let q = norm_title_name query in
+  title_place_found
+    (match_title_place conf base (fun n -> norm_title_name n = q) p)
+
+(* The titles that made [p] found, shown next to his name: his own, else his
+   father's ("father: seigneur de Vezins"), when their owner may be shown and
+   the surname of [p] does not already end with their place. *)
+let title_place_mention conf base (own, father) p =
+  let sn = norm_title_name (Driver.sou base (Driver.get_surname p)) in
+  let new_place (t : _ Def.gen_title) =
+    let pl = norm_title_name (Driver.sou base t.t_place) in
+    sn <> pl && not (String.ends_with ~suffix:(" " ^ pl) sn)
+  in
+  let own = List.filter new_place own in
+  let father =
+    Option.bind father (fun (f, tl) ->
+        match List.filter new_place tl with [] -> None | tl -> Some (f, tl))
+  in
+  let text tl =
+    String.concat ", "
+      (List.map
+         (fun (t : _ Def.gen_title) ->
+           let ident = Driver.sou base t.t_ident in
+           let place = Driver.sou base t.t_place in
+           if ident = "" then place else ident ^ " " ^ place)
+         tl)
+  in
+  match (own, father) with
+  | _ :: _, _ when authorized_age conf base p -> Some (text own)
+  | [], Some (f, tl) when authorized_age conf base f ->
+      Some (transl_nth conf "father/mother" 0 ^ transl conf ":" ^ " " ^ text tl)
+  | _ -> None
+
+(* Persons named by their first name and an estate: "jehan de vezins" finds
+   Jehan Davy, lord of Vezins, and Jehan, son of a lord of Vezins.  The names
+   index is phonetic; as GeneWeb 6 did, the approximate matches are kept as
+   results only when there is no better one, else they are other
+   possibilities. *)
+let search_by_title_place conf base query =
+  let persons =
+    generate_apostrophe_variants query
+    |> List.concat_map (Gutil.person_not_a_key_find_all base)
+    |> List.sort_uniq compare
+    |> List.filter_map (Util.pget_opt conf base)
+    |> List.filter (Util.visible_in_search conf base)
+  in
+  let crushed = Name.crush_lower query in
+  let approx =
+    List.filter
+      (fun p ->
+        title_place_found
+          (match_title_place conf base
+             (fun n -> Name.crush_lower n = crushed)
+             p))
+      persons
+  in
+  match List.partition (is_title_place_name conf base query) approx with
+  | [], approx -> { no_results with titled = persons_to_ipers approx }
+  | strict, approx ->
+      {
+        no_results with
+        titled = persons_to_ipers strict;
+        partial = persons_to_ipers approx;
+      }
 
 let search_by_sosa conf base an =
   let sosa_ref = Util.find_sosa_ref conf base in
@@ -1279,7 +1400,7 @@ let search_fullname ?(any_order = false) cache conf base variants_fn variants_sn
     List.filter_map (fun ip -> Util.pget_opt conf base ip) all_iper
   in
   match persons with
-  | [] -> { exact = []; partial = []; spouse = [] }
+  | [] -> no_results
   | pl ->
       (* opts.order = true means "query words in the same order" in
          match_fn_lists. *)
@@ -1436,6 +1557,7 @@ let search_fullname ?(any_order = false) cache conf base variants_fn variants_sn
         exact = persons_to_ipers exact;
         partial = persons_to_ipers partial;
         spouse = persons_to_ipers spouse;
+        titled = [];
       }
 
 (* Partial key search.  Both result paths now go through search_for_multiple_fn
@@ -1470,7 +1592,7 @@ let search_partial_key cache conf base query =
       let persons, _ = AdvSearchOk.advanced_search conf_sn base max_int in
       List.filter strict_sn persons
   in
-  if persons = [] then { exact = []; partial = []; spouse = [] }
+  if persons = [] then no_results
   else
     let opts =
       { order = false; exact1 = true; incl_aliases = false; absolute = false }
@@ -1484,6 +1606,7 @@ let search_partial_key cache conf base query =
       exact = persons_to_ipers exact;
       partial = persons_to_ipers partial;
       spouse = [];
+      titled = [];
     }
 
 (* ========================================================================= *)
@@ -1745,7 +1868,7 @@ let extract_name_components conf base =
 (* ========================================================================= *)
 
 (* Priority order when an iper appears in multiple result piles:
-   exact > spouse > partial.
+   exact > spouse > titled > partial.
 
    Exact wins for direct query matches.  Spouse wins over partial because
    a person found as a spouse-by-surname match (via FullName) carries the
@@ -1765,15 +1888,19 @@ let remove_duplicates (results : search_results) =
   in
   let seen_exact_spouse = Hashtbl.copy seen_exact in
   List.iter (fun ip -> Hashtbl.replace seen_exact_spouse ip ()) spouse_filtered;
+  let seen = seen_exact_spouse in
+  let titled_filtered =
+    List.filter (fun ip -> not (Hashtbl.mem seen ip)) results.titled
+  in
+  List.iter (fun ip -> Hashtbl.replace seen ip ()) titled_filtered;
   let partial_filtered =
-    List.filter
-      (fun ip -> not (Hashtbl.mem seen_exact_spouse ip))
-      results.partial
+    List.filter (fun ip -> not (Hashtbl.mem seen ip)) results.partial
   in
   {
     exact = results.exact;
     partial = partial_filtered;
     spouse = spouse_filtered;
+    titled = titled_filtered;
   }
 
 let execute_search_method cache alias_cache conf base components query method_
@@ -1782,7 +1909,7 @@ let execute_search_method cache alias_cache conf base components query method_
   | Sosa ->
       let results = search_sosa_opt conf base query in
       Log.debug (fun k -> k "  Method Sosa: %d results" (List.length results));
-      { exact = results; partial = []; spouse = [] }
+      { no_results with exact = results }
   | Key ->
       (* Rebuild the full key: person_of_string_key resolves "fn.oc sn"
          in O(log n); without the oc it would resolve to occ 0 and the
@@ -1800,7 +1927,7 @@ let execute_search_method cache alias_cache conf base components query method_
         |> List.sort_uniq compare
       in
       Log.debug (fun k -> k "  Method Key: %d results" (List.length results));
-      { exact = results; partial = []; spouse = [] }
+      { no_results with exact = results }
   | Surname ->
       (* exact: the surname itself; partial: the other possible surnames
          (phonetic variants, compound surnames containing the word).  The
@@ -1819,13 +1946,13 @@ let execute_search_method cache alias_cache conf base components query method_
       Log.debug (fun k ->
           k "  Method Surname: %d exact, %d other possibilities"
             (List.length exact) (List.length partial));
-      { exact; partial; spouse = [] }
+      { no_results with exact; partial }
   | FullName ->
       let fn = Option.value components.first_name ~default:"" in
       let sn = Option.value components.surname ~default:query in
       if fn = "" then (
         Log.debug (fun k -> k "  Method FullName: skipped (empty fn)");
-        { exact = []; partial = []; spouse = [] })
+        no_results)
       else
         (* A name typed with spaces only is split at the first space (see
            parse_person_name), which is a guess: "pierre jean vivier" gives
@@ -1867,9 +1994,9 @@ let execute_search_method cache alias_cache conf base components query method_
                 exact = acc.exact @ r.exact;
                 partial = acc.partial @ r.partial;
                 spouse = acc.spouse @ r.spouse;
+                titled = [];
               })
-            { exact = []; partial = []; spouse = [] }
-            (List.map run splits)
+            no_results (List.map run splits)
         in
         Log.debug (fun k ->
             k "    -> %d exact, %d partial, %d spouse"
@@ -1900,7 +2027,14 @@ let execute_search_method cache alias_cache conf base components query method_
       Log.debug (fun k ->
           k "  Method ApproxKey: %d exact, %d partial" (List.length exact_ipers)
             (List.length partial_ipers));
-      { exact = exact_ipers; partial = partial_ipers; spouse = [] }
+      { no_results with exact = exact_ipers; partial = partial_ipers }
+  | TitlePlace ->
+      let results = search_by_title_place conf base query in
+      Log.debug (fun k ->
+          k "  Method TitlePlace: %d titled, %d partial"
+            (List.length results.titled)
+            (List.length results.partial));
+      results
   | PartialKey ->
       let results = search_partial_key cache conf base query in
       Log.debug (fun k ->
@@ -1923,10 +2057,10 @@ let dispatch_search_methods cache alias_cache conf base components query
            exact = List.rev_append acc.exact results.exact;
            partial = List.rev_append acc.partial results.partial;
            spouse = List.rev_append acc.spouse results.spouse;
+           titled = List.rev_append acc.titled results.titled;
          }
           : search_results))
-      { exact = []; partial = []; spouse = [] }
-      search_order
+      no_results search_order
   in
   let combined_count =
     ( List.length combined_results.exact,
@@ -1938,6 +2072,7 @@ let dispatch_search_methods cache alias_cache conf base components query
       exact = List.sort_uniq compare combined_results.exact;
       partial = List.sort_uniq compare combined_results.partial;
       spouse = List.sort_uniq compare combined_results.spouse;
+      titled = List.sort_uniq compare combined_results.titled;
     }
   in
   let final = remove_duplicates results in
@@ -1994,7 +2129,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
      single person (single exact result or perfect match) is made as long
      as there is more than one candidate. *)
   let show_all = p_getenv conf.env "other_names" = Some "on" in
-  let { exact; partial; spouse } = results in
+  let { exact; partial; spouse; titled } = results in
   (* Pre-compute the oc filter once rather than re-deriving it per list. *)
   let oc_filter =
     match components.oc with
@@ -2012,6 +2147,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
   let exact = filter_by_oc_and_auth exact in
   let partial = filter_by_oc_and_auth partial in
   let spouse = filter_by_oc_and_auth spouse in
+  let titled = filter_by_oc_and_auth titled in
   (* Match quality of a candidate against a first name + surname query,
      used to decide whether a direct redirect may hide other candidates:
        6  public name or an alias equal to the whole query  (type P):
@@ -2142,7 +2278,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
         let rival =
           List.find_opt
             (fun ip -> ip <> target && quality ip >= q)
-            (exact @ partial @ spouse)
+            (exact @ partial @ spouse @ titled)
         in
         (match rival with
         | Some _ ->
@@ -2159,6 +2295,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
      slash keeps the same first name / surname split). *)
   let n_candidates =
     List.length exact + List.length partial + List.length spouse
+    + List.length titled
   in
   let repeat_pn =
     match components.case with
@@ -2177,15 +2314,25 @@ let rec handle_search_results alias_cache conn conf base query fn_options
           ip
     | _ -> redirect_to_person ip
   in
-  match (exact, partial, spouse) with
-  | [], [], [] -> SrcfileDisplay.print_welcome conf base
-  | [ single_person ], [], [] -> redirect_to_person single_person
-  | [ single_person ], _, _ when (not show_all) && redirect_ok single_person ->
+  match (exact, titled, partial, spouse) with
+  | [], [], [], [] -> SrcfileDisplay.print_welcome conf base
+  | [ single_person ], [], [], [] | [], [ single_person ], [], [] ->
+      redirect_to_person single_person
+  | [ single_person ], _, _, _ when (not show_all) && redirect_ok single_person
+    ->
       redirect_to_candidate single_person
   | _multiple_persons -> (
       let exact_persons = List.map (Driver.poi base) exact in
       let partial_persons = List.map (Driver.poi base) partial in
       let spouse_persons = List.map (Driver.poi base) spouse in
+      let titled_persons = List.map (Driver.poi base) titled in
+      let specify conf =
+        let q = norm_title_name query and c = Name.crush_lower query in
+        let same n = norm_title_name n = q || Name.crush_lower n = c in
+        specify conf base alias_cache query exact_persons partial_persons
+          spouse_persons titled_persons (fun p ->
+            title_place_mention conf base (match_title_place conf base same p) p)
+      in
       let all_ipers = exact @ partial @ spouse in
       match components.case with
       | SurnameOnly sn | ParsedName { first_name = None; surname = Some sn; _ }
@@ -2310,13 +2457,17 @@ let rec handle_search_results alias_cache conn conf base query fn_options
             match perfect with
             | [] ->
                 let candidates =
-                  List.rev_append exact_persons
-                    (List.rev_append partial_persons spouse_persons)
+                  List.rev_append titled_persons
+                    (List.rev_append exact_persons
+                       (List.rev_append partial_persons spouse_persons))
                 in
                 let rec first_two acc = function
                   | [] -> acc
                   | p :: rest ->
-                      if person_is_misc_name conf base p query then
+                      if
+                        person_is_misc_name conf base p query
+                        || is_title_place_name conf base query p
+                      then
                         match acc with
                         | [] -> first_two [ p ] rest
                         | [ q ] when Driver.get_iper q <> Driver.get_iper p ->
@@ -2388,12 +2539,8 @@ let rec handle_search_results alias_cache conn conf base query fn_options
           match perfect with
           | [ single ] when redirect_ok (Driver.get_iper single) ->
               redirect_to_candidate (Driver.get_iper single)
-          | _ ->
-              specify conf base alias_cache query exact_persons partial_persons
-                spouse_persons)
-      | _ ->
-          specify conf base alias_cache query exact_persons partial_persons
-            spouse_persons)
+          | _ -> specify conf)
+      | _ -> specify conf)
 
 and display_firstname_results conf base alias_cache query fn_options results =
   let include_aliases = fn_options.incl_aliases in
@@ -2464,9 +2611,7 @@ let search ?fallback conn conf base components query search_order fn_options
       search_order fn_options
   in
   match fallback with
-  | Some fallback
-    when results.exact = [] && results.partial = [] && results.spouse = [] ->
-      fallback ()
+  | Some fallback when results = no_results -> fallback ()
   | _ ->
       handle_search_results alias_cache conn conf base query fn_options
         components specify results
@@ -2506,7 +2651,9 @@ let print conn conf base specify =
         components.surname
         Fmt.(option ~none:(any "<none>") string)
         components.oc);
-  let full_order = [ Sosa; Key; FullName; ApproxKey; PartialKey; Surname ] in
+  let full_order =
+    [ Sosa; Key; FullName; ApproxKey; TitlePlace; PartialKey; Surname ]
+  in
   let full_search = search in
   let search query order =
     full_search conn conf base components query order fn_options specify
@@ -2574,7 +2721,7 @@ let print conn conf base specify =
           in
           handle_search_results alias_cache conn conf base original fn_options
             person_components specify
-            { exact = public; partial = others; spouse = [] })
+            { no_results with exact = public; partial = others })
   | ParsedName { first_name = None; surname = Some sn; _ } when sn <> "" ->
       search sn [ Surname ]
   | ParsedName { first_name = Some fn; surname = Some sn; _ } ->
