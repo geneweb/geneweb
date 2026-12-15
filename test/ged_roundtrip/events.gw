@@ -1,0 +1,35 @@
+encoding: utf-8
+gwplus
+
+fam Doe John + Roe Jane
+
+pevt Doe John
+#acco 1900
+#acqu 1900
+#adhe 1900
+#awar 1900
+#chgn 1900
+#circ 1900
+#degr 1900
+#demm 1900
+#dist 1900
+#dotl 1900
+#elec 1900
+#exco 1900
+#flkl 1900
+#fune 1900
+#hosp 1900
+#illn 1900
+#lpas 1900
+#mdis 1900
+#mobm 1900
+#mpro 1900
+#mser 1900
+#slgp 1900
+#vteb 1900
+#ondo 1900
+#cbap 1900
+#exhu 1900
+#scat 1900
+#urnd 1900
+end pevt
