@@ -1270,13 +1270,13 @@ let rec skip_spaces s i =
 
 let create_env s =
   let s = (s : Adef.encoded_string :> string) in
-  let rec get_assoc beg i =
+  let rec get_assoc acc beg i =
     if i = String.length s then
-      if i = beg then [] else [ String.sub s beg (i - beg) ]
+      List.rev (if i = beg then acc else String.sub s beg (i - beg) :: acc)
     else if s.[i] = ';' || s.[i] = '&' then
       let next_i = skip_spaces s (succ i) in
-      String.sub s beg (i - beg) :: get_assoc next_i next_i
-    else get_assoc beg (succ i)
+      get_assoc (String.sub s beg (i - beg) :: acc) next_i next_i
+    else get_assoc acc beg (succ i)
   in
   let rec separate i s =
     if i = String.length s then (s, Adef.encoded "")
@@ -1287,7 +1287,7 @@ let create_env s =
   in
   List.filter_map
     (fun s -> if s = "" then None else Some (separate 0 s))
-    (get_assoc 0 0)
+    (get_assoc [] 0 0)
 
 let std_color conf (s : Adef.safe_string) =
   "<span style=\"color:" ^<^ conf.highlight ^<^ "\">" ^<^ s ^>^ "</span>"
