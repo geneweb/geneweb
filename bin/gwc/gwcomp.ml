@@ -352,6 +352,7 @@ let get_optional_deathdate l =
         | '~' | '?' | '>' | '<' | '-' | '0' .. '9' ->
             let d =
               match date_of_string x i with
+              | None when dr <> Unspecified -> Death (dr, Date.cdate_None)
               | None -> DeadDontKnowWhen
               | Some d -> Death (dr, Date.cdate_of_date d)
             in

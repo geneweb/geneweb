@@ -191,7 +191,7 @@ let slash_dates ?(rest = []) conf base p =
   let birth = if auth then Date.od_of_cdate (Driver.get_birth p) else None in
   let death =
     match Driver.get_death p with
-    | Def.Death (_, d) when auth -> Some (Date.date_of_cdate d)
+    | Def.Death (_, d) when auth -> Date.od_of_cdate d
     | _ -> None
   in
   ("birth", `String (slash birth)) :: ("death", `String (slash death)) :: rest
