@@ -141,10 +141,10 @@ if test "$DBNAME" = "$REFDBNAME"; then
     rm -rf $tmpdir
 fi
 
-$SUDOPRFX $BIN_DIR/gwu -old_evt_dup $DBNAME -bd $BASES_DIR -v -o ${DBNAME}.gwu.o.gw 2>$BASES_DIR/$DBNAME.gwu.o.stderr || \
+$SUDOPRFX $BIN_DIR/gwu $DBNAME -bd $BASES_DIR -v -o ${DBNAME}.gwu.o.gw 2>$BASES_DIR/$DBNAME.gwu.o.stderr || \
   { echo "gwu failure, details in $BASES_DIR/$DBNAME.gwu.o.stderr"; exit 1; }
 test -n "$debug" && cat $BASES_DIR/$DBNAME.gwu.o.stderr
-$SUDOPRFX $BIN_DIR/gwu -old_evt_dup $DBNAME -bd $BASES_DIR -v -o ${DBNAME}_nouveau.gw -odir $BASES_DIR/outdir.$DBNAME 2>$BASES_DIR/$DBNAME.gwu_stderr || \
+$SUDOPRFX $BIN_DIR/gwu $DBNAME -bd $BASES_DIR -v -o ${DBNAME}_nouveau.gw -odir $BASES_DIR/outdir.$DBNAME 2>$BASES_DIR/$DBNAME.gwu_stderr || \
   { echo "gwu failure, details in $BASES_DIR/$DBNAME.gwu_stderr"; exit 1; }
 test -n "$debug" && cat $BASES_DIR/$DBNAME.gwu_stderr
 
@@ -153,7 +153,7 @@ for xx in "${DBNAME}.gwu.o.gw" "outdir.$DBNAME/$DBNAME.gw" ; do
     if diff -q $BASES_DIR/$DBNAME.gw $BASES_DIR/$xx >/dev/null ; then
         : # nop
     else
-        if diff -qZ $BASES_DIR/$DBNAME.gw $BASES_DIR/$xx >/dev/null ; then
+        if diff -q $BASES_DIR/$DBNAME.gw $BASES_DIR/$xx >/dev/null ; then
             echo "Warning: trailing whitespace ignored"
         else
             diff -u $BASES_DIR/$DBNAME.gw $BASES_DIR/$xx || RC=$(($RC+1))
@@ -173,7 +173,7 @@ $SUDOPRFX $BIN_DIR/ged2gwb $gwb2gedout.ged -f -bd $BASES_DIR $optreorg -o $ged2g
   { echo "ged2gwb failure, details in $ged2gwbout.log"; exit 1; }
 test -n "$debug" && cat $ged2gwbout.log
 
-$SUDOPRFX $BIN_DIR/gwu -old_evt_dup $ged2gwbdbn -bd $BASES_DIR -v -o $ged2gwbdbn.gwu.o.gw 2>$ged2gwbout.gwu.o.stderr || \
+$SUDOPRFX $BIN_DIR/gwu $ged2gwbdbn -bd $BASES_DIR -v -o $ged2gwbdbn.gwu.o.gw 2>$ged2gwbout.gwu.o.stderr || \
   { echo "gwu failure, details in $ged2gwbout.gwu.o.stderr"; exit 1; }
 test -n "$debug" && cat $ged2gwbout.gwu.o.stderr
 
