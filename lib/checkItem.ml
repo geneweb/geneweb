@@ -539,13 +539,12 @@ let check_order_pfevents get_name get_date warning events =
                     ( Date.cdate_to_gregorian_dmy_opt (get_date e1),
                       Date.cdate_to_gregorian_dmy_opt (get_date e2) )
                   with
-                  | Some d1, Some d2 -> Date.compare_dmy_period d1 d2 < 0
+                  | Some d1, Some d2 ->
+                      d1.prec <> After && d2.prec <> Before
+                      && Date.compare_dmy_period d1 d2 < 0
                   | _ -> false
                 in
                 if strictly_before && Event.compare_event_name n1 n2 = 1 then
-                  (* BUG: date with precision (Before|After) are exclusive, so
-                     [ baptism at date n ; birth at date (Before n+1) ] still
-                     raises an invalid warning *)
                   warning e1 e2;
                 loop (e2 :: events)))
     | _l -> ()
