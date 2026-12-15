@@ -4,9 +4,9 @@ open Config
 
     Parses the search request URL ([p], [n], [pn], [oc] parameters) into a
     {!name_components} record, dispatches to a series of search strategies
-    (Sosa, Key, FullName, ApproxKey, PartialKey, Surname, FirstName) chosen
-    according to which components were provided, and delegates rendering to
-    {!Some} via the [specify] callback or the direct display helpers.
+    (Sosa, Key, FullName, ApproxKey, TitlePlace, PartialKey, Surname, FirstName)
+    chosen according to which components were provided, and delegates rendering
+    to {!Some} via the [specify] callback or the direct display helpers.
 
     Apostrophe variants of the query are handled internally by every search
     strategy; callers do not need to pre-expand them.
@@ -154,6 +154,8 @@ val print :
   Geneweb_db.Driver.person list ->
   Geneweb_db.Driver.person list ->
   Geneweb_db.Driver.person list ->
+  Geneweb_db.Driver.person list ->
+  (Geneweb_db.Driver.person -> string option) ->
   unit) ->
   unit
 (** [print conf base specify] is the main search entry point.
@@ -186,6 +188,8 @@ val print :
     + Key: Unique person key (FirstName.Occ SURNAME)
     + FullName: Combined first name + surname (exact then fuzzy)
     + ApproxKey: Approximate key matching (handles aliases)
+    + TitlePlace: First name + place of a title of the person or of the father
+      (["jehan de vezins"] finds Jehan Davy, lord of Vezins)
     + PartialKey: Partial name matching
     + Surname: Surname search (exact then phonetic)
     + FirstName: First name search with options
@@ -200,10 +204,11 @@ val print :
     - Single exact match: Display person directly (calls [Perso.print])
     - Multiple exact matches: Call [specify] callback to disambiguate
     - No matches: Display welcome page
-    - Mixed results: Separate by category (exact/partial/spouse)
+    - Mixed results: Separate by category (exact/titled/spouse/partial)
 
     @param conf Base configuration and request parameters
     @param base Genealogical database
     @param specify
       Callback for displaying multiple match disambiguation, receives: conf,
-      base, query, exact_list, partial_list, spouse_list *)
+      base, alias cache, query, exact_list, partial_list, spouse_list,
+      titled_list and the mention of the title place of a person *)

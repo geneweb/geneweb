@@ -26059,6 +26059,15 @@ sl: z
 sv: med
 tr: ile
 
+    with estate name
+de: mit dem Namen eines Adelssitzes
+en: with the name of a fief
+es: con el nombre de un señorío
+fr: avec le nom d’un domaine
+it: con il nome di un feudo
+nl: met de naam van een domein
+pt: com o nome de um domínio
+
     with note
 co: cù una nota
 de: mit einer Notiz

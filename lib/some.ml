@@ -644,8 +644,8 @@ let print_elem conf base alias_cache is_surname ?(rev = false) (p, xl) =
       specify_homonymous conf base x true)
     xl
 
-let print_person_list conf base alias_cache query title_opt persons_with_titles
-    =
+let print_person_list ?(mention = fun _ -> None) conf base alias_cache query
+    title_opt persons_with_titles =
   match persons_with_titles with
   | [] -> ()
   | _ ->
@@ -670,10 +670,12 @@ let print_person_list conf base alias_cache query title_opt persons_with_titles
             Driver.get_surnames_aliases p |> List.map (Driver.sou base)
           in
           let snalias =
-            if snalias = [] then None
-            else
-              try Some (List.find (fun al -> Name.lower al = query) snalias)
-              with Not_found -> None
+            match mention p with
+            | Some _ as m -> m
+            | None when snalias = [] -> None
+            | None -> (
+                try Some (List.find (fun al -> Name.lower al = query) snalias)
+                with Not_found -> None)
           in
           Update.print_person_parents_and_spouses conf base ~alias ~snalias p;
           Output.print_sstring conf "</li>\n")
@@ -948,7 +950,7 @@ let select_ancestors conf base names ipl =
 (* ========================================================================= *)
 (* Section 6: Top-level page renderers (specify pages)                       *)
 (* ========================================================================= *)
-let specify conf base alias_cache n pl1 pl2 pl3 =
+let specify conf base alias_cache n pl1 pl2 pl3 pl4 mention =
   let title _ =
     Output.printf conf "%s%s %s"
       (Util.escape_html n :> string)
@@ -991,10 +993,9 @@ let specify conf base alias_cache n pl1 pl2 pl3 =
   Util.print_tips_relationship conf;
   let with_fn = p_getenv conf.env "sort_fn" = Some "on" in
   SosaCache.build_sosa_ht conf base;
+  let sort = if with_fn then sort_by_first_name base else sort_by_birth_date in
   let process_list pl =
-    pl
-    |> List.map (fun p -> (p, process_titles conf base n p))
-    |> if with_fn then sort_by_first_name base else sort_by_birth_date
+    pl |> List.map (fun p -> (p, process_titles conf base n p)) |> sort
   in
   (* identify alias matches in pl1 and pl2 *)
   let pl11, pl12 = split_pl n pl1 in
@@ -1006,9 +1007,9 @@ let specify conf base alias_cache n pl1 pl2 pl3 =
   in
   (* Sections in display order: exact results (split into aliases and
      surnames when some exact or partial result matches by alias), with
-     spouse name, other possibilities.  Each one is (anchor, title, lists):
-     the persons with the queried first name come first in the spouse
-     section, set apart from the others. *)
+     the name of an estate, with spouse name, other possibilities.  Each
+     one is (anchor, title, lists): the persons with the queried first name
+     come first in the spouse section, set apart from the others. *)
   let capitalized key = Utf8.capitalize_fst (transl conf key) in
   let exact_sections =
     if pl11 @ pl21 <> [] then
@@ -1021,6 +1022,11 @@ let specify conf base alias_cache n pl1 pl2 pl3 =
           [ process_list pl12 ] );
       ]
     else [ ("sn-exact", capitalized "exact results", [ process_list pl1 ]) ]
+  in
+  let titled_section =
+    ( "sn-title",
+      capitalized "with estate name",
+      [ sort (List.map (fun p -> (p, [])) pl4) ] )
   in
   let spouse_section =
     let fn_ok = first_name_matches base query_fn in
@@ -1044,7 +1050,7 @@ let specify conf base alias_cache n pl1 pl2 pl3 =
   let sections =
     List.filter
       (fun sec -> count sec > 0)
-      (exact_sections @ [ spouse_section; other_section ])
+      (exact_sections @ [ titled_section; spouse_section; other_section ])
   in
   let several = List.length sections > 1 in
   if several then (
@@ -1062,7 +1068,11 @@ let specify conf base alias_cache n pl1 pl2 pl3 =
       if several || anchor <> "sn-exact" then
         Output.printf conf {|<h2 class="h4 mt-3 mb-2" id="%s">%s (%d)</h2>|}
           anchor title (count sec);
-      List.iter (print_person_list conf base alias_cache n None) lists)
+      let mention =
+        if anchor = "sn-title" || anchor = "sn-other" then mention
+        else fun _ -> None
+      in
+      List.iter (print_person_list ~mention conf base alias_cache n None) lists)
     sections;
   Hutil.trailer conf
 

@@ -18,6 +18,11 @@
 
 (cram
  (package geneweb)
+ (applies_to search_title)
+ (deps %{bin:gwc} %{bin:gwd} ./gwd-cgi.sh ./lords.gw))
+
+(cram
+ (package geneweb)
  (applies_to windows)
  (enabled_if
   (= %{os_type} Win32)))
