@@ -57,6 +57,23 @@
   *** pass 3 (fam)
   *** Trailer ok
 
+Impossible days overflow into the next month, valid in their own calendar or not
+  $ ged2gwb -bd . INVDATES.GED -o INVDATES
+  info  Config         INVDATES.gwf created
+  *** pass 1 (note)
+  *** pass 2 (indi)
+  Warning: invalid date "29 FEB 1965", read as 1/3/1965
+  Warning: invalid date "31 APR 1900", read as 1/5/1900
+  Warning: invalid date "@#DJULIAN@ 30 FEB 1700", read as 1/3/1700
+  *** pass 3 (fam)
+  *** Trailer ok
+  Adding parents to isolated person: A.0 Invalid
+  Adding parents to isolated person: B.0 Invalid
+  Adding parents to isolated person: C.0 Invalid
+  Adding parents to isolated person: D.0 Invalid
+  Adding parents to isolated person: E.0 Invalid
+  Adding parents to isolated person: F.0 Invalid
+
 Check the support for ANSEL encoding 
   $ ged2gwb -bd . ANSEL.GED -o ANSEL
   info  Config         ANSEL.gwf created

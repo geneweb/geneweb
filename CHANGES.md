@@ -713,6 +713,11 @@
 - `gwu` exports the isolated persons (no parents, family nor relation) by
   default, as the export of gwd does: `-no_isolated` leaves them out,
   `-isolated` is kept for compatibility.
+- `ged2gwb` reads an impossible day of a date (`29 FEB 1965`, `31 APR
+  1900`) as the following days of the next month (`1 MAR 1965`, `1 MAY
+  1900`), in the calendar of the date, and logs a warning with the
+  original text; a date it cannot convert (month 13 of the Gregorian
+  calendar, year 0) is kept as text.
 
 ## Templates
 - The menu of the descendants (m=D) walks them once instead of twice and

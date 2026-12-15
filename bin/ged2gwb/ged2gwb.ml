@@ -571,21 +571,38 @@ let make_date n1 n2 n3 =
      tries TEXT first, as the camlp5 rule tree did. *)
   | _ -> raise Stream.Failure
 
-let recover_date cal = function
-  | Adef.Dgreg (d, Dgregorian) ->
-      let d =
-        match cal with
-        | Adef.Dgregorian -> d
-        | Djulian -> Calendar.gregorian_of_julian d
-        | Dfrench -> Calendar.gregorian_of_french d
-        | Dhebrew -> Calendar.gregorian_of_hebrew d
-      in
-      Adef.Dgreg (d, cal)
-  | d -> d
+let invalid_dates_warned = Hashtbl.create 17
+
+let warn_invalid_date d =
+  let k = (!date_str, d.Adef.day, d.month, d.year) in
+  if not (Hashtbl.mem invalid_dates_warned k) then begin
+    Hashtbl.replace invalid_dates_warned k ();
+    Printf.fprintf !log_oc "Warning: invalid date \"%s\", read as %d/%d/%d\n"
+      !date_str d.day d.month d.year;
+    flush !log_oc
+  end
+
+let gregorian_of_date cal d =
+  if d.Adef.day = 0 || d.month = 0 then d
+  else
+    let sdn_of, of_sdn =
+      match cal with
+      | Adef.Dgregorian -> (Calendar.sdn_of_gregorian, Calendar.gregorian_of_sdn)
+      | Djulian -> (Calendar.sdn_of_julian, Calendar.julian_of_sdn)
+      | Dfrench -> (Calendar.sdn_of_french, Calendar.french_of_sdn)
+      | Dhebrew -> (Calendar.sdn_of_hebrew, Calendar.hebrew_of_sdn)
+    in
+    match sdn_of d with
+    | exception Failure _ -> raise Stream.Failure
+    | sdn ->
+        let d' = of_sdn d.prec sdn in
+        if d'.day <> d.day || d'.month <> d.month || d'.year <> d.year then
+          warn_invalid_date d';
+        Calendar.gregorian_of_sdn d.prec sdn
 
 (* --- Recursive-descent date parser (camlp5-free) ------------------------
    Transcription of the former EXTEND grammar: one function per entry.
-   make_date / recover_date above are reused unchanged. *)
+   make_date above is reused unchanged. *)
 
 let opt p toks =
   try
@@ -730,29 +747,31 @@ let p_date_fren toks =
           let (n2, n3), r = p_date_fren_kont toks in
           (make_date None n2 n3, r))
 
-let p_date_calendar toks =
-  match toks with
+let p_calendar = function
   | SYM '@' :: SYM '#' :: ID "DGREGORIAN" :: SYM '@' :: r ->
-      let d, r = p_date_greg r in
-      ((d, Adef.Dgregorian), r)
-  | SYM '@' :: SYM '#' :: ID "DJULIAN" :: SYM '@' :: r ->
-      let d, r = p_date_greg r in
-      ((Calendar.gregorian_of_julian d, Adef.Djulian), r)
+      (Some Adef.Dgregorian, r)
+  | SYM '@' :: SYM '#' :: ID "DJULIAN" :: SYM '@' :: r -> (Some Adef.Djulian, r)
   | SYM '@' :: SYM '#' :: ID "DFRENCH" :: ID "R" :: SYM '@' :: r ->
-      let d, r = p_date_fren r in
-      ((Calendar.gregorian_of_french d, Adef.Dfrench), r)
-  | SYM '@' :: SYM '#' :: ID "DHEBREW" :: SYM '@' :: r ->
-      let d, r = p_date_hebr r in
-      ((Calendar.gregorian_of_hebrew d, Adef.Dhebrew), r)
-  | _ ->
-      let d, r = p_date_greg toks in
-      ((d, Adef.Dgregorian), r)
+      (Some Adef.Dfrench, r)
+  | SYM '@' :: SYM '#' :: ID "DHEBREW" :: SYM '@' :: r -> (Some Adef.Dhebrew, r)
+  | toks -> (None, toks)
+
+let p_date_calendar ?(cal = Adef.Dgregorian) toks =
+  let c, r = p_calendar toks in
+  let cal = Option.value c ~default:cal in
+  let d, r =
+    match cal with
+    | Adef.Dgregorian | Djulian -> p_date_greg r
+    | Dfrench -> p_date_fren r
+    | Dhebrew -> p_date_hebr r
+  in
+  ((gregorian_of_date cal d, cal), r)
 
 (* NB: the AFT->Before / BEF->After mapping is reproduced bug-for-bug from the
    original grammar (ged2gwb date: rule). *)
-let p_date toks =
+let p_date ?cal toks =
   let withp p r =
-    let (d, cal), r = p_date_calendar r in
+    let (d, cal), r = p_date_calendar ?cal r in
     (({ d with prec = p }, cal), r)
   in
   match toks with
@@ -761,40 +780,40 @@ let p_date toks =
   | ID "EST" :: r -> withp Adef.Maybe r
   | ID "AFT" :: r -> withp Adef.Before r
   | ID "BEF" :: r -> withp Adef.After r
-  | _ -> p_date_calendar toks
+  | _ -> p_date_calendar ?cal toks
 
-let p_date_range toks =
+let p_date_range ?cal toks =
   match toks with
   | ID "BEF" :: r ->
-      let dt, r = p_date r in
+      let dt, r = p_date ?cal r in
       (End dt, r)
   | ID "AFT" :: r ->
-      let dt, r = p_date r in
+      let dt, r = p_date ?cal r in
       (Begin dt, r)
   | ID "BET" :: r -> (
-      let dt, r = p_date r in
+      let dt, r = p_date ?cal r in
       match r with
       | ID "AND" :: r2 ->
-          let dt1, r2 = p_date r2 in
+          let dt1, r2 = p_date ?cal r2 in
           (BeginEnd (dt, dt1), r2)
       | _ -> raise (Stream.Error "BET without AND"))
   | ID "TO" :: r ->
-      let dt, r = p_date r in
+      let dt, r = p_date ?cal r in
       (End dt, r)
   | ID "FROM" :: r -> (
-      let dt, r = p_date r in
+      let dt, r = p_date ?cal r in
       match r with
       | ID "TO" :: r2 ->
-          let dt1, r2 = p_date r2 in
+          let dt1, r2 = p_date ?cal r2 in
           (BeginEnd (dt, dt1), r2)
       | _ -> (Begin dt, r))
   | _ -> raise Stream.Failure
 
-let p_date_or_text toks =
+let p_date_or_text ?cal toks =
   match toks with
   | TEXT s :: r -> (Adef.Dtext s, r)
   | _ -> (
-      match p_date_range toks with
+      match p_date_range ?cal toks with
       | dr, r ->
           let d =
             match dr with
@@ -839,25 +858,18 @@ let p_date_or_text toks =
           in
           (d, r)
       | exception Stream.Failure ->
-          let (d, cal), r = p_date toks in
+          let (d, cal), r = p_date ?cal toks in
           (Adef.Dgreg (d, cal), r))
 
-let p_date_value toks =
-  let d, r = p_date_or_text toks in
+let p_date_value ?cal toks =
+  let d, r = p_date_or_text ?cal toks in
   expect_eoi r;
   d
 
 let p_date_value_recover toks =
-  match toks with
-  | SYM '@' :: SYM '#' :: ID "DGREGORIAN" :: SYM '@' :: r ->
-      recover_date Adef.Dgregorian (p_date_value r)
-  | SYM '@' :: SYM '#' :: ID "DJULIAN" :: SYM '@' :: r ->
-      recover_date Adef.Djulian (p_date_value r)
-  | SYM '@' :: SYM '#' :: ID "DFRENCH" :: ID "R" :: SYM '@' :: r ->
-      recover_date Adef.Dfrench (p_date_value r)
-  | SYM '@' :: SYM '#' :: ID "DHEBREW" :: SYM '@' :: r ->
-      recover_date Adef.Dhebrew (p_date_value r)
-  | _ -> raise Stream.Failure
+  match p_calendar toks with
+  | Some cal, r -> p_date_value ~cal r
+  | None, _ -> raise Stream.Failure
 
 let p_date_interval toks =
   let fin dt r =
