@@ -639,7 +639,7 @@ let print_population_pyramid conf base =
     let at_date =
       match p_getint conf.env "y" with
       | Some i ->
-          { Adef.year = i; month = 31; day = 12; prec = Sure; delta = 0 }
+          { Adef.year = i; month = 12; day = 31; prec = Sure; delta = 0 }
       | None -> conf.today
     in
     let men, wom =
