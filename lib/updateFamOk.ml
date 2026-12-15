@@ -360,27 +360,15 @@ let reconstitute_family conf base nsck =
   let relation =
     match parents with
     | [ father; mother ] -> (
-        let father_sex =
-          match father with
+        let sex_of = function
           | _, _, _, Update.Create (sex, _), _ -> sex
           | f, s, o, Update.Link, _ -> (
               match Driver.person_of_key base f s o with
               | Some ip -> Driver.get_sex (Driver.poi base ip)
-              | _ -> Neuter)
+              | None -> Neuter)
         in
-        let mother_sex =
-          match mother with
-          | _, _, _, Update.Create (sex, _), _ -> sex
-          | f, s, o, Update.Link, _ -> (
-              match Driver.person_of_key base f s o with
-              | Some ip -> Driver.get_sex (Driver.poi base ip)
-              | _ -> Neuter)
-        in
-        match (father_sex, mother_sex) with
-        | Male, Male | Female, Female -> (
-            match relation with
-            | Married -> NoSexesCheckMarried
-            | _ -> NoSexesCheckNotMarried)
+        match (sex_of father, sex_of mother) with
+        | Male, Male | Female, Female -> map_nosexcheck relation
         | _ -> relation)
     | _ -> relation
   in
