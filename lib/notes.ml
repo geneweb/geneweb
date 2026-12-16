@@ -1157,27 +1157,31 @@ let sosa_link s i =
   let rec digits k =
     if k < len && s.[k] >= '0' && s.[k] <= '9' then digits (k + 1) else k
   in
-  if
-    i + 3 < len
-    && (i = 0 || s.[i - 1] <> '[')
-    && s.[i] = '['
-    && s.[i + 1] = '['
-    && s.[i + 2] = 's'
+  let rec close e =
+    if e + 1 >= len then None
+    else if s.[e] = ']' && s.[e + 1] = ']' then Some e
+    else close (e + 1)
+  in
+  if i + 4 < len && (i = 0 || s.[i - 1] <> '[') && String.sub s i 4 = "[[s:"
   then
-    let k = digits (i + 3) in
-    if k > i + 3 && k + 1 < len && s.[k] = ']' && s.[k + 1] = ']' then
-      Some (String.sub s (i + 3) (k - i - 3), k + 2)
-    else None
+    let k = digits (i + 4) in
+    match close k with
+    | Some e when k > i + 4 && (e = k || s.[k] = '/') ->
+        let text =
+          if e = k then None else Some (String.sub s (k + 1) (e - k - 1))
+        in
+        Some (String.sub s (i + 4) (k - i - 4), text, e + 2)
+    | Some _ | None -> None
   else None
 
 let expand_sosa_links conf base p s =
-  if not (Mutil.contains s "[[s") then s
+  if not (Mutil.contains s "[[s:") then s
   else
     let buf = Buffer.create (String.length s) in
     let rec loop i =
       if i < String.length s then
         match sosa_link s i with
-        | Some (n, j) ->
+        | Some (n, text, j) ->
             let sosa = Sosa.of_string n in
             let anc =
               if Sosa.eq sosa Sosa.zero then None
@@ -1185,10 +1189,12 @@ let expand_sosa_links conf base p s =
             in
             (match anc with
             | Some a when not (Util.is_hidden a) ->
-                Printf.bprintf buf "[[%s/%s/%d]]"
+                Printf.bprintf buf "[[%s/%s/%d%s]]"
                   (Driver.p_first_name base a)
                   (Driver.p_surname base a) (Driver.get_occ a)
-            | Some _ | None -> Buffer.add_string buf ("s" ^ n));
+                  (Option.fold ~none:"" ~some:(fun t -> "/" ^ t) text)
+            | Some _ | None ->
+                Buffer.add_string buf (Option.value ~default:("s" ^ n) text));
             loop j
         | None ->
             Buffer.add_char buf s.[i];

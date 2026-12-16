@@ -53,6 +53,7 @@ let l =
       "[[ccc/ddd;txt]]#5" );
     ([ WLnone (6, "[[[]]]") ], "[[[]]]");
     ([ WLnone (4, "[[]]") ], "[[]]");
+    ([ WLnone (12, "[[s:21/abc]]") ], "[[s:21/abc]]");
     ([ WLnone (3, "[[w") ], "[[w");
     ( [ WLpage (34, ([], "d_azincourt"), "d_azincourt", "", "d&#039;Azincourt") ],
       "[[[d_azincourt/d&#039;Azincourt]]]" );

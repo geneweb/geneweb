@@ -141,7 +141,8 @@ let misc_notes_link s i =
                 Some (String.sub b (i + 1) (String.length b - i - 1)) )
           | None -> (b, None)
         in
-        if spe = Some "w" then
+        if spe = Some "s" then wlnone j
+        else if spe = Some "w" then
           let wiz, name =
             match String.index_opt b '/' with
             | Some i ->
