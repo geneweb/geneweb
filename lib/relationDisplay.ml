@@ -1243,8 +1243,7 @@ let print_multi_relation conf base pl lim
     let elem_txt p =
       let content =
         match Hashtbl.find_opt assoc_txt (Driver.get_iper p) with
-        | Some txt when txt <> "" ->
-            "<b>(" ^<^ (Util.escape_html txt :> Adef.safe_string) ^>^ ")</b>"
+        | Some txt when txt <> "" -> "<b>(" ^<^ Util.safe_html txt ^>^ ")</b>"
         | _ -> Adef.safe ""
       in
       DagDisplay.Item (p, content)
