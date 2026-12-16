@@ -204,9 +204,35 @@ let gen_datalist bname fname compute =
     (List.length data) fname duration;
   duration
 
+let uncapitalize s =
+  let first = ref true in
+  Utf8.cmap_utf_8
+    (fun u ->
+      if !first then (
+        first := false;
+        Uucp.Case.Map.to_lower u)
+      else `Self)
+    s
+
+(* "Cultivateur" is not suggested when the base also has "cultivateur";
+   "PDG" or "Bauer", without such a twin, are. *)
+let without_capitalized_twins l =
+  let tbl = Hashtbl.create 1024 in
+  List.iter (fun s -> Hashtbl.replace tbl s ()) l;
+  List.filter
+    (fun s ->
+      let u = uncapitalize s in
+      u = s || not (Hashtbl.mem tbl u))
+    l
+
+(* Only the suggestions are filtered, not the binary caches, which list the
+   values of the base. *)
 let gen_datalist_from_entries bname fname entries =
+  let filter =
+    if fname = "occupations" then without_capitalized_twins else Fun.id
+  in
   gen_datalist bname fname (fun () ->
-      List.map snd entries |> List.sort String.compare)
+      List.map snd entries |> filter |> List.sort String.compare)
 
 let gen_datalist_merged bname fname fetch_main fetch_alias =
   let data, duration =
