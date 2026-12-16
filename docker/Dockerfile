@@ -2,7 +2,7 @@
 #                                                      STAGE 1: Build Geneweb
 ###############################################################################
 
-FROM ocaml/opam:debian-13-ocaml-5.5 AS builder
+FROM ocaml/opam:debian-13-ocaml-5.6 AS builder
 
 ENV OPAMYES=yes
 ENV OPAMJOBS=2
