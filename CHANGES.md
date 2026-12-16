@@ -471,6 +471,9 @@
   `[[s:21/text]]` shows `text` (#427).
 - A person link `[[fn/sn/oc/text]]` whose text is a number, such as a
   year, shows this text instead of taking it for the occurrence.
+- A line `{{name}}` in a note includes the note page `name` there, for a
+  banner or a menu shared by several pages; an included page may include
+  others (#467).
 - In a note, a block between the lines `<wizard>` and `</wizard>` is
   shown to the wizards only, one between `<friend>` and `</friend>` to the
   friends and wizards, with a colored left border. The notes search does

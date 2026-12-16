@@ -289,3 +289,11 @@ val note_file : Geneweb_db.Driver.base -> string -> string option
 val is_gallery : (string * string) list -> bool
 (** [is_gallery nenv] is [true] for a note header with [TYPE=gallery] (or the
     legacy [album]). *)
+
+val include_pages :
+  ?page:string -> Config.config -> Geneweb_db.Driver.base -> string -> string
+(** [include_pages ?page conf base s] replaces each line [{{name}}] of [s] by
+    the note page [name], rendered to HTML on one line (its new lines as
+    ['\002']), itself with its inclusions. A page already included on the way,
+    or [page], is not included again; a gallery or a page restricted to the user
+    ([RESTRICT=]) gives nothing; a missing page leaves the line. *)
