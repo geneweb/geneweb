@@ -80,6 +80,9 @@ let string_of_patch base =
       Printf.sprintf "Synchronized %s of %s"
         (String.concat ", " fields)
         (string_of_p ip)
+  | Unfixed_HalfUnknown ip ->
+      Printf.sprintf "%s has one name unknown (\"?\"), to rename"
+        (string_of_p ip)
   | Unfixed_NotDead ip ->
       Printf.sprintf
         "not dead but death event without date, burial or cremation event for \
@@ -187,7 +190,7 @@ let aux ?(detail = fun n -> Console.plural n "fix" "fixes") label
     note_entries := s :: !note_entries;
     match s with
     | Fixbase.Unfixed_UnknownBurial _ | Unfixed_NotDead _
-    | Unfixed_RenamedFile _ | Unfixed_AmbiguousLinks _
+    | Unfixed_HalfUnknown _ | Unfixed_RenamedFile _ | Unfixed_AmbiguousLinks _
     | Unfixed_FoldingCollision _ | Unfixed_Godparents _ ->
         Console.warning "%s\n" (string_of_patch base s)
     | _ ->
@@ -200,6 +203,7 @@ let aux ?(detail = fun n -> Console.plural n "fix" "fixes") label
 
 let check_NBDS = aux "NBDS" Fixbase.check_NBDS
 let check_not_dead = aux "Not dead" Fixbase.check_not_dead
+let check_half_unknown = aux "Half unknown" Fixbase.check_half_unknown
 let check_families_parents = aux "Fam parents" Fixbase.check_families_parents
 let check_families_children = aux "Fam children" Fixbase.check_families_children
 let check_persons_parents = aux "Pers parents" Fixbase.check_persons_parents
@@ -254,7 +258,7 @@ let fix_unidecode_keys ~apply conf ~v2 base cnt =
 let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     ~f_parents ~f_children ~p_parents ~p_families ~p_NBDS ~p_not_dead
     ~pevents_witnesses ~fevents_witnesses ~marriage_divorce ~invalid_utf8 ~key
-    ~children_order ~godparents =
+    ~children_order ~godparents ~half_unknown =
   let v2 = !verbosity >= 2 in
   let fast = !fast in
   let fix = ref 0 in
@@ -269,6 +273,7 @@ let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
   if !p_parents then check_persons_parents ~v2 base fix;
   if !p_NBDS then check_NBDS ~v2 base fix;
   if !p_not_dead then check_not_dead ~v2 base fix;
+  if !half_unknown then check_half_unknown ~v2 base fix;
   if !p_families then check_persons_families ~v2 base fix;
   if !pevents_witnesses then check_pevents_witnesses ~v2 base fix;
   if !fevents_witnesses then check_fevents_witnesses ~v2 base fix;
@@ -308,6 +313,7 @@ let p_parents = ref false
 let p_families = ref false
 let p_NBDS = ref false
 let p_not_dead = ref false
+let half_unknown = ref false
 let pevents_witnesses = ref false
 let fevents_witnesses = ref false
 let marriage_divorce = ref false
@@ -346,6 +352,10 @@ let speclist =
       Arg.Set p_not_dead,
       " report the persons not dead having a death event without date, a \
        burial or a cremation" );
+    ( "-half-unknown",
+      Arg.Set half_unknown,
+      " report the persons whose first name or surname, but not both, is \"?\""
+    );
     ( "-unidecode-keys",
       Arg.Set unidecode_keys,
       " move a base built with the former folding of the names (before the \
@@ -431,7 +441,7 @@ let main () =
         !f_spouses || !f_parents || !f_children || !p_parents || !p_families
         || !pevents_witnesses || !fevents_witnesses || !marriage_divorce
         || !p_NBDS || !invalid_utf8 || !key || !index || !children_order
-        || !p_not_dead || !unidecode_keys || !godparents
+        || !p_not_dead || !unidecode_keys || !godparents || !half_unknown
       in
       if fixes || !history then ()
       else (
@@ -445,6 +455,7 @@ let main () =
         marriage_divorce := true;
         p_NBDS := true;
         p_not_dead := true;
+        half_unknown := true;
         invalid_utf8 := true;
         key := true);
       let layout = Layout.of_bname ~mode:Layout.Detect bname in
@@ -461,7 +472,7 @@ let main () =
           check base conf ~apply ~fast ~verbosity ~unidecode_keys ~f_spouses
             ~f_parents ~f_children ~p_NBDS ~p_not_dead ~p_parents ~p_families
             ~pevents_witnesses ~fevents_witnesses ~marriage_divorce
-            ~invalid_utf8 ~key ~children_order ~godparents
+            ~invalid_utf8 ~key ~children_order ~godparents ~half_unknown
         else (0, 0)
       in
       if !history then (
