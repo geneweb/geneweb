@@ -91,7 +91,9 @@ val print_same_name :
     [p], a table of all of them with their occurrence number, their occupation
     (according to the [occu_in_homonyms] base parameter) and the description
     given by {!print_person_parents_and_spouses}. The person whose index is the
-    [i] parameter is highlighted. Prints nothing when [p] has no homonym. *)
+    [i] parameter is highlighted. The rows are sorted by occurrence number and
+    carry the key of their birth date (death date if missing) for the sort by
+    date of the page. Prints nothing when [p] has no homonym. *)
 
 val print_person_parents_and_spouses :
   Config.config ->
