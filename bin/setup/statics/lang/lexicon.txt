@@ -210,6 +210,15 @@ co: Arregistrà e persone isulate.
 en: Save isolated persons.
 fr: Sauvegarder les personnes isolées.
 
+    gwu full format
+aa: gwu.htm
+de: Vollständiges Format, lesbar für GeneWeb vor 7.1 und für Geneanet.
+en: Full format, readable by GeneWeb before 7.1 and by Geneanet.
+es: Formato completo, legible por GeneWeb anterior a 7.1 y por Geneanet.
+fr: Format complet, lisible par GeneWeb avant 7.1 et par Geneanet.
+it: Formato completo, leggibile da GeneWeb prima della 7.1 e da Geneanet.
+nl: Volledig formaat, leesbaar voor GeneWeb vóór 7.1 en voor Geneanet.
+
     save all files
 aa: gwu.htm
 co: Arregistrà tutti i schedarii di notes_d, includendu quelli senza liami \
