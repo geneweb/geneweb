@@ -1165,9 +1165,13 @@ let wiki_aux pp conf base env str =
   in
   String.concat "\n" lines |> Wiki.syntax_links conf wi |> Util.safe_html
 
-let source conf base str =
-  wiki_aux (function [ "<p>"; x; "</p>" ] -> [ x ] | x -> x) conf base [] str
+let unwrap_paragraph lines =
+  match lines with
+  | "<p>" :: remain when not (List.mem "<p>" remain) -> (
+      match List.rev remain with "</p>" :: r -> List.rev r | _ -> lines)
+  | _ -> lines
 
+let source conf base str = wiki_aux unwrap_paragraph conf base [] str
 let note conf base env str = wiki_aux (fun x -> x) conf base env str
 
 let person_note conf base p str =
@@ -1180,7 +1184,7 @@ let person_note conf base p str =
   note conf base env str
 
 let source_note_with_env conf base env str =
-  wiki_aux (function [ "<p>"; x; "</p>" ] -> [ x ] | x -> x) conf base env str
+  wiki_aux unwrap_paragraph conf base env str
 
 let wiki_of_source conf base ~always_show_link p s =
   let wi =
