@@ -49,8 +49,8 @@
 %end;
 
 %define;alert_content()
-  %if;("http" in portrait or "http" in old_portrait)
-    Update image field with <a href="%prefix;m=MOD_IND&%access;">MOD_IND</a>
+  %if;("http" in portrait)
+    <a href="%prefix;m=MOD_IND&%access;">[*must use MOD_IND]</a>
   %elseif;(e.mode="note")
     <strong>></strong> %images_store;%X;%e.file_name_2;
   %elseif;(e.mode="carrousel")<samp>

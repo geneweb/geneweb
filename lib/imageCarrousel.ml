@@ -289,10 +289,14 @@ let send_portrait conf base p mode ext content =
           if move_file_to_save dir old = 0 then
             failwith "cannot save the previous file"
       | Some (`Url url) ->
-          (* TODO update person to supress url image *)
           let saved = Filename.concat dir "saved" in
           Filesystem.create_dir ~parent:true saved;
-          write_file (Filename.concat saved name ^ ".url") url
+          write_file (Filename.concat saved name ^ ".url") url;
+          if mode = "portraits" && Driver.sou base (Driver.get_image p) = url
+          then (
+            Driver.patch_person base (Driver.get_iper p)
+              { (Driver.gen_person_of_person p) with image = Driver.Istr.empty };
+            Util.commit_patches conf base)
       | None -> ());
       if content <> "" then
         write_file (Filename.concat dir (name ^ ext)) content;
