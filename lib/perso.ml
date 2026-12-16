@@ -1492,6 +1492,10 @@ let get_note_or_source ?(highlight = false) conf base
         ('k', fun () -> Image.default_image_filename "portraits" base p);
       ]
     in
+    let note_or_source =
+      if Driver.Iper.is_dummy (Driver.get_iper p) then note_or_source
+      else Notes.expand_sosa_links conf base p note_or_source
+    in
     let html = Notes.source_note_with_env conf base env note_or_source in
     (if highlight then NotesSearch.highlight_note conf html else html)
     |> safe_val
