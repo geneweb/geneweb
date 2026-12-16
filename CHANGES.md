@@ -1013,6 +1013,10 @@
 - `m=SND_IMAGE_C` is renamed `m=MEDIA` and redirects to it.
 
 ## Breaking changes
+- The `fixbase`, `xhtml` and `no_index` plugins are removed. `gwfixbase`
+  runs all the checks of the base, with more options than the `m=FIXBASE`
+  page had; a URL without index is given by the permalink of every page
+  (`opt=no_index` is ignored); the XHTML output (`xhtml=on`) had no use.
 - Deprecate the multi-parents feature (#2726)
 - The `gwd.arg` is ignored and a warning is printed if there is such a
   file (#2594).

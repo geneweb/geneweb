@@ -14264,19 +14264,6 @@ pt: link para as crianças
 sv: länk till barnen
 tr: çocuklara bağlantı
 
-    link to use
-co: liame à impiegà
-de: Link zu verwenden
-en: link to use
-es: enlace a usar
-fr: lien à utiliser
-it: link da usare
-oc: ligam d’utilizar
-pt: link a utilizar
-ru: использовать ссылку
-sv: länk att använda
-tr: kullanılacak bağlantı
-
     linked galleries
 co: gallerie ligate
 de: verknüpfte Galerien
