@@ -18620,6 +18620,15 @@ sl: star en mesec
 sv: en månad
 tr: bir aylık
 
+    one name unknown
+de: Vorname und Nachname können nicht einzeln „?“ sein: eine unbekannte Person heißt „? ?“, für einen unbekannten Namen gilt die Regel der Datenbank
+en: first name and surname cannot be “?” alone: an unknown person is “? ?”; for an unknown name, follow the convention of the database
+es: el nombre y el apellido no pueden ser «?» por separado: una persona desconocida es «? ?»; para un nombre desconocido, siga la convención de la base
+fr: le prénom et le nom ne peuvent être « ? » seuls : une personne inconnue est « ? ? » ; pour un nom inconnu, suivez la convention de la base
+it: il nome e il cognome non possono essere «?» da soli: una persona sconosciuta è «? ?»; per un nome sconosciuto, seguite la convenzione della base
+nl: voornaam en achternaam kunnen niet alleen „?” zijn: een onbekende persoon is „? ?”; volg voor een onbekende naam de afspraak van de database
+pt: o nome e o apelido não podem ser «?» isoladamente: uma pessoa desconhecida é «? ?»; para um nome desconhecido, siga a convenção da base
+
     one year old
 af: een jaar oud
 bg: на една година

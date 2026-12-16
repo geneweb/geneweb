@@ -20,6 +20,7 @@ type update_error =
       Geneweb_db.Driver.base * Geneweb_db.Driver.person
   | UERR_missing_surname of Adef.safe_string
   | UERR_missing_first_name of Adef.safe_string
+  | UERR_one_name_unknown of Adef.safe_string
   | UERR_locked_base
   | UERR_same_file
 
@@ -290,7 +291,8 @@ val check_missing_name :
   update_error option
 (** [check_missing_name base p] returns an error when the first name or the
     surname of [p] is empty, or is "?" for an existing person whose stored name
-    is not "?". *)
+    is not "?", or when only one of them is "?" for a new person or a changed
+    name: such a person is never found by its key. *)
 
 val print_create_conflict :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> string -> 'exn

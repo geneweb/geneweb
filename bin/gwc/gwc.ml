@@ -369,6 +369,17 @@ let finish_base bname bpath =
      with
     | "" -> if skipped then "unchanged (skipped)" else "unchanged"
     | s -> s);
+  let half_unknown = ref 0 in
+  Fixbase.check_half_unknown
+    ~report:(fun patch ->
+      incr half_unknown;
+      note patch)
+    (fun _ _ -> ())
+    base;
+  if !half_unknown > 0 then
+    Console.line Console.Warn "Names"
+      (Console.plural !half_unknown "person" "persons"
+      ^ " with one name \"?\", listed in m=NOTES&f=gwfixbase");
   Console.step "Godparents";
   let godparents = ref 0 in
   let report patch =
