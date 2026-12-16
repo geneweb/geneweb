@@ -1,11 +1,13 @@
 open Def
 module Driver = Geneweb_db.Driver
 module Collection = Geneweb_db.Collection
+module Dict = Geneweb_db.Dict
 
 type patch =
   | Fix_NBDS of Driver.iper * string list
   | Unfixed_UnknownBurial of Driver.iper
   | Unfixed_NotDead of Driver.iper
+  | Unfixed_HalfUnknown of Driver.iper
   | Fix_AddedUnion of Driver.iper
   | Fix_AddedParents of Driver.iper
   | Fix_ParentDeleted of Driver.iper
@@ -225,6 +227,18 @@ let check_not_dead ?report progress base =
       then
         Option.iter (fun fn -> fn (Unfixed_NotDead (Driver.get_iper p))) report)
     (Driver.persons base)
+
+let check_half_unknown ?report _progress base =
+  List.iter
+    (fun dict ->
+      let persons, _ = Driver.dict_select base dict Driver.Istr.is_quest in
+      persons (fun ip ->
+          let p = Driver.poi base ip in
+          if
+            Driver.Istr.is_quest (Driver.get_first_name p)
+            <> Driver.Istr.is_quest (Driver.get_surname p)
+          then Option.iter (fun fn -> fn (Unfixed_HalfUnknown ip)) report))
+    [ Dict.First_name; Dict.Surname ]
 
 let check_families_parents ?report progress base =
   let nb_fam = Driver.nb_of_families base in
@@ -1048,6 +1062,7 @@ let note_sections =
     "Files renamed by -unidecode-keys";
     "Links of notes rewritten by -unidecode-keys";
     "Godparents not moved to the baptism (-godparents, gwc)";
+    "Persons with one name unknown, to rename (-half-unknown)";
   |]
 
 let note_entry base patch =
@@ -1088,6 +1103,7 @@ let note_entry base patch =
       Some (5, link ip ^ ": burial event without date nor place")
   | Unfixed_NotDead ip ->
       Some (6, link ip ^ ": not dead, with a death, burial or cremation event")
+  | Unfixed_HalfUnknown ip -> Some (11, link ip)
   | Fix_UpdatedOcc (ip, o, _) ->
       let p = Driver.poi base ip in
       Some

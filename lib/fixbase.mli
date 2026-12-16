@@ -24,6 +24,9 @@ type patch =
   | Unfixed_NotDead of Geneweb_db.Driver.iper
       (** person not dead while he has a death event without date, a burial or a
           cremation event; reported, not fixed *)
+  | Unfixed_HalfUnknown of Geneweb_db.Driver.iper
+      (** person whose first name or surname, but not both, is "?"; reported,
+          not fixed *)
   | Fix_AddedUnion of Geneweb_db.Driver.iper
   | Fix_AddedParents of Geneweb_db.Driver.iper
   | Fix_ParentDeleted of Geneweb_db.Driver.iper
@@ -96,6 +99,18 @@ val check_not_dead :
     cremation, an exhumation, an urn deposit or a scattering of ashes event,
     report [Unfixed_NotDead]. Nothing is patched. A dated death event is left to
     [check_NBDS], which sets the death from it. *)
+
+val check_half_unknown :
+  ?report:(patch -> unit) ->
+  (int -> int -> unit) ->
+  Geneweb_db.Driver.base ->
+  unit
+(** For every person whose first name or surname, but not both, is ["?"], report
+    [Unfixed_HalfUnknown]. The persons are read from the index of the
+    dictionaries (all of them on a base without index), not by a pass over the
+    base. Nothing is patched: such a person is never found by its key, so that
+    each mention of it in a [.gw] file creates a new person; the name to give it
+    is left to the managers of the base. *)
 
 val check_families_parents :
   ?report:(patch -> unit) ->
