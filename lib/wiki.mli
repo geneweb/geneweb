@@ -24,6 +24,8 @@ open Config
    [[first_name/surname]] link (oc = 0); 'first_name surname' displayed
    [[[notes_subfile/text]]] link to a sub-file; 'text' displayed
    [[[notes_subfile]]] link to a sub-file; 'notes_subfile' displayed
+   [[s:21]], [[s:21/text]] link to the ancestor Sosa 21 of the person owning
+     the note; his name or 'text' displayed
    [[image:filename.jpg]] inline image from the notes image directory
    [[image:subdir:filename.jpg]] image in a subdirectory (use ':' as separator)
    [[image:filename.jpg/alt text]] image with alt text

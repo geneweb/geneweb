@@ -466,8 +466,9 @@
   or another base are left alone. The image paths of a gallery in the
   carrousel folder of the person follow its renaming too. Run
   `update_nldb` once on existing bases to index them.
-- In the notes, sources and event notes of a person, `[[s21]]` links to
-  the ancestor of Sosa number 21 of this person, shown by name (#427).
+- In the notes, sources and event notes of a person, `[[s:21]]` links to
+  the ancestor of Sosa number 21 of this person, shown by name, and
+  `[[s:21/text]]` shows `text` (#427).
 - In a note, a block between the lines `<wizard>` and `</wizard>` is
   shown to the wizards only, one between `<friend>` and `</friend>` to the
   friends and wizards, with a colored left border. The notes search does

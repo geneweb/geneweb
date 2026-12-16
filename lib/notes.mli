@@ -135,9 +135,10 @@ val expand_sosa_links :
   Geneweb_db.Driver.person ->
   string ->
   string
-(** [expand_sosa_links conf base p s] replaces in [s] each [[[sN]]] by a link
-    [[[fn/sn/oc]]] to the ancestor of Sosa number [N] of [p] ([p] is Sosa 1), or
-    by [sN] if this ancestor is unknown or hidden. *)
+(** [expand_sosa_links conf base p s] replaces in [s] each [[[s:N]]] or
+    [[[s:N/text]]] by a link [[[fn/sn/oc]]] or [[[fn/sn/oc/text]]] to the
+    ancestor of Sosa number [N] of [p] ([p] is Sosa 1), or by [text], else [sN],
+    if this ancestor is unknown or hidden. *)
 
 val source :
   Config.config -> Geneweb_db.Driver.base -> string -> Adef.safe_string
