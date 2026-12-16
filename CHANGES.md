@@ -468,6 +468,11 @@
   `update_nldb` once on existing bases to index them.
 - In the notes, sources and event notes of a person, `[[s21]]` links to
   the ancestor of Sosa number 21 of this person, shown by name (#427).
+- In a note, a block between the lines `<wizard>` and `</wizard>` is
+  shown to the wizards only, one between `<friend>` and `</friend>` to the
+  friends and wizards, with a colored left border. The notes search does
+  not show them to the others, nor the `<wizard>` blocks of the notes of
+  persons and families to anyone (#327).
 - New option `--max-request-size` (in bytes, 128 MiB by default): a
   request whose content is larger is answered `413 Payload Too Large`
   without being read. A request of any size was read into memory until

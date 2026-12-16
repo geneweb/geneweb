@@ -163,6 +163,9 @@ let misc_hits conf base q =
       let nenv, nt = Notes.read_notes base fnotes in
       if Notes.note_is_restricted conf base nenv then None
       else
+        let nt =
+          Wiki.strip_restricted ~wizard:conf.wizard ~friend:conf.friend nt
+        in
         let gallery = Notes.is_gallery nenv in
         let tit = Option.value ~default:"" (List.assoc_opt "TITLE" nenv) in
         let plain =
@@ -215,7 +218,10 @@ let wiz_hits conf base q =
   List.filter_map
     (fun wz ->
       let nt = WiznotesDisplay.wizard_note conf base wz in
-      let plain = NotesSearch.plain_text nt in
+      let plain =
+        Wiki.strip_restricted ~wizard:conf.wizard ~friend:conf.friend nt
+        |> NotesSearch.plain_text
+      in
       if matches q plain then
         Some
           {
