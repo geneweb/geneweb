@@ -10,7 +10,10 @@ val merge_carrousel :
     string )
   Def.gen_person ->
   unit
-(** merge person 1 and 2 carrousel into third *)
+(** [merge_carrousel conf base p1 p2 p] moves the image folders of [p1] and [p2]
+    into the folder of the merged person [p], named after its key. The
+    sub-folders are merged; a file whose name is already taken is renamed with a
+    suffix ([-2], [-3]…) and its companion files may then keep their names. *)
 
 val reconstitute :
   Config.config ->
