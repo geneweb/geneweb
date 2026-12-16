@@ -546,6 +546,8 @@
 ## Gwsetup
 - Bind `127.0.0.1` instead of resolving `localhost`, which selects the
   IPv6 loopback only on Windows.
+- The `gwu` page offers the full `.gw` format (`-old_evt_dup`), readable
+  by GeneWeb before 7.1 and by Geneanet.
 - Remove the `.gwf` parameters editor: it only handled the variables of
   its form and blanked the others on "Apply". Edit the `.gwf` file with a
   text editor (#2916).
