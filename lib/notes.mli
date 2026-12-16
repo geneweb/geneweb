@@ -129,6 +129,16 @@ val old_name_remains :
     of [m=NOTES_SEARCH]. Occurrences that belong to the new name are not
     counted. *)
 
+val expand_sosa_links :
+  Config.config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  string ->
+  string
+(** [expand_sosa_links conf base p s] replaces in [s] each [[[sN]]] by a link
+    [[[fn/sn/oc]]] to the ancestor of Sosa number [N] of [p] ([p] is Sosa 1), or
+    by [sN] if this ancestor is unknown or hidden. *)
+
 val source :
   Config.config -> Geneweb_db.Driver.base -> string -> Adef.safe_string
 (** [source conf base str] Interprets wiki syntax in a "source" context: the

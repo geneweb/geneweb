@@ -5,6 +5,7 @@ open Util
 module StrSet = Mutil.StrSet
 module Driver = Geneweb_db.Driver
 module Gutil = Geneweb_db.Gutil
+module Sosa = Geneweb_sosa
 
 let src = Logs.Src.create ~doc:"Notes" "NOTS"
 
@@ -1150,6 +1151,51 @@ let update_ind_key conf base link_pages oldk newk =
           | PgMisc f -> update_ind_key_pgmisc batch conf base f oldk newk
           | PgWizard f -> update_ind_key_pgwiz batch conf base f oldk newk)
         link_pages)
+
+let sosa_link s i =
+  let len = String.length s in
+  let rec digits k =
+    if k < len && s.[k] >= '0' && s.[k] <= '9' then digits (k + 1) else k
+  in
+  if
+    i + 3 < len
+    && (i = 0 || s.[i - 1] <> '[')
+    && s.[i] = '['
+    && s.[i + 1] = '['
+    && s.[i + 2] = 's'
+  then
+    let k = digits (i + 3) in
+    if k > i + 3 && k + 1 < len && s.[k] = ']' && s.[k + 1] = ']' then
+      Some (String.sub s (i + 3) (k - i - 3), k + 2)
+    else None
+  else None
+
+let expand_sosa_links conf base p s =
+  if not (Mutil.contains s "[[s") then s
+  else
+    let buf = Buffer.create (String.length s) in
+    let rec loop i =
+      if i < String.length s then
+        match sosa_link s i with
+        | Some (n, j) ->
+            let sosa = Sosa.of_string n in
+            let anc =
+              if Sosa.eq sosa Sosa.zero then None
+              else Util.p_of_sosa conf base sosa p
+            in
+            (match anc with
+            | Some a when not (Util.is_hidden a) ->
+                Printf.bprintf buf "[[%s/%s/%d]]"
+                  (Driver.p_first_name base a)
+                  (Driver.p_surname base a) (Driver.get_occ a)
+            | Some _ | None -> Buffer.add_string buf ("s" ^ n));
+            loop j
+        | None ->
+            Buffer.add_char buf s.[i];
+            loop (i + 1)
+    in
+    loop 0;
+    Buffer.contents buf
 
 let wiki_aux pp conf base env str =
   let s = Util.string_with_macros conf env str in
