@@ -131,9 +131,8 @@ val old_name_remains :
 
 val source :
   Config.config -> Geneweb_db.Driver.base -> string -> Adef.safe_string
-(** [source conf base str] Interprets wiki syntax in a "source" context:
-    - supposed to be one line
-    - no <p> surrounding tag *)
+(** [source conf base str] Interprets wiki syntax in a "source" context: the
+    enclosing <p> tag of a single paragraph is removed. *)
 
 val note :
   Config.config ->
@@ -162,7 +161,7 @@ val source_note_with_env :
   string ->
   Adef.safe_string
 (** [source_note_with_env conf base env str] Interprets wiki syntax in a
-    "source" context with a predefined env. *)
+    "source" context, as [source], with a predefined env. *)
 
 val wiki_of_source :
   Config.config ->

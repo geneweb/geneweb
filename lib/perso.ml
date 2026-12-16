@@ -1492,21 +1492,7 @@ let get_note_or_source ?(highlight = false) conf base
         ('k', fun () -> Image.default_image_filename "portraits" base p);
       ]
     in
-    let lines = Wiki.html_of_tlsw conf note_or_source in
-    let lines =
-      (* remove enclosing <p> .. </p> if any *)
-      if List.compare_length_with lines 2 > 0 then
-        match lines with
-        | "<p>" :: remain ->
-            if List.hd (List.rev remain) = "</p>" then
-              List.rev (List.tl (List.rev remain))
-            else lines
-        | _ -> lines
-      else lines
-    in
-    let html =
-      Notes.source_note_with_env conf base env (String.concat "\n" lines)
-    in
+    let html = Notes.source_note_with_env conf base env note_or_source in
     (if highlight then NotesSearch.highlight_note conf html else html)
     |> safe_val
   else null_val
