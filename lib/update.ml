@@ -19,6 +19,7 @@ type update_error =
   | UERR_already_has_parents of Driver.base * Driver.person
   | UERR_missing_surname of Adef.safe_string
   | UERR_missing_first_name of Adef.safe_string
+  | UERR_one_name_unknown of Adef.safe_string
   | UERR_locked_base
   | UERR_same_file
 
@@ -490,6 +491,12 @@ let string_of_error conf =
       transl conf "first name missing" |> Utf8.capitalize_fst |> Adef.safe
   | UERR_missing_first_name x ->
       (transl conf "first name missing" |> Utf8.capitalize_fst)
+      ^<^ transl conf ":" ^<^ " "
+      ^<^ (x :> Adef.safe_string)
+  | UERR_one_name_unknown s when s = Adef.safe "" ->
+      transl conf "one name unknown" |> Utf8.capitalize_fst |> Adef.safe
+  | UERR_one_name_unknown x ->
+      (transl conf "one name unknown" |> Utf8.capitalize_fst)
       ^<^ transl conf ":" ^<^ " "
       ^<^ (x :> Adef.safe_string)
   | UERR_missing_surname x ->
@@ -1290,6 +1297,14 @@ let check_missing_name base p =
     Some (UERR_missing_first_name (Adef.safe ""))
   else if p.surname = "" || quest p.surname Driver.get_surname then
     Some (UERR_missing_surname (Adef.safe ""))
+  else if
+    p.first_name = "?" <> (p.surname = "?")
+    && (p.key_index = Driver.Iper.dummy
+       ||
+       let o = Driver.poi base p.key_index in
+       Driver.p_first_name base o <> p.first_name
+       || Driver.p_surname base o <> p.surname)
+  then Some (UERR_one_name_unknown (Adef.safe ""))
   else None
 
 let check_missing_witnesses_names conf get list =

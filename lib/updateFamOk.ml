@@ -443,7 +443,7 @@ let error_family conf err =
 
 let check_parents conf cpl =
   let check get i =
-    let fn, sn, _, _, _ = get cpl in
+    let fn, sn, _, create, _ = get cpl in
     if fn = "" then
       if sn <> "" then
         Some
@@ -454,7 +454,13 @@ let check_parents conf cpl =
       Some
         (Update.UERR_missing_surname
            (transl_nth conf "father/mother" i |> Adef.safe))
-    else None
+    else
+      match create with
+      | Update.Create _ when fn = "?" <> (sn = "?") ->
+          Some
+            (Update.UERR_one_name_unknown
+               (transl_nth conf "father/mother" i |> Adef.safe))
+      | Update.Create _ | Update.Link -> None
   in
   match check Adef.father 0 with
   | Some _ as err -> err

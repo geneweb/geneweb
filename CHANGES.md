@@ -595,7 +595,9 @@
   first name or surname, but not both, is `?` (`Jean ?`, `? Dupont`): such
   a person is never found by its key, so each mention of it in a `.gw`
   file creates a new person (#800). With `-apply`, they are listed in the
-  note `gwfixbase`, to be renamed online as the base prefers.
+  note `gwfixbase`, to be renamed online as the base prefers. `gwc` reports
+  them too, and the person and family forms refuse a new or renamed person
+  with a single `?` name.
 - `gwfixbase -unidecode-keys` moves a base built before the corrections of
   the Unidecode table (2026-11) to the new keys: a person whose new key is
   held by another one gets the first free occurrence number, and the links
