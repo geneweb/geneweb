@@ -195,13 +195,15 @@ let misc_notes_link s i =
                 match cut r with
                 | None -> (r, 0, Short (fn, r))
                 | Some (sn, r) -> (
-                    let oc, t = Option.value ~default:("", r) (cut r) in
-                    match int_of_string_opt t with
-                    | Some oc -> (sn, oc, Short (fn, sn))
-                    | None ->
+                    match cut r with
+                    | Some (oc, t) ->
                         ( sn,
                           Option.value ~default:0 (int_of_string_opt oc),
-                          Explicit t ))
+                          Explicit t )
+                    | None -> (
+                        match int_of_string_opt r with
+                        | Some oc -> (sn, oc, Short (fn, sn))
+                        | None -> (sn, 0, Explicit r)))
               in
               let j, fam_marker =
                 if j < slen && (s.[j] = '#' || s.[j] = '&') then
