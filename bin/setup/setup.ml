@@ -1407,10 +1407,7 @@ let ged2gwb conn conf =
       ("-fne" :: "\"\"" :: parameters conf.env)
   in
   if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else
-    let bname = try List.assoc "o" conf.env with Not_found -> "" in
-    Util.print_default_gwf_file bname;
-    print_file "create_ok.htm" conn conf
+  else print_file "create_ok.htm" conn conf
 
 let consang ok_file conn conf =
   let rc = exec_f conf ~path:(!bin_dir // conf.comm) @@ parameters conf.env in
