@@ -355,6 +355,9 @@ Engine: `lib/wiki.ml` (rendering), `lib/notesLinks.ml` (parsing).
 - `[[first/last]]` or `[[First Last]]` — Person link.
 - `[[first/last/oc]]` — With occurrence number.
 - `[[[page/text]]]` — Wiki page link.
+- `<wizard>`/`</wizard>`, `<friend>`/`</friend>`, alone on their lines —
+  Block shown to wizards, or to friends and wizards
+  (`Wiki.strip_restricted`).
 - `[[image:path|alt|width]]` — Inline image.
 - `[[image:path|left|200px|Caption]]` — Floated image with caption.
 

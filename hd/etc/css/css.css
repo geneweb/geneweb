@@ -759,6 +759,19 @@ input.row-valid-flash {
   to   { opacity: 0; transform: translateX(100%); }
 }
 
+/* --- Blocks of a note shown to the wizards (<wizard>) or to the friends
+   (<friend>) only (wiki.ml) --- */
+
+.note-wizard,
+.note-friend {
+  padding-left: .75rem;
+  border-left: .25rem solid var(--bs-danger-border-subtle);
+}
+
+.note-friend {
+  border-left-color: var(--bs-info-border-subtle);
+}
+
 /* --- Loading overlay (overlay.txt) --- */
 
 .loading-overlay {

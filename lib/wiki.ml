@@ -35,7 +35,9 @@ open Util
      of lines).
    __TOC__ : summary
    __SHORT_TOC__ : short summary (unnumbered)
-   __NOTOC__ : no (automatic) numbered summary *)
+   __NOTOC__ : no (automatic) numbered summary
+   <wizard> ... </wizard>, <friend> ... </friend>, each tag alone on its
+     line: block shown to the wizards, or to the friends and wizards *)
 
 let first_cnt = 1
 let tab lev s = String.make (2 * lev) ' ' ^ s
@@ -415,6 +417,58 @@ let syntax_links conf wi s =
 
 let toc_list = [ "__NOTOC__"; "__TOC__"; "__SHORT_TOC__" ]
 
+type restricted_tag = Open of string * bool | Close
+
+let restricted_tag ~wizard ~friend s =
+  if String.length s > 16 then None
+  else
+    match String.lowercase_ascii (String.trim s) with
+    | "<wizard>" -> Some (Open ("\001wizard", wizard))
+    | "<friend>" -> Some (Open ("\001friend", wizard || friend))
+    | "</wizard>" | "</friend>" -> Some Close
+    | _ -> None
+
+let restricted_markers =
+  [
+    ("\001wizard", {|<div class="note-wizard">|});
+    ("\001friend", {|<div class="note-friend">|});
+    ("\001end", "</div>");
+  ]
+
+let filter_restricted ~wizard ~friend ~markers lines =
+  let mark m acc = if markers then "" :: m :: "" :: acc else acc in
+  let rec loop acc stack lines =
+    match lines with
+    | [] ->
+        List.rev
+          (List.fold_left
+             (fun acc shown -> if shown then mark "\001end" acc else acc)
+             acc stack)
+    | s :: sl -> (
+        let visible = match stack with [] -> true | shown :: _ -> shown in
+        match restricted_tag ~wizard ~friend s with
+        | Some (Open (m, allowed)) ->
+            let shown = visible && allowed in
+            loop (if shown then mark m acc else acc) (shown :: stack) sl
+        | Some Close -> (
+            match stack with
+            | shown :: tl ->
+                loop (if shown then mark "\001end" acc else acc) tl sl
+            | [] -> loop acc stack sl)
+        | None -> loop (if visible then s :: acc else acc) stack sl)
+  in
+  loop [] [] lines
+
+let restrict_lines conf lines =
+  filter_restricted ~wizard:conf.wizard ~friend:conf.friend ~markers:true lines
+
+let strip_restricted ~wizard ~friend s =
+  if not (String.contains s '<') then s
+  else
+    String.split_on_char '\n' s
+    |> filter_restricted ~wizard ~friend ~markers:false
+    |> String.concat "\n"
+
 module Buff = Buff.Make ()
 (* TODO replace Buff by Buffer. Needs more understanding of the functions *)
 
@@ -652,7 +706,7 @@ let rec hotl conf wlo cnt edit_opt sections_nums list = function
           | "" :: sl -> Some (parag, sl, true)
           | s :: sl ->
               if
-                List.mem s.[0] [ '*'; '#'; ':'; ';'; '=' ]
+                List.mem s.[0] [ '*'; '#'; ':'; ';'; '='; '\001' ]
                 || List.mem s toc_list
               then if parag = [] then None else Some (parag, s :: sl, true)
               else if s.[0] = ' ' && parag = [] then loop2 [ s ] sl
@@ -675,6 +729,10 @@ let rec hotl conf wlo cnt edit_opt sections_nums list = function
         | Some (parag, sl, _) -> ("</p>" :: (parag @ ("<p>" :: list)), "" :: sl)
       in
       hotl conf wlo cnt edit_opt sections_nums list sl
+  | s :: sl when List.mem_assoc s restricted_markers ->
+      hotl conf wlo cnt edit_opt sections_nums
+        (List.assoc s restricted_markers :: list)
+        sl
   | s :: sl -> (
       let len = String.length s in
       let tago =
@@ -741,6 +799,7 @@ and select_list_lines conf prompt list = function
 
 let html_of_tlsw conf s =
   let lines, _ = lines_list_of_string s in
+  let lines = restrict_lines conf lines in
   let sections_nums =
     match sections_nums_of_tlsw_lines lines with [ _ ] -> [] | l -> l
   in
@@ -748,6 +807,7 @@ let html_of_tlsw conf s =
 
 let html_with_summary_of_tlsw conf wi edit_opt s =
   let lines, no_toc = lines_list_of_string s in
+  let lines = restrict_lines conf lines in
   let summary, sections_nums =
     if no_toc then ([], []) else summary_of_tlsw_lines conf false lines
   in
@@ -868,7 +928,7 @@ let print_sub_part_text conf wi edit_opt cnt0 lines =
             Printf.sprintf "<p>...%s...</p>" (message_txt conf 3)
         | "__NOTOC__" -> ""
         | s -> s)
-      lines
+      (restrict_lines conf lines)
   in
   let lines = hotl conf None cnt0 edit_opt [] [] lines in
   let s = String.concat "\n" lines in

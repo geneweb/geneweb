@@ -19,10 +19,10 @@ type t = { fingerprint : string; built : float; synchro_len : int }
    The text is [NotesSearch.fold] of the plain text: one line, as plain_text
    turns new lines and tabs into spaces. It is read line by line, so that a
    search needs neither the whole file in memory nor a deserialisation.
-   [current_version] is bumped when the format changes; an older file is then
-   [Outdated]. *)
+   [current_version] is bumped when the format or the text kept changes; an
+   older file is then [Outdated]. *)
 let magic = "GWNOTES"
-let current_version = 3
+let current_version = 4
 let ( // ) = Filename.concat
 
 (* The identity of the base changes when its persons and families are
@@ -42,7 +42,10 @@ let fingerprint bname =
 let synchro bname = (Database.input_synchro (GWPARAM.bpath bname)).synch_list
 
 let entry kind id evt note acc =
-  let text = NotesSearch.plain_text note in
+  let text =
+    Wiki.strip_restricted ~wizard:false ~friend:true note
+    |> NotesSearch.plain_text
+  in
   if text = "" then acc else { kind; id; evt; text } :: acc
 
 let person_entries base p =

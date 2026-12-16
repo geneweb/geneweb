@@ -34,7 +34,9 @@ open Config
      of lines).
    __TOC__ : summary
    __SHORT_TOC__ : short summary (unnumbered)
-   __NOTOC__ : no (automatic) numbered summary *)
+   __NOTOC__ : no (automatic) numbered summary
+   <wizard> ... </wizard>, <friend> ... </friend>, each tag alone on its
+     line: block shown to the wizards, or to the friends and wizards *)
 
 type wiki_info = {
   wi_mode : string;
@@ -54,6 +56,11 @@ val make_edit_button :
 
 val html_of_tlsw : config -> string -> string list
 (** Parses a whole TLSW text to a list of strings *)
+
+val strip_restricted : wizard:bool -> friend:bool -> string -> string
+(** [strip_restricted ~wizard ~friend s] removes from [s] the [<wizard>] blocks
+    unless [wizard], the [<friend>] blocks unless [wizard] or [friend], and the
+    tags of the blocks kept. An unclosed block runs to the end of [s]. *)
 
 val html_with_summary_of_tlsw :
   config -> wiki_info -> (bool * string * string) option -> string -> string

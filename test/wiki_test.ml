@@ -121,4 +121,30 @@ let test_cases =
         (tests inp (exp, inp)))
     l
 
-let v = [ ("wiki", test_cases) ]
+let restricted =
+  [
+    ("no block", (true, true), "a\nb", "a\nb");
+    ("wizard kept", (true, false), "a\n<wizard>\nb\n</wizard>\nc", "a\nb\nc");
+    ("wizard hidden", (false, true), "a\n<wizard>\nb\n</wizard>\nc", "a\nc");
+    ("friend kept", (false, true), "a\n <Friend> \nb\n</friend>\nc", "a\nb\nc");
+    ("friend hidden", (false, false), "a\n<friend>\nb\n</friend>\nc", "a\nc");
+    ( "nested",
+      (false, true),
+      "<friend>\na\n<wizard>\nb\n</wizard>\nc\n</friend>",
+      "a\nc" );
+    ("unclosed", (false, false), "a\n<wizard>\nb\nc", "a");
+    ( "inline tag left",
+      (false, false),
+      "a <wizard>b</wizard>",
+      "a <wizard>b</wizard>" );
+  ]
+
+let restricted_cases =
+  List.map
+    (fun (name, (wizard, friend), input, expected) ->
+      Alcotest.test_case name `Quick (fun () ->
+          let got = Geneweb.Wiki.strip_restricted ~wizard ~friend input in
+          Alcotest.(check string) name expected got))
+    restricted
+
+let v = [ ("wiki", test_cases); ("wiki-restricted", restricted_cases) ]
