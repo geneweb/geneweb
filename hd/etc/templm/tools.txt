@@ -342,8 +342,6 @@
         %if;(e.m = "RLM" or e.m = "RL" or e.em = "R")
           %apply;checkbox("├","spouse",[include spouses],"")
         %end;
-        <label> ├<input type="checkbox" name="opt" value="no_index" %l_on;
-               %if;(e.opt = "no_index") checked="checked"%end;%/>[link to use]</label>
         %apply;checkbox("├","cgl",[cancel GeneWeb links],"")
         %apply;image("├")
         %apply;border_color()
