@@ -102,9 +102,7 @@
 %let;evarv;%if;(evar.v!="")%evar.v;%else;3%end;%in;
 
 <div class="d-flex justify-content-between">
-<h2 id="a">
-%if;((evar.t = "T" and evar.t1="m") or p_mod="a7")[*htree 8 gen] (☐)
-%end;</h2><br>
+<h2 id="a" class="h3 mt-2">[*htree 8 gen] (☐)</h2>
 %if;not cancel_links;
   <div>
     <div class="mx-2">

@@ -884,6 +884,10 @@
 %let;m19;%apply;nth_c%with;%p_mod;%and;%expr(38)%end;%in;
 %let;o19;%apply;nth_c%with;%p_mod;%and;%expr(39)%end;%in;
 
+%define;tree_title(p_key, p_who)
+  <h2 class="h3 mt-2">[*p_key:::p_who]</h2>
+%end;
+
 %let;perso_module_a;arbres%in;
 %let;perso_module_c;chronologie%in;
 %let;perso_module_d;documents%in;
