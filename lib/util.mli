@@ -12,9 +12,6 @@ val resolve_asset_file : Config.config -> string -> string
 
 val is_welcome : bool ref
 
-val print_default_gwf_file : string -> unit
-(** print default config file bname.gwf or bname.gwb/etc/mybase.gwf *)
-
 val read_base_env : Layout.t -> string -> bool -> (string * string) list
 (** [read_base_env layout gw_prefix debug] reads the configuration file of the
     base ({!Layout.gwf}). *)
