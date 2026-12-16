@@ -264,6 +264,12 @@ and eval_simple_var conf base env (fam, cpl, des) = function
       | _ -> str_val "")
   | [ "bvar"; v ] -> eval_bvar conf v
   | "child" :: sl -> eval_child conf base env des sl
+  | [ "child_surname" ] ->
+      let _, father, _, _, _ = Adef.father cpl in
+      let _, mother, _, _, _ = Adef.mother cpl in
+      safe_val
+        (Util.escape_html (Update.child_surname conf base ~father ~mother)
+          :> Adef.safe_string)
   | [ "cnt" ] -> eval_int_env "cnt" env
   | [ "comment" ] -> safe_val (Util.escape_html fam.comment :> Adef.safe_string)
   | [ "digest" ] -> eval_string_env "digest" env

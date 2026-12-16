@@ -48,6 +48,16 @@ type key = string * string * int * create * string
     For a "?" first name or surname, [occ] is the person index. [var] is the
     name of the form field, used to point back to it in a conflict page. *)
 
+val child_surname :
+  config -> Geneweb_db.Driver.base -> father:string -> mother:string -> string
+(** [child_surname conf base ~father ~mother] is the surname given by default to
+    a child created in the family form, from the surnames of its parents:
+    [father], unless the base variable [child_surname] is [father_mother]
+    (Spanish usage), which gives the first surname of the father followed by the
+    first surname of the mother. A first surname is the first word of the
+    surname after its particle, kept ("de la Fuente García" gives "de la
+    Fuente"). With a parent's surname empty or "?", [father] is given. *)
+
 val infer_death :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> death
 (** [infer_death conf base p] returns [OfCourseDead] when [p] is certainly dead,

@@ -238,7 +238,7 @@
         %apply;sex_occ_of("chxcnt","xx")
       </div>
       <div class="col-sm-10">
-        %apply;person_row%with;chxcnt%and;xx%and;%and;%father.surname;%and;%and;%apply;row_del("child")%end;
+        %apply;person_row%with;chxcnt%and;xx%and;%and;%child_surname;%and;%and;%apply;row_del("child")%end;
       </div>
     </div>
     %apply;create_data("chxcnt","xx")
