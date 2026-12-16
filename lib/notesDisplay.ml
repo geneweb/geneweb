@@ -46,6 +46,7 @@ let print_whole_notes conf base fnotes (title : Adef.safe_string) s =
   Output.printf conf {|<div class="d-flex mb-3">%s%s%s</div>|} title_html modbtn
     from_where;
   let file_path = file_path conf base in
+  let s = include_pages ~page:fnotes conf base s in
   let s = Util.string_with_macros conf [] s in
   let edit_opt = Some (conf.wizard, "NOTES", fnotes) in
   let s =
@@ -69,6 +70,7 @@ let print_notes_part conf base fnotes (title : Adef.safe_string) s cnt0 =
       if (title :> string) = "" then
         Output.print_string conf (Util.escape_html fnotes)
       else Output.print_string conf title);
+  let s = include_pages ~page:fnotes conf base s in
   let s = string_with_macros conf [] s in
   let lines = Wiki.extract_sub_part s cnt0 in
   let has_next = Wiki.extract_sub_part s (cnt0 + 1) <> [] in

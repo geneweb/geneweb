@@ -355,6 +355,8 @@ Engine: `lib/wiki.ml` (rendering), `lib/notesLinks.ml` (parsing).
 - `[[first/last]]` or `[[First Last]]` — Person link.
 - `[[first/last/oc]]` — With occurrence number.
 - `[[[page/text]]]` — Wiki page link.
+- `{{page}}` alone on its line — Includes the note page
+  (`Notes.include_pages`).
 - `[[s:21]]` or `[[s:21/text]]` — Link to the ancestor Sosa 21 of the
   person owning the note (`Notes.expand_sosa_links`).
 - `<wizard>`/`</wizard>`, `<friend>`/`</friend>`, alone on their lines —

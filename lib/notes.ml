@@ -1550,3 +1550,32 @@ let is_gallery nenv =
   match List.assoc_opt "TYPE" nenv with
   | Some t -> norm_type t = "gallery"
   | None -> false
+
+let include_name line =
+  let s = String.trim line in
+  let len = String.length s in
+  if len > 4 && String.sub s 0 2 = "{{" && String.sub s (len - 2) 2 = "}}" then
+    NotesLinks.file_name (String.sub s 2 (len - 4))
+  else None
+
+let rec include_pages_aux conf base seen s =
+  if not (Mutil.contains s "{{") then s
+  else
+    String.split_on_char '\n' s
+    |> List.map (fun line ->
+        match include_name line with
+        | Some f when (not (List.mem f seen)) && note_file base f <> None ->
+            let nenv, t = read_notes base f in
+            if t = "" then line
+            else if is_gallery nenv || note_is_restricted conf base nenv then ""
+            else
+              let html =
+                include_pages_aux conf base (f :: seen) t
+                |> Wiki.html_of_tlsw conf |> String.concat "\002"
+              in
+              "\n\001" ^ html ^ "\n"
+        | Some _ | None -> line)
+    |> String.concat "\n"
+
+let include_pages ?page conf base s =
+  include_pages_aux conf base (Option.to_list page) s

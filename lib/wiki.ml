@@ -25,6 +25,7 @@ open Util
    [[first_name/surname]] link (oc = 0); 'first_name surname' displayed
    [[[notes_subfile/text]]] link to a sub-file; 'text' displayed
    [[[notes_subfile]]] link to a sub-file; 'notes_subfile' displayed
+   {{notes_subfile}} alone on its line: the sub-file included there
    [[s:21]], [[s:21/text]] link to the ancestor Sosa 21 of the person owning
      the note; his name or 'text' displayed
    [[image:filename.jpg]] inline image from the notes image directory
@@ -425,17 +426,11 @@ let restricted_tag ~wizard ~friend s =
   if String.length s > 16 then None
   else
     match String.lowercase_ascii (String.trim s) with
-    | "<wizard>" -> Some (Open ("\001wizard", wizard))
-    | "<friend>" -> Some (Open ("\001friend", wizard || friend))
+    | "<wizard>" -> Some (Open ("\001<div class=\"note-wizard\">", wizard))
+    | "<friend>" ->
+        Some (Open ("\001<div class=\"note-friend\">", wizard || friend))
     | "</wizard>" | "</friend>" -> Some Close
     | _ -> None
-
-let restricted_markers =
-  [
-    ("\001wizard", {|<div class="note-wizard">|});
-    ("\001friend", {|<div class="note-friend">|});
-    ("\001end", "</div>");
-  ]
 
 let filter_restricted ~wizard ~friend ~markers lines =
   let mark m acc = if markers then "" :: m :: "" :: acc else acc in
@@ -444,7 +439,7 @@ let filter_restricted ~wizard ~friend ~markers lines =
     | [] ->
         List.rev
           (List.fold_left
-             (fun acc shown -> if shown then mark "\001end" acc else acc)
+             (fun acc shown -> if shown then mark "\001</div>" acc else acc)
              acc stack)
     | s :: sl -> (
         let visible = match stack with [] -> true | shown :: _ -> shown in
@@ -455,7 +450,7 @@ let filter_restricted ~wizard ~friend ~markers lines =
         | Some Close -> (
             match stack with
             | shown :: tl ->
-                loop (if shown then mark "\001end" acc else acc) tl sl
+                loop (if shown then mark "\001</div>" acc else acc) tl sl
             | [] -> loop acc stack sl)
         | None -> loop (if visible then s :: acc else acc) stack sl)
   in
@@ -731,9 +726,12 @@ let rec hotl conf wlo cnt edit_opt sections_nums list = function
         | Some (parag, sl, _) -> ("</p>" :: (parag @ ("<p>" :: list)), "" :: sl)
       in
       hotl conf wlo cnt edit_opt sections_nums list sl
-  | s :: sl when List.mem_assoc s restricted_markers ->
+  | s :: sl when s <> "" && s.[0] = '\001' ->
       hotl conf wlo cnt edit_opt sections_nums
-        (List.assoc s restricted_markers :: list)
+        (String.map
+           (function '\002' -> '\n' | c -> c)
+           (String.sub s 1 (String.length s - 1))
+        :: list)
         sl
   | s :: sl -> (
       let len = String.length s in
