@@ -661,7 +661,7 @@ let safe_html_allowed_tags =
          match input_line ic with
          | tag ->
              let ns, tag =
-               match String.split_on_char ' ' tag with
+               match String.split_on_char ' ' (String.trim tag) with
                | [ ns; tag ] -> (ns, tag)
                | [ tag ] -> ("http://www.w3.org/1999/xhtml", tag)
                | _ -> assert false
