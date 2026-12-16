@@ -299,7 +299,7 @@ Person:            Child1     Child2          Child3
 %let;e_im;%if;(e.im!="")0%else;1%end;%in;
 %let;evarborder;%if;(e.border="" or e.border="0")0%else;1%end;%in;
 %let;baseindex;%index;%in;
-<h3 id="a">[*descendants tree]</h3>
+<h2 id="a" class="h3 mt-2">[*descendants tree]</h2>
 %include;buttons_dag
 %reset_count;
 %let;evarv;%expr(e_v+1)%in;

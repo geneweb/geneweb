@@ -222,7 +222,7 @@
   %let;evartw;%if;(evar.twidth!="")%evar.twidth;%else;10%end;%in;
   %let;evars;%if;(evar.sosa="on")1%else;0%end;%in;
   <div class="d-flex justify-content-between">
-    <h2>[*preview family tree]</h2>
+    %apply;tree_title%with;horizontal ancestors tree of%and;%first_name; %surname;%end;
     %if;not cancel_links;
       <div class="d-inline-flex align-items-center flex-wrap">
         <div class="btn-group mx-2">

@@ -231,6 +231,7 @@
 %end;
 
 %let;prefx;%if;(e.m="F")%prefix_set.pmod;%else;%prefix;%end;%in;
+%apply;tree_title%with;family tree of%and;%first_name; %surname;%end;
 %if;(not cancel_links)
   <div class="d-flex justify-content-end">
     <div class="text-end me-3">

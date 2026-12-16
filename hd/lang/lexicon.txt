@@ -11012,6 +11012,15 @@ fr: chronologie de la famille
 pt: cronologia da família
 tr: ailenin zaman çizelgesi
 
+    family tree of
+de: Familienbaum von %s
+en: family tree of %s
+es: árbol familiar de %s
+fr: arbre familial d[e |’]%s
+it: albero familiare di %s
+nl: familieboom van %s
+pt: árvore familiar de %s
+
     family/families
 af: familie/families
 bg: данни за семейството
@@ -12832,6 +12841,15 @@ fr: chiffres distinguant les homonymes (mêmes prénom et nom), 0 par défaut
 it: cifre che distinguono le persone con lo stesso nome e cognome, 0 per impostazione predefinita
 nl: cijfers die personen met dezelfde voor- en achternaam onderscheiden, standaard 0
 pt: algarismos que distinguem as pessoas com o mesmo nome e apelido, 0 por omissão
+
+    horizontal ancestors tree of
+de: horizontaler Ahnenbaum von %s
+en: horizontal ancestors tree of %s
+es: árbol de ascendientes horizontal de %s
+fr: arbre ascendant horizontal d[e |’]%s
+it: albero degli ascendenti orizzontale di %s
+nl: horizontale kwartierstaat van %s
+pt: árvore de ascendentes horizontal de %s
 
     horizontal tree
 co: arburiscenza ascendente
@@ -19350,6 +19368,15 @@ sl: oseba/oseb
 sv: person/personer
 tr: birey/bireyler
 
+    persons around
+de: Personen um %s
+en: persons around %s
+es: personas alrededor de %s
+fr: individus autour d[e |’]%s
+it: persone intorno a %s
+nl: personen rond %s
+pt: pessoas em torno de %s
+
     persons having the same name
 af: persone met dieselfde nommer
 bg: лице със същото име
@@ -19703,22 +19730,6 @@ nl: aanwezig/aanwezig/aanwezig
 no: tilstedeværende/tilstedeværende/tilstedeværende
 pt: presente/presente/presente
 sv: närvarande/närvarande/närvarande
-
-    preview family tree
-co: fighjulata di l’arburu
-de: Überblick vom Stammbaum
-en: preview family tree
-es: ver ärbol
-fi: yleiskatsaus sukutauluun
-fr: aperçu de l’arbre
-it: anteprima dell’albero
-nl: overzicht van de stamboom
-no: oversikt over
-oc: vista de l’arbre
-pt: ver árvore
-ru: ветвь фамильного дерева
-sv: översikt över
-tr: soy ağacının önizlemesi
 
     preview of the changes
 de: Vorschau der Änderungen
