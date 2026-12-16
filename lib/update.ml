@@ -333,12 +333,33 @@ let print_same_name conf base p =
         | None -> None
       in
       let original_i = Util.p_getenv conf.env "i" in
+      let date_key p =
+        if not (GWPARAM.p_auth conf base p) then ""
+        else
+          match Gutil.get_birth_death_date p with
+          | Some (Dgreg (d, _)), _, _ | None, Some (Dgreg (d, _)), _ ->
+              Printf.sprintf "%04d%02d%02d" d.year d.month d.day
+          | (Some (Dtext _) | None), _, _ -> ""
+      in
       Output.print_sstring conf {|<div class="mt-2">|};
       Output.print_sstring conf
       @@ Utf8.capitalize_fst (transl conf "persons having the same name");
       Output.print_sstring conf (transl conf ":");
-      Output.print_sstring conf
-        {|<table class="table table-sm table-borderless w-auto my-1"><tbody>|};
+      Output.printf conf
+        {|<div id="same-name-sort" class="btn-group btn-group-sm ms-2"
+role="group" aria-label="%s">
+<button type="button" class="btn btn-outline-secondary active"
+aria-pressed="true" data-sort="occ">%s</button>
+<button type="button" class="btn btn-outline-secondary"
+aria-pressed="false" data-sort="date">%s</button>
+</div>
+<table class="table table-sm table-borderless w-auto my-1">
+<tbody id="same-name">|}
+        (Utf8.capitalize_fst
+           (transl_nth conf
+              "sort by/date begin/alphabetic order/nb individuals/nb events" 0))
+        (Utf8.capitalize_fst (transl_nth conf "occ" 0))
+        (Utf8.capitalize_fst (transl_nth conf "date/dates" 0));
       List.iter
         (fun p ->
           let is_original =
@@ -346,7 +367,8 @@ let print_same_name conf base p =
             | Some i -> Driver.Iper.to_string (Driver.get_iper p) = i
             | None -> false
           in
-          Output.print_sstring conf "<tr";
+          Output.printf conf {|<tr data-occ="%d" data-date="%s"|}
+            (Driver.get_occ p) (date_key p);
           if is_original then
             Output.print_sstring conf {| class="fst-italic text-info"|};
           Output.print_sstring conf ">";

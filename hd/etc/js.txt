@@ -163,6 +163,31 @@ document.getElementById('mrg_pick')?.addEventListener('click', (e) => {
 document.getElementById('hist-back')?.addEventListener('click', () => history.back());
 </script>
 %end;
+%if;(wizard and (e.m="MOD_IND_OK" or e.m="ADD_IND_OK" or e.m="MOD_FAM_OK"
+    or e.m="ADD_FAM_OK" or e.m="ADD_PAR_OK"))
+<script>
+document.getElementById('same-name-sort')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const key = btn.dataset.sort;
+  const tbody = document.getElementById('same-name');
+  const rows = Array.from(tbody.rows);
+  const occ = (a, b) => a.dataset.occ - b.dataset.occ;
+  rows.sort((a, b) => {
+    if (key === 'occ') return occ(a, b);
+    const x = a.dataset.date, y = b.dataset.date;
+    if (x === y) return occ(a, b);
+    if (!x || !y) return x ? -1 : 1;
+    return x < y ? -1 : 1;
+  });
+  tbody.append(...rows);
+  btn.parentNode.querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('active', b === btn);
+    b.setAttribute('aria-pressed', b === btn);
+  });
+});
+</script>
+%end;
 %if;(not is_welcome and e.m!="MOD_DATA")
   %if;wizard;
     %if;(e.m="MOD_DATA_OK" and e.data!="")
