@@ -38,6 +38,8 @@ let l =
       "[[ccc/ddd/Texte]]" );
     ( [ WLperson (21, ("ccc", "ddd", 1), Explicit "Ccc Ddd", None, None) ],
       "[[ccc/ddd/1/Ccc Ddd]]" );
+    ( [ WLperson (18, ("ccc", "ddd", 0), Explicit "1856", None, None) ],
+      "[[ccc/ddd/0/1856]]" );
     ( [
         WLperson (25, ("ccc", "ddd", 0), Explicit "Texte", Some "Texte 2", None);
       ],
