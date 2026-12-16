@@ -40,6 +40,24 @@ type key = string * string * int * create * string
 
 let maximum_lifespan = 125
 
+let child_surname conf base ~father ~mother =
+  match List.assoc_opt "child_surname" conf.base_env with
+  | Some "father_mother" ->
+      let first sn =
+        let particle = Mutil.get_particle (Driver.base_particles base) sn in
+        let n = String.length particle in
+        let rest = String.sub sn n (String.length sn - n) in
+        particle
+        ^
+        match String.index_opt rest ' ' with
+        | Some i -> String.sub rest 0 i
+        | None -> rest
+      in
+      let known sn = sn <> "" && sn <> "?" in
+      if known father && known mother then first father ^ " " ^ first mother
+      else father
+  | Some _ | None -> father
+
 let infer_death_from_dmy conf ?(max_age = maximum_lifespan) d =
   (* TODO this max_age should be related to private_years_marriage *)
   let age = (Date.time_elapsed d conf.today).year in

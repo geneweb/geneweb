@@ -283,7 +283,10 @@ let reconstitute_from_fevents (nsck : bool) (empty_string : 'string)
 let reconstitute_family conf base nsck =
   let events, ext = reconstitute_events conf false 1 in
   let events, ext = reconstitute_insert_event conf ext 0 events in
-  let surname = getn conf "pa1" "sn" in
+  let surname =
+    Update.child_surname conf base ~father:(getn conf "pa1" "sn")
+      ~mother:(Option.value ~default:"" (p_getenv conf.env "pa2_sn"))
+  in
   let children, ext =
     let rec loop i ext =
       match

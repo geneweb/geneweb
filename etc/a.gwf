@@ -185,6 +185,12 @@
 # or file://…
 #images_path=
 
+# Surname given by default to a child created in the family form. By default,
+# the surname of the father. With father_mother (Spanish usage), the first
+# surname of the father then the first surname of the mother: the first word
+# after the particle ("de la Fuente García" gives "de la Fuente").
+#child_surname=father_mother
+
 # Date-display symbols for births and deaths (e.g. “° 1830”, “† 1912”).
 # The christian convention is ° and †.
 #birth_symbol=°

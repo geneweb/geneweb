@@ -789,6 +789,10 @@
   calendar, year 0) is kept as text.
 
 ## Templates
+- The base variable `child_surname=father_mother` gives a child created in
+  the family form the first surname of its father followed by the first
+  surname of its mother (Spanish usage), instead of the surname of the
+  father (#1156).
 - The menu of the descendants (m=D) walks them once instead of twice and
   shows, like the menu of the ancestors, for each generation the years of
   the lives of its descendants, their number and their total, up to the
