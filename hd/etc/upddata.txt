@@ -176,7 +176,7 @@
               %end;
               <div class="d-flex align-items-baseline gap-1">
                 <div class="flex-grow-1">
-                  <a class="btn-link%if;(e.data!="src") d-block%else; stretched-link%end;"
+                  <a class="btn-link%if;(e.data!="src") d-block%else; stretched-link%end;%if;(entry_blank and (e.data="fn" or e.data="sn")) fw-bold%end;"
                      %if;wizard;role="button"
                        %if;(e.data!="src")title="[*modify]" data-bs-toggle="tooltip"%else;aria-label="[*modify]"%end;
                        href="%prefix;m=MOD_DATA&data=%e.data;&key=%entry_key;&s=%encode.current_s;%rv;%if;(range_from!="")&from=%encode.range_from;&to=%encode.range_to;%end;"
@@ -185,6 +185,7 @@
                        href="%prefix;m=L&data=%e.data;&key=%entry_key;&parents=on"
                      %end;
                      data-entry="%escape.printable.entry_value;" data-n="%entry_records;"%nn;
+                     %if;(entry_blank and (e.data="fn" or e.data="sn")) data-blank%end;%nn;
                      %if;(entry_value.original!=printable.entry_value) data-v="%escape.entry_value.original;"%end;>%nn;
                      %if;(e.data="src")</a>%end;
                      %if;(e.data="place" and suburb!="")
@@ -247,6 +248,11 @@
           <div class="small"><i class="fa fa-hat-wizard fa-xs text-danger me-1"></i>[*help modify data]</div>
         </div>
         <div class="book-warn alert alert-warning py-1 px-2 mt-1 mb-0" role="alert" hidden></div>
+        %if;(e.data="fn" or e.data="sn")
+          <div class="book-quest alert alert-info py-1 px-2 mt-1 mb-0" hidden>%nn;
+            %if;(e.data="fn")[*book half unknown]0%else;[*book half unknown]1%end;</div>
+          <div class="book-blank alert alert-warning py-1 px-2 mt-1 mb-0" hidden>[*book blank name]</div>
+        %end;
       </div>
       <div class="book-ref card shadow-lg small px-3 py-2" aria-live="polite" hidden
         data-cities="[*book reference sources]1" data-places="[*book reference sources]2"
