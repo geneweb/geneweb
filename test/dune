@@ -36,6 +36,7 @@
   form_nonce_test
   p_auth_test
   godparents_test
+  half_unknown_test
   stats_growth_test)
  (libraries
   alcotest
