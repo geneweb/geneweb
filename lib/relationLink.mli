@@ -72,6 +72,18 @@ val find_first_branch :
     table from [make_dist_tab]. Returns the path as a sequence of [(iper, sex)]
     pairs, or [None] when no path of the requested length exists. *)
 
+val find_next_branch :
+  config ->
+  Geneweb_db.Driver.base ->
+  (Geneweb_db.Driver.iper -> int) * (Geneweb_db.Driver.iper -> int) ->
+  Geneweb_db.Driver.iper ->
+  sex ->
+  (Geneweb_db.Driver.iper * sex) list ->
+  (Geneweb_db.Driver.iper * sex) list option
+(** [find_next_branch conf base dist ia sex branch] returns the path of the same
+    length to the ancestor [ia] of sex [sex] that follows [branch] in the order
+    of {!find_first_branch}, or [None] when [branch] is the last one. *)
+
 val print_buttons_rel : config -> unit
 (** [print_buttons_rel conf] renders the [buttons_rel] toolbar unless [cgl=on].
 *)
