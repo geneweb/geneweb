@@ -666,6 +666,20 @@ let dict_select base d select =
     in
     (iter persons, iter families)
 
+let half_unknown base d =
+  let quest d = fst (dict_records base d Istr.quest) in
+  let others other =
+    if not (dict_has base d && dict_has base other) then []
+    else
+      let unknown = Bytes.make (nb_of_persons base) '\000' in
+      List.iter (fun i -> Bytes.set unknown i '\001') (quest other);
+      List.filter (fun i -> Bytes.get unknown i = '\000') (quest d)
+  in
+  match d with
+  | Dict.First_name -> others Dict.Surname
+  | Dict.Surname -> others Dict.First_name
+  | _ -> []
+
 (* Restrict file *)
 
 (* FIXME: these values should not be global *)

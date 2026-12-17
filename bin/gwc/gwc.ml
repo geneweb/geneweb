@@ -370,17 +370,14 @@ let finish_base bname bpath =
      with
     | "" -> if skipped then "unchanged (skipped)" else "unchanged"
     | s -> s);
-  let half_unknown = ref 0 in
-  Fixbase.check_half_unknown
-    ~report:(fun patch ->
-      incr half_unknown;
-      note patch)
-    (fun _ _ -> ())
-    base;
-  if !half_unknown > 0 then
+  let half_unknown =
+    let n d = List.length (Driver.half_unknown base d) in
+    n Geneweb_db.Dict.First_name + n Geneweb_db.Dict.Surname
+  in
+  if half_unknown > 0 then
     Console.line Console.Warn "Names"
-      (Console.plural !half_unknown "person" "persons"
-      ^ " with one name \"?\", listed in m=NOTES&f=gwfixbase");
+      (Console.plural half_unknown "person" "persons"
+      ^ " with one name \"?\", to rename in m=MOD_DATA&data=fn or data=sn");
   Console.step "Godparents";
   let godparents = ref 0 in
   let report patch =
