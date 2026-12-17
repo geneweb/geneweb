@@ -860,13 +860,15 @@ let pget conf base ip =
    Some, which read persons straight from the name indexes (poi, not pget)
    and used to re-implement the test with small differences. *)
 let visible_in_search conf base p =
-  let empty_or_quest istr =
-    Driver.Istr.is_empty istr || Driver.Istr.is_quest istr
+  let named istr =
+    Driver.Istr.is_quest istr
+    || (not (Driver.Istr.is_empty istr))
+       && Name.lower (Driver.sou base istr) <> ""
   in
-  (not (empty_or_quest (Driver.get_surname p)))
-  && (not (empty_or_quest (Driver.get_first_name p)))
-  && Name.lower (Driver.sou base (Driver.get_surname p)) <> ""
-  && Name.lower (Driver.sou base (Driver.get_first_name p)) <> ""
+  let fn = Driver.get_first_name p in
+  let sn = Driver.get_surname p in
+  named fn && named sn
+  && (not (Driver.Istr.is_quest fn && Driver.Istr.is_quest sn))
   && (not (is_hide_names conf p && not (GWPARAM.p_auth_sp conf base p)))
   && not (is_restricted conf base (Driver.get_iper p))
 
