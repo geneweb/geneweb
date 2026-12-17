@@ -714,7 +714,13 @@ let test_diff_family_origin_file () =
               }));
       let res = Gwdb_check_lib.Diff.compare_bases bdir1 bdir2 in
       check_content_mismatch ~pos:__POS__ ~msg:"origin_file diff"
-        ~expected_person_diffs:0 ~expected_family_diffs:1 res)
+        ~expected_person_diffs:0 ~expected_family_diffs:1 res;
+      let res_ignored =
+        Gwdb_check_lib.Diff.compare_bases ~ignore_origin_file:true bdir1 bdir2
+      in
+      Alcotest.(check bool)
+        "ignored origin_file equivalence" true
+        (Gwdb_check_lib.Diff.is_equivalent res_ignored))
 
 let test_diff_family_fsources () =
   with_two_test_bases (fun bdir1 bdir2 ->

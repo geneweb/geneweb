@@ -29,7 +29,10 @@ module Diff : sig
     | Content_mismatch of { person_diffs : int; family_diffs : int }
 
   val is_equivalent : diff_result -> bool
-  val compare_bases : string -> string -> diff_result
+
+  val compare_bases :
+    ?ignore_origin_file:bool -> string -> string -> diff_result
+
   val compare_nldb : string -> string -> (unit, string) result
   val verify_access_diff : string -> string -> (unit, string) result
   val compare_search_indexes : string -> string -> (unit, string) result
@@ -325,7 +328,8 @@ end = struct
         done);
     !person_diffs
 
-  let compare_single_family base1 base2 i family_diffs =
+  let compare_single_family ?(ignore_origin_file = false) base1 base2 i
+      family_diffs =
     let ifam = Gwdb.ifam_of_int i in
     let f1 = Gwdb.foi base1 ifam in
     let f2 = Gwdb.foi base2 ifam in
@@ -382,10 +386,13 @@ end = struct
             Some (Printf.sprintf "comment family %d" i)
           else None);
         (fun () ->
-          let orig1 = Gwdb.sou base1 (Gwdb.get_origin_file f1) in
-          let orig2 = Gwdb.sou base2 (Gwdb.get_origin_file f2) in
-          if orig1 <> orig2 then Some (Printf.sprintf "origin_file family %d" i)
-          else None);
+          if ignore_origin_file then None
+          else
+            let orig1 = Gwdb.sou base1 (Gwdb.get_origin_file f1) in
+            let orig2 = Gwdb.sou base2 (Gwdb.get_origin_file f2) in
+            if orig1 <> orig2 then
+              Some (Printf.sprintf "origin_file family %d" i)
+            else None);
         (fun () ->
           let fsrc1 = Gwdb.sou base1 (Gwdb.get_fsources f1) in
           let fsrc2 = Gwdb.sou base2 (Gwdb.get_fsources f2) in
@@ -399,7 +406,7 @@ end = struct
           else None);
       ]
 
-  let compare_families base1 base2 nf =
+  let compare_families ?(ignore_origin_file = false) base1 base2 nf =
     let family_diffs = ref 0 in
     Gwdb.load_families_array base1;
     Gwdb.load_families_array base2;
@@ -421,11 +428,11 @@ end = struct
         Gwdb.clear_strings_array base2)
       (fun () ->
         for i = 0 to nf - 1 do
-          compare_single_family base1 base2 i family_diffs
+          compare_single_family ~ignore_origin_file base1 base2 i family_diffs
         done);
     !family_diffs
 
-  let compare_bases bdir1 bdir2 =
+  let compare_bases ?(ignore_origin_file = false) bdir1 bdir2 =
     Io.with_base bdir1 (fun base1 ->
         Io.with_base bdir2 (fun base2 ->
             Gwdb.set_fpoi_cache base1 false;
@@ -450,7 +457,9 @@ end = struct
                 })
             else
               let person_diffs = compare_persons base1 base2 np1 in
-              let family_diffs = compare_families base1 base2 nf1 in
+              let family_diffs =
+                compare_families ~ignore_origin_file base1 base2 nf1
+              in
               let total_diffs = person_diffs + family_diffs in
               if total_diffs = 0 then (
                 Printf.printf "Structural diff: databases are equivalent.\n";

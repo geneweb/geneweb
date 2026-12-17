@@ -30,9 +30,12 @@ module Diff : sig
   val is_equivalent : diff_result -> bool
   (** [is_equivalent res] returns [true] if [res = Equivalent], [false] otherwise. *)
 
-  val compare_bases : string -> string -> diff_result
-  (** [compare_bases bdir1 bdir2] compares entity records (persons and families)
-      between two database directories, returning a [diff_result]. *)
+  val compare_bases :
+    ?ignore_origin_file:bool -> string -> string -> diff_result
+  (** [compare_bases ?ignore_origin_file bdir1 bdir2] compares entity records
+      (persons and families) between two database directories, returning a
+      [diff_result]. When [ignore_origin_file] is [true], differences in family
+      [origin_file] metadata are ignored. *)
 
   val compare_nldb : string -> string -> (unit, string) result
   (** [compare_nldb bdir1 bdir2] compares notes_links entries between two databases

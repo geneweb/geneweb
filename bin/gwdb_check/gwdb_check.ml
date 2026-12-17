@@ -1,5 +1,5 @@
 type command =
-  | Diff of { path1 : string; path2 : string }
+  | Diff of { path1 : string; path2 : string; ignore_origin_file : bool }
   | Nldb_diff of { path1 : string; path2 : string }
   | Verify_access_diff of { path_gnt : string; path_new : string }
   | Search_diff of { path1 : string; path2 : string }
@@ -15,7 +15,7 @@ let print_usage prog =
   Printf.eprintf
     "Usage: %s <command> [options]\n\n\
      Commands:\n\
-    \  diff <path1> <path2>                     Structurally compare two \
+    \  diff [--ignore-origin-file] <path1> <path2> Structurally compare two \
      databases\n\
     \  nldb_diff <path1> <path2>                Logically compare note links \
      in NLDB\n\
@@ -29,27 +29,41 @@ let parse argv =
   else
     let cmd = argv.(1) in
     if cmd = "--help" || cmd = "-h" || cmd = "help" then Error Help
-    else if Array.length argv < 3 then Error Missing_path
     else
-      let path = argv.(2) in
       match cmd with
-      | "diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Diff { path1 = path; path2 = argv.(3) })
+      | "diff" -> (
+          let rec loop ignore_origin_file paths = function
+            | [] -> (ignore_origin_file, List.rev paths)
+            | "--ignore-origin-file" :: rest -> loop true paths rest
+            | p :: rest -> loop ignore_origin_file (p :: paths) rest
+          in
+          let args = Array.to_list (Array.sub argv 2 (Array.length argv - 2)) in
+          let ignore_origin_file, paths = loop false [] args in
+          match paths with
+          | [] -> Error Missing_path
+          | [ _ ] -> Error (Missing_second_path { cmd })
+          | [ path1; path2 ] -> Ok (Diff { path1; path2; ignore_origin_file })
+          | _ -> Error (Unknown_cmd "Too many arguments for diff"))
       | "nldb_diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Nldb_diff { path1 = path; path2 = argv.(3) })
+          if Array.length argv < 3 then Error Missing_path
+          else if Array.length argv < 4 then Error (Missing_second_path { cmd })
+          else Ok (Nldb_diff { path1 = argv.(2); path2 = argv.(3) })
       | "search_diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Search_diff { path1 = path; path2 = argv.(3) })
+          if Array.length argv < 3 then Error Missing_path
+          else if Array.length argv < 4 then Error (Missing_second_path { cmd })
+          else Ok (Search_diff { path1 = argv.(2); path2 = argv.(3) })
       | "verify_access_diff" ->
-          if Array.length argv < 4 then Error (Missing_second_path { cmd })
-          else Ok (Verify_access_diff { path_gnt = path; path_new = argv.(3) })
+          if Array.length argv < 3 then Error Missing_path
+          else if Array.length argv < 4 then Error (Missing_second_path { cmd })
+          else
+            Ok (Verify_access_diff { path_gnt = argv.(2); path_new = argv.(3) })
       | other -> Error (Unknown_cmd other)
 
 let dispatch = function
-  | Diff { path1; path2 } ->
-      let res = Gwdb_check_lib.Diff.compare_bases path1 path2 in
+  | Diff { path1; path2; ignore_origin_file } ->
+      let res =
+        Gwdb_check_lib.Diff.compare_bases ~ignore_origin_file path1 path2
+      in
       if not (Gwdb_check_lib.Diff.is_equivalent res) then exit 1
   | Nldb_diff { path1; path2 } -> (
       match Gwdb_check_lib.Diff.compare_nldb path1 path2 with
