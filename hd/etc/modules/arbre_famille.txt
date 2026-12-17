@@ -23,10 +23,12 @@
                   %elseif;("xxx"="mother") ([the father/the mother/a parent]1)%nn;
                   %elseif;("xxx"="spouse.father") ([the father-in-law/the mother-in-law]0)%nn;
                   %elseif;("xxx"="spouse.mother") ([the father-in-law/the mother-in-law]1)%nn;
-                  %elseif;("xxx"="father.father" or "xxx"="mother.father"
-                        or "xxx"="spouse.father.father" or "xxx"="spouse.mother.father") ([a grandfather/a grandmother/a grandparent]0)%nn;
-                  %elseif;("xxx"="father.mother" or "xxx"="mother.mother"
-                        or "xxx"="spouse.father.mother" or "xxx"="spouse.mother.mother") ([a grandfather/a grandmother/a grandparent]1)%nn;
+                  %elseif;("xxx"="father.father") ([grandparent by side]0)%nn;
+                  %elseif;("xxx"="father.mother") ([grandparent by side]1)%nn;
+                  %elseif;("xxx"="mother.father") ([grandparent by side]2)%nn;
+                  %elseif;("xxx"="mother.mother") ([grandparent by side]3)%nn;
+                  %elseif;("xxx"="spouse.father.father" or "xxx"="spouse.mother.father") ([a grandfather/a grandmother/a grandparent]0)%nn;
+                  %elseif;("xxx"="spouse.father.mother" or "xxx"="spouse.mother.mother") ([a grandfather/a grandmother/a grandparent]1)%nn;
                   %end;
                   %if;(xxx.birth_date!="")&#010;   ° %xxx.slash_birth_date;%nn;%end;
                   %if;(xxx.birth_place!="")%sp;%xxx.birth_place;%nn;%end;

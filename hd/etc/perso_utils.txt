@@ -299,22 +299,19 @@
 %define;person_firstname_dates(xx)%apply;person("xx", "iscfd")%end;
 
 %( Cellule d'arbre : prénom (ou nom public), nom à la ligne, dates %)
-%define;person_tree_box(xx)
+%define;person_tree_box(xx,p_rel)
   %let;frst_name;<span>%if;(xx.public_name!="" and not roglo)%xx.public_name;%else;%xx.first_name;%end;</span>%in;
   <div>
     %if;(xx.has_sosa and e.m!="")%apply;person_sosa_icon("xx")%end;
     %if;(cancel_links or xx.is_restricted or is_self)%frst_name;<br><span>%xx.surname;</span>
     %else;<a href="%prefix;%xx.access;%if;(e.t!="")&t=%e.t;%end;%if;(e.v!="")&v=%e.v;%end;%if;(e.im=0)&im=0%end;%if;(e.marriage="on")&marriage=on%end;" data-i="%xx.index;"%nn;
-      %if;xx.is_name_visible; title="%apply;person_key("xx")"%end;>%frst_name;<br><span>%xx.surname;</span></a>%nn;
+      %if;xx.is_name_visible; title="%if;("p_rel"!="")p_rel&#010;%end;%apply;person_key("xx")"%end;>%frst_name;<br><span>%xx.surname;</span></a>%nn;
     %end;
     %if;(wizard and not cancel_links)
       <a href="%prefix;m=MOD_IND&%xx.access;" title="%apply;person_mod_label("xx")">
     %end;
     <div class="text-nowrap fst-italic"
-         title="%if;(wizard and not cancel_links)%apply;person_mod_label("xx")%end;
-                 %if;(xx.computable_age or xx.computable_death_age)
-                   %if;xx.computable_age; (%xx.age;)%elseif;xx.computable_death_age; (%xx.death_age;)%end;
-                 %end;">%nn;
+         title="%if;xx.computable_age;%xx.age;%elseif;xx.computable_death_age;%xx.death_age;%end;%if;(wizard and not cancel_links)%if;(xx.computable_age or xx.computable_death_age)&#010;%end;%apply;person_mod_label("xx")%end;">%nn;
       %if;(xx.dates!="")%xx.dates_notag;%nn;
       %elseif;(wizard and not cancel_links)-%nn;
       %end;%nn;
