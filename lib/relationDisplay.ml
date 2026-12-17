@@ -19,8 +19,6 @@ and 'a dag_fam = {
   df_chil : 'a dag_ind list;
 }
 
-let round_2_dec x = floor ((x *. 100.0) +. 0.5) /. 100.0
-
 (* [c] is a child of the couple [ip1]/[ip2] in the database. *)
 let is_child_of_couple base ip1 ip2 c =
   match c.di_val with
@@ -648,7 +646,7 @@ let string_of_big_int conf i =
   in
   glop i
 
-let print_solution_ancestor conf base long p1 p2 pp1 pp2 x1 x2 list =
+let print_solution_ancestor conf base p1 p2 pp1 pp2 x1 x2 list =
   let img = Util.get_opt conf "im" true in
   Output.print_sstring conf "<ul>";
   List.iter
@@ -661,40 +659,38 @@ let print_solution_ancestor conf base long p1 p2 pp1 pp2 x1 x2 list =
       Output.print_sstring conf
         (Util.transl_nth conf "branch/branches" (if n = 1 then 0 else 1));
       Output.print_sstring conf "</em>\n";
-      if not long then
-        let propose_dag = n > 1 && n <= 10 in
-        let dp1 = match pp1 with Some p -> p | _ -> p1 in
-        let dp2 = match pp2 with Some p -> p | _ -> p2 in
-        let str =
-          Printf.sprintf
-            {|:
+      let propose_dag = n > 1 && n <= 10 in
+      let dp1 = match pp1 with Some p -> p | _ -> p1 in
+      let dp2 = match pp2 with Some p -> p | _ -> p2 in
+      let str =
+        Printf.sprintf
+          {|:
            <img src="%s/picto_rel_small.png" alt="">
            <a href="%s">%s%s</a></li>|}
-            (Util.images_prefix conf :> string)
-            (Util.commd ~excl:[ "m"; "l1"; "l2"; "im" ] conf
-             ^^^ "m=RL&" ^<^ Util.acces conf base a ^^^ "&l1="
-             ^<^ string_of_int x1 ^<^ "&"
-             ^<^ Util.acces_n conf base (Adef.escaped "1") dp1
-             ^^^ "&l2=" ^<^ string_of_int x2 ^<^ "&"
-             ^<^ Util.acces_n conf base (Adef.escaped "2") dp2
-             ^^^ (if pp1 = None then Adef.escaped ""
-                  else "&" ^<^ Util.acces_n conf base (Adef.escaped "3") p1)
-             ^^^ (if pp2 = None then Adef.escaped ""
-                  else "&" ^<^ Util.acces_n conf base (Adef.escaped "4") p2)
-             ^^^ (if propose_dag then Adef.escaped "&dag=on"
-                  else Adef.escaped "")
-             ^>^ if img then "" else "&im=0"
-              :> string)
-            (Util.transl conf "see" |> Utf8.capitalize_fst)
-            (if n > 1 && not propose_dag then
-               " " ^ Util.transl conf "the first branch"
-             else "")
-        in
-        Output.print_sstring conf str)
+          (Util.images_prefix conf :> string)
+          (Util.commd ~excl:[ "m"; "l1"; "l2"; "im" ] conf
+           ^^^ "m=RL&" ^<^ Util.acces conf base a ^^^ "&l1="
+           ^<^ string_of_int x1 ^<^ "&"
+           ^<^ Util.acces_n conf base (Adef.escaped "1") dp1
+           ^^^ "&l2=" ^<^ string_of_int x2 ^<^ "&"
+           ^<^ Util.acces_n conf base (Adef.escaped "2") dp2
+           ^^^ (if pp1 = None then Adef.escaped ""
+                else "&" ^<^ Util.acces_n conf base (Adef.escaped "3") p1)
+           ^^^ (if pp2 = None then Adef.escaped ""
+                else "&" ^<^ Util.acces_n conf base (Adef.escaped "4") p2)
+           ^^^ (if propose_dag then Adef.escaped "&dag=on" else Adef.escaped "")
+           ^>^ if img then "" else "&im=0"
+            :> string)
+          (Util.transl conf "see" |> Utf8.capitalize_fst)
+          (if n > 1 && not propose_dag then
+             " " ^ Util.transl conf "the first branch"
+           else "")
+      in
+      Output.print_sstring conf str)
     list;
   Output.print_sstring conf "</ul>"
 
-let print_solution_not_ancestor conf base long p1 p2 sol =
+let print_solution_not_ancestor conf base p1 p2 sol =
   let img = Util.get_opt conf "im" true in
   let pp1, pp2, (x1, x2, list), reltab = sol in
   Output.print_sstring conf {|<ul><li>|};
@@ -711,28 +707,26 @@ let print_solution_not_ancestor conf base long p1 p2 sol =
           (Util.transl_nth conf "relationship link/relationship links"
              (if n = 1 then 0 else 1))
       in
-      (if long then Output.printf conf {|<em>%s</em>|} count
-       else
-         let propose_dag = n > 1 && n <= 10 in
-         let dp1 = match pp1 with Some p -> p | _ -> p1 in
-         let dp2 = match pp2 with Some p -> p | _ -> p2 in
-         let href =
-           Util.commd ~excl:[ "m"; "l1"; "l2"; "im" ] conf
-           ^^^ "m=RL&" ^<^ Util.acces conf base a ^^^ "&l1="
-           ^<^ string_of_int x1 ^<^ "&"
-           ^<^ Util.acces_n conf base (Adef.escaped "1") dp1
-           ^^^ "&l2=" ^<^ string_of_int x2 ^<^ "&"
-           ^<^ Util.acces_n conf base (Adef.escaped "2") dp2
-           ^^^ (if pp1 = None then Adef.escaped ""
-                else "&" ^<^ Util.acces_n conf base (Adef.escaped "3") p1)
-           ^^^ (if pp2 = None then Adef.escaped ""
-                else "&" ^<^ Util.acces_n conf base (Adef.escaped "4") p2)
-           ^^^ (if propose_dag then Adef.escaped "&dag=on" else Adef.escaped "")
-           ^>^ if img then "" else "&im=0"
-         in
-         Output.printf conf {|<a href="%s"><em>%s</em></a>|}
-           (href :> string)
-           count);
+      (let propose_dag = n > 1 && n <= 10 in
+       let dp1 = match pp1 with Some p -> p | _ -> p1 in
+       let dp2 = match pp2 with Some p -> p | _ -> p2 in
+       let href =
+         Util.commd ~excl:[ "m"; "l1"; "l2"; "im" ] conf
+         ^^^ "m=RL&" ^<^ Util.acces conf base a ^^^ "&l1=" ^<^ string_of_int x1
+         ^<^ "&"
+         ^<^ Util.acces_n conf base (Adef.escaped "1") dp1
+         ^^^ "&l2=" ^<^ string_of_int x2 ^<^ "&"
+         ^<^ Util.acces_n conf base (Adef.escaped "2") dp2
+         ^^^ (if pp1 = None then Adef.escaped ""
+              else "&" ^<^ Util.acces_n conf base (Adef.escaped "3") p1)
+         ^^^ (if pp2 = None then Adef.escaped ""
+              else "&" ^<^ Util.acces_n conf base (Adef.escaped "4") p2)
+         ^^^ (if propose_dag then Adef.escaped "&dag=on" else Adef.escaped "")
+         ^>^ if img then "" else "&im=0"
+       in
+       Output.printf conf {|<a href="%s"><em>%s</em></a>|}
+         (href :> string)
+         count);
       Output.print_sstring conf "</li>")
     list;
   Output.print_sstring conf "</ul>";
@@ -788,14 +782,14 @@ let print_solution_not_ancestor conf base long p1 p2 sol =
   print pp2 p2 (lab (fun r -> r.Consang.lens2) x2);
   Output.print_sstring conf "</li></ul></li></ul>"
 
-let print_solution conf base long n p1 p2 sol =
+let print_solution conf base n p1 p2 sol =
   let pp1, pp2, (x1, x2, list), _ = sol in
   Output.print_sstring conf {|<div class="mt-3">&#9654;&nbsp;|};
   print_link_name conf base n p1 p2 sol;
   Output.print_sstring conf "</div>\n";
   if x1 = 0 || x2 = 0 then
-    print_solution_ancestor conf base long p1 p2 pp1 pp2 x1 x2 list
-  else print_solution_not_ancestor conf base long p1 p2 sol;
+    print_solution_ancestor conf base p1 p2 pp1 pp2 x1 x2 list
+  else print_solution_not_ancestor conf base p1 p2 sol;
   Output.print_sstring conf "\n"
 
 let max_br = 100
@@ -945,36 +939,54 @@ let print_one_path conf base found a p1 p2 pp1 pp2 l1 l2 =
   let ip1 = Driver.get_iper p1 in
   let ip2 = Driver.get_iper p2 in
   let dist = RelationLink.make_dist_tab conf base ip (max l1 l2 + 1) in
-  let b1 = RelationLink.find_first_branch conf base dist ip l1 ip1 Neuter in
-  let b2 = RelationLink.find_first_branch conf base dist ip l2 ip2 Neuter in
-  match (b1, b2) with
-  | Some b1, Some b2 ->
-      let info =
-        RelationLink.
-          {
-            ip;
-            sp = Driver.get_sex a;
-            ip1;
-            ip2;
-            b1;
-            b2;
-            c1 = 1;
-            c2 = 1;
-            pb1 = None;
-            pb2 = None;
-            nb1 = None;
-            nb2 = None;
-            sp1;
-            sp2;
-          }
-      in
-      if not (List.mem (b1, b2) !found) then (
-        Output.print_sstring conf
-          {|<table width="100%"><tr><td align="center"><table><tr><td>|};
-        RelationLink.print_relation_path conf base info;
-        Output.print_sstring conf {|</td></tr></table></td></tr></table>|};
-        found := (b1, b2) :: !found)
-  | _ -> ()
+  let branches l ipx =
+    match RelationLink.find_first_branch conf base dist ip l ipx Neuter with
+    | None -> []
+    | Some b ->
+        let rec loop n acc b =
+          if n >= max_br then acc
+          else
+            match
+              RelationLink.find_next_branch conf base dist ip (Driver.get_sex a)
+                b
+            with
+            | Some b -> loop (n + 1) (b :: acc) b
+            | None -> acc
+        in
+        List.rev (loop 1 [ b ] b)
+  in
+  let b2l = branches l2 ip2 in
+  List.iter
+    (fun b1 ->
+      List.iter
+        (fun b2 ->
+          if List.length !found < max_br && not (List.mem (b1, b2) !found) then (
+            let info =
+              RelationLink.
+                {
+                  ip;
+                  sp = Driver.get_sex a;
+                  ip1;
+                  ip2;
+                  b1;
+                  b2;
+                  c1 = 1;
+                  c2 = 1;
+                  pb1 = None;
+                  pb2 = None;
+                  nb1 = None;
+                  nb2 = None;
+                  sp1;
+                  sp2;
+                }
+            in
+            Output.print_sstring conf
+              {|<table width="100%"><tr><td align="center"><table><tr><td>|};
+            RelationLink.print_relation_path conf base info;
+            Output.print_sstring conf {|</td></tr></table></td></tr></table>|};
+            found := (b1, b2) :: !found))
+        b2l)
+    (branches l1 ip1)
 
 let print_path conf base p1 p2 (pp1, pp2, (l1, l2, list), _) =
   let found = ref [] in
@@ -1035,11 +1047,11 @@ let print_main_relationship conf base long p1 p2 rel =
       List.iteri
         (fun i sol ->
           let i = i + 1 in
-          print_solution conf base long i p1 p2 sol;
+          print_solution conf base i p1 p2 sol;
           if long then print_path conf base p1 p2 sol)
         rl;
       Output.print_sstring conf "\n";
-      if long then () else print_dag_links conf base p1 p2 rl;
+      print_dag_links conf base p1 p2 rl;
       (if
          (not all_by_marr)
          && Util.authorized_age conf base p1
@@ -1056,11 +1068,11 @@ let print_main_relationship conf base long p1 p2 rel =
            (Utf8.capitalize_fst
               (Util.transl_nth conf "relationship coefficient/percentage" 0))
            colon
-           (Util.string_of_decimal_num conf (round_2_dec pct))
+           (Util.string_of_decimal_num conf pct)
            (Utf8.capitalize_fst
               (Util.transl conf "estimated average percentage of shared DNA"))
            colon
-           (Util.string_of_decimal_num conf (round_2_dec pct_dna)));
+           (Util.string_of_decimal_num conf pct_dna));
       print_propose_upto conf base p1 p2 rl);
   Hutil.trailer conf
 
