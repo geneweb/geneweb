@@ -391,6 +391,10 @@ let print_what_links_p conf base p =
   else Hutil.incorrect_request conf
 
 let print_what_links conf base fnotes =
+  let n_type =
+    if Notes.is_gallery (fst (Notes.read_notes base fnotes)) then "GALLERY"
+    else "NOTES"
+  in
   let title h =
     let label = Util.transl conf "linked pages" |> Utf8.capitalize_fst in
     let colon = Util.transl conf ":" in
@@ -410,7 +414,9 @@ let print_what_links conf base fnotes =
     else (
       Output.print_sstring conf {|<span><a href="|};
       Output.print_string conf (commd conf);
-      Output.print_sstring conf "m=NOTES&f=";
+      Output.print_sstring conf "m=";
+      Output.print_sstring conf n_type;
+      Output.print_sstring conf "&f=";
       Output.print_string conf (Mutil.encode fnotes);
       Output.print_sstring conf {|">|};
       Output.print_sstring conf fnotes;
