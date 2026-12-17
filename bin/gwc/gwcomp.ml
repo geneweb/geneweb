@@ -606,22 +606,40 @@ let auth_access ~bname fn sn oc l =
       (SemiPublic, l))
     else (access, l)
 
-(** test presence of a file fn.occ.sn.pdf in rgpd_dirs *)
+(* Keys [fn.occ.sn] of the files [fn.occ.sn.pdf] of [!rgpd_dir], where [+]
+   stands for a space. Only their names are read, once, instead of testing a
+   file per person of the base. *)
+let rgpd_consents =
+  lazy
+    (let files = Sys.readdir !rgpd_dir in
+     let ht = Hashtbl.create (max 16 (Array.length files)) in
+     Array.iter
+       (fun f ->
+         if String.lowercase_ascii (Filename.extension f) = ".pdf" then
+           Hashtbl.replace ht
+             (Filename.remove_extension f
+             |> Mutil.tr '+' ' ' |> name_unaccent_lower)
+             ())
+       files;
+     ht)
+
+let load_rgpd_consents () = Hashtbl.length (Lazy.force rgpd_consents)
+
+(** Access of a person with [-rgpd]. A Public or Private person stays so: only a
+    wizard makes a person Private, or no longer Private. Another one is
+    SemiPublic if it has a file [fn.occ.sn.pdf], else IfTitles, the default. *)
 let rgpd_access fn sn occ l =
   let access, l = get_access l in
-  let fns = name_unaccent_lower fn in
-  let sns = name_unaccent_lower sn in
-  let ocs = string_of_int occ in
-  let access, l =
-    let rgpd_file = Filename.concat !rgpd_dir (fns ^ "." ^ ocs ^ "." ^ sns) in
-    (* if Public, stay Public *)
-    if access = Public then (Public, l)
-      (* if the files exist, set to SemiPublic *)
-    else if Sys.file_exists (rgpd_file ^ ".pdf") then (SemiPublic, l)
-      (* if not and person was SemiPublic, then it becomes Private *)
-    else if access = SemiPublic then (Private, l)
-      (* otherwise keep the current value *)
-    else (access, l)
+  let access =
+    match access with
+    | Public | Private -> access
+    | SemiPublic | IfTitles ->
+        let key =
+          name_unaccent_lower fn ^ "." ^ string_of_int occ ^ "."
+          ^ name_unaccent_lower sn
+        in
+        if Hashtbl.mem (Lazy.force rgpd_consents) key then SemiPublic
+        else IfTitles
   in
   if access = SemiPublic then incr semi_pub_cnt;
   (access, l)

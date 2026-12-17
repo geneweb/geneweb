@@ -172,6 +172,10 @@ let set_reindex s =
   reindex := true;
   set_output s
 
+let set_rgpd_dir s =
+  Gwcomp.rgpd := true;
+  Gwcomp.rgpd_dir := s
+
 let speclist =
   [
     ( "-bd",
@@ -226,7 +230,7 @@ let speclist =
       Arg.String set_reindex,
       "<base> Only rebuild the index of the dictionaries of an existing base" );
     ("-reorg", Arg.Set GWPARAM.reorg, " Mode reorg");
-    ("-rgpd", Arg.String (fun s -> Gwcomp.rgpd_dir := s), "<dir> Rgpd directory");
+    ("-rgpd", Arg.String set_rgpd_dir, "<dir> Rgpd directory");
     ("-sep", Arg.Set separate, " Separate all persons in next file");
     ("-sh", Arg.Set_int shift, "<int> Shift all persons numbers in next files");
     ("-stats", Arg.Set Db1link.pr_stats, " Print statistics");
@@ -435,10 +439,20 @@ let () =
   let dist_etc_d = gw_prefix // "etc" in
   if !Db1link.particules_file = "" then
     Db1link.particules_file := dist_etc_d // "particles.txt";
-  if !Gwcomp.verbose then
-    if !Gwcomp.rgpd then
-      Format.eprintf "Rgpd status: True, files in: %s@." !Gwcomp.rgpd_dir
-    else Format.eprintf "Rgpd status: False@.";
+  if !Gwcomp.rgpd then (
+    match Gwcomp.load_rgpd_consents () with
+    | 0 ->
+        Console.warning "No consent file in the rgpd directory %s\n"
+          !Gwcomp.rgpd_dir
+    | n ->
+        if !Gwcomp.verbose then
+          Format.eprintf "Rgpd status: True, %d consents in: %s@." n
+            !Gwcomp.rgpd_dir
+    | exception Sys_error msg ->
+        (* going on would drop the SemiPublic access of every person *)
+        Console.error "Cannot read the rgpd directory: %s\n" msg;
+        exit 2)
+  else if !Gwcomp.verbose then Format.eprintf "Rgpd status: False@.";
   Console.step "Compile";
   let missing =
     List.filter (fun { fname; _ } -> not (Sys.file_exists fname)) inputs

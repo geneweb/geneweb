@@ -6,7 +6,11 @@ val rgpd_dir : string ref
 (** Fonctionnement RGPD *)
 
 val rgpd : bool ref
-(** activate RGPD features (SemiPublic otehrwise ignore them *)
+(** activate RGPD features (SemiPublic otherwise ignore them) *)
+
+val load_rgpd_consents : unit -> int
+(** Read the names of the consent files of [!rgpd_dir] and return their number.
+    Raise [Sys_error] if the directory cannot be read. *)
 
 val semi_pub_cnt : int ref
 (** count the number of person registered as SemiPublic *)
