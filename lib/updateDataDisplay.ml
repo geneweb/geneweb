@@ -198,7 +198,9 @@ let print_mod_ok conf base =
       in
       let no_name = (data = "fn" || data = "sn") && Name.lower new_input = "" in
       let refused =
-        transl conf (if no_name then "one name unknown" else "no modification")
+        transl conf
+          (if no_name then "name without letter nor digit"
+           else "no modification")
         |> Utf8.capitalize_fst
       in
       if nb_pers <> 0 && data_modified && not no_name then (

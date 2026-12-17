@@ -678,6 +678,17 @@ let reconstitute_person conf =
   in
   (p, ext)
 
+let check_relations conf related =
+  List.find_map
+    (fun (fn, sn, _, create, _) ->
+      match create with
+      | Update.Create _ when Update.one_name_unknown fn sn ->
+          Some
+            (Update.UERR_one_name_unknown
+               (transl_nth conf "relation/relations" 0 |> Adef.safe))
+      | Update.Create _ | Update.Link -> None)
+    related
+
 let check_person conf base p =
   let selves =
     let o = Driver.poi base p.key_index in
@@ -707,9 +718,12 @@ let check_person conf base p =
       with
       | Some _ as err -> err
       | None -> (
-          match Update.check_own_person conf selves 0 witnesses with
+          match check_relations conf related with
           | Some _ as err -> err
-          | None -> Update.check_own_person conf selves 1 related))
+          | None -> (
+              match Update.check_own_person conf selves 0 witnesses with
+              | Some _ as err -> err
+              | None -> Update.check_own_person conf selves 1 related)))
 
 let error_person conf err =
   if not conf.api_mode then (

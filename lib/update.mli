@@ -277,12 +277,13 @@ val check_greg_day : config -> Adef.dmy -> unit
 
 val check_missing_witnesses_names :
   config ->
-  ('a -> ((string * string * 'b * 'c * 'd) * 'e * 'f) array) ->
+  ('a -> ((string * string * 'b * create * 'd) * 'e * 'f) array) ->
   'a list ->
   update_error option
 (** [check_missing_witnesses_names conf get list] returns the error of the first
     witness, among the witnesses [get x] of each element [x] of [list], whose
-    first name or surname is empty or "?" while the other is given. Witnesses
+    first name or surname is empty or "?" while the other is given, or, for a
+    witness to create, has no letter nor digit ({!one_name_unknown}). Witnesses
     with both names empty are ignored. *)
 
 val check_own_person :
@@ -297,14 +298,20 @@ val check_own_person :
     a person cannot be its own witness ([nth] 0) or be related to itself ([nth]
     1). Persons with a "?" or empty name are ignored. *)
 
+val one_name_unknown : string -> string -> bool
+(** [one_name_unknown fn sn] Whether one of the first name [fn] and the surname
+    [sn] has no letter nor digit (["?"], ["??"], ["-"]...), the unknown person
+    ["? ?"] excepted: such a person is never found by its key. *)
+
 val check_missing_name :
   Geneweb_db.Driver.base ->
   (Geneweb_db.Driver.iper, 'b, string) Def.gen_person ->
   update_error option
 (** [check_missing_name base p] returns an error when the first name or the
-    surname of [p] is empty, or is "?" for an existing person whose stored name
-    is not "?", or when only one of them is "?" for a new person or a changed
-    name: such a person is never found by its key. *)
+    surname of [p] is empty, when one of them has no letter nor digit
+    ({!one_name_unknown}), even stored so (a person so named must be renamed to
+    be saved), or when one is "?" for an existing person whose stored name is
+    not "?". *)
 
 val print_create_conflict :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> string -> 'exn

@@ -16487,6 +16487,16 @@ pt: O primeiro nome, apelido ou ocorrência desta pessoa foi alterada. Por favor
 sv: Förnamn, efternamn eller förekomst av denna person har ändrats. Uppdatera sidorna som länkar till den gamla nyckeln som visas nedan.
 tr: Bu kişinin ilk adı, adı veya oluşumları değişmiştir. Lütfen aşağıda listelenen eski anahtara bağlı sayfaları güncelleyin.
 
+    name without letter nor digit
+de: Vor- und Familienname brauchen mindestens einen Buchstaben oder eine Ziffer, eine unbekannte Person heißt „? ?“; für einen unbekannten Namen gilt die Regel der Datenbank, zum Beispiel Nn
+en: a first name or surname needs at least one letter or digit, an unknown person being “? ?”; for an unknown name, follow the convention of the database, Nn for instance
+es: un nombre o un apellido necesita al menos una letra o una cifra, una persona desconocida se escribe «? ?»; para un nombre desconocido, siga la convención de la base, por ejemplo Nn
+fr: un prénom ou un patronyme doit comporter au moins une lettre ou un chiffre, une personne inconnue s’écrivant « ? ? » ; pour un nom inconnu, suivez la convention de la base, par exemple Nn
+it: un nome o un cognome richiede almeno una lettera o una cifra, una persona sconosciuta si scrive «? ?»; per un nome sconosciuto, seguite la convenzione della base, per esempio Nn
+nl: een voor- of achternaam heeft minstens één letter of cijfer nodig, een onbekende persoon is „? ?”; volg voor een onbekende naam de afspraak van de database, bijvoorbeeld Nn
+pt: um nome próprio ou apelido precisa de pelo menos uma letra ou um algarismo, uma pessoa desconhecida escreve-se «? ?»; para um nome desconhecido, siga a convenção da base, por exemplo Nn
+sv: ett för- eller efternamn behöver minst en bokstav eller siffra, en okänd person skrivs ”? ?”; följ databasens konvention för ett okänt namn, till exempel Nn
+
     naturalisation
 co: naturalizazione
 de: Einbürgerung
@@ -18653,15 +18663,6 @@ sk: starý jeden mesiac/stará jeden mesiac
 sl: star en mesec
 sv: en månad
 tr: bir aylık
-
-    one name unknown
-de: Vorname und Nachname können nicht einzeln „?“ sein: eine unbekannte Person heißt „? ?“, für einen unbekannten Namen gilt die Regel der Datenbank
-en: first name and surname cannot be “?” alone: an unknown person is “? ?”; for an unknown name, follow the convention of the database
-es: el nombre y el apellido no pueden ser «?» por separado: una persona desconocida es «? ?»; para un nombre desconocido, siga la convención de la base
-fr: le prénom et le nom ne peuvent être « ? » seuls : une personne inconnue est « ? ? » ; pour un nom inconnu, suivez la convention de la base
-it: il nome e il cognome non possono essere «?» da soli: una persona sconosciuta è «? ?»; per un nome sconosciuto, seguite la convenzione della base
-nl: voornaam en achternaam kunnen niet alleen „?” zijn: een onbekende persoon is „? ?”; volg voor een onbekende naam de afspraak van de database
-pt: o nome e o apelido não podem ser «?» isoladamente: uma pessoa desconhecida é «? ?»; para um nome desconhecido, siga a convenção da base
 
     one year old
 af: een jaar oud
