@@ -704,7 +704,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!ac) return populateDatalists();
   const local = () => DATALISTS.length && ac.init({
     base: '%base.name;',
-    inputSelector: DATALISTS.map(t => `input%[list="datalist_${t}"%]`).join(),
+    inputSelector: DATALISTS.map(t =>
+      `input%[list="datalist_${t}"%], textarea%[list="datalist_${t}"%]`).join(),
     load: fetchDatalist
   });
   %if;(b.rpc_datalist=1)

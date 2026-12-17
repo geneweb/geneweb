@@ -172,7 +172,7 @@
     row.querySelectorAll(PERSON_MODE).forEach(personMode);
     row.querySelectorAll(SEX_SELECT).forEach(sexPlaceholder);
     window.PersonPicker?.bindGroups(row);
-    row.querySelectorAll('input[list]').forEach(input =>
+    row.querySelectorAll('input[list], textarea[list]').forEach(input =>
       window.GenewebAutocomplete?.enhance(input));
     window.autosize?.(row.querySelectorAll('textarea'));
     window.setupFloatingPlaceholders?.(row);
@@ -705,7 +705,8 @@
       prev.focus();
       prev.setSelectionRange?.(prev.value.length, prev.value.length);
     } else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing
-        && el.matches?.('[data-enter-submit]')) {
+        && !ev.defaultPrevented && el.matches?.('[data-enter-submit]')) {
+      // defaultPrevented: Enter chose a suggestion of the autocompletion
       ev.preventDefault();
       el.form?.requestSubmit();
     }
