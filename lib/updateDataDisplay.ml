@@ -128,8 +128,9 @@ let print_mod_ok conf base =
     let new_string =
       Option.fold ~none:"" ~some:only_printable (p_getenv conf.env "nx_input")
     in
-    Driver.Istr.equal old_istr
-      (Driver.replace_string base old_string new_string)
+    (not (Driver.Istr.is_empty old_istr || Driver.Istr.is_quest old_istr))
+    && Driver.Istr.equal old_istr
+         (Driver.replace_string base old_string new_string)
   in
   if p_getenv conf.env "direct_istr" = Some "on" && replaced_in_place () then
     Util.commit_patches conf base
@@ -158,9 +159,7 @@ let print_mod_ok conf base =
     in
     let ajax = p_getenv conf.env "ajax" <> None in
     let records istr =
-      Option.fold ~none:0
-        ~some:(fun d -> Driver.dict_count base d istr)
-        (dict conf)
+      Option.fold ~none:0 ~some:(fun d -> entry_count base d istr) (dict conf)
     in
     let old_records =
       records (Driver.Istr.of_string (List.assoc "key" conf.env :> string))
@@ -197,7 +196,12 @@ let print_mod_ok conf base =
       let data_modified =
         List.for_all (fun (old, _) -> new_input <> old) list
       in
-      if nb_pers <> 0 && data_modified then (
+      let no_name = (data = "fn" || data = "sn") && Name.lower new_input = "" in
+      let refused =
+        transl conf (if no_name then "one name unknown" else "no modification")
+        |> Utf8.capitalize_fst
+      in
+      if nb_pers <> 0 && data_modified && not no_name then (
         let nb = update_person_list conf base new_input list in
         if ajax then
           print_json conf
@@ -299,17 +303,9 @@ let print_mod_ok conf base =
           Hutil.trailer conf)
       else if ajax then
         print_json conf
-          (`Assoc
-             [
-               ("success", `Bool false);
-               ( "message",
-                 `String (Utf8.capitalize_fst (transl conf "no modification"))
-               );
-             ])
+          (`Assoc [ ("success", `Bool false); ("message", `String refused) ])
       else (
-        Hutil.header conf (fun _ ->
-            transl conf "no modification"
-            |> Utf8.capitalize_fst |> Output.print_sstring conf);
+        Hutil.header conf (fun _ -> Output.print_sstring conf refused);
         Output.print_sstring conf {|<p><a href="|};
         Output.print_string conf (commd conf);
         Output.print_sstring conf {|m=MOD_DATA&data=|};

@@ -20,12 +20,22 @@ module StringSet = Set.Make (String)
 
 let dict conf = Option.bind (p_getenv conf.env "data") Dict.of_string
 
+let is_half_unknown d istr =
+  Driver.Istr.is_quest istr && (d = Dict.First_name || d = Dict.Surname)
+
+let entry_count base d istr =
+  if is_half_unknown d istr then List.length (Driver.half_unknown base d)
+  else Driver.dict_count base d istr
+
 let get_person_from_data conf base =
   let istr = Driver.Istr.of_string @@ (List.assoc "key" conf.env :> string) in
   match dict conf with
   | None -> []
   | Some d ->
-      let ipers, ifams = Driver.dict_records base d istr in
+      let ipers, ifams =
+        if is_half_unknown d istr then (Driver.half_unknown base d, [])
+        else Driver.dict_records base d istr
+      in
       let add acc ip = PersSet.add (pget conf base ip) acc in
       let acc =
         List.fold_left
@@ -174,7 +184,10 @@ let update_person conf base old new_input p =
       in
       let first_names_aliases = Driver.get_first_names_aliases p in
       let first_names_aliases =
-        if p_getenv conf.env "first_name_aliases" = Some "yes" then
+        if
+          p_getenv conf.env "first_name_aliases" = Some "yes"
+          && not (Driver.Istr.is_quest (Driver.get_first_name p))
+        then
           let has_first_name_alias =
             List.fold_left
               (fun has_first_name alias ->
@@ -209,7 +222,10 @@ let update_person conf base old new_input p =
       in
       let surnames_aliases = Driver.get_surnames_aliases p in
       let surnames_aliases =
-        if p_getenv conf.env "surname_aliases" = Some "yes" then
+        if
+          p_getenv conf.env "surname_aliases" = Some "yes"
+          && not (Driver.Istr.is_quest (Driver.get_surname p))
+        then
           let has_surname_alias =
             List.fold_left
               (fun has_surname alias ->
@@ -418,15 +434,11 @@ let book_entry conf base =
   let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
   let data_type = p_getenv conf.env "data" in
   let has_particle = data_type = Some "sn" || data_type = Some "domain" in
-  let is_name_type = data_type = Some "fn" || data_type = Some "sn" in
   let key = nav_key conf base in
   fun istr ->
     let str = Driver.sou base istr in
-    if is_name_type && str = "?" then None
-    else
-      let str = if has_particle then move_particle base str else str in
-      if String.starts_with ~prefix:ini (key str) then Some (istr, str)
-      else None
+    let str = if has_particle then move_particle base str else str in
+    if String.starts_with ~prefix:ini (key str) then Some (istr, str) else None
 
 let build_list_short conf base list =
   let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
@@ -522,6 +534,7 @@ let book conf base =
         if d = Dict.Place && rev_order conf base then Dict.Place_last else d
       in
       let p = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
+      let quest = lazy (entry_count base d Driver.Istr.quest) in
       let hidden =
         match d with
         | Dict.First_name | Dict.Surname ->
@@ -531,6 +544,7 @@ let book conf base =
                 if
                   String.starts_with ~prefix:p s
                   && fst (Driver.dict_records base d istr) <> []
+                  && (Driver.Istr.is_empty istr || Lazy.force quest = 0)
                 then Some s
                 else None)
               [ Driver.Istr.empty; Driver.Istr.quest ]
@@ -554,7 +568,10 @@ let book conf base =
         let list =
           List.filter_map
             (fun (istr, n) ->
-              if Driver.Istr.is_empty istr then None
+              let n =
+                if Driver.Istr.is_quest istr then Lazy.force quest else n
+              in
+              if Driver.Istr.is_empty istr || n = 0 then None
               else (
                 Hashtbl.replace records istr n;
                 entry istr))

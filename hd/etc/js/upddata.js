@@ -16,6 +16,8 @@
       this.personsHref = this.persons.href;
       this.extra = form.querySelector('.book-extra');
       this.warn = form.querySelector('.book-warn');
+      this.quest = form.querySelector('.book-quest');
+      this.blank = form.querySelector('.book-blank');
       this.ref = form.querySelector('.book-ref');
       this.refButton = document.getElementById('book-ref');
       this.refButton.addEventListener('click', () => this.lookup());
@@ -129,6 +131,10 @@
       this.persons.title = label;
       this.persons.setAttribute('aria-label', label);
       this.text.textContent = this.original;
+      if (this.quest) {
+        this.quest.hidden = this.original !== '?';
+        this.blank.hidden = this.original === '?' || !('blank' in a.dataset);
+      }
       this.hideRef();
       this.field.value = value || this.original;
       this.changed();

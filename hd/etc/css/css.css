@@ -2711,7 +2711,9 @@ table hr.right {
 }
 
 #book-edit .book-extra > :last-child,
-#book-edit .book-warn {
+#book-edit .book-warn,
+#book-edit .book-quest,
+#book-edit .book-blank {
   grid-column: 1 / -1;
 }
 

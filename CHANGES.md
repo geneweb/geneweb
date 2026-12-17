@@ -152,7 +152,11 @@
   `? Dupont`) are never found by their key, so each mention of one of them
   in a `.gw` file creates a new person (#800). `gwc` counts them, the
   search finds them by their other name, and the person and family forms
-  refuse a new or renamed person with a single `?` name.
+  refuse a new or renamed person with a single `?` name. The books of
+  first names and surnames (`m=MOD_DATA`) list their entry `?`, its count
+  and its persons (`m=L`) leaving out the unknown persons `? ?`: renaming
+  it gives a name to all of them at once, with the convention of the base
+  (`Nn`...). A name of a book can no longer be renamed to `?`.
 - chk_data (`m=CHK_DATA`), the place and source terms (`m=PLACE_TERMS`,
   `m=SOURCE_TERMS`) and the unknown persons (`m=UNKNOWN`) read the index
   of the dictionaries too: they no longer read every person and family
