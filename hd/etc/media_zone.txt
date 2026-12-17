@@ -6,8 +6,11 @@
   data-action="%action;"%if;(cgi) data-base="%e.b;"%end;
   data-max-image="%if;(b.max_images_size!="")%b.max_images_size;%else;20000000%end;"
   data-max-document="%if;(b.max_documents_size!="")%b.max_documents_size;%else;100000000%end;"
+  data-auto-size-adjust="%if;(b.auto_size_adjust="on")on%else;off%end;"
   data-units="[file size units]"
   data-too-big="[*file too big (max %s):::{max}]"
+  data-converted="[*image converted to JPEG (original %s):::{original}]"
+  data-reduced="[*image reduced (original %s):::{original}]"
   data-type-refused="[*file type not accepted here]"
   data-slot-taken="[*upload slot taken]"
   data-error="[*error]">
@@ -59,12 +62,18 @@
               class="btn btn-sm btn-outline-secondary upload-rename">[*replace/skip/rename]2</button>
           </div>
         </div>
+        <div class="upload-too-big alert alert-warning p-2 mt-2 mb-0 d-none">
+          <div class="upload-too-big-text"></div>
+          <button type="button"
+            class="btn btn-sm btn-warning mt-2 upload-reduce">[*reduce the image]</button>
+        </div>
         <div class="upload-replaces text-warning-emphasis mt-1 d-none">[*will replace]</div>
         <div class="upload-refused text-danger mt-1 d-none">[*file type not accepted here]</div>
       </fieldset>
       <div class="small text-body-secondary text-break mt-1">
         <span data-dz-name></span>, <span class="upload-size"></span>
       </div>
+      <div class="upload-changed small text-warning-emphasis mt-1 d-none"></div>
       <div class="progress mt-1">
         <div class="progress-bar" data-dz-uploadprogress></div>
       </div>

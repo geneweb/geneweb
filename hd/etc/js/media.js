@@ -30,6 +30,10 @@
   // Extensions that the server removes from a typed name.
   const TYPED_EXT = IMAGE_EXT.concat([".jpeg", ".pdf", ".docx", ".odt", ".txt"]);
 
+  const JPEG_QUALITY = 0.85;
+  // Longest side of a reduced image, in pixels: A4 at more than 300 dpi.
+  const REDUCED_SIDE = 4000;
+
   let sending = false;
 
   // ── Names ───────────────────────────────────────────────────────────────
@@ -171,7 +175,13 @@
       }
     }
     const seen = new Set();
-    let ready = queued.length > 0 && !noAlbum();
+    let waiting = false;
+    for (const file of dz.files) {
+      if (!file.gw) continue;
+      show(file.gw.els.tooBig, file.gw.tooBig);
+      if (file.gw.working || file.gw.tooBig) waiting = true;
+    }
+    let ready = queued.length > 0 && !noAlbum() && !waiting;
 
     for (const file of queued) {
       const els = file.gw.els;
@@ -216,12 +226,146 @@
 
   // ── Dropzone ────────────────────────────────────────────────────────────
 
-  // A file over the limit of its kind is refused before being sent.
-  function checkSizeByKind(file, done) {
-    const image = IMAGE_EXT.includes(storedExtension(file.name));
-    const max = image ? maxImage : maxDocument;
-    if (file.size > max) done(cfg.tooBig.replace("{max}", humanSize(max)));
-    else done();
+  // The image drawn at this scale on a canvas, null over the limits of the
+  // browser, where a canvas silently stays blank.
+  function draw(bitmap, scale, background) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (ctx.getImageData(0, 0, 1, 1).data[3] === 0) return null;
+    if (!background) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  // Looked for on a small copy of the image.
+  function isTransparent(bitmap) {
+    const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+    const canvas = draw(bitmap, scale, false);
+    if (!canvas) return false;
+    const data = canvas.getContext("2d")
+      .getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return true;
+    return false;
+  }
+
+  function encode(canvas, type) {
+    return new Promise(resolve => canvas.toBlob(resolve, type, JPEG_QUALITY));
+  }
+
+  // Turned as its EXIF orientation says, since the EXIF data are lost.
+  function decode(blob) {
+    return createImageBitmap(blob, { imageOrientation: "from-image" });
+  }
+
+  // JPEG of an opaque PNG at its own dimensions, null if it is transparent or
+  // if the JPEG is not smaller, as for some drawings.
+  async function convert(file) {
+    const bitmap = await decode(file);
+    try {
+      if (isTransparent(bitmap)) return null;
+      const canvas = draw(bitmap, 1, true);
+      const blob = canvas && await encode(canvas, "image/jpeg");
+      if (!blob || blob.size >= file.size) return null;
+      return { blob: blob, ext: ".jpg", width: bitmap.width, height: bitmap.height };
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  // Image under max bytes: scaled down to REDUCED_SIDE, then smaller and
+  // smaller if needed. It becomes a JPEG, or stays a PNG if transparent.
+  // The promise gives null when the image cannot be reduced.
+  async function reduce(file, max) {
+    const bitmap = await decode(file);
+    try {
+      const png = storedExtension(file.name) === ".png" && isTransparent(bitmap);
+      const type = png ? "image/png" : "image/jpeg";
+      let scale = Math.min(1, REDUCED_SIDE / Math.max(bitmap.width, bitmap.height));
+      for (let i = 0; i < 12; i++) {
+        const canvas = draw(bitmap, scale, !png);
+        const blob = canvas && await encode(canvas, type);
+        if (blob && blob.size <= max) {
+          return {
+            blob: blob,
+            ext: png ? ".png" : ".jpg",
+            width: bitmap.width,
+            height: bitmap.height
+          };
+        }
+        scale *= blob ? Math.min(0.9, 0.95 * Math.sqrt(max / blob.size)) : 0.7;
+      }
+      return null;
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  // Runs convert or reduce on a file of the wall and shows its result, then
+  // calls next with it, or with null.
+  function transform(file, promise, message, next) {
+    const gw = file.gw;
+    gw.working = true;
+    gw.els.size.textContent = "…";
+    refresh();
+    promise.catch(() => null).then(result => {
+      gw.working = false;
+      // Removed from the wall in the meantime.
+      if (!dz.files.includes(file)) return;
+      if (result) {
+        gw.blob = result.blob;
+        gw.ext = result.ext;
+        gw.els.ext.textContent = result.ext;
+        const original = humanSize(file.size) + ", "
+          + result.width + " × " + result.height + " px";
+        gw.els.changed.textContent = message.replace("{original}", original);
+        show(gw.els.changed, true);
+      }
+      gw.els.size.textContent = humanSize((gw.blob || file).size);
+      next(result);
+      settled(file);
+    });
+  }
+
+  // An opaque PNG is converted to JPEG. A file over the limit of its kind is
+  // then refused before being sent, unless it is an image that can be reduced:
+  // at once with the bvar auto_size_adjust=on, otherwise it waits for the
+  // Reduce button. A GIF cannot be reduced: it may be animated.
+  function checkFile(file, done) {
+    const ext = storedExtension(file.name);
+    const max = IMAGE_EXT.includes(ext) ? maxImage : maxDocument;
+    const tooBig = cfg.tooBig.replace("{max}", humanSize(max));
+    const reduceNow = () => transform(file, reduce(file, max), cfg.reduced,
+      result => (result ? done() : done(tooBig)));
+    const checkSize = () => {
+      if ((file.gw.blob || file).size <= max) {
+        done();
+      } else if (ext !== ".jpg" && ext !== ".png") {
+        done(tooBig);
+      } else if (cfg.autoSizeAdjust === "on") {
+        reduceNow();
+      } else {
+        file.gw.tooBig = true;
+        file.gw.els.tooBigText.textContent = tooBig;
+        file.gw.els.reduce.addEventListener("click", () => {
+          file.gw.tooBig = false;
+          reduceNow();
+        }, { once: true });
+      }
+    };
+    if (ext === ".png") transform(file, convert(file), cfg.converted, checkSize);
+    else checkSize();
+  }
+
+  // Dropzone has accepted or refused the file.
+  function settled(file) {
+    if (file.status === Dropzone.ERROR) file.gw.els.controls.hidden = true;
+    refresh();
   }
 
   const options = {
@@ -232,7 +376,8 @@
     autoProcessQueue: false,
     maxFilesize: null,
     acceptedFiles: cfg.accepted,
-    accept: checkSizeByKind,
+    accept: checkFile,
+    transformFile: (file, done) => done(file.gw.blob || file),
     previewsContainer: wall,
     previewTemplate: document.getElementById("upload-preview").innerHTML,
     dictInvalidFileType: cfg.typeRefused
@@ -256,6 +401,8 @@
       ext: ext,
       image: IMAGE_EXT.includes(ext),
       replace: false,
+      working: false,
+      tooBig: false,
       els: {
         controls: find(".upload-controls"),
         dest: find(".upload-dest"),
@@ -264,12 +411,18 @@
         conflict: find(".upload-conflict"),
         replace: find(".upload-replace"),
         replaces: find(".upload-replaces"),
-        refused: find(".upload-refused")
+        refused: find(".upload-refused"),
+        ext: find(".upload-ext"),
+        size: find(".upload-size"),
+        changed: find(".upload-changed"),
+        tooBig: find(".upload-too-big"),
+        tooBigText: find(".upload-too-big-text"),
+        reduce: find(".upload-reduce")
       }
     };
     const els = file.gw.els;
-    find(".upload-ext").textContent = ext;
-    find(".upload-size").textContent = humanSize(file.size);
+    els.ext.textContent = ext;
+    els.size.textContent = humanSize(file.size);
     els.name.value = withoutExtension(file.name);
     els.dest.value = "person";
     if (baseMode) find(".upload-dest-col").remove();
@@ -291,10 +444,7 @@
     });
 
     // Dropzone accepts or refuses the file right after this event.
-    setTimeout(() => {
-      if (file.status === Dropzone.ERROR) els.controls.hidden = true;
-      refresh();
-    }, 0);
+    setTimeout(() => settled(file), 0);
   });
 
   dz.on("removedfile", refresh);

@@ -179,6 +179,11 @@
 # (default: 20000000).
 #max_images_size=20000000
 
+# Images (JPEG or PNG) over max_images_size: with "on", the browser reduces
+# them automatically before sending them. With "off", the user is offered a
+# button to reduce them. The default is "off".
+#auto_size_adjust=on
+
 # Set a maximum size in bytes for a document (PDF, DOCX, ODT, TXT) sent by a
 # wizard (default: 100000000). gwd refuses any request larger than its option
 # --max-request-size (134217728 bytes by default), to raise as well for a

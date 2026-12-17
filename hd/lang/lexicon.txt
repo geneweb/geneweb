@@ -13111,6 +13111,21 @@ no: til sykdommen
 pl: choroby
 ru: болезни
 
+    image converted to JPEG (original %s)
+ca: imatge convertida a JPEG (original: %s)
+da: billedet er konverteret til JPEG (original: %s)
+de: Bild in JPEG umgewandelt (Original: %s)
+en: image converted to JPEG (original: %s)
+es: imagen convertida a JPEG (original: %s)
+fr: image convertie en JPEG (original : %s)
+it: immagine convertita in JPEG (originale: %s)
+nl: afbeelding omgezet naar JPEG (origineel: %s)
+no: bildet er konvertert til JPEG (original: %s)
+pl: obraz przekonwertowany do JPEG (oryginał: %s)
+pt: imagem convertida para JPEG (original: %s)
+ru: изображение преобразовано в JPEG (оригинал: %s)
+sv: bilden har konverterats till JPEG (original: %s)
+
     image deleted
 af: prent ontbreek
 bg: изображението е премахнато
@@ -13174,6 +13189,21 @@ sk: obrázok prijatý
 sl: slika sprejeta
 sv: bilden mottagen
 tr: resim yüklendi
+
+    image reduced (original %s)
+ca: imatge reduïda per respectar la mida màxima (original: %s)
+da: billedet er formindsket for at overholde maksimumstørrelsen (original: %s)
+de: Bild verkleinert, um die Maximalgröße einzuhalten (Original: %s)
+en: image reduced to fit the maximum size (original: %s)
+es: imagen reducida para respetar el tamaño máximo (original: %s)
+fr: image réduite pour respecter la taille maximum (original : %s)
+it: immagine ridotta per rispettare la dimensione massima (originale: %s)
+nl: afbeelding verkleind om binnen de maximale grootte te blijven (origineel: %s)
+no: bildet er forminsket for å holde seg under maksimumstørrelsen (original: %s)
+pl: obraz zmniejszony, aby nie przekraczał maksymalnego rozmiaru (oryginał: %s)
+pt: imagem reduzida para respeitar o tamanho máximo (original: %s)
+ru: изображение уменьшено до допустимого размера (оригинал: %s)
+sv: bilden har förminskats för att hålla maxstorleken (original: %s)
 
     image source
 de: Bildquelle
@@ -20339,6 +20369,21 @@ sl: znova nariši območje na sliki
 sv: rita om området på bilden
 tr: görüntü üzerindeki alanı yeniden çiz
 zh: 在图像上重绘区域
+
+    reduce the image
+ca: redueix la imatge
+da: formindsk billedet
+de: Bild verkleinern
+en: reduce the image
+es: reducir la imagen
+fr: réduire l’image
+it: riduci l’immagine
+nl: afbeelding verkleinen
+no: forminsk bildet
+pl: zmniejsz obraz
+pt: reduzir a imagem
+ru: уменьшить изображение
+sv: förminska bilden
 
     reduce/increase
 co: riduce/aumentà
