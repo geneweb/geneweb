@@ -687,6 +687,12 @@ val dict_select :
     whose {i base.inx} is missing), [select] is not called and they iterate over
     all the persons and families. *)
 
+val half_unknown : base -> Dict.t -> iper list
+(** [half_unknown base dict] The persons whose name of [dict] ([First_name] or
+    [Surname]) is ["?"] while the other one is not: such a person is never found
+    by its key. Read from the index of the dictionaries, without loading the
+    persons. Empty for the other dictionaries, and on a base without index. *)
+
 val base_visible_get : base -> (person -> bool) -> iper -> bool
 (** [base_visible_get base fct ip] get visibility of person [ip] ([true] for not
     visible (restrited)) from the [base]. If file {i restrict} is present then
