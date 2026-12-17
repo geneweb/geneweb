@@ -459,7 +459,7 @@ let check_parents conf cpl =
            (transl_nth conf "father/mother" i |> Adef.safe))
     else
       match create with
-      | Update.Create _ when fn = "?" <> (sn = "?") ->
+      | Update.Create _ when Update.one_name_unknown fn sn ->
           Some
             (Update.UERR_one_name_unknown
                (transl_nth conf "father/mother" i |> Adef.safe))
@@ -469,9 +469,26 @@ let check_parents conf cpl =
   | Some _ as err -> err
   | None -> check Adef.mother 1
 
-let check_family conf fam cpl :
+let check_children conf des =
+  Array.find_map
+    (fun (fn, sn, _, create, _) ->
+      match create with
+      | Update.Create _
+        when fn <> ""
+             && Update.one_name_unknown fn (if sn = "" then "?" else sn) ->
+          Some
+            (Update.UERR_one_name_unknown
+               (transl_nth conf "child/children" 0 |> Adef.safe))
+      | Update.Create _ | Update.Link -> None)
+    des.children
+
+let check_family conf fam cpl des :
     Update.update_error option * Update.update_error option =
-  let err_parents = check_parents conf cpl in
+  let err_parents =
+    match check_parents conf cpl with
+    | Some _ as err -> err
+    | None -> check_children conf des
+  in
   let err_fevent_witness =
     match
       Update.check_missing_witnesses_names conf
@@ -1218,7 +1235,7 @@ let print_add o_conf base =
   else if forbidden_disconnected conf scpl sdes then
     print_error_disconnected conf
   else
-    match check_family conf sfam scpl with
+    match check_family conf sfam scpl sdes with
     | Some err, _ | _, Some err -> error_family conf err
     | None, None ->
         let sfam, sdes = strip_family sfam sdes in
@@ -1386,7 +1403,7 @@ let print_mod_aux conf base callback =
         ~snapshot:(UpdateConflict.family_snapshot conf ini_sfam)
         conf base (sfam, scpl, sdes) digest
     else
-      match check_family conf sfam scpl with
+      match check_family conf sfam scpl sdes with
       | Some err, _ | _, Some err -> error_family conf err
       | None, None ->
           let sfam, sdes = strip_family sfam sdes in

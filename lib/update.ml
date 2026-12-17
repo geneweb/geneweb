@@ -534,9 +534,10 @@ let string_of_error conf =
       ^<^ transl conf ":" ^<^ " "
       ^<^ (x :> Adef.safe_string)
   | UERR_one_name_unknown s when s = Adef.safe "" ->
-      transl conf "one name unknown" |> Utf8.capitalize_fst |> Adef.safe
+      transl conf "name without letter nor digit"
+      |> Utf8.capitalize_fst |> Adef.safe
   | UERR_one_name_unknown x ->
-      (transl conf "one name unknown" |> Utf8.capitalize_fst)
+      (transl conf "name without letter nor digit" |> Utf8.capitalize_fst)
       ^<^ transl conf ":" ^<^ " "
       ^<^ (x :> Adef.safe_string)
   | UERR_missing_surname x ->
@@ -1326,6 +1327,9 @@ let reconstitute_date_dmy conf var =
   in
   (d, force_f_cal)
 
+let one_name_unknown fn sn =
+  (Name.lower fn = "" || Name.lower sn = "") && not (fn = "?" && sn = "?")
+
 let check_missing_name base p =
   let quest f g =
     (* only raise error if `?` is not already recorded in the database *)
@@ -1333,18 +1337,14 @@ let check_missing_name base p =
     && p.key_index <> Driver.Iper.dummy
     && Driver.poi base p.key_index |> g |> Driver.sou base |> ( <> ) "?"
   in
-  if p.first_name = "" || quest p.first_name Driver.get_first_name then
+  if p.first_name = "" then Some (UERR_missing_first_name (Adef.safe ""))
+  else if p.surname = "" then Some (UERR_missing_surname (Adef.safe ""))
+  else if one_name_unknown p.first_name p.surname then
+    Some (UERR_one_name_unknown (Adef.safe ""))
+  else if quest p.first_name Driver.get_first_name then
     Some (UERR_missing_first_name (Adef.safe ""))
-  else if p.surname = "" || quest p.surname Driver.get_surname then
+  else if quest p.surname Driver.get_surname then
     Some (UERR_missing_surname (Adef.safe ""))
-  else if
-    p.first_name = "?" <> (p.surname = "?")
-    && (p.key_index = Driver.Iper.dummy
-       ||
-       let o = Driver.poi base p.key_index in
-       Driver.p_first_name base o <> p.first_name
-       || Driver.p_surname base o <> p.surname)
-  then Some (UERR_one_name_unknown (Adef.safe ""))
   else None
 
 let check_missing_witnesses_names conf get list =
@@ -1353,7 +1353,7 @@ let check_missing_witnesses_names conf get list =
     let rec loop i =
       if i = len then None
       else
-        let (fn, sn, _, _, _), _, _ = Array.get witnesses i in
+        let (fn, sn, _, create, _), _, _ = Array.get witnesses i in
         if fn = "" && sn = "" then loop (i + 1)
         else if fn = "" || fn = "?" then
           Some
@@ -1363,7 +1363,13 @@ let check_missing_witnesses_names conf get list =
           Some
             (UERR_missing_surname
                (transl_nth conf "witness/witnesses" 0 |> Adef.safe))
-        else loop (i + 1)
+        else
+          match create with
+          | Create _ when one_name_unknown fn sn ->
+              Some
+                (UERR_one_name_unknown
+                   (transl_nth conf "witness/witnesses" 0 |> Adef.safe))
+          | Create _ | Link -> loop (i + 1)
     in
     loop 0
   in

@@ -152,7 +152,10 @@
   `? Dupont`) are never found by their key, so each mention of one of them
   in a `.gw` file creates a new person (#800). `gwc` counts them, the
   search finds them by their other name, and the person and family forms
-  refuse a new or renamed person with a single `?` name. The books of
+  refuse a new or renamed person, new parents, children, witnesses and
+  related persons included, one
+  of whose names has no letter nor digit (`?`, `??`, `-`), the unknown
+  person `? ?` excepted. The books of
   first names and surnames (`m=MOD_DATA`) list their entry `?`, its count
   and its persons (`m=L`) leaving out the unknown persons `? ?`: renaming
   it gives a name to all of them at once, with the convention of the base
