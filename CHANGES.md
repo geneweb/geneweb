@@ -789,6 +789,11 @@
   calendar, year 0) is kept as text.
 
 ## Templates
+- The autocompletion serves the occupation and source fields of the person
+  and family forms once filled too: shown as a `<textarea>` when they have
+  a value, they had no suggestions, a native datalist serving only an
+  `<input>`. Enter choosing a suggestion in such a field no longer submits
+  the form.
 - The base variable `child_surname=father_mother` gives a child created in
   the family form the first surname of its father followed by the first
   surname of its mother (Spanish usage), instead of the surname of the

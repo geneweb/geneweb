@@ -148,7 +148,7 @@
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
     <div class="col d-flex align-items-center gap-1">
       %if;(evsrc!="")
-        <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;>%evsrc;</textarea>
+        <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;%datalist_sources;>%evsrc;</textarea>
       %else;
         <input type="text" class="form-control" name="e_srcxcnt" id="e_srcxcnt" placeholder="[*source/sources]0"%datalist_sources;>
       %end;
@@ -421,7 +421,7 @@
         <label for="occu" class="col-sm-2 col-form-label">[*occupation/occupations]1</label>
         <div class="col-sm-8">
           %if;(occupation!="")
-            <textarea class="form-control" name="occu" rows="1" id="occu" placeholder="[*occupation/occupations]1" %l_on1s;>%occupation;</textarea>
+            <textarea class="form-control" name="occu" rows="1" id="occu" placeholder="[*occupation/occupations]1" %l_on1s;%datalist_occupations;>%occupation;</textarea>
           %else;
             <input type="text" class="form-control" name="occu" id="occu" placeholder="[*occupation/occupations]1" value="%occupation;"%datalist_occupations;>
           %end;
@@ -431,7 +431,7 @@
         <label for="src" class="col-sm-2 col-form-label">[*source/sources]0</label>
         <div class="col-sm-8">
           %if;(sources!="")
-            <textarea class="form-control" name="src" rows="1" id="src" placeholder="[*source/sources]0" %l_on1s;>%sources;</textarea>
+            <textarea class="form-control" name="src" rows="1" id="src" placeholder="[*source/sources]0" %l_on1s;%datalist_sources;>%sources;</textarea>
           %else;
             <input type="text" class="form-control" name="src" id="src" placeholder="[*source/sources]0" value="%sources;"%datalist_sources;>
           %end;

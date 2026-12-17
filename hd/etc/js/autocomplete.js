@@ -1,7 +1,9 @@
 /**
  * autocomplete.js — GeneWeb RPC autocomplete
  * ===========================================
- * Progressive enhancement of GeneWeb's <input list="datalist_xxx"> fields.
+ * Progressive enhancement of GeneWeb's <input list="datalist_xxx"> fields,
+ * and of its one-line <textarea list="datalist_xxx"> fields, which a native
+ * datalist does not serve.
  * When the RPC search server (rpc_server / service.ml) is reachable, each
  * field gets a three-column dropdown fed over a WebSocket; otherwise the
  * page is left untouched and the native datalists keep working.
@@ -65,7 +67,7 @@
     adapters: {},
     // Local mode, instead of the RPC server: index name → Promise of string[]
     load: null,
-    inputSelector: 'input[list]',
+    inputSelector: 'input[list], textarea[list]',
     minChars: 2,
     debounceMs: 250,
     maxResults: 90,
@@ -968,7 +970,8 @@
     const start = () => api.init({
       rpcUrl: buildUrl(d.rpc),
       base: d.base || '',
-      inputSelector: d.selector || 'input[list^="datalist_"]',
+      inputSelector: d.selector
+        || 'input[list^="datalist_"], textarea[list^="datalist_"]',
       debug: !!d.debug
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

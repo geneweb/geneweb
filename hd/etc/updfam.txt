@@ -142,7 +142,7 @@
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
     <div class="col d-flex align-items-center gap-1">
       %if;(event.e_src!="")
-        <textarea class="form-control" name="e_srcxcnt" rows="1" id="e_srcxcnt" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
+        <textarea class="form-control" name="e_srcxcnt" rows="1" id="e_srcxcnt" placeholder="[*source/sources]0" %l_on1s;%datalist_sources;>%event.e_src;</textarea>
       %else;
         <input type="text" class="form-control" name="e_srcxcnt" maxlength="1000" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
       %end;
@@ -289,7 +289,7 @@
         <label for="src" class="col-sm-2 col-form-label">[*family/families]0</label>
         <div class="col-sm-%if;roglo;10%else;9%end;">
           %if;(fsources!="")
-            <textarea class="form-control" name="src" rows="1" id="src" placeholder="[*source/sources]1 [family/families]0" %l_on1s;>%fsources;</textarea>
+            <textarea class="form-control" name="src" rows="1" id="src" placeholder="[*source/sources]1 [family/families]0" %l_on1s;%datalist_sources;>%fsources;</textarea>
           %else;
             <input class="form-control" name="src" id="src" placeholder="[*source/sources]1 [family/families]0" value="%fsources;"%datalist_sources;>
           %end;
