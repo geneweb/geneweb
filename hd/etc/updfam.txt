@@ -160,7 +160,7 @@
 <h2 class="d-flex align-items-center mx-3 mb-1%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") mt-5%end;"><span>%apply;page_title()</span>%apply;help_button("1")</h2>
 %let;l_on1s;data-enter-submit%in;
 %define;ev(vv,xx)%e.ins_vvxx_n;%end;
-<form method="post" action="%action;" id="updfam"
+<form method="post" action="%action;" id="updfam" data-blank-name="[*name without letter nor digit]"
   data-insert="%for;j;1;100;
                  %let;test_ev;%apply;ev("event",j)%in;
                  %if;(test_ev!="" and test_ev!="0")%(e_place%)fevent_select%expr(j+1)/%end;

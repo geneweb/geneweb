@@ -285,7 +285,7 @@
 %end;
 
 %let;l_on1s;data-enter-submit%in;
-<form name="upd" method="post" action="%action;" id="updind"
+<form name="upd" method="post" action="%action;" id="updind" data-blank-name="[*name without letter nor digit]"
   data-insert="%foreach;pevent;%if;(event.e_name="")pevent_select%cnt;/%end;%end;"%if;("_OK" in evar_m) data-redisplay%end;>
   <div class="row">
     %apply;nav()

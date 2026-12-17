@@ -38,6 +38,10 @@
   // focus on the next or previous row, row moved down or up.
   const ROW_KEYS = { KeyD: 'next', KeyE: 'prev', KeyS: 'down', KeyW: 'up' };
   const ROWS = '[data-witness], [data-child], [data-relation]';
+  const NAME_FIELDS = 'input[name="first_name"], input[name="surname"], input[name$="_fn"], input[name$="_sn"]';
+  // ASCII only, without letter, digit nor dot: Name.lower reduces it to
+  // nothing; the other characters, a no-break space included, are kept.
+  const BLANK_NAME = /^[\x00-\x2d\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]*$/;
   const ROW_FIELDS = '[data-sex-occ], .person-occ';
   // Alt keys by physical position (Q J S D F L K M on azerty, A T U I E R S
   // N on bépo): child added, first name, place of the marriage or the birth,
@@ -579,6 +583,40 @@
     });
   }
 
+  /** Stops the sending of a person, own (even unchanged, so that a person so
+   * named is renamed when edited) or created, one of whose names has no
+   * letter nor digit, the unknown person "? ?" excepted
+   * (Update.one_name_unknown, refused by the server): message in
+   * data-blank-name. A linked person and the redisplays (named submitter)
+   * are left to the server. */
+  function initNameCheck(form) {
+    const msg = form.dataset.blankName;
+    if (!msg) return;
+    form.addEventListener('submit', ev => {
+      if (ev.submitter?.name) return;
+      for (const fn of form.querySelectorAll('input[name="first_name"], input[name$="_fn"]')) {
+        const pre = fn.name === 'first_name' ? null : fn.name.slice(0, -2);
+        const sn = form.elements.namedItem(pre === null ? 'surname' : pre + 'sn');
+        if (!(sn instanceof HTMLInputElement)
+          || (pre !== null && form.elements.namedItem(pre + 'p')?.value === 'link')) continue;
+        const f = fn.value.trim();
+        const s = sn.value.trim();
+        if (!f || !s || (f === '?' && s === '?')) continue;
+        const bad = BLANK_NAME.test(f) ? fn : BLANK_NAME.test(s) ? sn : null;
+        if (!bad) continue;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        reveal(bad);
+        bad.setCustomValidity(msg);
+        bad.reportValidity();
+        return;
+      }
+    }, true);
+    form.addEventListener('input', ev => {
+      if (ev.target.matches?.(NAME_FIELDS)) ev.target.setCustomValidity('');
+    });
+  }
+
   /** Kind → map from "<list key>:<number>" to the number in page order. */
   function orders(form) {
     const maps = {};
@@ -788,6 +826,7 @@
     expandTarget();
     initFormFocus(form);
     initInsertScroll(form);
+    initNameCheck(form);
     bannerState();
     if (window.bootstrap) bootstrap.ScrollSpy.getOrCreateInstance(document.body, { target: '#banner' });
   }
