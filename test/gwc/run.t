@@ -9,7 +9,7 @@
     source files end with .gw
     object files end with .gwo
   and [options] are:
-    -bd <DIR>           Specify where the 'bases' directory is installed (default "$XDG_DATA_HOME/geneweb/bases")
+    -bd <DIR>           Specify where the 'bases' directory is installed (default: the directory of the first input file if its path is absolute, else "$XDG_DATA_HOME/geneweb/bases")
     -bnotes             [drop|erase|first|merge] Behavior for base notes of the next file. [drop]: dropped. [erase]: erase the current content. [first]: dropped if current content is not empty. [merge]: concatenated to the current content. Default: merge
     -c                  Only compiling
     -cg                 Compute consanguinity

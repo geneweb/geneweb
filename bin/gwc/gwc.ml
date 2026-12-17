@@ -177,7 +177,8 @@ let speclist =
     ( "-bd",
       Arg.String set_bases_dir,
       Fmt.str
-        "<DIR> Specify where the 'bases' directory is installed (default %S)"
+        "<DIR> Specify where the 'bases' directory is installed (default: the \
+         directory of the first input file if its path is absolute, else %S)"
         (Dirs.name Secure.default_bases_dir) );
     ( "-bnotes",
       Arg.String set_bnotes,

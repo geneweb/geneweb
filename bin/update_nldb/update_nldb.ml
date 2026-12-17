@@ -5,7 +5,7 @@ module Dirs = Geneweb_dirs
 let parse_cmd () =
   let bname = ref "" in
   let bases_dir = ref (Dirs.path Secure.default_bases_dir) in
-  let errmsg = Format.sprintf "usage: %s [options] <file_name>" Sys.argv.(0) in
+  let errmsg = Format.sprintf "usage: %s [options] <base>" Sys.argv.(0) in
   let speclist =
     [
       ( "-bd",

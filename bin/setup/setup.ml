@@ -947,9 +947,7 @@ let infer_rc conf status =
   else status
 
 let exec_f conf ~path args =
-  let args =
-    match !bases_dir with Some s -> "-bd" :: s :: args | None -> args
-  in
+  let args = "-bd" :: get_bases_dir () :: args in
   let cmd = Command.make ~output:comm_log ~path ~args in
   Format.eprintf "$ %a@." Command.pp cmd;
   command := Format.asprintf "%a" Command.pp cmd;
@@ -1648,8 +1646,9 @@ let parse_cmd () =
     [
       ( "-bd",
         Arg.String set_bases_dir,
-        "<dir> Directory where the databases are installed (default = current \
-         directory)." );
+        Fmt.str
+          "<dir> Directory where the databases are installed (default %S)."
+          (Dirs.name Secure.default_bases_dir) );
       ( "-gwd_p",
         Arg.Int (fun x -> gwd_port := x),
         "<number> Specify the port number of gwd (default = "
