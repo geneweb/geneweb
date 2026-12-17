@@ -2845,6 +2845,8 @@ and eval_sosa conf n = function
   | [ "hexa" ] -> Printf.sprintf "0x%X" @@ int_of_string (Sosa.to_string n)
   | [ "octal" ] -> Printf.sprintf "0x%o" @@ int_of_string (Sosa.to_string n)
   | [ "lvl" ] -> string_of_int @@ Sosa.gen n
+  | [ "side" ] -> (
+      match Sosa.branches n with b :: _ -> string_of_int b | [] -> "")
   | [ "v" ] -> Sosa.to_string n
   | [] -> Sosa.to_string_sep (transl conf "(thousand separator)") n
   | _ -> raise Not_found

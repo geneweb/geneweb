@@ -34,7 +34,7 @@
               <span class="small_image noimage rounded align-self-center display-3 text-center text-body-secondary ms-2 pb-2">?</span>
             %end;
             <div class="ms-2 align-self-center">%nn;
-              %apply;person_tree_box("child")
+              %apply;person_tree_box("child","")
             </div>
           </div>
         %end;

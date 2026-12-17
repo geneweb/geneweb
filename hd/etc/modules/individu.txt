@@ -138,7 +138,19 @@
     %else;
       %apply;a_of_b%with;<a href="%prefix;%sosa_link;">[Sosa] %sosa;</a> – %nn;
         %if;(ccc>0)%apply;rela()%end;
-        %if;(sosa.lvl<10)
+        %if;(sosa.lvl=3 and (is_male or is_female))
+          %if;(ccc>0)
+            %if;(sosa.side=0 and is_male)[the grandparent by side]0%nn;
+            %elseif;(sosa.side=0)[the grandparent by side]1%nn;
+            %elseif;is_male;[the grandparent by side]2%nn;
+            %else;[the grandparent by side]3%nn;
+            %end;
+          %elseif;(sosa.side=0 and is_male)[*the grandparent by side]0%nn;
+          %elseif;(sosa.side=0)[*the grandparent by side]1%nn;
+          %elseif;is_male;[*the grandparent by side]2%nn;
+          %else;[*the grandparent by side]3%nn;
+          %end;
+        %elseif;(sosa.lvl<10)
           %apply;cousin%with;%expr(sosa.lvl-1)%and;0%and;%and;ccc%end;%nn;
         %else;
           %if;(ccc>0)[an ancestor]s%else;[*an ancestor]s%end;
@@ -147,6 +159,7 @@
         %if;(sosa_ref.is_restricted)%sosa_ref;
         %else;<a href="%prefix;%sosa_ref.access;" title="[Sosa 1]">%sosa_ref;</a>%end;%nn;
         %if;(sosa.lvl>9) (%apply;nthgen%with;%sosa.lvl;%end;)%end;
+        %if;(sosa.lvl>3)%sp;(%if;(sosa.side=0)[side of the family]0%else;[side of the family]1%end;)%end;
       %end;
     %end;
   </li>

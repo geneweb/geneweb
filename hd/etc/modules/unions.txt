@@ -325,7 +325,7 @@
                             <img class="small_image rounded align-self-center" src="%images_prefix;img_unknown_%if;(parent.is_female)wo%elseif;(parent.is_male)%else;u_%end;man.png" alt="[missing image]" title="%if;(parent.is_male)[father-in-law/mother-in-law]0%else;[father-in-law/mother-in-law]1%end;">%nn;
                           %end;
                           <div class="ms-2 align-self-center">
-                            %apply;person_tree_box("parent")
+                            %apply;person_tree_box("parent","")
                           </div>
                         </div>
                       %end;
@@ -394,7 +394,7 @@
                   <span class="small_image noimage rounded align-self-center display-3 text-center text-body-secondary ms-2 pb-2">&nbsp;</span>%)
                 %end;
                 <div class="ms-2 align-self-center">%nn;
-                  %apply;person_tree_box("witness")%if;(witness_kind!="") (%witness_kind;)%end;
+                  %apply;person_tree_box("witness","")%if;(witness_kind!="") (%witness_kind;)%end;
                 </div>
               </div>
             %end;

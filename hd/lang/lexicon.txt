@@ -1386,7 +1386,7 @@ ro: un bunic/o bunica/bunici
 ru: дедушка/бабушка/прародитель
 sk: dedo/babka/prarodič
 sl: dedka/babice/starega starša
-sv: en farförälder/en morförälder/en far- eller morförälder
+sv: en farfar eller morfar/en farmor eller mormor/en far- eller morförälder
 tr: bir büyükbaba/bir büyükanne/bir büyükbaba veya büyükanne
 
     a grandson/a granddaughter/a grandchild
@@ -12236,6 +12236,25 @@ sl: stari starši
 sv: farföräldrar/morföräldrar
 tr: büyük ebeveynler
 
+    grandparent by side
+ca: avi patern/àvia paterna/avi matern/àvia materna
+cs: dědeček z otcovy strany/babička z otcovy strany/dědeček z matčiny strany/babička z matčiny strany
+da: farfar/farmor/morfar/mormor
+de: Großvater väterlicherseits/Großmutter väterlicherseits/Großvater mütterlicherseits/Großmutter mütterlicherseits
+en: paternal grandfather/paternal grandmother/maternal grandfather/maternal grandmother
+es: abuelo paterno/abuela paterna/abuelo materno/abuela materna
+fi: isänisä/isänäiti/äidinisä/äidinäiti
+fr: grand-père paternel/grand-mère paternelle/grand-père maternel/grand-mère maternelle
+it: nonno paterno/nonna paterna/nonno materno/nonna materna
+nl: grootvader van vaderskant/grootmoeder van vaderskant/grootvader van moederskant/grootmoeder van moederskant
+no: farfar/farmor/morfar/mormor
+pl: dziadek ze strony ojca/babcia ze strony ojca/dziadek ze strony matki/babcia ze strony matki
+pt: avô paterno/avó paterna/avô materno/avó materna
+ro: bunic patern/bunică paternă/bunic matern/bunică maternă
+ru: дедушка по отцу/бабушка по отцу/дедушка по матери/бабушка по матери
+sv: farfar/farmor/morfar/mormor
+tr: baba tarafından dede/babaanne/anne tarafından dede/anneanne
+
     graph (column)
 de: Graph/Verwandtschaftsgraphen
 en: graph/relationship graphs
@@ -22478,6 +22497,25 @@ pt: tios-bisavôs e tias-bisavós
 sv: syskon till föräldrar tre generationer bakåt
 tr: büyük büyük amcalar ve büyük büyük teyzeler
 
+    side of the family
+ca: línia paterna/línia materna
+cs: z otcovy strany/z matčiny strany
+da: på fars side/på mors side
+de: väterlicherseits/mütterlicherseits
+en: paternal side/maternal side
+es: línea paterna/línea materna
+fi: isän puolelta/äidin puolelta
+fr: côté paternel/côté maternel
+it: linea paterna/linea materna
+nl: van vaderskant/van moederskant
+no: på farssiden/på morssiden
+pl: ze strony ojca/ze strony matki
+pt: linha paterna/linha materna
+ro: pe linie paternă/pe linie maternă
+ru: по отцовской линии/по материнской линии
+sv: på fars sida/på mors sida
+tr: baba tarafı/anne tarafı
+
     sign with
 de: signieren mit
 en: sign with
@@ -24072,6 +24110,25 @@ sk: vnúčatá
 sl: vnuki
 sv: barnbarnen
 tr: torunlar
+
+    the grandparent by side
+ca: l’avi patern/l’àvia paterna/l’avi matern/l’àvia materna
+cs: dědeček z otcovy strany/babička z otcovy strany/dědeček z matčiny strany/babička z matčiny strany
+da: farfaren/farmoren/morfaren/mormoren
+de: der Großvater väterlicherseits/die Großmutter väterlicherseits/der Großvater mütterlicherseits/die Großmutter mütterlicherseits
+en: the paternal grandfather/the paternal grandmother/the maternal grandfather/the maternal grandmother
+es: el abuelo paterno/la abuela paterna/el abuelo materno/la abuela materna
+fi: isänisä/isänäiti/äidinisä/äidinäiti
+fr: le grand-père paternel/la grand-mère paternelle/le grand-père maternel/la grand-mère maternelle
+it: il nonno paterno/la nonna paterna/il nonno materno/la nonna materna
+nl: de grootvader van vaderskant/de grootmoeder van vaderskant/de grootvader van moederskant/de grootmoeder van moederskant
+no: farfaren/farmoren/morfaren/mormoren
+pl: dziadek ze strony ojca/babcia ze strony ojca/dziadek ze strony matki/babcia ze strony matki
+pt: o avô paterno/a avó paterna/o avô materno/a avó materna
+ro: bunicul patern/bunica paternă/bunicul matern/bunica maternă
+ru: дедушка по отцу/бабушка по отцу/дедушка по матери/бабушка по матери
+sv: farfadern/farmodern/morfadern/mormodern
+tr: baba tarafından dede/babaanne/anne tarafından dede/anneanne
 
     the grandparents
 af: die grootouers

@@ -12,14 +12,14 @@
   %else;│%if;(cc=2)<br>│%end;
   %end;
 %end;
-%define;ttl(ss,gg)
-  %if;(ss=0)
-    %if;(gg=2)([a grandfather/a grandmother/a grandparent]0)
-    %else;([father/mother]0)%end;
-  %else;
-    %if;(gg=2)([a grandfather/a grandmother/a grandparent]1)
-    %else;([father/mother]1)%end;
-  %end;
+%define;ttl(ss,gg,p_who)
+  %if;(gg=2 and ("father." in "p_who"))%nn;
+    %if;(ss=0)[*grandparent by side]0%else;[*grandparent by side]1%end;%nn;
+  %elseif;(gg=2)%nn;
+    %if;(ss=0)[*grandparent by side]2%else;[*grandparent by side]3%end;%nn;
+  %elseif;(ss=0)[*father/mother]0%nn;
+  %else;[*father/mother]1%nn;
+  %end;%nn;
 %end;
 %( vtbr will show 2 vertical bars if one grandparents’ couple is divorced or separated
    this allows the central column carrying the marriage period for those case not to widen the table %)
@@ -45,12 +45,12 @@
     %if;xx.has_image;
       %if;(not cancel_links)<a href="%xx.image_url;" target="_blank">%end;
       <img class="rounded" %xx.image_small_size; src="%xx.image_url;"
-        alt="[image/images]0" title="%xx; %apply;ttl(xx.sex,gg)">
+        alt="[image/images]0" title="%xx; (%apply;ttl(xx.sex,gg,"xx"))">
       %if;(not cancel_links)</a>%end;
     %elseif;xx.has_blason;
       %if;(not cancel_links)<a href="%xx.blason_url;" target="_blank">%end;
       <img class="rounded" %xx.blason_small_size; src="%xx.blason_url;"
-        alt="[image/images]0" title="%xx; %apply;ttl(xx.sex,gg)">
+        alt="[image/images]0" title="%xx; (%apply;ttl(xx.sex,gg,"xx"))">
       %if;(not cancel_links)</a>%end;
     %end;
   %elseif;(b.default_image="yes")
@@ -60,7 +60,7 @@
       %if;(father.has_parents and mother.has_image)%father.image_small_size;
       %elseif;(mother.has_parents and father.has_image)%mother.image_small_size;%end;>?</span>%)
   %end;
-  %apply;person_tree_box("xx")
+  %apply;person_tree_box%with;xx%and;%apply;ttl(xx.sex,gg,"xx")%end;
 %end;
 %if;has_parents;
   <table class="mt-2 mt-md-0 mx-auto px-0 text-center%if;(op_m=2) small%end;" style="line-height:0.9rem">
@@ -184,7 +184,7 @@
       <tr>
         <td colspan="5"></td>
         <td colspan="9">%nn;
-          %apply;person_tree_box("self")
+          %apply;person_tree_box("self","")
         </td>
         <td colspan="5"></td>
       </tr>
