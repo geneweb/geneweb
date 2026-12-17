@@ -303,8 +303,9 @@ let speclist =
   [
     ( "-bd",
       Arg.String Secure.set_bases_dir,
-      "<DIR> Specify where the 'bases' directory is installed (default: the \
-       current directory, as gwsetup runs it)" );
+      Printf.sprintf
+        "<DIR> Specify where the 'bases' directory is installed (default %S)"
+        (Geneweb_dirs.name Secure.default_bases_dir) );
     ("", Arg.Unit (fun () -> ()), "");
     ("-fn", Arg.Set fnames, " first names");
     ("-fna", Arg.Set fname_aliases, " first name aliases (only with -binary)");
@@ -347,7 +348,6 @@ let usage = "Usage: cache_files [options] base\nwhere [options] are:"
 
 let () =
   Arg.parse speclist anonfun usage;
-  if not (Array.mem "-bd" Sys.argv) then Secure.set_bases_dir ".";
   validate_options ();
   let bname = !bname in
 

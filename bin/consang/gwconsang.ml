@@ -9,12 +9,15 @@ let scratch = ref false
 let fast = ref false
 let changed = ref 0
 let counts = ref false
-let errmsg = "usage: " ^ Sys.argv.(0) ^ " [options] <file_name>"
+let errmsg = "usage: " ^ Sys.argv.(0) ^ " [options] <base>"
 let bases_dir = ref (Dirs.path Secure.default_bases_dir)
 
 let speclist =
   [
-    ("-bd", Arg.String (fun s -> bases_dir := s), "Bases folder");
+    ( "-bd",
+      Arg.String (fun s -> bases_dir := s),
+      Printf.sprintf "<DIR> Bases folder (default %S)"
+        (Dirs.name Secure.default_bases_dir) );
     ( "-q",
       Arg.Unit (fun () -> Console.progress_bars := false),
       " quiet mode: no progress bar" );
