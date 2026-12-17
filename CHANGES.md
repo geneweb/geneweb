@@ -714,6 +714,13 @@
   witness notes and indexes the same fields as gwd when a person or a
   family is saved; a misc note whose file name is not a valid note name
   is skipped with a warning. Its `-debug` option is removed.
+- `gwc -rgpd <dir>` works: the option was ignored, the access rights being
+  set from the `friend_passwd_file` as without it. A person with a file
+  `first_name.occ.surname.pdf` in this directory (`+` for a space:
+  `jean+pierre.0.de+la+tour.pdf`) is SemiPublic, a SemiPublic person
+  without one gets the default access (`IfTitles`), a Public or Private
+  person stays so. The directory is read once; `gwc` stops if it cannot
+  be read.
 - `update_nldb` locks the base, as gwd does to save a note: a note saved
   while it ran could be lost. It prints its step and its duration as
   `gwc`; the scanned pages are listed with `-v` only, `-prog` shows a
