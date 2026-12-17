@@ -12,7 +12,8 @@ type t
 
 val make : ?runtime_dir:string -> getenv:(string -> string option) -> unit -> t
 (** [make ?runtime_dir ~getenv ()] creates a XDG environment using [getenv] to
-    read the environment variables.
+    read the environment variables. When [HOME] is unset or relative, as for a
+    CGI run by a user without home, the current directory stands for it.
 
     If [runtime_dir] is specified, it must be owned by the user with 700
     permissions. *)

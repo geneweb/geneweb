@@ -41,8 +41,11 @@ let default_data_dirs =
 let default_config_dirs = [ root_dir // "etc" // "xdg" ]
 
 let make ?runtime_dir ~getenv () =
-  let home = Option.get @@ getenv "HOME" in
-  if Filename.is_relative home then failwith "make";
+  let home =
+    match getenv "HOME" with
+    | Some h when not (Filename.is_relative h) -> h
+    | Some _ | None -> Sys.getcwd ()
+  in
   let data_home =
     make_one_path ~getenv ~default:(default_data_home home) "XDG_DATA_HOME"
   in
