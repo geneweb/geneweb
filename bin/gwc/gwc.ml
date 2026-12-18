@@ -377,7 +377,7 @@ let finish_base bname bpath =
   if half_unknown > 0 then
     Console.line Console.Warn "Names"
       (Console.plural half_unknown "person" "persons"
-      ^ " with one name \"?\", to rename in m=MOD_DATA&data=fn or data=sn");
+      ^ " with one name \"?\", listed in m=UNKNOWN");
   Console.step "Godparents";
   let godparents = ref 0 in
   let report patch =
