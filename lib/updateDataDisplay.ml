@@ -7,6 +7,7 @@ let src = Logs.Src.create ~doc:"UpdateDataDisplay" "UPDT"
 module Log = (val Logs.src_log src : Logs.LOG)
 module Sosa = Geneweb_sosa
 module Driver = Geneweb_db.Driver
+module Gutil = Geneweb_db.Gutil
 module Connection = Geneweb_http.Connection
 
 let translate_title conf len =
@@ -31,74 +32,6 @@ let translate_title conf len =
 
 let thousands conf n =
   Sosa.to_string_sep (transl conf "(thousand separator)") (Sosa.of_int n)
-
-let print_list conn conf base =
-  let print conf =
-    Perso.interp_templ "list" conf base
-      (Driver.empty_person base Driver.Iper.dummy)
-  in
-  match
-    (p_getenv conf.env "data", p_getenv conf.env "key", p_getenv conf.env "i0")
-  with
-  | Some "place", None, None when p_getenv conf.env "lv" <> None -> (
-      (* a level of m=PLACES; too large, its page in m=PLACES instead *)
-      match PlaceDisplay.level_persons conf base with
-      | Some (_, [ p ]) ->
-          (* one person: her page *)
-          Connection.http_redirect_temporarily conn
-            ((commd conf :> string) ^ (acces conf base p :> string))
-      | Some (label, pl) ->
-          let ipers =
-            List.mapi
-              (fun i p ->
-                ( Printf.sprintf "i%d" i,
-                  Adef.encoded (Driver.Iper.to_string (Driver.get_iper p)) ))
-              pl
-          in
-          print
-            {
-              conf with
-              env =
-                ("nb", Adef.encoded (string_of_int (List.length pl)))
-                :: ("k", Mutil.encode label)
-                :: List.rev_append ipers conf.env;
-            }
-      | None ->
-          Connection.http_redirect_temporarily conn
-            (Printf.sprintf "%sm=PLACES&lv=%s"
-               (commd conf :> string)
-               (Mutil.encode (Option.value ~default:"" (p_getenv conf.env "lv"))
-                 :> string)))
-  | Some data, Some _, None -> (
-      match get_person_from_data conf base with
-      | [ (_, [ p ]) ] ->
-          let url =
-            if conf.wizard then
-              Printf.sprintf "%sm=MOD_IND&i=%s%s"
-                (commd conf :> string)
-                (Driver.Iper.to_string (Driver.get_iper p))
-                (if data = "title" || data = "domain" then "#titles" else "")
-            else (Adef.(commd conf ^^^ Util.acces conf base p) :> string)
-          in
-          Connection.http_redirect_temporarily conn url
-      | (istr, pl) :: _ ->
-          let ipers =
-            List.mapi
-              (fun i p ->
-                ( Printf.sprintf "i%d" i,
-                  Adef.encoded (Driver.Iper.to_string (Driver.get_iper p)) ))
-              pl
-          in
-          print
-            {
-              conf with
-              env =
-                ("nb", Adef.encoded (string_of_int (List.length pl)))
-                :: ("k", Mutil.encode (Driver.sou base istr))
-                :: List.rev_append ipers conf.env;
-            }
-      | [] -> print conf)
-  | _ -> print conf
 
 let print_json conf json =
   Output.header conf "Content-type: application/json";
@@ -348,6 +281,232 @@ let unfold_place_long inverted s =
 let get_env v env = try Templ.Env.find v env with Not_found -> Vnone
 let get_vother = function Vother x -> Some x | _ -> None
 let set_vother x = Vother x
+
+let list_rows conf base items =
+  let mark (name, lbl) =
+    Printf.sprintf {|<span class="evm" title="%s">%s</span>|}
+      (escape_html (transl conf lbl) :> string)
+      (Util.event_symbol conf name)
+  in
+  let marks =
+    List.map mark
+      [
+        ("birth", "birth");
+        ("baptism", "baptism");
+        ("marriage", "marriage event");
+        ("death", "death");
+        ("burial", "burial");
+      ]
+  in
+  let tags p = function
+    | Some at ->
+        String.concat ""
+          (List.map2
+             (fun m b -> if b then m else {|<span class="evm"></span>|})
+             marks
+             (PlaceDisplay.events_at base at p))
+    | None -> ""
+  in
+  let year p =
+    let y cd = Option.map (fun d -> d.Adef.year) (Date.cdate_to_dmy_opt cd) in
+    match y (Driver.get_birth p) with
+    | Some _ as y -> y
+    | None -> (
+        match y (Driver.get_baptism p) with
+        | Some _ as y -> y
+        | None -> (
+            match Driver.get_death p with
+            | Def.Death (_, cd) -> y cd
+            | _ -> None))
+  in
+  let parents p =
+    match Driver.get_parents p with
+    | Some ifam ->
+        let cpl = Driver.foi base ifam in
+        let name ip =
+          let q = pget conf base ip in
+          match
+            (Perso.simple_person_text conf base q (authorized_age conf base q)
+              :> string)
+          with
+          | "" -> "?"
+          | s -> s
+        in
+        let b =
+          String.concat " "
+            [
+              name (Driver.get_father cpl);
+              transl conf "and";
+              name (Driver.get_mother cpl);
+            ]
+        in
+        transl_a_of_b conf
+          (transl_nth conf "son/daughter/child"
+             (index_of_sex (Driver.get_sex p)))
+          b b
+    | None -> ""
+  in
+  let row (p, place, at) =
+    let fn, sn =
+      if GWPARAM.p_auth_sp conf base p then
+        (Driver.p_first_name base p, Driver.p_surname base p)
+      else (private_txt conf "p", private_txt conf "n")
+    in
+    (place, sn, fn, Driver.get_occ p, p, at)
+  in
+  let order (pl1, sn1, fn1, oc1, _, _) (pl2, sn2, fn2, oc2, _, _) =
+    let c = Gutil.alphabetic_order pl1 pl2 in
+    if c <> 0 then c
+    else
+      let c = Gutil.alphabetic_order sn1 sn2 in
+      if c <> 0 then c
+      else
+        let c = Gutil.alphabetic_order fn1 fn2 in
+        if c <> 0 then c else compare oc1 oc2
+  in
+  List.map row items |> List.stable_sort order
+  |> List.map (fun (_, sn, fn, occ, p, at) ->
+      let p_auth = authorized_age conf base p in
+      ( p,
+        at,
+        `List
+          [
+            `String (acces conf base p :> string);
+            `String fn;
+            `String sn;
+            `Int occ;
+            `Int (index_of_sex (Driver.get_sex p));
+            `String (DateDisplay.short_dates_text_notag conf base p);
+            `String (parents p);
+            (match if p_auth then year p else None with
+            | Some y -> `Int y
+            | None -> `Null);
+            `String (tags p at);
+            `String (Driver.Iper.to_string (Driver.get_iper p));
+          ] ))
+
+let print_persons conf base label items =
+  let rows = list_rows conf base items in
+  let rlm =
+    PlaceDisplay.rlm_query conf
+      (fun ip ->
+        match List.find_opt (fun (p, _, _) -> Driver.get_iper p = ip) rows with
+        | Some (p, Some at, _) -> PlaceDisplay.event_letters base at p
+        | Some (_, None, _) | None -> "")
+      (List.map (fun (p, _, _) -> Driver.get_iper p) rows)
+  in
+  let json =
+    Yojson.Basic.to_string (`List (List.map (fun (_, _, j) -> j) rows))
+    |> Str.split_delim (Str.regexp_string "</")
+    |> String.concat {|<\/|}
+  in
+  let title _ =
+    Output.print_sstring conf
+      (Utf8.capitalize_fst (transl_nth conf "list/list (ancestors)" 0)
+      ^ " " ^ transl conf "of" ^ " "
+      ^ transl_nth conf "person/persons" 1)
+  in
+  Hutil.header_without_title ~title conf;
+  let ifun =
+    Templ.
+      {
+        eval_var =
+          (fun _ _ _ -> function
+            | [ "list_json" ] -> VVstring json
+            | [ "list_label" ] -> VVstring (escape_html label :> string)
+            | [ "list_label_enc" ] -> VVstring (Mutil.encode label :> string)
+            | [ "list_count" ] -> VVstring (string_of_int (List.length rows))
+            | [ "list_rlm" ] -> VVstring rlm
+            | [ "list_rlm_max" ] ->
+                VVstring (string_of_int (Place.max_rlm_nbr conf))
+            | [ "evt_symbol"; name ] -> VVstring (Util.event_symbol conf name)
+            | _ -> raise Not_found);
+        eval_transl = (fun _ -> Templ.eval_transl conf);
+        eval_predefined_apply = (fun _ -> raise Not_found);
+        get_vother;
+        set_vother;
+        print_foreach = (fun _ -> raise Not_found);
+      }
+  in
+  Templ.output conf ifun Templ.Env.empty
+    (Driver.empty_person base Driver.Iper.dummy)
+    "list";
+  Hutil.trailer conf
+
+let env_persons conf base =
+  let nb = Driver.nb_of_persons base in
+  let k = Option.value ~default:"" (p_getenv conf.env "k") in
+  let place = p_getenv conf.env "data" = Some "place" in
+  let n =
+    min (List.length conf.env)
+      (Option.value ~default:0 (p_getint conf.env "nb"))
+  in
+  List.filter_map
+    (fun i ->
+      match
+        Option.bind
+          (p_getenv conf.env ("i" ^ string_of_int i))
+          int_of_string_opt
+      with
+      | Some ip when ip >= 0 && ip < nb ->
+          let pl =
+            Option.value ~default:k (p_getenv conf.env ("p" ^ string_of_int i))
+          in
+          let at istr =
+            let s =
+              Driver.sou base istr
+              |> Place.normalize_place (Place.places_inverted conf)
+            in
+            s <> "" && Mutil.contains (", " ^ s ^ "|") (", " ^ pl ^ "|")
+          in
+          Some
+            ( pget conf base (Driver.Iper.of_string (string_of_int ip)),
+              pl,
+              if place then Some at else None )
+      | Some _ | None -> None)
+    (List.init n Fun.id)
+
+let print_list conn conf base =
+  match (p_getenv conf.env "data", p_getenv conf.env "key") with
+  | Some "place", None when p_getenv conf.env "lv" <> None -> (
+      (* a level of m=PLACES; too large, its page in m=PLACES instead *)
+      match PlaceDisplay.level_persons conf base with
+      | Some (_, _, [ p ]) ->
+          Connection.http_redirect_temporarily conn
+            ((commd conf :> string) ^ (acces conf base p :> string))
+      | Some (label, istrs, pl) ->
+          let at = Some (PlaceDisplay.at_places istrs) in
+          print_persons conf base label (List.map (fun p -> (p, "", at)) pl)
+      | None ->
+          Connection.http_redirect_temporarily conn
+            (Printf.sprintf "%sm=PLACES&lv=%s"
+               (commd conf :> string)
+               (Mutil.encode (Option.value ~default:"" (p_getenv conf.env "lv"))
+                 :> string)))
+  | Some data, Some _ -> (
+      match get_person_from_data conf base with
+      | [ (_, [ p ]) ] ->
+          let url =
+            if conf.wizard then
+              Printf.sprintf "%sm=MOD_IND&i=%s%s"
+                (commd conf :> string)
+                (Driver.Iper.to_string (Driver.get_iper p))
+                (if data = "title" || data = "domain" then "#titles" else "")
+            else (Adef.(commd conf ^^^ Util.acces conf base p) :> string)
+          in
+          Connection.http_redirect_temporarily conn url
+      | (istr, pl) :: _ ->
+          let at =
+            if data = "place" then Some (Driver.Istr.equal istr) else None
+          in
+          print_persons conf base (Driver.sou base istr)
+            (List.map (fun p -> (p, "", at)) pl)
+      | [] -> print_persons conf base "" [])
+  | _ ->
+      print_persons conf base
+        (Option.value ~default:"" (p_getenv conf.env "k"))
+        (env_persons conf base)
+
 let bool_val x = Templ.VVbool x
 let str_val x = Templ.VVstring x
 

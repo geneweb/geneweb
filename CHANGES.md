@@ -266,6 +266,14 @@
   events in `m=L` compare the places the same way.
 - The places of the statistics page open the list of their persons
   (`m=L`), suburb included.
+- The list of persons (`m=L`) is prepared in OCaml, sorted by surname,
+  first name and occurrence with the collation of the books, and sent
+  whole as JSON to `list.js`, which sorts it by date and shows or hides
+  the dates and parents without reloading, keeping these choices in the
+  URL. A list of tens of thousands of persons no longer runs out of time:
+  the template read again, for each row, the parameters of the page where
+  the list was stored. The markers of the events of a level of
+  `m=PLACES` or of a place of the book come from their places themselves.
 - On a base without index (of an earlier format, or whose `base.inx` is
   missing), `m=PLACES` tells wizards to add it.
 - For wizards, each level of `m=PLACES` links to the book of places, at the
