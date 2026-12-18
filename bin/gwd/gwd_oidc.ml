@@ -23,12 +23,14 @@ let login_cookie_sig secret ~bname ~state ~nonce ~verifier ~exp =
 
 (* constant-time HMAC comparison *)
 let sig_ok expected_hex provided_hex =
-  match Digestif.SHA256.of_hex_opt provided_hex with
-  | None -> false
-  | Some provided -> (
-      match Digestif.SHA256.of_hex_opt expected_hex with
-      | Some expected -> Digestif.SHA256.equal provided expected
-      | None -> false)
+  if String.length provided_hex <> String.length expected_hex then false
+  else
+    match Digestif.SHA256.of_hex_opt provided_hex with
+    | None -> false
+    | Some provided -> (
+        match Digestif.SHA256.of_hex_opt expected_hex with
+        | Some expected -> Digestif.SHA256.equal provided expected
+        | None -> false)
 
 let make_login_cookie secret ~bname ~state ~nonce ~verifier ~exp =
   let s = login_cookie_sig secret ~bname ~state ~nonce ~verifier ~exp in
