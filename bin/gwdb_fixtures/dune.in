@@ -1,0 +1,13 @@
+(library
+  (name gwdb_fixtures_lib)
+  (public_name geneweb.gwdb_fixtures_lib)
+  (modules gwdb_fixtures_lib)
+  (libraries unix str %%%GWDB_PKG%%% geneweb)
+)
+
+(executable
+  (name gwdb_fixtures)
+  (public_name geneweb.gwdb_fixtures)
+  (modules gwdb_fixtures)
+  (libraries geneweb gwdb_fixtures_lib)
+)

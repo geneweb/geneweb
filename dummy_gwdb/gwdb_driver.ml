@@ -273,10 +273,7 @@ let bname base = base.bdir
 let insert array index data =
   let len = Array.length array in
   assert ((index < len && index >= 0) || index = len);
-  if index = len then (
-    let a = Array.init (len + 1) (fun i -> array.(i)) in
-    a.(len) <- data;
-    a)
+  if index = len then Array.append array [| data |]
   else (
     array.(index) <- data;
     array)
@@ -284,9 +281,7 @@ let insert array index data =
 let insert_string base s =
   let s = Utf8.normalize s in
   let len = Array.length base.strings in
-  let a = Array.init (len + 1) (fun i -> base.strings.(i)) in
-  a.(len) <- s;
-  base.strings <- a;
+  base.strings <- Array.append base.strings [| s |];
   len
 
 let find_opt_string_istr base s =

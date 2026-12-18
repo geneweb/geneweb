@@ -1,0 +1,13 @@
+(library
+  (name gwdb_check_lib)
+  (public_name geneweb.gwdb_check_lib)
+  (modules gwdb_check_lib)
+  (libraries unix str %%%GWDB_PKG%%% geneweb)
+)
+
+(executable
+  (name gwdb_check)
+  (public_name geneweb.gwdb_check)
+  (modules gwdb_check)
+  (libraries geneweb gwdb_check_lib)
+)

@@ -1,0 +1,13 @@
+(library
+  (name gwdb_dump_lib)
+  (public_name geneweb.gwdb_dump_lib)
+  (modules gwdb_dump_lib)
+  (libraries unix str %%%GWDB_PKG%%% geneweb)
+)
+
+(executable
+  (name gwdb_dump)
+  (public_name geneweb.gwdb_dump)
+  (modules gwdb_dump)
+  (libraries geneweb gwdb_dump_lib)
+)

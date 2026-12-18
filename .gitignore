@@ -16,6 +16,9 @@ bin/populate-xss-gwb/dune
 bin/gwu/dune
 bin/setup/dune
 bin/update_nldb/dune
+bin/gwdb_dump/dune
+bin/gwdb_check/dune
+bin/gwdb_fixtures/dune
 bin/init-search-indexes/dune
 bin/index-dumper/dune
 lib/util/dune
@@ -34,3 +37,10 @@ lib/gwlib.ml
 lib/dev_config.ml
 *~
 /_opam
+
+# Test generated artifacts
+test/*.gw
+test/*.gwo
+test/*.gwb
+test/*.lck
+test/assets/*_exported.*
