@@ -162,7 +162,10 @@
   book can no longer be renamed to `?`. The names without letter nor digit
   are in bold in these books, their editor says why to rename them, and
   the unknown persons (`m=UNKNOWN`) list the entry `?` among them as soon
-  as such a person bears it.
+  as such a person bears it. An unknown person `? ?` can no longer carry
+  data: its form shows it, marks the filled fields and asks to name the
+  person or to empty them, and a new unknown parent or child given data in
+  a family form is refused.
 - chk_data (`m=CHK_DATA`), the place and source terms (`m=PLACE_TERMS`,
   `m=SOURCE_TERMS`) and the unknown persons (`m=UNKNOWN`) read the index
   of the dictionaries too: they no longer read every person and family

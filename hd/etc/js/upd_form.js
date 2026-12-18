@@ -39,6 +39,9 @@
   const ROW_KEYS = { KeyD: 'next', KeyE: 'prev', KeyS: 'down', KeyW: 'up' };
   const ROWS = '[data-witness], [data-child], [data-relation]';
   const NAME_FIELDS = 'input[name="first_name"], input[name="surname"], input[name$="_fn"], input[name$="_sn"]';
+  // Text fields that are no data of a person: occurrence numbers and names
+  // of custom events (their type).
+  const NOT_DATA = /(^|_)occ$|^e\d+_name$/;
   // ASCII only, without letter, digit nor dot: Name.lower reduces it to
   // nothing; the other characters, a no-break space included, are kept.
   const BLANK_NAME = /^[\x00-\x2d\x2f\x3a-\x40\x5b-\x60\x7b-\x7f]*$/;
@@ -617,6 +620,42 @@
     });
   }
 
+  /** On the person form, while the person is the unknown "? ?" and a text
+   * field is filled (Update.person_has_data, refused by the server), shows
+   * the alert .unknown-data, marks the names and the filled fields, and
+   * stops the sending: the person is to be named, or the fields emptied. */
+  function initUnknownCheck(form) {
+    const alert = form.querySelector('.unknown-data');
+    const fn = form.elements.namedItem('first_name');
+    const sn = form.elements.namedItem('surname');
+    if (!alert || !(fn instanceof HTMLInputElement)
+      || !(sn instanceof HTMLInputElement)) return;
+    let marked = [];
+    const check = () => {
+      const filled = fn.value.trim() === '?' && sn.value.trim() === '?'
+        ? [...form.querySelectorAll('input[type="text"], input:not([type]), textarea')]
+          .filter(el => el !== fn && el !== sn && el.name && !el.disabled
+            && !NOT_DATA.test(el.name) && el.value.trim() !== '')
+        : [];
+      marked.forEach(el => el.classList.remove('is-invalid'));
+      marked = filled.length ? [fn, sn, ...filled] : [];
+      marked.forEach(el => el.classList.add('is-invalid'));
+      alert.hidden = !filled.length;
+      return filled;
+    };
+    check().forEach(reveal);
+    form.addEventListener('input', check);
+    form.addEventListener('submit', ev => {
+      if (ev.submitter?.name) return;
+      const filled = check();
+      if (!filled.length) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      filled.forEach(reveal);
+      alert.scrollIntoView({ block: 'center' });
+    }, true);
+  }
+
   /** Kind → map from "<list key>:<number>" to the number in page order. */
   function orders(form) {
     const maps = {};
@@ -826,6 +865,7 @@
     initFormFocus(form);
     initInsertScroll(form);
     initNameCheck(form);
+    initUnknownCheck(form);
     bannerState();
     if (window.bootstrap) bootstrap.ScrollSpy.getOrCreateInstance(document.body, { target: '#banner' });
   }

@@ -20,6 +20,7 @@ type update_error =
   | UERR_missing_surname of Adef.safe_string
   | UERR_missing_first_name of Adef.safe_string
   | UERR_one_name_unknown of Adef.safe_string
+  | UERR_unknown_with_data of Adef.safe_string
   | UERR_locked_base
   | UERR_same_file
 
@@ -538,6 +539,12 @@ let string_of_error conf =
       |> Utf8.capitalize_fst |> Adef.safe
   | UERR_one_name_unknown x ->
       (transl conf "name without letter nor digit" |> Utf8.capitalize_fst)
+      ^<^ transl conf ":" ^<^ " "
+      ^<^ (x :> Adef.safe_string)
+  | UERR_unknown_with_data s when s = Adef.safe "" ->
+      transl conf "unknown person with data" |> Utf8.capitalize_fst |> Adef.safe
+  | UERR_unknown_with_data x ->
+      (transl conf "unknown person with data" |> Utf8.capitalize_fst)
       ^<^ transl conf ":" ^<^ " "
       ^<^ (x :> Adef.safe_string)
   | UERR_missing_surname x ->
@@ -1330,6 +1337,26 @@ let reconstitute_date_dmy conf var =
 let one_name_unknown fn sn =
   (Name.lower fn = "" || Name.lower sn = "") && not (fn = "?" && sn = "?")
 
+let person_has_data p =
+  p.image <> "" || p.public_name <> "" || p.occupation <> "" || p.notes <> ""
+  || p.psources <> "" || p.qualifiers <> [] || p.aliases <> []
+  || p.first_names_aliases <> []
+  || p.surnames_aliases <> [] || p.titles <> [] || p.rparents <> []
+  || List.exists
+       (fun e ->
+         Date.od_of_cdate e.epers_date <> None
+         || e.epers_place <> "" || e.epers_reason <> "" || e.epers_note <> ""
+         || e.epers_src <> ""
+         || Array.length e.epers_witnesses > 0)
+       p.pevents
+
+let create_has_data = function
+  | Create (_, Some ci) ->
+      ci.ci_birth_date <> None || ci.ci_birth_place <> ""
+      || ci.ci_death_date <> None || ci.ci_death_place <> ""
+      || ci.ci_occupation <> ""
+  | Create (_, None) | Link -> false
+
 let check_missing_name base p =
   let quest f g =
     (* only raise error if `?` is not already recorded in the database *)
@@ -1345,6 +1372,8 @@ let check_missing_name base p =
     Some (UERR_missing_first_name (Adef.safe ""))
   else if quest p.surname Driver.get_surname then
     Some (UERR_missing_surname (Adef.safe ""))
+  else if p.first_name = "?" && p.surname = "?" && person_has_data p then
+    Some (UERR_unknown_with_data (Adef.safe ""))
   else None
 
 let check_missing_witnesses_names conf get list =
