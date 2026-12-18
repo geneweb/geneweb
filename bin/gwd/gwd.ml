@@ -1270,9 +1270,14 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
     (command, bname, passwd, env, access_type)
   in
 
+  let layout = Layout.of_bname ~mode:Layout.Detect bname in
+  let base_env =
+    if bname = "" then []
+    else Util.read_base_env layout (Option.get !gw_prefix) !debug
+  in
   let oidc_session, oidc_renew, access_type =
     match access_type with
-    | ATnone -> (
+    | ATnone when Gwd_oidc.enabled base_env -> (
         match Gwd_oidc.cookie_access ~secret:secret_salt request bname with
         | Some (acc, user, username, deadline) ->
             let access_type =
@@ -1292,11 +1297,6 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
     | "from" -> ("from", env)
     | "" -> ("", env)
     | _ -> ("", ("opt", Mutil.encode x) :: env)
-  in
-  let layout = Layout.of_bname ~mode:Layout.Detect bname in
-  let base_env =
-    if bname = "" then []
-    else Util.read_base_env layout (Option.get !gw_prefix) !debug
   in
   let base_lang =
     match List.assoc_opt "default_lang" base_env with
