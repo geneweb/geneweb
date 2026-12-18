@@ -25316,6 +25316,16 @@ sl: neznana oseba
 sv: okänd person
 tr: bilinmeyen kişi
 
+    unknown person with data
+de: eine unbekannte Person „? ?“ kann keine Daten tragen: Geben Sie ihr einen Namen nach der Regel der Datenbank (zum Beispiel Nn) oder leeren Sie ihre Felder
+en: an unknown person “? ?” cannot carry data: give it a name following the convention of the database (Nn for instance), or empty its fields
+es: una persona desconocida «? ?» no puede llevar datos: dele un nombre según la convención de la base (por ejemplo Nn) o vacíe sus campos
+fr: une personne inconnue « ? ? » ne peut pas porter de données : donnez-lui un nom selon la convention de la base (par exemple Nn), ou videz ses champs
+it: una persona sconosciuta «? ?» non può avere dati: datele un nome secondo la convenzione della base (per esempio Nn) o svuotate i suoi campi
+nl: een onbekende persoon „? ?” kan geen gegevens dragen: geef hem een naam volgens de afspraak van de database (bijvoorbeeld Nn) of maak zijn velden leeg
+pt: uma pessoa desconhecida «? ?» não pode ter dados: dê-lhe um nome segundo a convenção da base (por exemplo Nn) ou esvazie os seus campos
+sv: en okänd person ”? ?” kan inte bära uppgifter: ge den ett namn enligt databasens konvention (till exempel Nn) eller töm dess fält
+
     unknown persons
 de: unbekannte Personen
 en: unknown persons

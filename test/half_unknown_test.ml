@@ -103,11 +103,36 @@ let test_names () =
       ("N.", "Dupont", false);
     ]
 
+let test_data () =
+  let p = Mutil.empty_person "" "?" in
+  (check bool) "no data" false (Update.person_has_data p);
+  (check bool) "occupation" true
+    (Update.person_has_data { p with occupation = "farmer" });
+  let create ci = Update.Create (Neuter, ci) in
+  let ci =
+    {
+      Update.ci_birth_date = None;
+      ci_birth_place = "";
+      ci_death = NotDead;
+      ci_death_date = None;
+      ci_death_place = "";
+      ci_occupation = "";
+      ci_public = false;
+    }
+  in
+  (check bool) "link" false (Update.create_has_data Update.Link);
+  (check bool) "short form empty" false
+    (Update.create_has_data (create (Some ci)));
+  (check bool) "birth place" true
+    (Update.create_has_data
+       (create (Some { ci with ci_birth_place = "Paris" })))
+
 let v =
   [
     ( "half-unknown",
       [
         test_case "Update.one_name_unknown" `Quick test_names;
+        test_case "Update.person_has_data" `Quick test_data;
         test_case "Driver.half_unknown" `Quick test_half_unknown;
         test_case "book entry ?" `Quick test_book;
         test_case "m=UNKNOWN" `Quick test_unknown;

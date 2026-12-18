@@ -63,6 +63,7 @@ val check_person :
   (Geneweb_db.Driver.iper, Update.key, string) Def.gen_person ->
   Update.update_error option
 (** [check_person conf base p] returns the first error of the person [p] of the
-    form: a missing name, a witness with a missing name, a witness or a related
+    form: a missing name, a name without letter nor digit, an unknown person
+    ["? ?"] with data, a witness with a missing name, a witness or a related
     person to create with a name without letter nor digit, a witness or a
     related person who is [p] itself. *)

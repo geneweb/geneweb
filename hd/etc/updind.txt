@@ -326,6 +326,7 @@
     <span>%if;(mrg=1)[*merge::person/persons]1%else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;</span>
     %apply;help_button("")
   </h2>
+  <div class="unknown-data alert alert-warning mx-3 mt-2 mb-0" role="alert" hidden>[*unknown person with data]</div>
   <div class="card mt-1">
     %apply;card_header("identity",[*person/persons]0)
     <div class="card-body p-3">

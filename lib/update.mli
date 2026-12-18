@@ -21,6 +21,7 @@ type update_error =
   | UERR_missing_surname of Adef.safe_string
   | UERR_missing_first_name of Adef.safe_string
   | UERR_one_name_unknown of Adef.safe_string
+  | UERR_unknown_with_data of Adef.safe_string
   | UERR_locked_base
   | UERR_same_file
 
@@ -303,6 +304,17 @@ val one_name_unknown : string -> string -> bool
     [sn] has no letter nor digit (["?"], ["??"], ["-"]...), the unknown person
     ["? ?"] excepted: such a person is never found by its key. *)
 
+val person_has_data : ('a, 'b, string) Def.gen_person -> bool
+(** [person_has_data p] Whether the person [p] of a form carries data, as
+    [UnknownPersons.has_data] reads it in the base: image, public name,
+    occupation, notes, sources, qualifiers, aliases, titles, relations, or an
+    event with a date, a place, a reason, a note, a source or a witness. The
+    sources count even when copied from a family. *)
+
+val create_has_data : create -> bool
+(** [create_has_data c] Whether a person to create [c] is given data in the
+    short form: a date or place of birth or death, or an occupation. *)
+
 val check_missing_name :
   Geneweb_db.Driver.base ->
   (Geneweb_db.Driver.iper, 'b, string) Def.gen_person ->
@@ -310,8 +322,9 @@ val check_missing_name :
 (** [check_missing_name base p] returns an error when the first name or the
     surname of [p] is empty, when one of them has no letter nor digit
     ({!one_name_unknown}), even stored so (a person so named must be renamed to
-    be saved), or when one is "?" for an existing person whose stored name is
-    not "?". *)
+    be saved), when one is "?" for an existing person whose stored name is not
+    "?", or when the unknown person ["? ?"] carries data ({!person_has_data}):
+    it is to be named, or its fields emptied. *)
 
 val print_create_conflict :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> string -> 'exn

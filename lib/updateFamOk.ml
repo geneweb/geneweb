@@ -444,6 +444,16 @@ let error_family conf err =
   Output.print_sstring conf "\n";
   Update.print_return conf
 
+let check_created conf label i fn sn create =
+  match create with
+  | Update.Create _ when Update.one_name_unknown fn sn ->
+      Some (Update.UERR_one_name_unknown (transl_nth conf label i |> Adef.safe))
+  | Update.Create _ when fn = "?" && sn = "?" && Update.create_has_data create
+    ->
+      Some
+        (Update.UERR_unknown_with_data (transl_nth conf label i |> Adef.safe))
+  | Update.Create _ | Update.Link -> None
+
 let check_parents conf cpl =
   let check get i =
     let fn, sn, _, create, _ = get cpl in
@@ -457,13 +467,7 @@ let check_parents conf cpl =
       Some
         (Update.UERR_missing_surname
            (transl_nth conf "father/mother" i |> Adef.safe))
-    else
-      match create with
-      | Update.Create _ when Update.one_name_unknown fn sn ->
-          Some
-            (Update.UERR_one_name_unknown
-               (transl_nth conf "father/mother" i |> Adef.safe))
-      | Update.Create _ | Update.Link -> None
+    else check_created conf "father/mother" i fn sn create
   in
   match check Adef.father 0 with
   | Some _ as err -> err
@@ -472,14 +476,11 @@ let check_parents conf cpl =
 let check_children conf des =
   Array.find_map
     (fun (fn, sn, _, create, _) ->
-      match create with
-      | Update.Create _
-        when fn <> ""
-             && Update.one_name_unknown fn (if sn = "" then "?" else sn) ->
-          Some
-            (Update.UERR_one_name_unknown
-               (transl_nth conf "child/children" 0 |> Adef.safe))
-      | Update.Create _ | Update.Link -> None)
+      if fn = "" then None
+      else
+        check_created conf "child/children" 0 fn
+          (if sn = "" then "?" else sn)
+          create)
     des.children
 
 let check_family conf fam cpl des :
