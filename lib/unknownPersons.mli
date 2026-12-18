@@ -15,9 +15,11 @@ val sort : Config.config -> Geneweb_db.Driver.base -> string list -> lists
 val blank_names :
   Geneweb_db.Driver.base -> (string * Geneweb_db.Driver.istr * string) list
 (** [blank_names base] returns the first names (["fn"]) and surnames (["sn"])
-    other than ["?"] without any letter or digit (Unicode) or that Name.lower
-    reduces to nothing, with their string index and value, borne by at least one
-    person according to the index of the dictionaries. *)
+    without any letter or digit (Unicode) or that Name.lower reduces to nothing,
+    with their string index and value, borne by at least one person according to
+    the index of the dictionaries. ["?"] is returned only when borne by a person
+    whose other name is known ({!Geneweb_db.Driver.half_unknown}), not by the
+    unknown persons ["? ?"] alone. *)
 
 val print : Config.config -> Geneweb_db.Driver.base -> unit
 (** [print conf base] displays the form of the names that stand for an unknown

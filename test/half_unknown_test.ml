@@ -71,6 +71,15 @@ let test_book () =
     "persons of the first name ?" [ "1"; "4" ] (persons "fn");
   (check (list string)) "persons of the surname ?" [ "2" ] (persons "sn")
 
+let test_unknown () =
+  with_base @@ fun base ->
+  (check (list (pair string string)))
+    "names to rename"
+    [ ("fn", "?"); ("sn", "?") ]
+    (UnknownPersons.blank_names base
+    |> List.map (fun (data, _, s) -> (data, s))
+    |> List.sort compare)
+
 let test_search () =
   with_base @@ fun base ->
   let conf = Config.{ empty with wizard = true } in
@@ -101,6 +110,7 @@ let v =
         test_case "Update.one_name_unknown" `Quick test_names;
         test_case "Driver.half_unknown" `Quick test_half_unknown;
         test_case "book entry ?" `Quick test_book;
+        test_case "m=UNKNOWN" `Quick test_unknown;
         test_case "search" `Quick test_search;
       ] );
   ]

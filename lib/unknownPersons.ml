@@ -254,7 +254,8 @@ let blank_names base =
       (fun istr ->
         let s = Driver.sou base istr in
         if
-          Driver.Istr.is_empty istr || Driver.Istr.is_quest istr
+          Driver.Istr.is_empty istr
+          || (Driver.Istr.is_quest istr && Driver.half_unknown base d = [])
           || (has_letter_or_digit s && Name.lower s <> "")
         then None
         else Some (data, istr, s))
