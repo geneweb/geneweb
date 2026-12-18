@@ -2366,7 +2366,7 @@ let update_gwf_sosa conf base (ip, (fn, sn, occ)) =
     | None -> ""
   in
   let new_key = fn ^ "." ^ string_of_int occ ^ " " ^ sn in
-  if ip = fst conf.default_sosa_ref && new_key != sosa_ref_key then
+  if ip = fst conf.default_sosa_ref && new_key <> sosa_ref_key then
     write_default_sosa conf new_key
 
 let create_topological_sort conf base =

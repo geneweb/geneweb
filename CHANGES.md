@@ -293,6 +293,9 @@
   dedicated "access cancelled" page.
 - A `notif` parameter supplied in the URL is ignored.
 - Fix the wizard visibility toggle (`m=CHANGE_WIZ_VIS`) on Windows.
+- An edit of the root person (`default_sosa_ref`) that keeps its first
+  name, surname and number no longer rewrites the `.gwf` file, which
+  lost its comments.
 - In notes, renaming a person keeps the case of the name in the links
   pointing to it, and writes the family marker as `#N` (the `&N` written
   by 7.1-beta2 is still read). A link added or removed in any note is now
