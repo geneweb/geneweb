@@ -1,72 +1,25 @@
-<!DOCTYPE html>
-<html lang="%lang;">
-<head>
-  <!-- $Id: list.txt v7.1 21/08/2026 $ -->
-  <title>%nn;
-    [*list/list (ancestors)] [of] [person/persons]0%if;(e.surn!="") [by] [surname/surnames]0%end; [by] [place/places]0%nn;
-  </title>
-  <meta name="robots" content="none">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="shortcut icon" href="%images_prefix;favicon_gwd.png">
-  %permalink;
-  %include;css
-</head>
-<body%body_prop;>
-%( TODO: SWITCH evar.k to evar.s as in mod_data and chk_data !! %)
-%include;hed
-%include;home
-%message_to_wizard;
-<div class="container%if;(e.wide="on")-fluid%end;">
-%include;perso_utils
-%define;get_ip(n)
-  %e.in;
-%end;
-%define;get_var(vv, i)
-  %evar_cur.vv.i;
-%end;
-%define;get_pl(i)
-  %e.pi;
-%end;
-%define;get_sub(nn,ss)
-  %substr_start.nn.ss;
-%end;
-%( %p_of_index.index.marriage_places; renvoie une chaine avec les places de mariage, séparées par des | %)
-%define;get_marriage(myindex)
-  %p_of_index.myindex.marriage_places_norm;
-%end;
-%define;get_value(myindex,param)
-  %if;("param"="father" or "param"="mother")
-    %if;(p_of_index.myindex.has_parents)
-      %p_of_index.myindex.param;
-    %end;
-  %else;
-    %p_of_index.myindex.param;
-  %end;
-%end;
+<!-- $Id: list.txt v7.1 18/12/2026 $ -->
+%( m=L: the persons of an entry of a book (data, key), of a level of m=PLACES
+   (lv) or given by i0... (nb, k, p0...), prepared in UpdateDataDisplay and
+   rendered by list.js from list-data, sorted by name or by date, with their
+   dates and parents shown or hidden without reloading %)
 %if;(e.data="place")
   <h1>[*list/list (ancestors)] [of] [person/persons]1%if;(e.surn!="") [by] [surname/surnames]0%end; [by] [place/places]0</h1>
 %else;
   <h1>[*list/list (ancestors)] [of] [person/persons]1</h1>
 %end;
-<div class="btn-toolbar mt-3 ms-3" role="toolbar" aria-label="Toolbar for list of individuals">
-  <a  href="%if;(e.dates!=0)%url_set.dates.0;%else;%url_set.dates;%end;"
-    class="btn-link%if;(e.dates!=0) text-body-secondary%end;"
-    title="%if;(e.dates!=0)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [date/dates]1">
-    <i class="fa fa-calendar-days fa-fw fa-lg me-1" arial-hidden="true"></i>[*date/dates]1
-  </a>
-  <a  href="%if;(e.parents!=0)%url_set.parents.0;%else;%url_set.parents;%end;"
-    title="%if;(e.parents!=0)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [parents]"
-    class="btn-link ms-3%if;(e.parents!=0) text-body-secondary%end;">
-    <i class="fa-solid fa-user-group fa-fw fa-lg me-1" arial-hidden="true"></i>[*parents]
-    </a>
-  %if;(e.nb!=1)
-    <a href="%if;(e.datesort!=1)%url_set.datesort.1;%else;%url_set.datesort;%end;" class="btn-link ms-3">
-      <i class="fa fa-arrow-down-%if;(e.datesort=1)a-z%else;1-9%end; fa-fw fa-lg me-1" arial-hidden="true"></i>%nn;
-      [*sort by/branch/alphabetic order]0
-      %if;(e.datesort=1)[sort by/date begin/alphabetic order/nb individuals/nb events]2%nn;
-      %else;[date/dates]1%end;%nn;
-    </a>
+<div class="btn-toolbar mt-3 ms-3 gap-3" role="toolbar">
+  <button type="button" class="btn btn-link p-0" data-list="dates"
+    aria-pressed="%if;(e.dates!=0)true%else;false%end;">
+    <i class="fa fa-calendar-days fa-fw fa-lg me-1" aria-hidden="true"></i>[*date/dates]1</button>
+  <button type="button" class="btn btn-link p-0" data-list="parents"
+    aria-pressed="%if;(e.parents!=0)true%else;false%end;">
+    <i class="fa-solid fa-user-group fa-fw fa-lg me-1" aria-hidden="true"></i>[*parents]</button>
+  %if;(list_count>1)
+    <button type="button" class="btn btn-link p-0" data-list="datesort"
+      aria-pressed="%if;(e.datesort=1)true%else;false%end;">
+      <i class="fa fa-arrow-down-1-9 fa-fw fa-lg me-1" aria-hidden="true"></i>[*sort by/branch/alphabetic order]0
+      <span data-on="[sort by/date begin/alphabetic order/nb individuals/nb events]2" data-off="[date/dates]1"></span></button>
   %end;
 </div>
 
@@ -81,12 +34,6 @@
   %if;(e.f_sort="on")&f_sort=on%end;
   %end;
   %in;
-%let;k;%if;(e.k!="")%e.k;%end;%in;
-%( Event markers for the m=L place-event view. Single source of truth is
-   Util.event_symbol, exposed as %evt_symbol.<name>; and overridable per base
-   via the evt_symbol_* keys in the .gwf (defaults o ~ & + x). Independent from
-   the date-display symbols birth_symbol/death_symbol (° †); values are
-   HTML-escaped in OCaml. %)
 %let;birth_symbol;%evt_symbol.birth;%in;
 %let;baptism_symbol;%evt_symbol.baptism;%in;
 %let;marriage_symbol;%evt_symbol.marriage;%in;
@@ -113,146 +60,36 @@
   %end;
 </div>
 
-%( nbmds/nbmds_m: emit the event marker for a person when the clicked place
-   p_sel equals the event place p_evt or is a trailing (ancestor) component of
-   it — so "Allemagne" matches "Berlin, Allemagne" but "Bar" does NOT match
-   "Barcelona". The ", ...|" wrappers anchor p_sel to a component boundary.
-   nbmds_m instead uses plain containment, because a marriage value can hold
-   several "|"-joined places and any of them may match. Both need child-first
-   element order, which placeDisplay guarantees.
-   p_flg="1" => display: symbol p_sym in a fixed-width cell (empty cell on no
-   match, to keep the column aligned). Otherwise => compact URL/RLM mode: the
-   plain ASCII code p_ltr (URL-safe; a configured symbol may not be).
-   Parameter names are underscore-prefixed for substitution safety — see
-   CLAUDE.md “Macro Parameter Substitution”. %)
-%define;nbmds(p_evt,p_sym,p_ltr,p_flg,p_sel,p_lbl)
-  %if;("p_evt"!="" and ", p_sel|" is_substr ", p_evt|")%if;("p_flg"=1)<span class="evm" title="p_lbl">p_sym</span>%else;p_ltr%end;%else;%if;("p_flg"=1)<span class="evm"></span>%end;%end;%nn;
-%end;
-
-%define;nbmds_m(p_evt,p_sym,p_ltr,p_flg,p_sel,p_lbl)
-  %if;("p_evt"!="" and ("p_sel" is_substr "p_evt" or "p_evt"="p_sel"))%if;("p_flg"=1)<span class="evm" title="p_lbl">p_sym</span>%else;p_ltr%end;%else;%if;("p_flg"=1)<span class="evm"></span>%end;%end;%nn;
-%end;
-
-%define;tags(p_idx,p_flg,p_sel)
-  %let;myindex;p_idx%in;
-  %let;birthplace;%apply;get_value(myindex, "birth_place_norm")%in;
-  %let;baptismplace;%apply;get_value(myindex, "any_baptism_place_norm")%in;
-  %let;marriageplace;%apply;get_marriage(myindex)%in;
-  %let;deathplace;%apply;get_value(myindex, "death_place_norm")%in;
-  %let;burialplace;%apply;get_value(myindex, "burial_place_norm")%in;
-  %apply;nbmds(birthplace,birth_symbol,"N","p_flg","p_sel",[birth])%nn;
-  %apply;nbmds(baptismplace,baptism_symbol,"B","p_flg","p_sel",[baptism])%nn;
-  %apply;nbmds_m(marriageplace,marriage_symbol,"M","p_flg","p_sel",[marriage event])%nn;
-  %apply;nbmds(deathplace,death_symbol,"D","p_flg","p_sel",[death])%nn;
-  %apply;nbmds(burialplace,burial_symbol,"S","p_flg","p_sel",[burial])%nn;
-%end;
-
-%empty_sorted_list
-%if;(e.nb!="")
-  %for;i;0;e.nb;
-    %let;myindex;%apply;get_ip(i)%in;
-    %let;first_name;%apply;get_value(myindex, "first_name")%in;
-    %let;surname;%apply;get_value(myindex, "surname")%in;
-    %let;occ;%apply;get_value(myindex, "occ")%in;
-    %(TODO: would we want to sort by event dates? it was "dates_sort" before %)
-    %let;dates;%apply;get_value(myindex, "dates")%in;
-    %let;s;%if;(e.p0!="")%apply;get_var("p",i)%end;%in;
-    %let;so;%if;(s="" and k!="")%k;%else;%s;%end;%in;
-    %apply;add_in_sorted_list%with;
-      %so;%and;
-      %if;(e.datesort=1)%dates;%else;%if;(e.surn="")%surname;%end;%first_name;%occ;%end;%and;
-      %myindex;%and;
-      %i;%and;
+<div class="mt-2 mb-2">
+  %if;(list_label!="" and e.data!="fna" and e.data!="sna")
+    %if;(wizard and e.lv!="")
+      <a href="%prefix;m=MOD_DATA&data=place&o=r&s=%apply;url_encode(e.lv)"
+        title="%apply;book_of(e.data)[:] “%list_label;”">
+        <i class="fa fa-wand-magic-sparkles fa-fw ms-2" aria-hidden="true"></i></a>
+    %elseif;wizard;
+      <a href="%prefix;m=MOD_DATA&data=%e.data;&key=%e.key;&s=%list_label_enc;"
+        title="%apply;book_of(e.data)[:] [modify::] “%list_label;”">
+        <i class="fa fa-wand-magic-sparkles fa-fw ms-2" aria-hidden="true"></i></a>
     %end;
+    %if;(e.data="place" and e.lv!="")<a href="%prefix;m=PLACES&lv=%apply;url_encode(e.lv)" title="[place/places]0/[surname/surnames]0">%list_label;</a>%nn;
+    %elseif;(e.data="place")<a href="%prefix;m=PLACES&k=%list_label_enc;%opt;" title="[place/places]0/[surname/surnames]0">%list_label;</a>%nn;
+    %else;%list_label;%end;
+    %sp;(%nn;
   %end;
-%end;
+  %list_count; %if;(list_count>1)[person/persons]1%else;[person/persons]0%end;,
+  <span id="list-order" data-date="[date/dates]1" data-name="[sort by/branch/alphabetic order]2"></span>%nn;
+  %if;(list_label!="" and e.data!="fna" and e.data!="sna"))%end;
+</div>
+<div id="list-persons" class="list-persons%if;(e.dates!=0)%else; list-no-dates%end;%if;(e.parents!=0)%else; list-no-parents%end;"
+  data-prefix="%prefix;" data-datesort="%e.datesort;"%if;wizard; data-wizard%end;></div>
 
-<div class="mt-2">
-  <div class="mb-2">
-    %if;(k!="" and e.data!="fna" and e.data!="sna")
-      %if;(wizard and e.lv!="")
-        <a href="%prefix;m=MOD_DATA&data=place&o=r&s=%apply;url_encode(e.lv)"
-          title="%apply;book_of(e.data)[:] “%k;”">
-          <i class="fa fa-wand-magic-sparkles fa-fw ms-2" arial-hidden="true"></i>
-        </a>
-      %elseif;wizard;
-        <a href="%prefix;m=MOD_DATA&data=%e.data;&key=%e.key&s=%apply;url_encode(k)"
-          title="%apply;book_of(e.data)[:] [modify::] “%k;”">
-          <i class="fa fa-wand-magic-sparkles fa-fw ms-2" arial-hidden="true"></i>
-        </a>
-      %end;
-      %if;(e.data="place" and e.lv!="")<a href="%prefix;m=PLACES&lv=%apply;url_encode(e.lv)" title="[place/places]0/[surname/surnames]0">%k;</a>%nn;
-      %elseif;(e.data="place")<a href="%prefix;m=PLACES&k=%k;%opt;" title="[place/places]0/[surname/surnames]0">%k;</a>%end;
-    %sp;(%end;
-    %if;(e.nb!="")%e.nb; %if;(e.nb>1)[person/persons]1%else;[person/persons]0%end;, %end;
-      %if;(e.datesort=1)[date/dates]1%else;[sort by/branch/alphabetic order]2%end;
-    %if;(k!="" and e.data!="fna" and e.data!="sna"))%end;
+%if;(list_rlm!="")
+  <div class="ms-2 mt-3">
+    <a href="%prefix;%list_rlm;" title="[*multi relations graph]">
+      <i class="fa fa-bezier-curve me-2" aria-hidden="true"></i>[*multi relations graph]</a>
   </div>
-  %foreach;sorted_list_item;
-    %let;sub;%apply;get_sub(5, item.1)%in; %( was item.2 %)
-    <div class="ms-4">
-      %let;myindex;%item.3;%in;
-      %let;so;%item.1;%in;
-      %let;access;%apply;get_value(myindex, "access")%in;
-      %let;sex;%apply;get_value(myindex, "sex")%in;
-      %if;(e.data="place")<span class="font-monospace me-2">%apply;tags(myindex,"1", item.1)</span>%nn;%end;
-      <a href="%prefix;%access;">%nn;
-      %apply;get_value(myindex, "first_name")%sp;
-      %apply;get_value(myindex, "surname")%nn;
-      %( Occurence number is hidden of those lists at the moment
-      %let;occ;%apply;get_value(myindex, "occ")%in;%nn;
-      %if;(occ!="0")%sp;%[%occ;%]%end;%)</a>%nn;
-      %if;(e.dates!=0)
-        <a href="%prefix;m=MOD_IND&i=%myindex;">%apply;get_value(myindex, "dates")</a>%nn;
-      %end;
-      %if;(e.parents!=0)
-        %let;fa;%apply;get_value(myindex, "father")%in;
-        %let;mo;%apply;get_value(myindex, "mother")%in;
-        %if;(fa!="" or mo!=""), %sp;
-          %let;fa;%if;(fa="")?%else;%fa;%end;%in;
-          %let;mo;%if;(mo="")?%else;%mo;%end;%in;
-          %apply;a_of_b%with;
-            %if;(sex=0)[son/daughter/child]0
-            %elseif;(sex=1)[son/daughter/child]1
-            %else;[son/daughter/child]2%end;
-          %and;%fa; [and] %mo;
-          %end;
-        %end;
-      %end;
-    </div>
-  %end;
-</div>
-%let;max_rlm_nbr;%if;(e.max_rlm_nbr!="")%e.max_rlm_nbr;%elseif;(b.max_rlm_nbr!="")%b.max_rlm_nbr;%else;80%end;%in;
-
-%( RLM commence à i1 et non i0 on décale i(0) en i(nb), à défaut on pourrait aussi tout décaller à i+1 %)
-<div class="ms-2 mt-3">
-  %if;(e.nb!="")
-    %if;(e.nb=1)
-    %elseif;(e.nb>1 and e.nb<max_rlm_nbr)
-      <a  title="Try RLM graph to link all individuals (probably fails if not same list by surname by place)"
-        href="%prefix&m=RLM%nn;
-        %foreach;env_binding;%nn;
-          %if;(env.key!="parents" and env.key!="dates" and env.key!="m" and env.key!="nb"
-           and env.key!="k"
-           and env.key!="bi" and env.key!="ba" and env.key!="ma" and env.key!="de" and env.key!="bu"
-           and env.key!="surn" and env.key!="datesort" and env.key!="i0")&%env.key;=%env.val;%nn;
-          %elseif;(env.key="i0")&i%e.nb;=%env.val;%end;%nn;
-          %end;%nn;
-          %( TODO: fix 3rd var : get_var("p",i) for “complex” places %)
-          %for;i;0;e.nb;
-            %if;(i!=0)&t%i=%apply;tags%with;%apply;get_ip(i)%and;%and;%apply;get_var("p",i)%end;
-            %else;&t%expr(e.nb)=%apply;tags%with;%apply;get_ip(0)%and;%and;%apply;get_var("p",i)%end;%end;%end;">
-        <i class="fa fa-bezier-curve me-2" arial-hidden="true"></i>[*multi relations graph]
-      </a>
-    %else;
-      %e.nb; [person/persons]1[:] [RLM graph impracticable] (max %max_rlm_nbr;)
-    %end;
-  %end;
-</div>
-%include;trl
-%include;copyr
-</div>
-%include;js
-%query_time;
-</body>
-</html>
+%elseif;(list_count>1)
+  <div class="ms-2 mt-3">%list_count; [person/persons]1[:] [RLM graph impracticable] (max %list_rlm_max;)</div>
+%end;
+<script id="list-data" type="application/json">%list_json;</script>
+<script src="%etc_prefix;js/list.js?hash=%apply;hash%with;%etc_prefix;js/list.js%end;"></script>

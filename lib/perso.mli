@@ -20,6 +20,15 @@ val interp_templ :
 val print : config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit
 (** Displays the HTML page of a Geneweb_db.Driver.person *)
 
+val simple_person_text :
+  config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  bool ->
+  Adef.safe_string
+(** [simple_person_text conf base p p_auth] The name of [p] as [%xx;] prints it:
+    with its main title when [p_auth], masked when its names are hidden. *)
+
 val linked_page_text :
   Config.config ->
   Geneweb_db.Driver.base ->

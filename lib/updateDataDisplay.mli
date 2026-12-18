@@ -4,12 +4,14 @@ val print_mod : Config.config -> Geneweb_db.Driver.base -> unit
 
 val print_list :
   Geneweb_http.Connection.t -> Config.config -> Geneweb_db.Driver.base -> unit
-(** [print_list conn conf base] prints the list of persons (m=L). Opened from a
-    book without persons ([data] and [key], no [i0]), it lists the persons
-    linked to the entry [key] ([i0], [i1]..., [nb] and the entry text [k]); when
-    a single person is linked, it redirects instead to their edit form for a
-    wizard (to its titles for the books of titles and estates), to their page
-    otherwise. *)
+(** [print_list conn conf base] prints the list of persons (m=L): those of the
+    entry [key] of the book [data], those of a level [lv] of m=PLACES, or those
+    given by [i0]... [nb] (with their places [p0]... or [k]). The rows are
+    prepared here, sorted by surname, first name and occurrence, and sent as
+    JSON to list.js, which sorts them by date and shows or hides their dates and
+    parents without reloading. When a single person is linked to [key] or [lv],
+    it redirects instead to their edit form for a wizard (to its titles for the
+    books of titles and estates), to their page otherwise. *)
 
 val print_mod_ok : Config.config -> Geneweb_db.Driver.base -> unit
 (** Updates persons linked to the updated data. With [ajax], answers in JSON

@@ -411,6 +411,17 @@ a.sosa:any-link {
   text-align: center;
 }
 
+/* m=L (list.js): the dates and parents hidden, and their toggles then
+   dimmed */
+.list-no-dates .list-dates,
+.list-no-parents .list-parents {
+  display: none;
+}
+
+[data-list][aria-pressed="false"]:not([data-list="datesort"]) {
+  color: var(--bs-secondary-color);
+}
+
 /* --- Sex of a person: icons, and underline of a hovered name
    (perso_utils.txt) --- */
 

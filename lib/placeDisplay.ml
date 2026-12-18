@@ -191,32 +191,28 @@ let surnames conf base istrs =
    [page_budget] on a page *)
 let page_budget = 10_000
 
-(* the relationship graph of the persons of some places (m=RLM), as at the
-   end of their list m=L: each person with the events at these places, N B M
-   D S; between 2 and max_rlm_nbr persons, else "" *)
-let rlm_query conf base istrs ipl =
+let events_at base at p =
+  [
+    at (Driver.get_birth_place p);
+    at (snd (Event.any_baptism p));
+    Array.exists
+      (fun ifam -> at (Driver.get_marriage_place (Driver.foi base ifam)))
+      (Driver.get_family p);
+    at (Driver.get_death_place p);
+    at (Driver.get_burial_place p);
+  ]
+
+let event_letters base at p =
+  String.concat ""
+    (List.map2
+       (fun l b -> if b then l else "")
+       [ "N"; "B"; "M"; "D"; "S" ]
+       (events_at base at p))
+
+let rlm_query conf tag ipl =
   let n = List.length ipl in
   if n < 2 || n >= Place.max_rlm_nbr conf then ""
   else
-    let set = Hashtbl.create 16 in
-    List.iter (fun istr -> Hashtbl.replace set istr ()) istrs;
-    let at istr = Hashtbl.mem set istr in
-    let tag ip =
-      let p = Driver.poi base ip in
-      let married =
-        Array.exists
-          (fun ifam -> at (Driver.get_marriage_place (Driver.foi base ifam)))
-          (Driver.get_family p)
-      in
-      String.concat ""
-        [
-          (if at (Driver.get_birth_place p) then "N" else "");
-          (if at (snd (Event.any_baptism p)) then "B" else "");
-          (if married then "M" else "");
-          (if at (Driver.get_death_place p) then "D" else "");
-          (if at (Driver.get_burial_place p) then "S" else "");
-        ]
-    in
     let b = Buffer.create 256 in
     List.iteri
       (fun i ip ->
@@ -224,6 +220,11 @@ let rlm_query conf base istrs ipl =
           (i + 1) (tag ip))
       ipl;
     "m=RLM" ^ Buffer.contents b
+
+let at_places istrs =
+  let set = Hashtbl.create 16 in
+  List.iter (fun istr -> Hashtbl.replace set istr ()) istrs;
+  Hashtbl.mem set
 
 (* m=L for a level: its persons, or [None] beyond [max_list] mentions. With
    [lx=on], only the places named exactly by the level. The events chosen
@@ -235,9 +236,7 @@ let level_persons conf base =
   let places = designated conf base under exact in
   if lv = [] || sum places > max_list then None
   else
-    let set = Hashtbl.create 64 in
-    List.iter (fun (istr, _) -> Hashtbl.replace set istr ()) places;
-    let at istr = Hashtbl.mem set istr in
+    let at = at_places (List.map fst places) in
     let on n = p_getenv conf.env n = Some "on" in
     let bi, ba, de, bu, ma = (on "bi", on "ba", on "de", on "bu", on "ma") in
     let any = bi || ba || de || bu || ma in
@@ -276,7 +275,7 @@ let level_persons conf base =
               add (Driver.get_mother f)))
           ifams)
       places;
-    Some (label lv, List.rev !acc)
+    Some (label lv, List.map fst places, List.rev !acc)
 
 (* the places under a level, by their next term *)
 let children conf base lv under =
@@ -435,7 +434,11 @@ let print_sn_json conf base =
                sns) );
         ( "r",
           `String
-            (if graph then rlm_query conf base istrs (List.concat_map snd sns)
+            (if graph then
+               let at = at_places istrs in
+               rlm_query conf
+                 (fun ip -> event_letters base at (Driver.poi base ip))
+                 (List.concat_map snd sns)
              else "") );
       ]
   in
