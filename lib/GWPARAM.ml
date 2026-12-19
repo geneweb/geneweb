@@ -432,7 +432,9 @@ let p_auth ?(view = As_is) conf base p =
   || friend && conf.Config.consent
      && (is_semi_public p || is_related conf base p)
      && not_private
-  || (conf.Config.public_if_no_date && not_private && not (has_date base p))
+  || conf.Config.public_if_no_date && not_private
+     && Driver.get_death p <> NotDead
+     && not (has_date base p)
   || conf.Config.private_years <= -1
   || old_enough conf base p
 

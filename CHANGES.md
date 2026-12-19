@@ -110,6 +110,8 @@
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
+- With `public_if_no_date`, a person without any date is no longer shown
+  to the visitors when it is recorded as alive, as in GeneWeb 6.
 - New base variable `private_months_death`: a dead person is visible
   that many months after the date of her death or burial (`1`: a month
   after, `0`: the day after, `-1`: as soon as it is entered). Without

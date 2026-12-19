@@ -79,7 +79,7 @@
 #public_if_titles=yes
 
 # Individuals without dates are public if set,
-# except if their access is explicitly set to “private”.
+# except if they are alive or their access is explicitly set to “private”.
 #public_if_no_date=yes
 
 # Display the picto Sosa on the template perso.txt (individual page).

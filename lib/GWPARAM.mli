@@ -101,10 +101,10 @@ val p_auth :
     [view] selecting whose rights are tested (default: the current user). It
     holds for a wizard, a friend outside semi-public mode or [p] himself; when
     [p] is public, titled with [public_if_titles], consenting or related in
-    semi-public mode, or undated with [public_if_no_date] (the last two unless
-    private); when [private_years] is negative; and when [p] was born or
-    baptised more than [private_years] ago, died or was buried more than
-    [private_months_death] months ago, or married more than
+    semi-public mode, or undated with [public_if_no_date] unless recorded as
+    alive (the last two unless private); when [private_years] is negative; and
+    when [p] was born or baptised more than [private_years] ago, died or was
+    buried more than [private_months_death] months ago, or married more than
     [private_years_marriage] ago. Without birth nor baptism date, any date of a
     child, the death or burial of a spouse more than [private_years] ago, or of
     a parent more than [private_years] + 1 years ago, gives the same proof. A
