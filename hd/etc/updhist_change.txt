@@ -43,6 +43,7 @@
     %apply;diff_row([*first name alias]0,"first_names_aliases")
     %apply;diff_row([*surname alias]0,"surnames_aliases")
     %apply;diff_row([*occupation/occupations]1,"occupation")
+    %apply;diff_row([*vital status],"death_status")
     %foreach;pevent;%apply;diff_event("pevent")%end;
     %apply;diff_row([*relation/relations]1,"relations")
     %apply;diff_row([*title/titles]1,"titles")

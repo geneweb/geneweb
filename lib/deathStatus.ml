@@ -104,7 +104,6 @@ value="%d" min="1" max="%d">
 
 let print_row conf base { person = p; relative; _ } =
   let name = field base p in
-  let sex = Util.index_of_sex (Driver.get_sex p) in
   Output.printf conf
     {|<tr><td title="%s">%s%s<span class="small text-body-secondary ms-2">%s</span></td>|}
     (Util.escape_html (Gutil.designation base p) :> string)
@@ -115,7 +114,7 @@ let print_row conf base { person = p; relative; _ } =
     | Some r -> "&amp; " ^ (Util.gen_person_text conf base r :> string)
     | None -> (Util.child_of_parent conf base p :> string));
   List.iter
-    (fun (death, color, label) ->
+    (fun (death, color) ->
       let value = value_of_death death in
       Output.printf conf
         {|<td><input type="radio" class="btn-check" name="%s" id="%s-%s"
@@ -123,12 +122,13 @@ value="%s"%s><label class="btn btn-sm btn-outline-%s w-100"
 for="%s-%s">%s</label></td>|}
         name name value value
         (if death = DontKnowIfDead then " checked" else "")
-        color name value (cap label))
+        color name value
+        (cap (Util.death_text conf (Driver.get_sex p) death)))
     [
-      (DontKnowIfDead, "secondary", Util.transl_nth conf "don't know" 0);
-      (NotDead, "success", Util.transl_nth conf "alive" sex);
-      (DeadDontKnowWhen, "danger", Util.transl_nth conf "died" sex);
-      (OfCourseDead, "warning", Util.transl conf "of course dead");
+      (DontKnowIfDead, "secondary");
+      (NotDead, "success");
+      (DeadDontKnowWhen, "danger");
+      (OfCourseDead, "warning");
     ];
   Output.print_sstring conf "</tr>\n"
 
