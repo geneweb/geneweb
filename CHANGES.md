@@ -110,6 +110,9 @@
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
+- Family birthdays (`m=C&t=AN`, `t=AD`): all the ancestors of the last
+  generation searched are listed with their descendants, not only the
+  first one (at two degrees of kinship, two grandparents were missing).
 - With `public_if_no_date`, a person without any date is no longer shown
   to the visitors when it is recorded as alive, as in GeneWeb 6.
 - New base variable `private_months_death`: a dead person is visible
