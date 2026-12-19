@@ -1112,9 +1112,20 @@ let print_del conf base =
       print_del_ok conf
   | None -> Hutil.incorrect_request conf
 
+(* The empty death event that gwc and the form give to a person dead at an
+   unknown date. *)
+let is_bare_death e =
+  e.epers_name = Epers_Death
+  && Date.od_of_cdate e.epers_date = None
+  && e.epers_place = "" && e.epers_reason = "" && e.epers_note = ""
+  && e.epers_src = ""
+  && Array.length e.epers_witnesses = 0
+
 (* Status of a person not recorded as dead: dead when its dates or its family
    prove it, "of course dead" included, or else, with the type "Auto", alive
-   when young enough. *)
+   when young enough.
+   A person whose death was only proven by the dates just corrected is alive
+   when the new ones make it young enough. *)
 let infer_death conf base p =
   let stored = Driver.poi base p.key_index in
   let proven ~birth ~baptism =
@@ -1146,6 +1157,16 @@ let infer_death conf base p =
       { p with death }
   | OfCourseDead when proven ~birth:p.birth ~baptism:p.baptism ->
       { p with death = DeadDontKnowWhen }
+  | (DeadDontKnowWhen | OfCourseDead) when Driver.get_death stored = p.death ->
+      let birth = Driver.get_birth stored in
+      let baptism = Driver.get_baptism stored in
+      let pevents = List.filter (fun e -> not (is_bare_death e)) p.pevents in
+      if
+        presumed_alive pevents
+        && (Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism
+           || proven ~birth ~baptism)
+      then { p with death = NotDead; pevents }
+      else p
   | NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> p
 
 let print_mod_aux conf base callback =
