@@ -2,6 +2,7 @@
  (package geneweb)
  (deps
   %{bin:gwc}
+  %{bin:gwu}
   %{bin:update_nldb}
   %{bin:consang}
   ../galichet.gw

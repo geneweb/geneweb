@@ -1,5 +1,8 @@
 (* Copyright (c) 1998-2007 INRIA *)
 
+val today : unit -> Adef.dmy
+(** Date of the day, in local time. *)
+
 val leap_year : int -> bool
 (** Says if the given year is a leap year. *)
 

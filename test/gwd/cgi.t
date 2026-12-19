@@ -4,6 +4,7 @@
   info  Config         galichet.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
+  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s

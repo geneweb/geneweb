@@ -124,6 +124,8 @@ type gen = {
   g_first_av_occ : (string * string, int) Hashtbl.t;
   (* Indicates if an error was occured  *)
   mutable g_errored : bool;
+  (* Persons set dead from their dates *)
+  g_deaths : Lifespan.tally;
   (* Temprary output chanel containing [g_pcnt] integers where [i]nth integer
      corresponds to the position in [g_per] where [i]nth person is defined. *)
   g_per_index : out_channel;
@@ -1592,11 +1594,10 @@ let insert_main_pevent pevents e =
           | _ -> false)
         pevents
 
-(** Reconcile a person having a [pevt] block with its line: the main events
-    given only on the line are added, then the events are sorted as those of a
-    [pevt] block. *)
+(** Complete a person having a [pevt] block, once updated from its events
+    ([update_person_with_pevents]): the main events given only on its line are
+    added, then the events are sorted as those of a [pevt] block. *)
 let complete_person_and_pevents p =
-  let p = update_person_with_pevents p in
   let present k =
     List.exists
       (fun e -> Event.main_pevent_kind e.epers_name = Some k)
@@ -1622,10 +1623,24 @@ let complete_person_and_pevents p =
           pevents;
     }
 
+(** A person whose death is not recorded, neither on its line nor by an event,
+    is dead at an unknown date when its birth or baptism date proves it, "of
+    course dead" included. *)
+let infer_death gen ~today p =
+  match p.death with
+  | (NotDead | DontKnowIfDead | OfCourseDead)
+    when Lifespan.dead_by_dates ~today ~birth:p.birth ~baptism:p.baptism ->
+      Lifespan.count gen.g_deaths p.death;
+      { p with death = DeadDontKnowWhen }
+  | NotDead | DontKnowIfDead | Death _ | DeadYoung | DeadDontKnowWhen
+  | OfCourseDead ->
+      p
+
 (** Returns list of persons from [min_person list] where some absent information
     was extracted from file [per_ic]. Adjusts person with inffered information
     from events or inversely. *)
-let convert_persons per_index_ic per_ic persons =
+let convert_persons gen per_index_ic per_ic persons =
+  let today = Date.today () in
   Array.mapi
     (fun i mp ->
       let p =
@@ -1696,6 +1711,7 @@ let convert_persons per_index_ic per_ic persons =
           key_index = i;
         }
       in
+      let p = infer_death gen ~today (update_person_with_pevents p) in
       (* Si on a trouvé des évènements, on mets à jour *)
       if p.pevents <> [] then complete_person_and_pevents p
       else update_pevents_with_person p)
@@ -1732,7 +1748,7 @@ let make_base bpath gen per_index_ic per_ic k =
   let persons =
     let a = Array.sub gen.g_base.c_persons 0 gen.g_pcnt in
     gen.g_base.c_persons <- [||];
-    convert_persons per_index_ic per_ic a
+    convert_persons gen per_index_ic per_ic a
   in
   let ascends =
     let a = Array.sub gen.g_base.c_ascends 0 gen.g_pcnt in
@@ -1844,6 +1860,7 @@ let link ?(no_warn = false) next_family_fun bpath =
       g_def = [||];
       g_first_av_occ = Hashtbl.create 1;
       g_errored = false;
+      g_deaths = Lifespan.tally ();
       g_per_index = open_out_bin tmp_per_index;
       g_per = open_out_bin tmp_per;
       g_fam_index = open_out_bin tmp_fam_index;
@@ -1899,6 +1916,8 @@ let link ?(no_warn = false) next_family_fun bpath =
     Console.step "Save";
     make_base bpath gen per_index_ic per_ic @@ fun base ->
     Console.finish "base and indexes";
+    if Lifespan.total gen.g_deaths > 0 then
+      Console.line Console.Info "Deaths" (Lifespan.summary gen.g_deaths);
     Hashtbl.clear gen.g_patch_p;
     Gc.full_major ();
     close_in per_index_ic;
