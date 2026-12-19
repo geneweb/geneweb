@@ -60,6 +60,12 @@
 # Same for a married person, in years; private_years if not set.
 #private_years_marriage=
 
+# Age in years up to which a person without death is recorded as alive when
+# she is created in a form, or when her own form leaves the type of her death
+# on "-", from her birth date, else her baptism. Older, she is recorded as
+# "don't know", and beyond 125 years as dead.
+#max_living_age=80
+
 # Access by key, when set to "yes", generates HTML requests with
 # "p=first+name;n=surname;oc=number"
 # instead of (shorter) "i=identifier" in URLs which is default.

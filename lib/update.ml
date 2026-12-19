@@ -57,9 +57,19 @@ let child_surname conf base ~father ~mother =
       else father
   | Some _ | None -> father
 
+let presumed_alive conf ~birth ~baptism =
+  let max_age =
+    Option.bind
+      (List.assoc_opt "max_living_age" conf.base_env)
+      int_of_string_opt
+    |> Option.value ~default:80
+  in
+  Lifespan.presumed_alive ~today:conf.today ~max_age ~birth ~baptism
+
 let infer_death conf ~birth ~baptism =
   if Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism then
     DeadDontKnowWhen
+  else if presumed_alive conf ~birth ~baptism then NotDead
   else DontKnowIfDead
 
 (*let restrict_to_small_list el =
