@@ -113,6 +113,13 @@
 - In the languages with declensions (German, Russian, Polish, Czech...),
   the titles of the family birthdays and of a few other pages no longer
   show the raw marks `@(@(d)...)` around the name.
+- New tool for the wizards, next to the birthdays in the menu of the
+  relationships, "Vital status of the relatives" (`m=DEATH_STATUS`): the
+  relatives of a person up to a degree of kinship (`v`, 4 by default),
+  and their spouses, whose death is not known are listed in one form to
+  record them as alive, dead or certainly dead; a switch turns the
+  others alive. The menu leaves it out for a person born more than 125
+  years ago.
 - Family birthdays (`m=C&t=AN`, `t=AD`): all the ancestors of the last
   generation searched are listed with their descendants, not only the
   first one (at two degrees of kinship, two grandparents were missing).

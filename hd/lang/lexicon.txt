@@ -2706,6 +2706,27 @@ de: alle (%s Zeilen)
 en: all (%s rows)
 fr: tout (%s lignes)
 
+    all alive
+ca: tots vius
+co: tutti vivi
+cs: všichni žijící
+da: alle levende
+de: alle lebend
+en: all alive
+es: todos vivos
+fi: kaikki elossa
+fr: tous vivants
+it: tutti vivi
+nl: allen in leven
+no: alle levende
+oc: totes vius
+pl: wszyscy żyjący
+pt: todos vivos
+ro: toți în viață
+ru: все живы
+sv: alla levande
+tr: hepsi hayatta
+
     all the estates
 af: alle plase
 bg: всички местоуказания
@@ -17144,6 +17165,23 @@ de: keine Person in dieser Altersgruppe
 en: no person in this age range
 fr: aucune personne dans cette tranche d’âge
 
+    no relative of unknown vital status
+ca: cap parent d’estat vital desconegut
+cs: žádný příbuzný s neznámým životním stavem
+da: ingen slægtninge med ukendt livsstatus
+de: kein Angehöriger mit unbekanntem Vitalstatus
+en: no relative of unknown vital status
+es: ningún pariente de estado vital desconocido
+fi: ei sukulaisia, joiden elossaolo on tuntematon
+fr: aucun proche de statut vital inconnu
+it: nessun parente di stato in vita sconosciuto
+nl: geen verwanten met onbekende levensstatus
+no: ingen slektninger med ukjent livsstatus
+pl: brak krewnych o nieznanym statusie życiowym
+pt: nenhum parente de estado vital desconhecido
+ru: нет родственников с неизвестным статусом жизни
+sv: inga släktingar med okänd levnadsstatus
+
     no sexes check
 af: geslag word nie aangedui nie
 bg: без проверка за пол
@@ -25966,6 +26004,39 @@ pt: pessoa
 ru: личность
 sv: individ
 tr: bireysel
+
+    vital status help
+ca: només es mostren els parents, i els seus cònjuges, dels quals no se sap si són vius o morts./En cas de dubte, deixeu l’opció inicial: no es registra res per a aquesta persona.
+cs: uvedeni jsou jen příbuzní a jejich partneři, u nichž není známo, zda žijí./V případě pochybností ponechte výchozí volbu: pro tuto osobu se nic neuloží.
+da: kun slægtninge og deres ægtefæller, om hvem man ikke ved, om de lever, er vist./Behold standardvalget i tvivlstilfælde: så gemmes der intet for personen.
+de: aufgeführt sind nur die Angehörigen und ihre Ehepartner, von denen nicht bekannt ist, ob sie leben oder verstorben sind./Lassen Sie im Zweifel die Vorauswahl stehen: Für diese Person wird dann nichts gespeichert.
+en: only the relatives, and their spouses, who are not known to be alive or dead are listed./When in doubt, leave the first choice: nothing is saved for this person.
+es: solo se muestran los parientes, y sus cónyuges, de los que no se sabe si están vivos o muertos./En caso de duda, deje la opción inicial: no se guarda nada para esa persona.
+fr: seuls sont listés les proches, et leurs conjoints, dont on ne sait pas s’ils sont vivants ou morts./En cas de doute, laissez le premier choix : rien n’est enregistré pour cette personne.
+it: sono elencati solo i parenti, e i loro coniugi, di cui non si sa se siano vivi o morti./In caso di dubbio, lasciate la prima scelta: per questa persona non viene registrato nulla.
+nl: alleen de verwanten, en hun echtgenoten, van wie niet bekend is of ze in leven of overleden zijn, worden getoond./Laat bij twijfel de eerste keuze staan: voor deze persoon wordt dan niets opgeslagen.
+no: bare slektninger og deres ektefeller som man ikke vet om lever, vises./Behold førstevalget i tvilstilfeller: da lagres ingenting for personen.
+pl: wymieniono tylko krewnych i ich małżonków, o których nie wiadomo, czy żyją./W razie wątpliwości pozostaw pierwszy wybór: dla tej osoby nic nie zostanie zapisane.
+pt: só são apresentados os parentes, e os seus cônjuges, de quem não se sabe se estão vivos ou mortos./Em caso de dúvida, deixe a primeira opção: nada é registado para essa pessoa.
+ru: показаны только родственники и их супруги, о которых неизвестно, живы ли они./Если вы не уверены, оставьте первый вариант: для этого человека ничего не будет сохранено.
+sv: endast släktingar och deras makar som man inte vet om de lever visas./Behåll det första valet vid tveksamhet: då sparas ingenting för personen.
+
+    vital status of the relatives
+ca: estat vital dels parents
+cs: životní stav příbuzných
+da: slægtninges livsstatus
+de: Vitalstatus der Angehörigen
+en: vital status of the relatives
+es: estado vital de los parientes
+fi: sukulaisten elossaolo
+fr: statut vital des proches
+it: stato in vita dei parenti
+nl: levensstatus van de verwanten
+no: slektningers livsstatus
+pl: status życiowy krewnych
+pt: estado vital dos parentes
+ru: статус жизни родственников
+sv: släktingarnas levnadsstatus
 
     waiting overlay
 de: Datenbank wird analysiert/dies kann einen Moment dauern
