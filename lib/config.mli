@@ -75,6 +75,7 @@ type config = {
   user : string;
   username : string;
   userkey : string;
+  user_p_mod : string;
   consent : bool;
   user_iper : Geneweb_db.Driver.iper option;
   auth_scheme : auth_scheme_kind;

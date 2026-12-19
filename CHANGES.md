@@ -124,6 +124,9 @@
   nobility titles.
 - Add OpenID Connect (SSO) login support, configured per base via the
   `oidc_*` variables in the `.gwf` file (#2893)
+- Use the optional OpenID Connect claim named by `oidc_p_mod_claim` as
+  the default person page layout. An explicit `p_mod` takes precedence
+  and an empty `p_mod=` selects the base layout (#3286)
 - The books of first names, surnames, places, sources… (`m=MOD_DATA`)
   read the index of the dictionaries: counting, grouping and listing the
   entries starting with the typed letters, and finding the persons of an

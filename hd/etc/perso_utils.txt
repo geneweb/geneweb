@@ -836,7 +836,6 @@
 %( ======================================================================
    Modules de la fiche individuelle (p_mod)
    ====================================================================== %)
-%let;p_mod;%if;(b.p_mod!="" and e.p_mod="")%b.p_mod;%elseif;(e.p_mod!="")%e.p_mod;%end;%in;
 
 %define;mm(i)%mi;%end;
 %define;oo(i)%oi;%end;

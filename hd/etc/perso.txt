@@ -28,9 +28,7 @@
 %include;perso_utils
 %include;menubar
 <main id="content" tabindex="-1">
-%(note that p_mod= (b)%bvar.p_mod; or (e)%evar.p_mod;%)
-%if;(evar.p_mod="zz" or (bvar.p_mod="zz" and evar.p_mod="") or
-    (bvar.p_mod="" and evar.p_mod=""))
+%if;(p_mod="" or p_mod="zz")
   %(Statique%)
   <div class="row">
       %let;op_m;3%in;%include;modules/heading

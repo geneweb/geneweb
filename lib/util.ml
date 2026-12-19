@@ -15,6 +15,15 @@ module Header = Geneweb_http.Header
 let is_welcome = ref false
 let p_getenv env label = Option.map Mutil.decode (List.assoc_opt label env)
 
+let p_mod conf =
+  let base_p_mod =
+    Option.value ~default:"" (List.assoc_opt "p_mod" conf.base_env)
+  in
+  match p_getenv conf.env "p_mod" with
+  | Some "" -> base_p_mod
+  | Some p_mod -> p_mod
+  | None -> if conf.user_p_mod <> "" then conf.user_p_mod else base_p_mod
+
 let is_upload uploads k =
   List.exists
     (fun var -> k = var || k = var ^ "_name" || k = var ^ "_type")
