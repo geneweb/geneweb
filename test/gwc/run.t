@@ -317,3 +317,20 @@ The status is kept by the next rebuild, which has nothing more to set.
 
   $ gwc -bd . -nc -f deaths2.gw -o deaths 2>&1 | grep Deaths
   [1]
+
+gwfixbase -infer-death looks at the family: Paul and Anne are children of a
+mother born in 1710. Without -apply, nothing is written.
+
+  $ even gwfixbase -bd . -infer-death deaths | grep Deaths | sed 's/ *<1 s$//'
+  ok    Deaths         2 persons set dead (1 alive, 0 of course dead, 1 unknown until now)
+  $ gwu -bd . deaths -o deaths3.gw
+  $ cmp deaths2.gw deaths3.gw
+  $ gwfixbase -bd . -infer-death -apply deaths > /dev/null 2>&1
+  $ gwu -bd . deaths -o deaths4.gw
+  $ grep '^- ' deaths4.gw
+  - m Paul >1735 0
+  - f Anne 0 0
+  - f Rose !1740 0
+  - m Luc 1742 0
+  $ even gwfixbase -bd . -infer-death deaths | grep Deaths | sed 's/ *<1 s$//'
+  ok    Deaths         unchanged

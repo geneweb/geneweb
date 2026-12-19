@@ -1035,6 +1035,40 @@ let fix_godparents ?report progress base =
                 })
     (Driver.persons base)
 
+let infer_deaths ~today tally progress base =
+  let nb_ind = Driver.nb_of_persons base in
+  let lives = Lifespan.make ~today base in
+  let to_infer p =
+    (match Driver.get_death p with
+      | NotDead | DontKnowIfDead | OfCourseDead -> true
+      | Death _ | DeadYoung | DeadDontKnowWhen -> false)
+    && not
+         (Driver.Istr.is_quest (Driver.get_first_name p)
+         && Driver.Istr.is_quest (Driver.get_surname p))
+  in
+  let set p pevents =
+    Lifespan.count tally p.death;
+    Driver.patch_person base p.key_index
+      { p with death = DeadDontKnowWhen; pevents }
+  in
+  Collection.iteri
+    (fun i p ->
+      progress i nb_ind;
+      if to_infer p && Lifespan.proven_dead lives p then
+        let gp = Driver.gen_person_of_person p in
+        match find_pevent [ Epers_Death ] gp.pevents with
+        | Some e when e.epers_date <> Date.cdate_None -> ()
+        | Some _ -> set gp gp.pevents
+        | None ->
+            let empty = Driver.Istr.empty in
+            mk_pevent Epers_Death Date.cdate_None empty empty empty
+            :: gp.pevents
+            |> Event.sort_events
+                 (fun e -> Event.Pevent e.epers_name)
+                 (fun e -> e.epers_date)
+            |> set gp)
+    (Driver.persons base)
+
 let note_sections =
   [|
     "Keys renumbered by -unidecode-keys";
