@@ -150,9 +150,13 @@
             title="%if;(e.ma!=0)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [date of marriage]">
             <i class="fa fa-venus-mars fa-sm me-1" aria-hidden="true"></i>[*marriage/marriages]1
           </a>
-          <a class="btn btn-outline-%if;(e.m="A" and e.dag!="on")dark disabled border-0%else;primary %end; border-%if;(e.sp!=0)2%else;0%end;"
-            %apply;toggle_evar("sp")
-            title="%if;(e.sp!=0)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [spouse/spouses]1">
+          %( male/female lines show spouses only with sp=1, other trees hide them with sp=0 %)
+          %let;lines;%if;(e.m="A" and (e.t="A" or e.t="C"))1%else;0%end;%in;
+          %let;sp_on;%if;(lines=1)%if;(e.sp=1)1%else;0%end;%elseif;(e.sp!=0)1%else;0%end;%in;
+          <a class="btn btn-outline-%if;(e.m="A" and e.dag!="on" and lines=0)dark disabled border-0%else;primary %end; border-%if;(sp_on=1)2%else;0%end;"
+            %if;(lines=1)href="%if;(sp_on=1)%url_set.sp;%else;%url_set.sp.1;%end;"
+            aria-pressed="%if;(sp_on=1)true%else;false%end;" role="button"%else;%apply;toggle_evar("sp")%end;
+            title="%if;(sp_on=1)[*visualize/show/hide/summary]2%else;[*visualize/show/hide/summary]1%end; [spouse/spouses]1">
             <i class="fa fa-user-plus fa-sm me-1" aria-hidden="true"></i>[*spouse/spouses]1
           </a>
           <a class="btn btn-outline-primary me-2 border-0"

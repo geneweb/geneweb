@@ -104,6 +104,13 @@ function tree_options() {
   ).forEach(function(cb) { cb.checked = false; });
 }
 
+function line_options() {
+  /* Décoche tout sauf line_* et image/cgl */
+  document.querySelectorAll(
+    'input[type="checkbox"]:not([id^="line_"]):not([name="im"]):not([name="cgl"])'
+  ).forEach(function(cb) { cb.checked = false; });
+}
+
 function missing_ancestors_options() {
   /* Décoche tout sauf ma_* et only/image/cgl */
   document.querySelectorAll(
@@ -124,8 +131,6 @@ function missing_events_options() {
   document.querySelectorAll(
     'input[type="checkbox"]:not([id^="me_"]):not([name="only"]):not([name="im"]):not([name="cgl"])'
   ).forEach(function(cb) { cb.checked = false; });
-  const evt = document.querySelector('input[type="hidden"][name="evt"]');
-  if (evt) evt.disabled = false;
   const meAll      = document.querySelectorAll('input[type="checkbox"][id^="me_"]');
   const meUnchecked = document.querySelectorAll('input[type="checkbox"][id^="me_"]:not(:checked)');
   if (meAll.length === meUnchecked.length) {
@@ -214,7 +219,7 @@ function missing_events_options() {
             <input type="radio" class="form-check-input" id="tG" name="t" value="G" data-options="long_display_options">
             <label class="form-check-label" for="tG"><i class="fa fa-align-justify fa-fw me-1"></i>[*long display]<span class="text-primary ms-1">✱</span></label>
           </div>
-          <div class="ms-4">
+          <div class="ms-4" data-for="tG">
             <div class="form-check">
               <input type="checkbox" class="form-check-input" id="ld_siblings" name="siblings">
               <label class="form-check-label" for="ld_siblings">[*siblings]</label>
@@ -251,7 +256,7 @@ function missing_events_options() {
             <input type="radio" class="form-check-input" id="tP" name="t" value="P" data-options="book_of_ascendants_options">
             <label class="form-check-label" for="tP"><i class="far fa-address-book fa-fw me-1"></i>[*book of ascendants]<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span></label>
           </div>
-          <div class="ms-4">
+          <div class="ms-4" data-for="tP">
             <div class="form-check">
               <input type="checkbox" class="form-check-input" id="boa_sosa" name="sosa">
               <label class="form-check-label" for="boa_sosa">[*Sosa]</label>
@@ -296,7 +301,7 @@ function missing_events_options() {
             <input type="radio" class="form-check-input" id="tY" name="t" value="Y" data-options="couple_table_options">
             <label class="form-check-label" for="tY"><i class="fa fa-table fa-fw me-1"></i>[*table] [by couple]0<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span></label>
           </div>
-          <div class="ms-4">
+          <div class="ms-4" data-for="tY">
             <div class="form-check">
               <input type="checkbox" class="form-check-input" id="y_gen" name="gen" value="1">
               <label class="form-check-label" for="y_gen">[*display generation]</label>
@@ -310,7 +315,7 @@ function missing_events_options() {
             <input type="radio" class="form-check-input" id="tZ" name="t" value="Z" data-options="table_options">
             <label class="form-check-label" for="tZ"><i class="fa fa-table fa-fw me-1"></i>[*table]<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span></label>
           </div>
-          <div class="ms-4">
+          <div class="ms-4" data-for="tZ">
             <div>
               <div class="form-check form-check-inline">
                 <input type="checkbox" class="form-check-input" id="t_num" name="num">
@@ -417,12 +422,18 @@ function missing_events_options() {
     </div>
     <div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tA" name="t" value="A" data-options="tree_options">
+        <input type="radio" class="form-check-input" id="tA" name="t" value="A" data-options="line_options">
         <label class="form-check-label" for="tA"><i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0<span class="text-info ms-1">✘</span></label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tC" name="t" value="C" data-options="tree_options">
+        <input type="radio" class="form-check-input" id="tC" name="t" value="C" data-options="line_options">
         <label class="form-check-label" for="tC"><i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1<span class="text-info ms-1">✘</span></label>
+      </div>
+      <div class="ms-4" data-for="tA tC">
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="line_spouse" name="sp" value="1">
+          <label class="form-check-label" for="line_spouse">[*visualize/show/hide/summary]1 [spouse/spouses]1</label>
+        </div>
       </div>
       <div class="form-check">
         <input type="radio" class="form-check-input" id="tT" name="t" value="T" data-options="tree_options">
@@ -433,7 +444,7 @@ function missing_events_options() {
           </span>%nn;
         </label>
       </div>
-      <div class="ms-4">
+      <div class="ms-4" data-for="tT">
         <div class="form-check">
           <input type="checkbox" class="form-check-input" id="tree_marriage" name="ma" value="0">
           <label class="form-check-label" for="tree_marriage">[*visualize/show/hide/summary]2 [marriage date]</label>
@@ -478,7 +489,7 @@ function missing_events_options() {
         <input type="radio" class="form-check-input" id="tM" name="t" value="M" data-options="missing_ancestors_options">
         <label class="form-check-label" for="tM"><i class="fa fa-question fa-fw me-1"></i>[*missing ancestors]<span class="text-primary ms-1">✱</span></label>
       </div>
-      <div class="ms-4">
+      <div class="ms-4" data-for="tM">
         <div class="form-check">
           <input type="checkbox" class="form-check-input" id="ma_birth" name="birth">
           <label class="form-check-label" for="ma_birth">[*birth date and birth place]</label>
@@ -500,8 +511,8 @@ function missing_events_options() {
         <input type="radio" class="form-check-input" id="tMevt" name="t" value="M" data-options="missing_events_options">
         <label class="form-check-label" for="tMevt"><i class="fa fa-question fa-fw me-1"></i>[*missing events]<span class="text-primary ms-1">✱</span></label>
       </div>
-      <input type="hidden" name="evt" value="on" disabled>
-      <div class="ms-4">
+      <input type="hidden" name="evt" value="on" data-for="tMevt">
+      <div class="ms-4" data-for="tMevt">
         <div class="form-check">
           <input type="checkbox" class="form-check-input" id="me_marr" name="marr">
           <label class="form-check-label" for="me_marr">[*compute all marriages]</label>
@@ -681,11 +692,28 @@ document.getElementById('only').addEventListener('change', function(e) {
 });
 %( Each display radio button resets the options and checks its defaults,
    through the functions named in its data-options. %)
-const T_OPTIONS = { no_options, long_display_options, book_of_ascendants_options, couple_table_options, table_options, tree_options, missing_ancestors_options, missing_events_options };
+const T_OPTIONS = { no_options, long_display_options, book_of_ascendants_options, couple_table_options, table_options, tree_options, line_options, missing_ancestors_options, missing_events_options };
 document.querySelectorAll('input%[name="t"%]%[data-options%]').forEach(r => {
-  r.addEventListener('change', () =>
-    r.dataset.options.split(' ').forEach(f => T_OPTIONS%[f%]()));
+  r.addEventListener('change', () => {
+    r.dataset.options.split(' ').forEach(f => T_OPTIONS%[f%]());
+    sync_options();
+  });
 });
+%( The options of a display (blocks or inputs with data-for, listing the ids
+   of its radio buttons) are disabled, hence greyed and not sent, while
+   another display is chosen. %)
+function sync_options() {
+  const r = document.querySelector('input%[name="t"%]:checked');
+  const id = r ? r.id : '';
+  document.querySelectorAll('%[data-for%]').forEach(b => {
+    const on = b.dataset.for.split(' ').includes(id);
+    (b.matches('input') ? %[b%] : b.querySelectorAll('input')).forEach(i => {
+      i.disabled = !on;
+      if (!on && i.type === 'checkbox') i.checked = false;
+    });
+  });
+}
+sync_options();
 </script>
 %query_time;
 </body>
