@@ -59,32 +59,10 @@ val child_surname :
     surname after its particle, kept ("de la Fuente García" gives "de la
     Fuente"). With a parent's surname empty or "?", [father] is given. *)
 
-val infer_death :
-  config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> death
-(** [infer_death conf base p] returns [OfCourseDead] when [p] is certainly dead,
-    and [DontKnowIfDead] otherwise. It tries in turn the birth or baptism date
-    of [p] (see {!infer_death_bb}), the marriage dates of the families of [p],
-    the children of its undated families (recursively), and the family of its
-    parents (see {!infer_death_from_parents}). *)
-
-val infer_death_bb : config -> Adef.date option -> Adef.date option -> death
-(** [infer_death_bb conf birth baptism] returns [OfCourseDead] when [birth], or
-    else [baptism], is more than the maximum lifespan (125 years) ago, and
-    [DontKnowIfDead] otherwise. *)
-
-val infer_death_from_cdate : config -> ?max_age:int -> Adef.cdate -> death
-(** [infer_death_from_cdate conf cdate] returns [OfCourseDead] when [cdate]
-    (usually a birth date) is more than [max_age] years ago (default: the
-    maximum lifespan, 125 years), and [DontKnowIfDead] otherwise or when the
-    date is unknown. *)
-
-val infer_death_from_parents :
-  config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.family -> death
-(** [infer_death_from_parents conf base fam] infers the death status of a new
-    child of [fam]: [OfCourseDead] when a parent died more than the maximum
-    lifespan ago, was born more than the maximum lifespan plus 25 years ago, or
-    when the marriage is more than the maximum lifespan ago; [DontKnowIfDead]
-    otherwise. *)
+val infer_death : config -> birth:Adef.cdate -> baptism:Adef.cdate -> death
+(** [infer_death conf ~birth ~baptism] is the status of a person whose death is
+    not recorded, from these dates: [DeadDontKnowWhen] when they prove it dead
+    (see {!Lifespan.dead_by_dates}), [DontKnowIfDead] otherwise. *)
 
 val print_same_name :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit
