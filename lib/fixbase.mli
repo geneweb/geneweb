@@ -212,6 +212,13 @@ val fix_godparents :
     when the sources of the relation and of the baptism differ. The godparents
     stay related to the person ([related]) as witnesses. *)
 
+val set_dead :
+  Def.death ->
+  ('iper, 'person, Geneweb_db.Driver.istr) Def.gen_person ->
+  ('iper, 'person, Geneweb_db.Driver.istr) Def.gen_person
+(** [set_dead death p] gives [p] the status [death], dead without date, and the
+    empty death event that gwc gives to such a person, when it has none. *)
+
 val infer_deaths :
   today:Adef.dmy ->
   Lifespan.tally ->

@@ -442,6 +442,9 @@
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="%prefix;%access;&m=C&t=AN&d=6"><i class="fa fa-cake-candles fa-fw me-2" aria-hidden="true"></i>[*family birthday]</a>
                 <a class="dropdown-item" href="%prefix;%access;&m=C&t=AD&d=6"><i class="fa fa-calendar-days fa-fw me-2" aria-hidden="true"></i>[*anniversaries of dead relatives]</a>
+                %if;(iswiz=1 and is_contemporary)
+                <a class="dropdown-item" href="%prefix;%access;&m=DEATH_STATUS"><i class="fa fa-heart-pulse fa-fw me-2" aria-hidden="true"></i>[*vital status of the relatives]</a>
+                %end;
               %end;
               %( RM/RLM data, edited in m=TP&v=updRLM %)
               <div class="dropdown-divider"></div>
