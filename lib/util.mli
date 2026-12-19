@@ -431,6 +431,11 @@ val update_family_loop :
 val p_getenv : Config.env -> string -> string option
 (** Returns value associated to the label in environnement *)
 
+val p_mod : Config.config -> string
+(** Layout of the person page: the [p_mod] of the request, else the preference
+    of the signed-in user, else the [p_mod] of the base. An empty [p_mod] in the
+    request asks for the layout of the base. *)
+
 val p_getenv_notrim :
   (string * Adef.encoded_string) list -> string -> string option
 (** [p_getenv_notrim env label] like [p_getenv] but preserves leading/trailing

@@ -1274,12 +1274,14 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
     match access_type with
     | ATnone -> (
         match Gwd_oidc.cookie_access ~secret:secret_salt request bname with
-        | Some (acc, user, username, deadline) ->
+        | Some (acc, user, username, deadline, p_mod) ->
             let access_type =
               if acc = 'w' then ATwizard (user, username)
               else ATfriend (user, username)
             in
-            (true, Some (bname, acc, user, username, deadline), access_type)
+            ( true,
+              Some (bname, acc, user, username, deadline, p_mod),
+              access_type )
         | None -> (false, None, ATnone))
     | _ -> (false, None, access_type)
   in
@@ -1384,6 +1386,10 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
       user = ar.ar_user;
       username;
       userkey = Name.lower userkey;
+      user_p_mod =
+        (match (oidc_renew, List.assoc_opt "oidc_p_mod_claim" base_env) with
+        | Some (_, _, _, _, _, p_mod), Some claim when claim <> "" -> p_mod
+        | _ -> "");
       consent = false;
       user_iper = None;
       auth_scheme = ar.ar_scheme;
@@ -1715,9 +1721,9 @@ let conf_and_connection =
           | _ -> (
               enable_gzip ();
               (match oidc_renew with
-              | Some (bname, acc, user, username, deadline) ->
+              | Some (bname, acc, user, username, deadline, p_mod) ->
                   Gwd_oidc.renew_session conn conf ~bname ~acc ~user ~username
-                    ~deadline
+                    ~deadline ~p_mod
               | None -> ());
               try
                 Request.treat_request conn conf;

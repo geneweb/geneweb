@@ -50,14 +50,25 @@ let parse_login_cookie secret ~bname value =
   | _ -> None
 
 (* The session is a signed, self-contained cookie (no server-side store):
-   base64url(base|acc|user|username|exp|deadline) plus an HMAC keyed by
+   base64url(base|acc|user|username|exp|deadline|p_mod) plus an HMAC keyed by
    secret_salt. [deadline] is the absolute session end (0 = none). *)
 
 let session_cookie_sig secret payload =
   Digestif.SHA256.(
     to_hex (hmac_string ~key:secret ("gw-oidc-sess-v1\000" ^ payload)))
 
-let make_session_cookie secret ~bname ~acc ~user ~username ~exp ~deadline =
+let valid_p_mod value =
+  let n = String.length value in
+  let rec check_pairs i =
+    if i = n then true
+    else
+      let c = value.[i] and d = value.[i + 1] in
+      c >= 'a' && c <= 'z' && d >= '0' && d <= '9' && check_pairs (i + 2)
+  in
+  n <= 30 && (value = "zz" || (n > 0 && n mod 2 = 0 && check_pairs 0))
+
+let make_session_cookie secret ~bname ~acc ~user ~username ~exp ~deadline ~p_mod
+    =
   let payload =
     Geneweb_oidc.Oidc.base64url_encode
       (String.concat "\000"
@@ -68,6 +79,7 @@ let make_session_cookie secret ~bname ~acc ~user ~username ~exp ~deadline =
            username;
            string_of_int exp;
            string_of_int deadline;
+           p_mod;
          ])
   in
   payload ^ "." ^ session_cookie_sig secret payload
@@ -78,14 +90,14 @@ let parse_session_cookie secret ~bname value =
       match Geneweb_oidc.Oidc.base64url_decode payload with
       | Ok raw -> (
           match String.split_on_char '\000' raw with
-          | [ b; acc; user; username; exp_s; deadline_s ]
+          | [ b; acc; user; username; exp_s; deadline_s; p_mod ]
             when b = bname && String.length acc = 1 -> (
               match (int_of_string_opt exp_s, int_of_string_opt deadline_s) with
               | Some exp, Some deadline
                 when float_of_int exp >= Unix.time ()
                      && (deadline = 0 || float_of_int deadline >= Unix.time ())
                 ->
-                  Some (acc.[0], user, username, deadline)
+                  Some (acc.[0], user, username, deadline, p_mod)
               | _ -> None)
           | _ -> None)
       | Error _ -> None)
@@ -128,6 +140,7 @@ type oidc_config = {
   wizard_role : string;
   friend_role : string;
   person_key_claim : string;
+  p_mod_claim : string;
 }
 
 let curl_available () =
@@ -202,6 +215,7 @@ let read_oidc_config base_env =
             wizard_role = get "oidc_wizard_role" "";
             friend_role = get "oidc_friend_role" "";
             person_key_claim = get "oidc_person_key_claim" "";
+            p_mod_claim = get "oidc_p_mod_claim" "";
           }
       end
 
@@ -264,7 +278,7 @@ let session_max_age base_env =
       | _ -> 0)
   | None -> 0
 
-let renew_session conn conf ~bname ~acc ~user ~username ~deadline =
+let renew_session conn conf ~bname ~acc ~user ~username ~deadline ~p_mod =
   match conf_secret conf with
   | "" -> ()
   | secret ->
@@ -272,6 +286,7 @@ let renew_session conn conf ~bname ~acc ~user ~username ~deadline =
       let exp = int_of_float (Unix.time ()) + timeout in
       let cookie =
         make_session_cookie secret ~bname ~acc ~user ~username ~exp ~deadline
+          ~p_mod
       in
       set_cookie conn
         ~name:(session_cookie_name bname)
@@ -422,21 +437,33 @@ let handle_oidc_callback conn conf base_env from_addr bname =
       then Error "claim value contains a NUL byte"
       else Ok ()
     in
-    Ok (acc, claim_value, username)
+    let p_mod =
+      if cfg.p_mod_claim = "" then ""
+      else
+        match claim_string cfg.p_mod_claim with
+        | Some v when valid_p_mod v -> v
+        | Some "" | None -> ""
+        | Some v ->
+            Log.warn (fun k ->
+                k "OIDC: invalid p_mod in claim %s ignored: %S" cfg.p_mod_claim
+                  v);
+            ""
+    in
+    Ok (acc, claim_value, username, p_mod)
   in
   let base_url =
     if Connection.is_cgi conn then conf.command ^ "?b=" ^ bname else bname
   in
   match result with
   | Error msg -> oidc_error_page conf msg
-  | Ok ('v', user, _) ->
+  | Ok ('v', user, _, _) ->
       Log.info (fun k ->
           k "login as visitor (no role): base=%s user=%s from=%s" bname user
             from_addr);
       Output.status conf Code.Moved_Temporarily;
       clear_login_cookie conn bname;
       send_redirect conf base_url
-  | Ok (acc, claim_value, username) ->
+  | Ok (acc, claim_value, username, p_mod) ->
       Log.info (fun k ->
           k "login: base=%s user=%s access=%c from=%s" bname claim_value acc
             from_addr);
@@ -447,7 +474,7 @@ let handle_oidc_callback conn conf base_env from_addr bname =
       let deadline = if max_age > 0 then now + max_age else 0 in
       let cookie =
         make_session_cookie (conf_secret conf) ~bname ~acc ~user:claim_value
-          ~username ~exp ~deadline
+          ~username ~exp ~deadline ~p_mod
       in
       Output.status conf Code.Moved_Temporarily;
       clear_login_cookie conn bname;

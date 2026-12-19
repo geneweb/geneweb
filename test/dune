@@ -69,3 +69,9 @@
  (name url_test)
  (modules url_test)
  (libraries alcotest geneweb_http fmt))
+
+(test
+ (package geneweb)
+ (name p_mod_test)
+ (modules p_mod_test)
+ (libraries alcotest geneweb geneweb.gwd_lib))

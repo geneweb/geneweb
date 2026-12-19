@@ -903,6 +903,14 @@
 # associate the logged-in user with a database individual. Leave empty to skip.
 #oidc_person_key_claim=
 
+# Optional ID-token claim containing the user's preferred GeneWeb p_mod.
+# When configured, the preference is kept in the signed OIDC session and
+# applied only if the current request has no explicit p_mod parameter.
+# Use 1 to 15 lowercase letter/digit pairs (e.g. i1p1u1r1n1s1) or zz.
+# Sign in again to refresh the preference after a profile change.
+# Example for Keycloak with a User Attribute mapper in the ID token:
+#oidc_p_mod_claim=geneweb_p_mod
+
 # Provider name shown on the welcome-page login button, after the translated
 # "connect with" (e.g. "Google" -> "Connect with Google"). Defaults to "SSO".
 #oidc_provider_name=

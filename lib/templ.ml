@@ -431,6 +431,7 @@ and eval_simple_variable conf = function
   | "bname_token" -> String.concat "_" [ conf.bname; conf.cgi_passwd ]
   | "permalink" -> (Permalink.script conf (Permalink.query_aux conf) :> string)
   | "prefix" -> (Util.commd conf :> string)
+  | "p_mod" -> (Util.escape_html (Util.p_mod conf) :> string)
   | "prefix_base" -> (Util.commd ~pwd:false conf :> string)
   | "prefix_base_password" -> (Util.commd conf :> string)
   | "prefix_no_iz" ->
