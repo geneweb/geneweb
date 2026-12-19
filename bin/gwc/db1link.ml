@@ -20,6 +20,7 @@ let do_consang = ref false
 (** Print base's statistics *)
 let pr_stats = ref false
 
+let godparents = ref false
 let folding_collision = ref false
 let duplicates = ref []
 
@@ -1252,6 +1253,7 @@ let insert_relation_parent gen ip s k =
     [(int, int) Def.gen_relation] and insert all related to relation information
     in the base. *)
 let insert_relation gen ip r =
+  if r.r_type = GodParent then godparents := true;
   {
     r_type = r.r_type;
     r_fath = map_option (insert_relation_parent gen ip Male) r.r_fath;

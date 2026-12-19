@@ -12,6 +12,10 @@ val do_consang : bool ref
 val pr_stats : bool ref
 (** Print base's statistics *)
 
+val godparents : bool ref
+(** Set when a linked person has a godparent relation, which gwc then moves to
+    the baptism. *)
+
 val particules_file : string ref
 (** File containing the particles to use *)
 
