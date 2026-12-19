@@ -1,0 +1,5 @@
+(library
+ (name geneweb_lifespan)
+ (public_name geneweb.lifespan)
+ (wrapped false)
+ (libraries geneweb.db geneweb.def geneweb.util))

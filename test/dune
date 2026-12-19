@@ -37,11 +37,13 @@
   p_auth_test
   godparents_test
   half_unknown_test
+  lifespan_test
   stats_growth_test)
  (libraries
   alcotest
   geneweb
   geneweb.geo
+  geneweb.lifespan
   geneweb.stats
   geneweb.oidc
   fmt
