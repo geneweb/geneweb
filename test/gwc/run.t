@@ -1,3 +1,9 @@
+The durations and the line ends of Windows are evened out in the outputs.
+
+  $ even () { "$@" > even.out 2>&1; set -- $?; tr -d '\r' < even.out | sed -e 's/ [0-9] s$/<1 s/' -e 's/[0-9][0-9] s$/<1 s/'; return $1; }
+  $ gwc () { even command gwc "$@"; }
+  $ consang () { even command consang "$@"; }
+
   $ gwc -bd . foo.gw bar.gw
   Fatal error: exception Stdlib.Arg.Bad("In presence of several input files, we cannot infer the output database name. Please specify it with -o option.")
   [2]
