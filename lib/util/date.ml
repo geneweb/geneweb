@@ -87,6 +87,16 @@ let dmy_of_dmy2 dmy2 =
     delta = dmy2.delta2;
   }
 
+let today () =
+  let tm = Unix.localtime (Unix.time ()) in
+  {
+    Adef.day = tm.Unix.tm_mday;
+    month = tm.tm_mon + 1;
+    year = tm.tm_year + 1900;
+    prec = Sure;
+    delta = 0;
+  }
+
 let leap_year a = (a mod 4 = 0 && a mod 100 <> 0) || a mod 400 = 0
 
 let nb_days_in_month m a =

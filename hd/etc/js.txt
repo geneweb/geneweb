@@ -855,6 +855,18 @@ document.querySelectorAll('input[data-check]').forEach(function (i) {
 });
 </script>
 %end;
+%if;(e.m="DEATH_STATUS")
+<script>
+%( all alive: the persons left on "don't know" become alive, and back %)
+document.getElementById('all_alive')?.addEventListener('change', (e) => {
+  const from = e.target.checked ? 'DontKnowIfDead' : 'NotDead';
+  const to = e.target.checked ? 'NotDead' : 'DontKnowIfDead';
+  document.querySelectorAll('.death-status .btn-check:checked').forEach((r) => {
+    if (r.value === from) document.getElementById(r.name + '-' + to).checked = true;
+  });
+});
+</script>
+%end;
 %if;(e.notif!="" or e.nomod="1" or wizard)
 <script data-notif="%e.notif;">
 %include;js_notif

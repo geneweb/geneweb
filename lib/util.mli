@@ -565,6 +565,12 @@ val std_color : config -> Adef.safe_string -> Adef.safe_string
 val index_of_sex : sex -> int
 (** Sex index used in translations (0 for male, 1 for female, 2 for neuter) *)
 
+val death_text : config -> sex -> death -> string
+(** [death_text conf sex death] is the vital status of a person, agreeing with
+    [sex] ([Neuter] for a form valid for both, "mort(e)"): alive, don't know,
+    died young, of course dead, or the reason of the death, "died" when it has
+    none. The date is left out. *)
+
 val string_of_pevent_name :
   config ->
   Geneweb_db.Driver.base ->

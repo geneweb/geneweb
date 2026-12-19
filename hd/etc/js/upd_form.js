@@ -23,9 +23,8 @@
   const FORM = 'form#updind, form#updfam';
   // Events whose witnesses may be godparents.
   const GODP = ['#bapt', '#ondo', '#cbap'];
-  // Death statuses of a living or unknown person, then of an unset one.
-  const ALIVE = ['NotDead', 'DontKnowIfDead'];
-  const UNSET_DEATH = [...ALIVE, 'Auto'];
+  // Types of the death sent without death event.
+  const UNSET_DEATH = ['Auto', 'NotDead', 'DontKnowIfDead'];
   const PEVENT_TYPE = 'select[id^="pevent_select"]';
   const EVENT_TYPE = `${PEVENT_TYPE}, select[id^="fevent_select"]`;
   const PERSON_MODE = 'select[id$="_p_selct"]';
@@ -294,7 +293,7 @@
   // sets "died" or "buried".
   function evtName(sel) {
     const name = sel.closest('[data-event]')?.querySelector('input[name^="e_name"]');
-    if (name) name.value = sel.name !== 'death' ? sel.value : ALIVE.includes(sel.value) ? '' : '#deat';
+    if (name) name.value = sel.name !== 'death' ? sel.value : UNSET_DEATH.includes(sel.value) ? '' : '#deat';
   }
 
   function evtTyped(field) {

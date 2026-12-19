@@ -269,15 +269,9 @@ let sosa_of_persons conf base =
   in
   loop 1
 
-let print_anniv conf base p dead_people level =
-  let s_mem x m =
-    try
-      let _ = Iper.Map.find x m in
-      true
-    with Not_found -> false
-  in
+let relatives conf base p ~level ~max_deg =
   let rec insert_desc set up_sosa down_br n ip =
-    if s_mem ip set then set
+    if Iper.Map.mem ip set then set
     else
       let set = Iper.Map.add ip (up_sosa, down_br) set in
       if n = 0 then set
@@ -301,10 +295,7 @@ let print_anniv conf base p dead_people level =
         in
         loop set 0
   in
-  let max_deg =
-    match Util.p_getint conf.env "d" with Some d when d > 0 -> d | _ -> 0
-  in
-  let set =
+  let blood =
     let module P = Pqueue.Make (struct
       type t = Driver.iper * int * int
 
@@ -322,9 +313,9 @@ let print_anniv conf base p dead_people level =
         let set =
           if desc_lim >= 0 then insert_desc set up_sosa [] desc_lim ip else set
         in
-        if n >= max_asc then set
-        else
-          let a =
+        let a =
+          if n >= max_asc then a
+          else
             match Driver.get_parents (Util.pget conf base ip) with
             | Some ifam ->
                 let cpl = Driver.foi base ifam in
@@ -333,28 +324,36 @@ let print_anniv conf base p dead_people level =
                 let a = P.add (Driver.get_father cpl, n, up_sosa) a in
                 P.add (Driver.get_mother cpl, n, up_sosa + 1) a
             | None -> a
-          in
-          loop set a
+        in
+        loop set a
     in
     loop Iper.Map.empty a
   in
-  let set =
-    Iper.Map.fold
-      (fun ip (up_sosa, down_br) set ->
-        let u = Driver.get_family (Util.pget conf base ip) in
-        let set = Iper.Map.add ip (up_sosa, down_br, None) set in
-        if Array.length u = 0 then set
-        else
-          let rec loop set i =
-            if i = Array.length u then set
-            else
-              let cpl = Driver.foi base u.(i) in
-              let c = Gutil.spouse ip cpl in
-              loop (Iper.Map.add c (up_sosa, down_br, Some ip) set) (i + 1)
-          in
-          loop set 0)
-      set Iper.Map.empty
+  Iper.Map.fold
+    (fun ip (up_sosa, down_br) set ->
+      let u = Driver.get_family (Util.pget conf base ip) in
+      let set = Iper.Map.add ip (up_sosa, down_br, None) set in
+      if Array.length u = 0 then set
+      else
+        let rec loop set i =
+          if i = Array.length u then set
+          else
+            let cpl = Driver.foi base u.(i) in
+            let c = Gutil.spouse ip cpl in
+            let set =
+              if Iper.Map.mem c blood then set
+              else Iper.Map.add c (up_sosa, down_br, Some ip) set
+            in
+            loop set (i + 1)
+        in
+        loop set 0)
+    blood Iper.Map.empty
+
+let print_anniv conf base p dead_people level =
+  let max_deg =
+    match Util.p_getint conf.env "d" with Some d when d > 0 -> d | _ -> 0
   in
+  let set = relatives conf base p ~level ~max_deg in
   let txt_of (up_sosa, down_br, spouse) conf base c =
     let i2, sp =
       match spouse with
@@ -667,7 +666,10 @@ let cousins_level_to_json conf base (slice : Cousins.cousins_sparse) =
     [
       ("version", `Int 1);
       ("level", `Int slice.max_i);
-      ("ttfmt", `String (Util.transl_a_of_b conf "\001N" "\001A" "\001A"));
+      ( "ttfmt",
+        `String
+          (Util.transl_a_of_b conf "\001N" "\001A" "\001A"
+          |> Util.translate_eval) );
       ("persons", `Assoc persons);
       ("cells", `List cells);
     ]

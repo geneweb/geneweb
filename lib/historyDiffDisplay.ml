@@ -635,6 +635,8 @@ and eval_str_gen_record conf base env (bef, aft, p_auth) pair :
   | "baptism_note" -> aux (fun x -> Util.escape_html x.gen_p.baptism_note)
   | "baptism_src" -> aux (fun x -> Util.escape_html x.gen_p.baptism_src)
   | "death" -> aux (fun x -> string_of_death conf x.gen_p.death)
+  | "death_status" ->
+      aux (fun x -> Adef.safe (Util.death_text conf Neuter x.gen_p.death))
   | "death_place" -> aux (fun x -> Util.escape_html x.gen_p.death_place)
   | "death_note" -> aux (fun x -> Util.escape_html x.gen_p.death_note)
   | "death_src" -> aux (fun x -> Util.escape_html x.gen_p.death_src)

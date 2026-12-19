@@ -90,9 +90,45 @@
   an explicit message asking to correct the entry: such self-references
   left godparents gwc and gwfixbase -godparents could not move to the
   baptism.
+- The form of a person whose death is not known opens on the type of
+  death "-", with or without birth date: when it is sent, the status is
+  recorded from the dates, as GeneWeb 6 did: alive up to `max_living_age`
+  years (new base variable, 80 by default), dead beyond 125 years, else
+  "don't know". A person created in a form (child, parent, witness…) gets
+  the same status. Without a birth date telling it, the person is also
+  dead when the family proves it born more than 125 years ago: marriages,
+  children, deaths of the spouses and parents, ages of the parents. A
+  date "after", "or" or "between" counts by its latest year, "about" with
+  a margin of 10 years, and dates that contradict each other prove
+  nothing. The status recorded is "died" without date, no longer "of
+  course dead", which is replaced too when the death is proven and
+  remains a type to choose otherwise. The other types chosen are kept.
+- Correcting in its form the birth or baptism date that proved a person
+  dead (1890 entered for 1990) records it as alive when the new date
+  makes it at most `max_living_age` years old, unless its death has a
+  date, a place, a note, a source or witnesses.
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
+- In the languages with declensions (German, Russian, Polish, Czech...),
+  the titles of the family birthdays and of a few other pages no longer
+  show the raw marks `@(@(d)...)` around the name.
+- The history of changes (`m=HIST_DIFF`) and the summary shown after an
+  edit tell the change of vital status (alive, dead, "don't know"...) and
+  of reason of death, which they left out. The revisions already recorded
+  hold it.
+- New tool for the wizards, next to the birthdays in the menu of the
+  relationships, "Vital status of the relatives" (`m=DEATH_STATUS`): the
+  relatives of a person up to a degree of kinship (`v`, 4 by default),
+  and their spouses, whose death is not known are listed in one form to
+  record them as alive, dead or certainly dead; a switch turns the
+  others alive. The menu leaves it out for a person born more than 125
+  years ago.
+- Family birthdays (`m=C&t=AN`, `t=AD`): all the ancestors of the last
+  generation searched are listed with their descendants, not only the
+  first one (at two degrees of kinship, two grandparents were missing).
+- With `public_if_no_date`, a person without any date is no longer shown
+  to the visitors when it is recorded as alive, as in GeneWeb 6.
 - New base variable `private_months_death`: a dead person is visible
   that many months after the date of her death or burial (`1`: a month
   after, `0`: the day after, `-1`: as soon as it is entered). Without
@@ -639,6 +675,15 @@
 - `gwfixbase -godparents` moves the godparent relations to godparent
   witnesses of the baptism, as `gwc` does (see the warning above); not
   part of the default set of fixes.
+- `gwfixbase -infer-death` sets dead, at an unknown date, the persons
+  alive, "of course dead" or of unknown status that their family proves
+  born more than 125 years ago, besides those that `gwc` finds from
+  their own dates: from the marriages, the descendants, the deaths of
+  the spouses and parents, and the births of the ascendants (a mother of
+  at most 60 years, a father of at most 100). Dates contradicting each
+  other prove nothing. Only the number of persons is shown, by former
+  status; not included in the default set, and worth running after
+  `gwc`, which leaves it fewer persons to write.
 - With `-apply`, `gwfixbase` (and `gwc` after a migration) appends to the
   note `gwfixbase` a dated section listing with links the renumbered
   persons and the cases to verify (burials, deaths, keys, links, files
@@ -654,9 +699,21 @@
   file is about half the size and opens with `gwplus 2`, which an older
   `gwc` refuses instead of losing the dates of these events. `gwc` reads
   both forms; `gwu -old_evt_dup` writes the former, full one.
+- A person entered as alive without birth date stays alive when the base
+  is rebuilt: `gwu` marks it `nd` (not dead), at the place of the death
+  (`- f Léa 0 nd`), in the `gwplus 2` files only, and `gwc` reads it. It
+  was written as a person of unknown status and came back as such.
 - `gwc`: the death of a person marked `od`, `mj` or `0` having other
   events is now in their event list; main events without any data are no
   longer kept.
+- `gwc` sets dead at an unknown date (`0`) the persons without death
+  whose birth, else baptism, is more than 125 years ago. They were alive
+  whatever their age with a birth date, unknown (`?`) or "of course
+  dead" (`od`): a person born in 1700 without recorded death was alive.
+  A date "after", "or" or "between" counts by its latest year, "about"
+  with a margin of 10 years. Only their number is logged (`Deaths`
+  line). The export by `gwu` writes `0` on their line, and that by
+  `gwb2ged` `1 DEAT Y`.
 - In a `.gw` file, a witness line (`wit`) may be followed by `wnote`
   lines holding the witness note, one line of text each. `gwu` writes
   them, or with `-old_gw` writes the note as a plain text paragraph that

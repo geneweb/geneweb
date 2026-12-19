@@ -15,3 +15,19 @@ val print :
     - otherwise → renders the [cousmenu] template (menu view) and inlines the
       level-0 cousins JSON in a [<script id="cousins-data">] block for
       [cousmenu.js] to bootstrap from. *)
+
+val relatives :
+  Config.config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  level:int ->
+  max_deg:int ->
+  (int * Geneweb_db.Driver.iper list * Geneweb_db.Driver.iper option)
+  Geneweb_db.Driver.Iper.Map.t
+(** [relatives conf base p ~level ~max_deg] maps [p], the relatives by blood of
+    [p] up to the [max_deg]-th degree of kinship (0: no limit) and the spouses
+    of them all to [(up_sosa, down_br, spouse)]: the Sosa number, from [p], of
+    the ancestor they come down from, at most [level] generations up; the
+    persons between them and this ancestor, included, from the last one; and,
+    for a spouse who is not a relative by blood, the relative. At most three
+    generations more are followed downwards than upwards. *)

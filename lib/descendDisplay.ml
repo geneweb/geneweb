@@ -339,7 +339,7 @@ let display_descendants_with_numbers conf base max_level ancestor =
            (Util.transl conf "descendants")
            (s1 : Adef.safe_string :> string)
            (s2 : Adef.safe_string :> string)
-         |> Utf8.capitalize_fst |> Adef.safe)
+         |> Util.translate_eval |> Utf8.capitalize_fst |> Adef.safe)
   in
   let marks =
     Geneweb_db.Driver.iper_marker (Geneweb_db.Driver.ipers base) false

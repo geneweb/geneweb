@@ -3927,6 +3927,8 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       let conf = { conf with wizard = false; friend = false } in
       not (authorized_age conf base p)
   | "is_visible" -> authorized_age conf base p
+  | "is_contemporary" ->
+      not (Lifespan.proven_dead (Lifespan.make ~today:conf.today base) p)
   | "is_male" -> Driver.get_sex p = Male
   | "is_adopted" -> (
       match (get_env "child" env, get_env "child_adopted" env) with

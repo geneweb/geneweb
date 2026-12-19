@@ -38,7 +38,8 @@
    17. Revision history (m=HIST_DIFF)
    18. Media (m=MEDIA)
    19. Notes, galleries and their editor
-   20. Statistics and calendar */
+   20. Statistics and calendar
+   21. Vital status of the relatives (m=DEATH_STATUS) */
 
 
 /* ==========================================================================
@@ -3282,4 +3283,48 @@ li:focus-within > .ps-act {
   height: 100%;
   background: linear-gradient(135deg, #fffde7, #fff9c4);
   border-radius: 50%;
+}
+
+
+/* ==========================================================================
+   21. Vital status of the relatives (m=DEATH_STATUS)
+   deathStatus.ml; the last row counts the persons of each column whose
+   status is changed
+   ========================================================================== */
+
+.death-status {
+  counter-reset: changes alive dead sure;
+}
+
+/* the yellow of the outline is not readable as text (contrast 1.6:1) */
+.death-status .btn-outline-warning {
+  --bs-btn-color: var(--bs-warning-text-emphasis);
+}
+
+.death-status [value="NotDead"]:checked {
+  counter-increment: changes alive;
+}
+
+.death-status [value="DeadDontKnowWhen"]:checked {
+  counter-increment: changes dead;
+}
+
+.death-status [value="OfCourseDead"]:checked {
+  counter-increment: changes sure;
+}
+
+.death-status .count-changes::after {
+  content: counter(changes);
+}
+
+.death-status .count-alive::after {
+  content: counter(alive);
+}
+
+.death-status .count-dead::after {
+  content: counter(dead);
+}
+
+.death-status .count-sure::after {
+  content: counter(sure);
 }

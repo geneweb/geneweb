@@ -363,7 +363,9 @@ let print_oldest_engagements conf base =
     match Driver.get_death p with
     | NotDead -> true
     | DontKnowIfDead ->
-        Update.infer_death_from_cdate conf (Driver.get_birth p) = DontKnowIfDead
+        not
+          (Lifespan.older_than ~today:conf.today Lifespan.max_age
+             (Driver.get_birth p))
     | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> false
   in
   let still_together fam =
@@ -395,10 +397,8 @@ let print_oldest_engagements conf base =
         let marr = Driver.get_marriage fam in
         match (bucket, Date.od_of_cdate marr) with
         | Some b, Some d when still_together fam ->
-            if
-              Update.infer_death_from_cdate conf ~max_age:max_union_age marr
-              = OfCourseDead
-            then Some (b, d)
+            if Lifespan.older_than ~today:conf.today max_union_age marr then
+              Some (b, d)
             else Some (b + 1, d)
         | (Some _ | None), _ -> None)
       true

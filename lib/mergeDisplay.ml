@@ -142,6 +142,7 @@ let print_possible_continue_merging conf base =
               (transl_a_of_b conf
                  (transl conf "possible duplications")
                  (reference conf base p s :> string)
-                 (s :> string));
+                 (s :> string)
+              |> Util.translate_eval);
             Output.print_sstring conf {|)</p>|})
       | None -> ())

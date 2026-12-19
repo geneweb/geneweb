@@ -33,5 +33,7 @@ val gwu :
     cremation of a person, main union event of a family) are not repeated in the
     pevt and fevt blocks: only what the person and fam lines cannot hold
     (witnesses, notes) is written there, which a gwc older than this form does
-    not read. With [~old_evt_dup:true] (default [false]), they are repeated, as
-    before. *)
+    not read. A person alive without birth date, whom gwc would not tell from a
+    person of unknown status, is marked [nd] in place of its death. With
+    [~old_evt_dup:true] (default [false]), the main events are repeated and [nd]
+    is left out, as before. *)

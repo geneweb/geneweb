@@ -53,13 +53,17 @@ witnesses are pairs; they are read with an empty note.
   #birt 1820
   end pevt
 
-Recompiling the export writes the current format, with the same content.
+Recompiling the export writes the current format, with the same content, but
+for the persons without death born more than 125 years ago, now dead at an
+unknown date (0, with a death event).
 
   $ gwc -bd . old.gw -o new -f > /dev/null 2>&1
   $ head -c 8 new.gwb/base; echo
   GnWb0026
   $ gwu -old_evt_dup -bd . new -o new.gw
-  $ diff old.gw new.gw
+  $ tr -d '\r' < old.gw > old.txt
+  $ tr -d '\r' < new.gw | sed -e 's/\( 18[0-9][0-9]\) 0$/\1/' -e '/^#deat$/d' > new.txt
+  $ diff old.txt new.txt
 
 A base of an earlier format is not reindexed: it must be rebuilt.
 

@@ -96,7 +96,8 @@ let print_change conf base p =
       let s = gen_person_text conf base p in
       let r = reference conf base p s in
       Output.print_sstring conf
-        (Util.transl_a_of_b conf t (r :> string) (s :> string));
+        (Util.transl_a_of_b conf t (r :> string) (s :> string)
+        |> Util.translate_eval);
       Output.print_string conf (DateDisplay.short_dates_text conf base p)
   in
   let children = Driver.children_of_p base p in

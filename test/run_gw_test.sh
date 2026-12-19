@@ -364,6 +364,7 @@ crl "m=D&i=$ID&t=TV&v=3"
 crl "m=D&i=$ID&t=I&v=3&num=on&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&age=on&occu=on&gen=1&ns=1&hl=1"
 crl "m=D&i=$ID&t=L&v=3&maxv=3&siblings=on&alias=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on"
 crl "m=D&i=$ID&t=A&num=on&v=3"
+crl "m=DEATH_STATUS&i=$ID&v=4"
 crl "m=DEL_FAM&i=$FID&ip=$ID"
 crl "m=DEL_IND&i=$ID"
 crl "m=DOC&s=$IMG_SRC" $nodiff

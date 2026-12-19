@@ -297,8 +297,7 @@ let rec reconstitute_relations conf ext cnt =
       (r :: rl, ext)
   | None -> ([], ext)
 
-let reconstitute_death_from d conf birth baptism death_place burial burial_place
-    =
+let reconstitute_death_from d conf death_place burial burial_place =
   let dr =
     match p_getenv conf.env "death_reason" with
     | Some "Killed" -> Killed
@@ -313,7 +312,7 @@ let reconstitute_death_from d conf birth baptism death_place burial burial_place
       if dr <> Unspecified then Death (dr, Date.cdate_None)
       else if death_place <> "" || burial <> UnknownBurial || burial_place <> ""
       then DeadDontKnowWhen
-      else Update.infer_death_bb conf birth baptism
+      else DontKnowIfDead
   | "DeadYoung" when d = None -> DeadYoung
   | "DontKnowIfDead" when d = None -> DontKnowIfDead
   | "NotDead" -> NotDead
@@ -330,9 +329,9 @@ let reconstitute_legacy_date conf var =
   | Some _ -> Update.reconstitute_date conf var
   | None -> None
 
-let reconstitute_death conf birth baptism death_place burial burial_place =
+let reconstitute_death conf death_place burial burial_place =
   let d = reconstitute_legacy_date conf "death" in
-  reconstitute_death_from d conf birth baptism death_place burial burial_place
+  reconstitute_death_from d conf death_place burial burial_place
 
 let reconstitute_burial_from d conf burial_place =
   match p_getenv conf.env "burial" with
@@ -590,9 +589,8 @@ let reconstitute_person conf =
   let death_src = only_printable (legacy "death_src") in
   let death =
     if has_pevent_in_env conf "#deat" then
-      reconstitute_death_from None conf birth bapt death_place burial
-        burial_place
-    else reconstitute_death conf birth bapt death_place burial burial_place
+      reconstitute_death_from None conf death_place burial burial_place
+    else reconstitute_death conf death_place burial burial_place
   in
   let death_place =
     match death with
@@ -627,16 +625,6 @@ let reconstitute_person conf =
   let bapt, bapt_place, bapt_note, bapt_src = bp in
   let death, death_place, death_note, death_src = de in
   let burial, burial_place, burial_note, burial_src = bu in
-  (* Maintenant qu'on a propagé les evèenements, on a *)
-  (* peut-être besoin de refaire un infer_death.      *)
-  let death =
-    match death with
-    | DontKnowIfDead ->
-        (* FIXME: do not use _bb version *)
-        Update.infer_death_bb conf (Date.od_of_cdate birth)
-          (Date.od_of_cdate bapt)
-    | NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> death
-  in
   let p =
     {
       first_name;
@@ -1124,6 +1112,63 @@ let print_del conf base =
       print_del_ok conf
   | None -> Hutil.incorrect_request conf
 
+(* The empty death event that gwc and the form give to a person dead at an
+   unknown date. *)
+let is_bare_death e =
+  e.epers_name = Epers_Death
+  && Date.od_of_cdate e.epers_date = None
+  && e.epers_place = "" && e.epers_reason = "" && e.epers_note = ""
+  && e.epers_src = ""
+  && Array.length e.epers_witnesses = 0
+
+(* Status of a person not recorded as dead: dead when its dates or its family
+   prove it, "of course dead" included, or else, with the type "Auto", alive
+   when young enough.
+   A person whose death was only proven by the dates just corrected is alive
+   when the new ones make it young enough. *)
+let infer_death conf base p =
+  let stored = Driver.poi base p.key_index in
+  let proven ~birth ~baptism =
+    Lifespan.proven_dead
+      (Lifespan.make ~today:conf.today base)
+      (Driver.person_of_gen_person base
+         ( {
+             (Driver.gen_person_of_person stored) with
+             birth;
+             baptism;
+             burial = UnknownBurial;
+             death = DontKnowIfDead;
+           },
+           Driver.gen_ascend_of_person stored,
+           Driver.gen_union_of_person stored ))
+  in
+  let presumed_alive pevents =
+    (not (List.exists (fun e -> Event.attests_death e.epers_name) pevents))
+    && Update.presumed_alive conf ~birth:p.birth ~baptism:p.baptism
+  in
+  match p.death with
+  | DontKnowIfDead ->
+      let death =
+        if proven ~birth:p.birth ~baptism:p.baptism then DeadDontKnowWhen
+        else if get conf "death" = "Auto" && presumed_alive p.pevents then
+          NotDead
+        else DontKnowIfDead
+      in
+      { p with death }
+  | OfCourseDead when proven ~birth:p.birth ~baptism:p.baptism ->
+      { p with death = DeadDontKnowWhen }
+  | (DeadDontKnowWhen | OfCourseDead) when Driver.get_death stored = p.death ->
+      let birth = Driver.get_birth stored in
+      let baptism = Driver.get_baptism stored in
+      let pevents = List.filter (fun e -> not (is_bare_death e)) p.pevents in
+      if
+        presumed_alive pevents
+        && (Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism
+           || proven ~birth ~baptism)
+      then { p with death = NotDead; pevents }
+      else p
+  | NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> p
+
 let print_mod_aux conf base callback =
   let p, ext = reconstitute_person conf in
   let redisp = Option.is_some (p_getenv conf.env "return") in
@@ -1136,7 +1181,7 @@ let print_mod_aux conf base callback =
         ~snapshot:(UpdateConflict.person_snapshot conf ini_ps)
         conf base p digest
     else
-      let p = strip_person p in
+      let p = infer_death conf base (strip_person p) in
       match check_person conf base p with
       | Some err -> error_person conf err
       | None -> callback p

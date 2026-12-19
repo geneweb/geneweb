@@ -487,14 +487,6 @@ let death_reason_code reason =
   | Disappeared -> "Disappeared"
   | Unspecified -> "Unspecified"
 
-let death_text conf d =
-  match d with
-  | NotDead -> Util.transl_nth conf "alive" 2
-  | Death _ | DeadDontKnowWhen -> Util.transl_nth conf "died" 2
-  | DeadYoung -> Util.transl_nth conf "died young" 2
-  | DontKnowIfDead -> Util.transl_nth conf "don't know" 0
-  | OfCourseDead -> Util.transl conf "of course dead"
-
 let death_restore d =
   match death_kind d with
   | code, Some reason ->
@@ -625,7 +617,8 @@ let merge_person conf ~snapshot a b =
     let o, a, b = t (fun p -> p.death) in
     merge r
       ~what:(pevent_name conf Epers_Death)
-      ~selector:(by_name "death") ~restore:death_restore ~text:(death_text conf)
+      ~selector:(by_name "death") ~restore:death_restore
+      ~text:(Util.death_text conf Neuter)
       (fun d1 d2 -> death_kind d1 = death_kind d2)
       o a b
   in

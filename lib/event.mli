@@ -70,6 +70,11 @@ val main_pevent_kind : 'a Def.gen_pers_event_name -> int option
     event named [name]: [0] birth, [1] baptism, [2] death, [3] burial or
     cremation; [None] for any other event. *)
 
+val attests_death : 'a Def.gen_pers_event_name -> bool
+(** [attests_death name] tells whether a person having an event named [name] is
+    dead: death, funeral, burial, cremation, exhumation, urn deposit or
+    scattering of ashes. *)
+
 val relation_of_fevent_name :
   'a Def.gen_fam_event_name -> Def.relation_kind option
 (** [relation_of_fevent_name name] is the relation given by a union event, as in
