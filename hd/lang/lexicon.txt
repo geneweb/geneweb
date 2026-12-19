@@ -2661,36 +2661,38 @@ it: allineare i coniugi in alto
 nl: echtgenoten bovenaan uitlijnen
 
     alive
-af: in die lewe
+af: lewend
+ar: على قيد الحياة
 bg: жив/жива/жив(а)
 br: bev cʼhoazh
 ca: viu/viva/viu(va)
 co: vivu/viva/vivu(a)/vivi
 cs: žijící
 da: levende
-de: nicht verstorben
+de: lebend
 en: alive/alive/alive/living(s)
 eo: vivanta
-es: no fallecido/no fallecida/no fallecido(a)
+es: vivo/viva/vivo(a)
 et: elus
 fi: elossa
 fr: vivant/vivante/vivant(e)/vivant(s)
 he: בחיים
-is: ekki látin(n)
-it: non deceduto/non deceduta/non deceduto(a)
-lt: gyvas/gyva/gyvi
-lv: dzīvs
-nl: niet overleden
+is: á lífi
+it: vivo/viva/vivo(a)
+lt: gyvas/gyva/gyvas(-a)/gyvi
+lv: dzīvs/dzīva/dzīvs(-a)
+nl: in leven
 no: lever
 oc: viu/viva/viu(va)
-pl: osoba żyjąca
-pt: não falecido/não falecida/não falecido(a)
-ro: in viata
-ru: живой
-sk: žijúci
-sl: živi
+pl: żyjący/żyjąca/żyjący(-a)
+pt: vivo/viva/vivo(a)
+ro: în viață
+ru: жив/жива/жив(а)
+sk: žijúci/žijúca/žijúci(-a)
+sl: živ/živa/živ(a)/živi
 sv: lever
-tr: canlı
+tr: hayatta
+zh: 在世
 
     all
 co: tutti
@@ -9465,7 +9467,7 @@ bg: починал/починала/починал(а)
 br: marvet
 ca: mort/morta/mort(a)
 co: mortu/morta/mortu(a)/morti
-cs: zemřel/zemřela/zemřeli
+cs: zemřel/zemřela/zemřel(a)/zemřeli
 da: død
 de: verstorben
 en: died/died/died/dead(s)
@@ -9474,20 +9476,20 @@ es: fallecido/fallecida/fallecido(a)
 et: surnud
 fi: kuollut
 fr: mort/morte/mort(e)/mort(s)
-he: נפטר/נפטרה
+he: נפטר/נפטרה/נפטר(ה)
 is: dó
 it: deceduto/deceduta/deceduto(a)
 lt: mirė
-lv: miršanas
+lv: miris/mirusi/miris(-usi)
 nl: overleden
 no: død
 oc: mòrt/mòrta/mòrt(a)
-pl: zmarł/zmarła/zgon
+pl: zmarł/zmarła/zmarł(a)
 pt: falecido/falecida/falecido(a)
 ro: a decedat
-ru: умер/умерла
-sk: zomrel/zomrela
-sl: umrl/umrla
+ru: умер/умерла/умер(ла)
+sk: zomrel/zomrela/zomrel(a)
+sl: umrl/umrla/umrl(a)
 sv: död
 tr: ölü
 zh: 死
@@ -9510,11 +9512,12 @@ tr: yaşlılıkta ölen
 
     died young
 af: jonk oorlede
+ar: توفي صغيرًا
 bg: починал млад/починала млада/починал(а) млад(а)
 br: marvet ent-yaouank
 ca: mort jove/morta jove/mort(a) jove
 co: mortu ghjovanu/morta ghjovana/mortu(a) ghjovanu(a)
-cs: zemřel mladý/zemřela mladá/zemřeli mladí
+cs: zemřel mladý/zemřela mladá/zemřel(a) mladý(á)
 da: død som ung
 de: jung gestorben
 en: dead as an infant
@@ -9523,22 +9526,23 @@ es: muerto joven/muerta joven/muerto(a) joven
 et: suri noorelt
 fi: kuollut nuorena
 fr: mort jeune/morte jeune/mort(e) jeune
-he: נפטר בגיל צעיר/נפטרה בגיל צעיר
+he: נפטר בגיל צעיר/נפטרה בגיל צעיר/נפטר(ה) בגיל צעיר
 is: dó ung(ur)
-it: morto giovane
-lt: mirė jaunas
-lv: miris jauns
+it: morto giovane/morta giovane/morto(a) giovane
+lt: mirė jaunas/mirė jauna/mirė jaunas(-a)
+lv: miris jauns/mirusi jauna/miris(-usi) jauns(-a)
 nl: jong gestorven
 no: død ung
 oc: mòrt jove/mòrta jova/mòrt(a) jove(a)
-pl: zmarł młodo/zmarła młodo/zm.młodo
+pl: zmarł młodo/zmarła młodo/zmarł(a) młodo
 pt: morreu jovem
-ro: a decedat tinar
+ro: a decedat tânăr/a decedat tânără/a decedat tânăr(ă)
 ru: умер во младенчестве/умерла во младенчестве/умер(ла) во младенчестве
-sk: zomrel mladý/zomrela mladá
+sk: zomrel mladý/zomrela mladá/zomrel(a) mladý(á)
 sl: umrl mlad/umrla mlada/umrl(a) mlad(a)
 sv: dog ung
 tr: bebeklikte ölen
+zh: 早逝
 
     difference between the two revisions
 co: sfarenza trà e duie revisioni
@@ -10057,6 +10061,7 @@ tr: ortak dalları bir araya getirmeyin
 
     don't know
 af: onbekend
+ar: غير معروف
 bg: не се знае
 br: n’ouzon
 ca: no se sap
@@ -10080,12 +10085,13 @@ no: vet ikke
 oc: sap pas
 pl: nie wiadomo
 pt: não sei
-ro: nu stiu
-ru: не известен
+ro: nu știu
+ru: неизвестно
 sk: nie je známe
 sl: ni znano
 sv: vet ej
 tr: bilinmeyen
+zh: 不详
 
     dotation
 co: dutazione
@@ -18385,37 +18391,38 @@ sv: av
 tr: /
 
     of course dead
-af: oorlede
-ar: توفي
-bg: починал
-br: marvet
-ca: mort
+af: seker oorlede
+ar: متوفى بالتأكيد
+bg: със сигурност починал(а)
+br: marvet hep mar
+ca: mort(a) amb tota certesa
 co: sicuramente mortu(a)
-cs: zemřel
-da: død
+cs: jistě zemřel(a)
+da: helt sikkert død
 de: sicherlich bereits verstorben
-en: may be dead
-eo: mortinta
-es: fallecido/a (fecha desconocida)
-et: surnud
+en: certainly dead
+eo: certe mortinta
+es: fallecido(a) con certeza
+et: kindlasti surnud
 fi: varmuudella kuollut
 fr: certainement mort(e)
-he: נפטר
-is: dó
-it: sicuramente morto
-lt: na pewno nie żyje
-lv: miršanas
+he: נפטר(ה) בוודאות
+is: örugglega látin(n)
+it: sicuramente deceduto(a)
+lt: tikrai miręs(-usi)
+lv: noteikti miris(-usi)
 nl: zeker overleden
-no: helt sikkert avgått ved døden
+no: helt sikkert død
 oc: segurament mòrt(a)
-pl: zmarł
-pt: falecido
-ro: a decedat
-ru: умер
-sl: umrl
+pl: na pewno nie żyje
+pt: certamente falecido(a)
+ro: cu siguranță decedat(ă)
+ru: несомненно умер(ла)
+sk: určite zomrel(a)
+sl: zagotovo umrl(a)
 sv: helt säkert avliden
-tr: ölmüş olabilir
-zh: 死
+tr: kesinlikle ölmüş
+zh: 肯定已故
 
     of the %s generation
 af: uit die %s geslag
