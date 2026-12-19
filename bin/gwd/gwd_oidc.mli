@@ -2,14 +2,18 @@ val enabled : (string * string) list -> bool
 (** [enabled base_env] is [true] when [oidc_provider_url] is set for the base,
     i.e. OIDC is turned on (even if other required keys are still missing). *)
 
+val valid_p_mod : string -> bool
+(** Accept [zz] or one to fifteen lowercase ASCII letter/digit pairs. *)
+
 val cookie_access :
   secret:string ->
   string list ->
   string ->
-  (char * string * string * int) option
-(** Access ([w]/[f], user, username) and absolute session deadline ([0] = no
-    absolute limit) from a valid signed OIDC session cookie in [request] for the
-    base, or [None]. [secret] keys the cookie's HMAC. *)
+  (char * string * string * int * string) option
+(** Access ([w]/[f], user, username), absolute session deadline ([0] = no
+    absolute limit) and preferred [p_mod] (empty when unset) from a valid signed
+    OIDC session cookie in [request] for the base, or [None]. [secret] keys the
+    cookie's HMAC. *)
 
 val session_timeout : (string * string) list -> int
 (** OIDC session lifetime in seconds: [oidc_session_timeout] from the base
@@ -29,10 +33,11 @@ val renew_session :
   user:string ->
   username:string ->
   deadline:int ->
+  p_mod:string ->
   unit
 (** Re-issue the OIDC session cookie with a renewed expiry (sliding session) and
-    the unchanged absolute [deadline], so the idle timeout applies to inactivity
-    while the absolute lifetime bounds the session. *)
+    the unchanged absolute [deadline] and [p_mod], so the idle timeout applies
+    to inactivity while the absolute lifetime bounds the session. *)
 
 val handle_mode :
   Geneweb_http.Connection.t -> Geneweb.Config.config -> string option -> bool

@@ -11,7 +11,6 @@
 %let;sexcolor;%if;is_male;male%elseif;is_female;female%else;neuter%end;%in;
 %let;iswiz;%if;(b.wizard_just_friend!="yes" and wizard)1%end;%in;
 %let;update_order;%if;(iswiz=1 and not ("MOD" in e.m or "ADD" in e.m or "MRG" in e.m))1%end;%in;
-%let;p_mod;%if;(b.p_mod!="" and e.p_mod="")%b.p_mod;%elseif;(e.p_mod!="")%e.p_mod;%end;%in;
 %let;visib;%if;(not test_p_auth)3%elseif;(b.semi_public="yes" and is_semi_public)2%elseif;(is_public or (b.public_if_titles="yes" and has_titles))1%else;0%end;%in;
 %let;visib_color;%apply;nth%with;text-body-secondary/text-success/text-warning/text-danger%and;%visib;%end;%in;
 
