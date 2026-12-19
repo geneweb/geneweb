@@ -3,6 +3,7 @@
  (deps
   %{bin:gwc}
   %{bin:gwu}
+  %{bin:gwfixbase}
   %{bin:update_nldb}
   %{bin:consang}
   ../galichet.gw

@@ -199,6 +199,57 @@ let test_new_person () =
     ~base_env:[ ("max_living_age", "100") ]
     NotDead
 
+(* Children of a man dead in 1700 and of an unknown wife: unknown, alive without
+   date, born after 1690 and alive, unknown with an empty death event, of course
+   dead, unknown with a dated death event. *)
+let test_infer_deaths () =
+  let persons =
+    [
+      (none, died 1700);
+      undated;
+      undated;
+      (none, NotDead);
+      (date ~prec:After 1690, NotDead);
+      undated;
+      (none, OfCourseDead);
+      undated;
+    ]
+  in
+  with_base persons [ (0, 1, none, [ 2; 3; 4; 5; 6; 7 ]) ] @@ fun base ->
+  let gen i = Driver.gen_person_of_person (Driver.poi base (iper i)) in
+  let death_event =
+    {
+      epers_name = Epers_Death;
+      epers_date = none;
+      epers_place = Driver.Istr.empty;
+      epers_reason = Driver.Istr.empty;
+      epers_note = Driver.Istr.empty;
+      epers_src = Driver.Istr.empty;
+      epers_witnesses = [||];
+    }
+  in
+  Driver.patch_person base (iper 5) { (gen 5) with pevents = [ death_event ] };
+  Driver.patch_person base (iper 7)
+    { (gen 7) with pevents = [ { death_event with epers_date = date 1720 } ] };
+  Driver.commit_patches base;
+  let tally = Lifespan.tally () in
+  Geneweb.Fixbase.infer_deaths ~today tally (fun _ _ -> ()) base;
+  Driver.commit_patches base;
+  let set =
+    List.filter
+      (fun i -> (gen i).death = DeadDontKnowWhen)
+      (List.init (List.length persons) Fun.id)
+  in
+  (check (list int)) "dead" [ 1; 2; 3; 4; 5; 6 ] set;
+  (check string) "summary"
+    "6 persons set dead (2 alive, 1 of course dead, 3 unknown until now)"
+    (Lifespan.summary tally);
+  (check bool) "death event" true
+    (List.for_all (fun i -> (gen i).pevents = [ death_event ]) set);
+  let again = Lifespan.tally () in
+  Geneweb.Fixbase.infer_deaths ~today again (fun _ _ -> ()) base;
+  (check int) "nothing left" 0 (Lifespan.total again)
+
 let v =
   [
     ( "lifespan",
@@ -208,5 +259,6 @@ let v =
         test_case "dead from its family" `Quick test_family;
         test_case "contradictory dates" `Quick test_contradictions;
         test_case "new person" `Quick test_new_person;
+        test_case "Fixbase.infer_deaths" `Quick test_infer_deaths;
       ] );
   ]

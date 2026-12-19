@@ -656,6 +656,15 @@
 - `gwfixbase -godparents` moves the godparent relations to godparent
   witnesses of the baptism, as `gwc` does (see the warning above); not
   part of the default set of fixes.
+- `gwfixbase -infer-death` sets dead, at an unknown date, the persons
+  alive, "of course dead" or of unknown status that their family proves
+  born more than 125 years ago, besides those that `gwc` finds from
+  their own dates: from the marriages, the descendants, the deaths of
+  the spouses and parents, and the births of the ascendants (a mother of
+  at most 60 years, a father of at most 100). Dates contradicting each
+  other prove nothing. Only the number of persons is shown, by former
+  status; not included in the default set, and worth running after
+  `gwc`, which leaves it fewer persons to write.
 - With `-apply`, `gwfixbase` (and `gwc` after a migration) appends to the
   note `gwfixbase` a dated section listing with links the renumbered
   persons and the cases to verify (burials, deaths, keys, links, files
