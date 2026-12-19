@@ -344,6 +344,7 @@ let list_rows conf base items =
           (transl_nth conf "son/daughter/child"
              (index_of_sex (Driver.get_sex p)))
           b b
+        |> Util.translate_eval
     | None -> ""
   in
   let row (p, place, at) =

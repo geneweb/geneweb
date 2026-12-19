@@ -666,7 +666,10 @@ let cousins_level_to_json conf base (slice : Cousins.cousins_sparse) =
     [
       ("version", `Int 1);
       ("level", `Int slice.max_i);
-      ("ttfmt", `String (Util.transl_a_of_b conf "\001N" "\001A" "\001A"));
+      ( "ttfmt",
+        `String
+          (Util.transl_a_of_b conf "\001N" "\001A" "\001A"
+          |> Util.translate_eval) );
       ("persons", `Assoc persons);
       ("cells", `List cells);
     ]

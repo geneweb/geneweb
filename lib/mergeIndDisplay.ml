@@ -435,7 +435,8 @@ let print_merged conf base wl p =
          (Util.transl_a_of_b conf
             (transl conf "possible duplications")
             (reference conf base p s :> string)
-            (s :> string));
+            (s :> string)
+         |> Util.translate_eval);
        Output.print_sstring conf ")\n");
       Output.print_sstring conf "</p>\n"
   | _ -> ());
