@@ -337,6 +337,7 @@ let get_optional_deathdate l =
   | "?" :: l' -> (Some DontKnowIfDead, l')
   | "mj" :: l' -> (Some DeadYoung, l')
   | "od" :: l' -> (Some OfCourseDead, l')
+  | "nd" :: l' -> (Some NotDead, l')
   | x :: l' ->
       let i = 0 in
       let dr, i =

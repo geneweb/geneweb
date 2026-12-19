@@ -250,11 +250,36 @@ let has_infos_not_dates opts base p =
   || Driver.sou base (Driver.get_burial_place p) <> ""
   || (opts.source = None && Driver.sou base (Driver.get_burial_src p) <> "")
 
-let has_infos opts base p =
+type gen = {
+  mark : (Driver.iper, bool) Collection.Marker.t;
+  mark_rel : (Driver.iper, bool) Collection.Marker.t;
+  per_sel : Driver.iper -> bool;
+  fam_sel : Driver.ifam -> bool;
+  fam_done : (Driver.ifam, bool) Collection.Marker.t;
+  mutable notes_pl_p : Driver.person list;
+  mutable ext_files : (string * string list ref) list;
+  notes_alias : (string * string) list;
+  mutable pevents_pl_p : Driver.person list;
+  old_evt_dup : bool;
+      (** the main events are repeated in the pevt and fevt blocks, as before *)
+}
+
+(* Alive without birth date: without its mark, left to the files in the
+   [gwplus 2] syntax, gwc does not know whether the person is dead. *)
+let is_undated_alive gen p =
+  (not (!old_gw || gen.old_evt_dup))
+  && Driver.get_death p = NotDead
+  && Driver.get_birth p = Date.cdate_None
+  && not
+       (Driver.Istr.is_quest (Driver.get_first_name p)
+       && Driver.Istr.is_quest (Driver.get_surname p))
+
+let has_infos opts base gen p =
   has_infos_not_dates opts base p
   || Driver.get_birth p <> Date.cdate_None
   || Driver.get_baptism p <> Date.cdate_None
   || Driver.get_death p <> NotDead
+  || is_undated_alive gen p
 
 let print_if_not_equal_to opts x base lab is =
   if Driver.sou base is <> x then
@@ -328,7 +353,7 @@ let print_title opts base t =
   if t.t_nth <> 0 then Printf.ksprintf (oc opts) ":%d" t.t_nth;
   Printf.ksprintf (oc opts) "]"
 
-let zero_birth_is_required opts base is_child p =
+let zero_birth_is_required opts base gen is_child p =
   if Driver.get_baptism p <> Date.cdate_None then false
   else
     match Driver.get_death p with
@@ -339,9 +364,10 @@ let zero_birth_is_required opts base is_child p =
            && Driver.p_first_name base p <> "?"
            && Driver.p_surname base p <> "?" ->
         true
-    | _ -> false
+    | NotDead -> is_undated_alive gen p
+    | DontKnowIfDead -> false
 
-let print_infos opts base is_child csrc cbp p =
+let print_infos opts base gen is_child csrc cbp p =
   List.iter
     (print_first_name_alias opts base)
     (Driver.get_first_names_aliases p);
@@ -366,7 +392,7 @@ let print_infos opts base is_child csrc cbp p =
   | Some d ->
       Printf.ksprintf (oc opts) " ";
       print_date opts d
-  | _ when zero_birth_is_required opts base is_child p ->
+  | _ when zero_birth_is_required opts base gen is_child p ->
       Printf.ksprintf (oc opts) " 0"
   | None -> ());
   print_if_not_equal_to opts cbp base "#bp" (Driver.get_birth_place p);
@@ -402,7 +428,7 @@ let print_infos opts base is_child csrc cbp p =
       | Some _, _ | _, Some _ -> Printf.ksprintf (oc opts) " ?"
       | _ -> ())
   | OfCourseDead -> Printf.ksprintf (oc opts) " od"
-  | NotDead -> ());
+  | NotDead -> if is_undated_alive gen p then Printf.ksprintf (oc opts) " nd");
   print_if_no_empty opts base "#dp" (Driver.get_death_place p);
   if opts.source = None then
     print_if_no_empty opts base "#ds" (Driver.get_death_src p);
@@ -410,20 +436,6 @@ let print_infos opts base is_child csrc cbp p =
   print_if_no_empty opts base "#rp" (Driver.get_burial_place p);
   if opts.source = None then
     print_if_no_empty opts base "#rs" (Driver.get_burial_src p)
-
-type gen = {
-  mark : (Driver.iper, bool) Collection.Marker.t;
-  mark_rel : (Driver.iper, bool) Collection.Marker.t;
-  per_sel : Driver.iper -> bool;
-  fam_sel : Driver.ifam -> bool;
-  fam_done : (Driver.ifam, bool) Collection.Marker.t;
-  mutable notes_pl_p : Driver.person list;
-  mutable ext_files : (string * string list ref) list;
-  notes_alias : (string * string) list;
-  mutable pevents_pl_p : Driver.person list;
-  old_evt_dup : bool;
-      (** the main events are repeated in the pevt and fevt blocks, as before *)
-}
 
 let map_notes aliases f = try List.assoc f aliases with Not_found -> f
 
@@ -487,7 +499,7 @@ let print_parent opts base gen p =
       true)
   in
   let pr = (not has_printed_parents) && first_parent_definition in
-  let has_infos = if pr then has_infos opts base p else false in
+  let has_infos = if pr then has_infos opts base gen p else false in
   let first_name = Driver.sou base (Driver.get_first_name p) in
   let surname = Driver.sou base (Driver.get_surname p) in
   Printf.ksprintf (oc opts) "%s %s%s" (s_correct_string surname)
@@ -496,11 +508,11 @@ let print_parent opts base gen p =
      else if get_new_occ p = 0 then ""
      else "." ^ string_of_int (get_new_occ p));
   if pr then
-    if has_infos then print_infos opts base false "" "" p
+    if has_infos then print_infos opts base gen false "" "" p
     else if first_name <> "?" && surname <> "?" then
       Printf.ksprintf (oc opts) " 0"
 
-let print_child opts base fam_surname csrc cbp p =
+let print_child opts base gen fam_surname csrc cbp p =
   Printf.ksprintf (oc opts) "-";
   (match Driver.get_sex p with
   | Male -> Printf.ksprintf (oc opts) (if !old_gw then " h" else " m")
@@ -514,7 +526,7 @@ let print_child opts base fam_surname csrc cbp p =
   if not (Driver.Istr.equal (Driver.get_surname p) fam_surname) then
     Printf.ksprintf (oc opts) " %s"
       (s_correct_string_nonum (Driver.sou base (Driver.get_surname p)));
-  print_infos opts base true csrc cbp p;
+  print_infos opts base gen true csrc cbp p;
   Printf.ksprintf (oc opts) "\n"
 
 let bogus_person base p =
@@ -581,7 +593,7 @@ let print_witness opts base gen p =
     && not (Collection.Marker.get gen.mark (Driver.get_iper p))
   then (
     Collection.Marker.set gen.mark (Driver.get_iper p) true;
-    if has_infos opts base p then print_infos opts base false "" "" p
+    if has_infos opts base gen p then print_infos opts base gen false "" "" p
     else Printf.ksprintf (oc opts) " 0";
     (match Driver.sou base (Driver.get_notes p) with
     | "" ->
@@ -933,11 +945,11 @@ let print_comment_for_family opts base gen fam =
         fevents);
     Printf.ksprintf (oc opts) "\n")
 
-let print_empty_family opts base p =
+let print_empty_family opts base gen p =
   let string_quest = Driver.insert_string base "?" in
   Printf.ksprintf (oc opts) "fam ? ?.0 + #noment ? ?.0\n";
   Printf.ksprintf (oc opts) "beg\n";
-  print_child opts base string_quest "" "" p;
+  print_child opts base gen string_quest "" "" p;
   Printf.ksprintf (oc opts) "end\n"
 
 (* Main union event of [fam], with its rank: the first one of the kind of the
@@ -1132,7 +1144,7 @@ let print_family opts base gen m =
       Array.iter
         (fun p ->
           if gen.per_sel (Driver.get_iper p) then
-            print_child opts base fam_surname csrc cbp p)
+            print_child opts base gen fam_surname csrc cbp p)
         m.m_chil;
       Printf.ksprintf (oc opts) "end\n");
   Collection.Marker.set gen.fam_done m.m_ifam true;
@@ -1433,14 +1445,15 @@ let get_persons_with_relations base m list =
       match Driver.get_rparents p with [] -> list | _ -> (p, false) :: list)
     m.m_chil list
 
-let print_relation_parent opts base mark defined_p p =
+let print_relation_parent opts base gen defined_p p =
   Printf.ksprintf (oc opts) "%s %s%s"
     (correct_string base (Driver.get_surname p))
     (correct_string base (Driver.get_first_name p))
     (if get_new_occ p = 0 then "" else "." ^ string_of_int (get_new_occ p));
-  if is_isolated p && not (Collection.Marker.get mark (Driver.get_iper p)) then (
-    Collection.Marker.set mark (Driver.get_iper p) true;
-    if has_infos opts base p then print_infos opts base false "" "" p
+  if is_isolated p && not (Collection.Marker.get gen.mark (Driver.get_iper p))
+  then (
+    Collection.Marker.set gen.mark (Driver.get_iper p) true;
+    if has_infos opts base gen p then print_infos opts base gen false "" "" p
     else Printf.ksprintf (oc opts) " 0";
     defined_p := p :: !defined_p)
 
@@ -1487,7 +1500,7 @@ let print_relation_for_person opts base gen def_p r =
     if Driver.get_sex p = Male then Printf.ksprintf (oc opts) " fath"
     else Printf.ksprintf (oc opts) " moth";
     Printf.ksprintf (oc opts) ": ";
-    print_relation_parent opts base gen.mark def_p p;
+    print_relation_parent opts base gen def_p p;
     Printf.ksprintf (oc opts) "\n"
   in
   match (fath, moth) with
@@ -1518,17 +1531,17 @@ let print_relation_for_person opts base gen def_p r =
         | _ -> ());
         Printf.ksprintf (oc opts) ": ";
         (match (fath, moth) with
-        | Some fath, None -> print_relation_parent opts base gen.mark def_p fath
-        | None, Some moth -> print_relation_parent opts base gen.mark def_p moth
+        | Some fath, None -> print_relation_parent opts base gen def_p fath
+        | None, Some moth -> print_relation_parent opts base gen def_p moth
         | Some fath, Some moth ->
             if Driver.get_sex fath = Male && Driver.get_sex moth = Female then (
-              print_relation_parent opts base gen.mark def_p fath;
+              print_relation_parent opts base gen def_p fath;
               Printf.ksprintf (oc opts) " + ";
-              print_relation_parent opts base gen.mark def_p moth)
+              print_relation_parent opts base gen def_p moth)
             else (
-              print_relation_parent opts base gen.mark def_p moth;
+              print_relation_parent opts base gen def_p moth;
               Printf.ksprintf (oc opts) " + ";
-              print_relation_parent opts base gen.mark def_p fath)
+              print_relation_parent opts base gen def_p fath)
         | _ -> ());
         Printf.ksprintf (oc opts) "\n")
 
@@ -1556,7 +1569,7 @@ let print_relations_for_person opts base gen def_p is_definition p =
     if is_definition then (
       Collection.Marker.set gen.mark (Driver.get_iper p) true;
       def_p := p :: !def_p;
-      if has_infos opts base p then print_infos opts base false "" "" p
+      if has_infos opts base gen p then print_infos opts base gen false "" "" p
       else Printf.ksprintf (oc opts) " 0";
       match Driver.get_sex p with
       | Male -> Printf.ksprintf (oc opts) (if !old_gw then " #h" else " #m")
@@ -2036,7 +2049,7 @@ let gwu ?(old_evt_dup = false) opts isolated base bpath out_dir src_oc_ht
                 let f, _ooc, c = opts.oc in
                 let opts = { opts with oc = (f, oc, c) } in
                 Printf.ksprintf oc "\n";
-                print_empty_family opts base p;
+                print_empty_family opts base gen p;
                 print_notes_for_person opts base gen p;
                 Collection.Marker.set gen.mark i true;
                 print_isolated_relations opts base gen p)

@@ -157,3 +157,33 @@ one with [gwplus].
   gwplus 2
   $ head -2 full.gw | tail -1
   gwplus
+
+A person alive without birth date is marked [nd], otherwise gwc would not know
+whether it is dead (Jean); the former form has no such mark.
+
+  $ cat > alive.gw <<EOF
+  > gwplus 2
+  > 
+  > fam Durand Paul 0 nd + Leroy Marie 1950
+  > wit f: Petit Zoe 0 nd
+  > beg
+  > - m Luc 0 nd
+  > - f Rose !1975 nd
+  > - m Jean
+  > end
+  > EOF
+  $ gwc -bd . -o b5 alive.gw > /dev/null 2>&1
+  $ gwu -bd . b5 -o alive2.gw
+  $ grep -E " nd|Jean" alive2.gw
+  fam Durand Paul 0 nd + Leroy Marie 1950
+  wit f: Petit Zoe 0 nd
+  - m Luc 0 nd
+  - f Rose !1975 nd
+  - m Jean
+  $ gwc -bd . -o b6 alive2.gw > /dev/null 2>&1
+  $ gwu -bd . b6 -o alive3.gw
+  $ cmp alive2.gw alive3.gw
+  $ gwu -old_evt_dup -bd . b5 -o alive4.gw
+  $ grep -c " nd" alive4.gw
+  0
+  [1]
