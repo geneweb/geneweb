@@ -128,6 +128,20 @@ let test_recent_relatives () =
   chk "spouse died recently" claire false;
   chk "parent died recently" marc false
 
+(* Alive hides an undated person, which public_if_no_date shows otherwise. *)
+let test_undated_alive () =
+  with_base @@ fun base ->
+  let visitor = { visitor with public_if_no_date = true } in
+  let chk msg death expected =
+    let p = Driver.gen_person_of_person (Driver.poi base (iper marc)) in
+    Driver.patch_person base (iper marc) { p with death };
+    (check bool) msg expected
+      (GWPARAM.p_auth visitor base (Driver.poi base (iper marc)))
+  in
+  chk "unknown status" DontKnowIfDead true;
+  chk "dead" DeadDontKnowWhen true;
+  chk "alive" NotDead false
+
 let test_is_public_is_visitor_view () =
   with_base @@ fun base ->
   let wizard = { visitor with wizard = true; friend = true } in
@@ -185,6 +199,7 @@ let v =
         test_case "an \"after\" date proves nothing" `Quick
           test_after_proves_nothing;
         test_case "recent relatives prove nothing" `Quick test_recent_relatives;
+        test_case "undated, shown unless alive" `Quick test_undated_alive;
         test_case "is_public is the view of a visitor" `Quick
           test_is_public_is_visitor_view;
         test_case "visible some months after the death" `Quick
