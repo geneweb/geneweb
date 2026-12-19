@@ -179,6 +179,26 @@ let test_contradictions () =
     [ (0, 1, none, [ 2 ]); (2, 1, none, [ 0 ]) ]
     []
 
+(* Status recorded for a person created in a form. *)
+let test_new_person () =
+  let chk msg ?(base_env = []) ?(baptism = none) birth expected =
+    let conf = Geneweb.Config.{ empty with today; base_env } in
+    (check bool) msg true
+      (Geneweb.Update.infer_death conf ~birth ~baptism = expected)
+  in
+  chk "born in 1990" (date 1990) NotDead;
+  chk "born in 1930" (date 1930) DontKnowIfDead;
+  chk "born in 1850" (date 1850) DeadDontKnowWhen;
+  chk "born after 1850" (date ~prec:After 1850) DontKnowIfDead;
+  chk "baptised in 1850" none ~baptism:(date 1850) DeadDontKnowWhen;
+  chk "no date" none DontKnowIfDead;
+  chk "max_living_age=30" (date 1990)
+    ~base_env:[ ("max_living_age", "30") ]
+    DontKnowIfDead;
+  chk "max_living_age=100" (date 1930)
+    ~base_env:[ ("max_living_age", "100") ]
+    NotDead
+
 let v =
   [
     ( "lifespan",
@@ -187,5 +207,6 @@ let v =
         test_case "presumed alive" `Quick test_presumed_alive;
         test_case "dead from its family" `Quick test_family;
         test_case "contradictory dates" `Quick test_contradictions;
+        test_case "new person" `Quick test_new_person;
       ] );
   ]

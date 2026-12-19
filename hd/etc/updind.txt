@@ -183,17 +183,19 @@
 
 %( Type of the death event xcnt: death status and reason, the event being
    sent only for a dead person; typing in a field of the event while alive
-   or unknown sets "died" (upd_form.js, evtName). %)
+   or unknown sets "died" (upd_form.js, evtName). "-" (Auto), selected for
+   an unknown status unless "don't know" was just chosen, gives it from the
+   dates and the family when recorded (UpdateIndOk.infer_death). %)
 %define;death_type(xcnt)
   <div class="row">
     <label for="death_selectxcnt" class="col-sm-2 col-form-label">[*type]</label>
     <div class="col-auto">
       <select class="form-select" name="death" id="death_selectxcnt" data-evt-select>
-        %if;(not has_birth_date and dont_know_if_dead)
-          <option value="Auto" selected>-</option>
+        %if;dont_know_if_dead;
+          <option value="Auto"%if;(e.death!="DontKnowIfDead") selected%end;>-</option>
         %end;
         <option value="NotDead" %if;not_dead; selected%end;>[*alive]2</option>
-        <option value="DontKnowIfDead" %if;(dont_know_if_dead and has_birth_date)%sp;selected%end;>[*don't know]0%nl;</option>
+        <option value="DontKnowIfDead" %if;(dont_know_if_dead and e.death="DontKnowIfDead")%sp;selected%end;>[*don't know]0%nl;</option>
         <option value="Death" %if;(death.year != "" or death.text != "" or dead_dont_know_when) selected%end;>[*died]2</option>
         <option value="DeadYoung" %if;died_young; selected%end;>[*died young]2</option>
         <option value="OfCourseDead" %if;of_course_dead; selected%end;>[*of course dead]</option>

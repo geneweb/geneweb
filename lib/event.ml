@@ -193,6 +193,13 @@ let main_pevent_kind = function
   | Epers_Burial | Epers_Cremation -> Some 3
   | _ -> None
 
+let attests_death name =
+  match name with
+  | Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation
+  | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering ->
+      true
+  | _ -> false
+
 let relation_of_fevent_name = function
   | Efam_Marriage | Efam_CivilMarriage -> Some Married
   | Efam_NoMarriage -> Some NotMarried

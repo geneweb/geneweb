@@ -59,10 +59,16 @@ val child_surname :
     surname after its particle, kept ("de la Fuente García" gives "de la
     Fuente"). With a parent's surname empty or "?", [father] is given. *)
 
+val presumed_alive : config -> birth:Adef.cdate -> baptism:Adef.cdate -> bool
+(** [presumed_alive conf ~birth ~baptism] tells whether a person whose death is
+    not recorded is taken as alive, being at most [max_living_age] years old
+    (base variable, 80 by default). See {!Lifespan.presumed_alive}. *)
+
 val infer_death : config -> birth:Adef.cdate -> baptism:Adef.cdate -> death
-(** [infer_death conf ~birth ~baptism] is the status of a person whose death is
-    not recorded, from these dates: [DeadDontKnowWhen] when they prove it dead
-    (see {!Lifespan.dead_by_dates}), [DontKnowIfDead] otherwise. *)
+(** [infer_death conf ~birth ~baptism] is the status of a new person whose death
+    is not recorded, from these dates: [DeadDontKnowWhen] when they prove it
+    dead (see {!Lifespan.dead_by_dates}), [NotDead] when it is
+    {!presumed_alive}, [DontKnowIfDead] otherwise. *)
 
 val print_same_name :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit

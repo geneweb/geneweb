@@ -90,6 +90,19 @@
   an explicit message asking to correct the entry: such self-references
   left godparents gwc and gwfixbase -godparents could not move to the
   baptism.
+- The form of a person whose death is not known opens on the type of
+  death "-", with or without birth date: when it is sent, the status is
+  recorded from the dates, as GeneWeb 6 did: alive up to `max_living_age`
+  years (new base variable, 80 by default), dead beyond 125 years, else
+  "don't know". A person created in a form (child, parent, witness…) gets
+  the same status. Without a birth date telling it, the person is also
+  dead when the family proves it born more than 125 years ago: marriages,
+  children, deaths of the spouses and parents, ages of the parents. A
+  date "after", "or" or "between" counts by its latest year, "about" with
+  a margin of 10 years, and dates that contradict each other prove
+  nothing. The status recorded is "died" without date, no longer "of
+  course dead", which is replaced too when the death is proven and
+  remains a type to choose otherwise. The other types chosen are kept.
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
