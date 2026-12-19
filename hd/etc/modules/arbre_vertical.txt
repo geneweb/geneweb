@@ -234,11 +234,12 @@
     </tr>
   %end;
 %end;
-%( male/agnatic t=A and female/cognatic t=C lines %)
-%define;line(xx, vv)
+%( male/agnatic t=A and female/cognatic t=C lines
+   ss: other parent of the previous person in the line, displayed if sp=1 %)
+%define;line(xx, vv, ss)
   %if;(vv>0)
     %if;(xx.has_parents)
-      %apply;line%with;%if;(e.t="A")xx.father%else;xx.mother%end;%and;%expr(vv-1)%end;
+      %apply;line%with;%if;(e.t="A")xx.father%else;xx.mother%end;%and;%expr(vv-1)%and;%if;(e.t="A")xx.mother%else;xx.father%end;%end;
     %end;
     %if;not cancel_links;<a href="%prefix;%xx.access">%end;%xx;
     %if;not cancel_links;</a>%end;%xx.title;
@@ -258,6 +259,10 @@
         %if;not cancel_links;</a>%end;
       </div>
     %end;
+    %if;(e.sp=1 and xx!=self and (ss.first_name!="?" or ss.surname!="?"))
+      <div class="small">&amp; %if;not cancel_links;<a href="%prefix;%ss.access">%end;%ss;%nn;
+        %if;not cancel_links;</a>%end;%ss.title;<i>%ss.dates;</i></div>
+    %end;
     %if;(xx!=self)<div class="py-0">|</div>%end;
   %end;%nl;
 %end;
@@ -269,7 +274,7 @@
     </div>
   %elseif;(e.t="A" or e.t="C")
     <div class="text-center col-6 mt-2">
-      %apply;line("self",e_v+1)
+      %apply;line("self",e_v+1,"self")
     </div>
   %else;
     <div class="d-flex mt-2 mx-3%if;(e_v<3) justify-content-center col-6%end;">
