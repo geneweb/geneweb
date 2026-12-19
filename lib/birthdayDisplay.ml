@@ -143,7 +143,8 @@ let print_header conf base ?mois ?root dead_people title =
       let sub = relatives_subtitle conf mois dead_people in
       Hutil.header conf (fun h ->
           relatives_title conf base p dead_people h
-          |> Utf8.capitalize_fst |> Output.print_sstring conf;
+          |> Util.translate_eval |> Utf8.capitalize_fst
+          |> Output.print_sstring conf;
           if h then Output.printf conf " — %s" sub);
       Output.printf conf {|<p class="lead">%s</p>|} sub
 

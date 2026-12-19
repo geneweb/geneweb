@@ -169,6 +169,15 @@ let util_transl_a_of_b _ =
   test "naissance de <b>Jean</b>" ("naissance", "<b>Jean</b>", "Jean");
   test "naissance d'<b>André</b>" ("naissance", "<b>André</b>", "André")
 
+(* A declined text has to be evaluated before it is displayed. *)
+let util_transl_a_of_b_declined _ =
+  let conf = { Config.empty with lexicon = Hashtbl.create 1 } in
+  Hashtbl.add conf.lexicon "%1 of %2" "%1 von :d:%2";
+  let link = {|<a href="a_w?p=jean&n=x">Jean (der Alte)</a>|} in
+  (check string) ""
+    ("Geburtstage von " ^ link)
+    (Util.translate_eval (Util.transl_a_of_b conf "Geburtstage" link "Jean"))
+
 let eventform_lookup _ =
   let conf = { Config.empty with lexicon = Hashtbl.create 4 } in
   Hashtbl.add conf.lexicon "funeral (at)" "aux funérailles";
@@ -279,6 +288,8 @@ let v =
       [
         test_case "Util.safe_html" `Quick util_safe_html;
         test_case "Util.transl_a_of_b" `Quick util_transl_a_of_b;
+        test_case "Util.transl_a_of_b declined" `Quick
+          util_transl_a_of_b_declined;
         test_case "EventForm lookup" `Quick eventform_lookup;
         test_case "Util.string_with_macros" `Quick util_string_with_macros;
         test_case "Util.escape_html" `Quick util_escape_html;

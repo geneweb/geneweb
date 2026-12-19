@@ -110,6 +110,9 @@
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
+- In the languages with declensions (German, Russian, Polish, Czech...),
+  the titles of the family birthdays and of a few other pages no longer
+  show the raw marks `@(@(d)...)` around the name.
 - Family birthdays (`m=C&t=AN`, `t=AD`): all the ancestors of the last
   generation searched are listed with their descendants, not only the
   first one (at two degrees of kinship, two grandparents were missing).
