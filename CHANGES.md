@@ -680,6 +680,10 @@
   file is about half the size and opens with `gwplus 2`, which an older
   `gwc` refuses instead of losing the dates of these events. `gwc` reads
   both forms; `gwu -old_evt_dup` writes the former, full one.
+- A person entered as alive without birth date stays alive when the base
+  is rebuilt: `gwu` marks it `nd` (not dead), at the place of the death
+  (`- f Léa 0 nd`), in the `gwplus 2` files only, and `gwc` reads it. It
+  was written as a person of unknown status and came back as such.
 - `gwc`: the death of a person marked `od`, `mj` or `0` having other
   events is now in their event list; main events without any data are no
   longer kept.
