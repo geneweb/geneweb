@@ -41,6 +41,7 @@
       <canvas id="ch-growth" height="70"></canvas>
       <div id="growth-slope" class="position-absolute top-50 start-50 translate-middle text-center bg-body bg-opacity-75 rounded px-3 py-1 pe-none d-none"
         data-pe="[person/persons]1" data-week="[day/week/month]1" data-month="[day/week/month]2"></div>
+      %if;(bvar.weekly_stats_info!="")<template id="growth-info">%bvar.weekly_stats_info;</template>%end;
     </div>
   </div></div></div>
 </div>
@@ -292,7 +293,8 @@ function mfBar(id, d) {
 
 /* Growth of the database. g.points lists the measures [date, count] of
    config/stats.txt, today's included; date is YYYY, YYYY-MM or YYYY-MM-DD.
-   g.week and g.month: progression over the last week and month. */
+   g.week and g.month: progression over the last week and month.
+   bvar weekly_stats_info: optional long-term average shown below them. */
 function growthChart(g) {
   if (!g || g.points.length < 2) return;
   var re = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/;
@@ -358,6 +360,14 @@ function growthSlope(g) {
   }
   if (g.week != null) line(g.week, box.dataset.week, true);
   if (g.month != null) line(g.month, box.dataset.month, g.week == null);
+  /* long-term average, free text of bvar weekly_stats_info */
+  var info = document.getElementById("growth-info");
+  if (info && info.content.textContent.trim() != "") {
+    var div = document.createElement("div");
+    div.className = "small text-body-secondary";
+    div.textContent = info.content.textContent.trim();
+    box.appendChild(div);
+  }
   if (box.firstChild) box.classList.remove("d-none");
 }
 
