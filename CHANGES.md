@@ -103,6 +103,10 @@
   nothing. The status recorded is "died" without date, no longer "of
   course dead", which is replaced too when the death is proven and
   remains a type to choose otherwise. The other types chosen are kept.
+- Correcting in its form the birth or baptism date that proved a person
+  dead (1890 entered for 1990) records it as alive when the new date
+  makes it at most `max_living_age` years old, unless its death has a
+  date, a place, a note, a source or witnesses.
 - In the person form, the person picker greys the person edited, marked
   by an asterisk, which cannot be picked as its own witness or related
   person.
