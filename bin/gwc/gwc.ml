@@ -384,17 +384,18 @@ let finish_base bname bpath =
       ^ " with one name \"?\", listed in m=UNKNOWN");
   Console.step "Godparents";
   let godparents = ref 0 in
-  let report patch =
-    (match patch with
-    | Fixbase.Fix_Godparents _ -> incr godparents
-    | Unfixed_Godparents (ip, _, why) ->
-        Console.warning "godparents of %s not moved to the baptism, %s\n"
-          (Geneweb_db.Gutil.designation base (Driver.poi base ip))
-          why
-    | _ -> ());
-    note patch
-  in
-  Fixbase.fix_godparents ~report Console.progress base;
+  (if !Db1link.godparents then
+     let report patch =
+       (match patch with
+       | Fixbase.Fix_Godparents _ -> incr godparents
+       | Unfixed_Godparents (ip, _, why) ->
+           Console.warning "godparents of %s not moved to the baptism, %s\n"
+             (Geneweb_db.Gutil.designation base (Driver.poi base ip))
+             why
+       | _ -> ());
+       note patch
+     in
+     Fixbase.fix_godparents ~report Console.progress base);
   let changed = !moved > 0 || !godparents > 0 in
   if changed then Driver.commit_patches base;
   let n = Fixbase.write_note conf base "gwc" (List.rev !entries) in
@@ -403,7 +404,8 @@ let finish_base bname bpath =
      the events *)
   if changed then Driver.sync ~indexes:(!rewritten > 0 || !godparents > 0) base;
   Console.finish
-    (if !godparents > 0 then
+    (if not !Db1link.godparents then "skipped"
+     else if !godparents > 0 then
        Console.plural !godparents "relation moved" "relations moved"
      else "unchanged");
   n
