@@ -313,7 +313,9 @@ let reconstitute_death_from d conf birth baptism death_place burial burial_place
       if dr <> Unspecified then Death (dr, Date.cdate_None)
       else if death_place <> "" || burial <> UnknownBurial || burial_place <> ""
       then DeadDontKnowWhen
-      else Update.infer_death_bb conf birth baptism
+      else
+        Update.infer_death conf ~birth:(Date.cdate_of_od birth)
+          ~baptism:(Date.cdate_of_od baptism)
   | "DeadYoung" when d = None -> DeadYoung
   | "DontKnowIfDead" when d = None -> DontKnowIfDead
   | "NotDead" -> NotDead
@@ -631,10 +633,7 @@ let reconstitute_person conf =
   (* peut-être besoin de refaire un infer_death.      *)
   let death =
     match death with
-    | DontKnowIfDead ->
-        (* FIXME: do not use _bb version *)
-        Update.infer_death_bb conf (Date.od_of_cdate birth)
-          (Date.od_of_cdate bapt)
+    | DontKnowIfDead -> Update.infer_death conf ~birth ~baptism:bapt
     | NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> death
   in
   let p =

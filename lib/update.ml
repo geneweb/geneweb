@@ -39,8 +39,6 @@ type create_info = {
 type create = Create of sex * create_info option | Link
 type key = string * string * int * create * string
 
-let maximum_lifespan = 125
-
 let child_surname conf base ~father ~mother =
   match List.assoc_opt "child_surname" conf.base_env with
   | Some "father_mother" ->
@@ -59,108 +57,10 @@ let child_surname conf base ~father ~mother =
       else father
   | Some _ | None -> father
 
-let infer_death_from_dmy conf ?(max_age = maximum_lifespan) d =
-  (* TODO this max_age should be related to private_years_marriage *)
-  let age = (Date.time_elapsed d conf.today).year in
-  if age > max_age then OfCourseDead else DontKnowIfDead
-
-let infer_death_from_cdate conf ?(max_age = maximum_lifespan) cdate =
-  match Date.cdate_to_dmy_opt cdate with
-  | None -> DontKnowIfDead
-  | Some dmy -> infer_death_from_dmy conf ~max_age dmy
-
-let infer_death_bb conf birth bapt =
-  let infer_death_from_odate conf = function
-    | Some (Adef.Dgreg (d, _)) -> infer_death_from_dmy conf d
-    | Some (Dtext _) | None -> DontKnowIfDead
-  in
-  match infer_death_from_odate conf birth with
-  | DontKnowIfDead -> infer_death_from_odate conf bapt
-  | (NotDead | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead) as
-    death_status ->
-      death_status
-
-let infer_death_from_parents conf base fam =
-  let infer parent =
-    (* child is considered OfCourseDead if one parent is
-       dead more than maximum_lifespan years ago *)
-    let from_death =
-      match Date.dmy_of_death (Driver.get_death parent) with
-      | Some dmy -> infer_death_from_dmy conf dmy
-      | None -> DontKnowIfDead
-    in
-    if from_death = OfCourseDead then OfCourseDead
-    else
-      (* child is considered OfCourseDead if one parent was
-         born more than maximum_lifespan + 25 years ago *)
-      infer_death_from_cdate conf ~max_age:(maximum_lifespan + 25)
-        (Driver.get_birth parent)
-  in
-  let from_father = infer @@ Driver.poi base @@ Driver.get_father fam in
-  let from_mother = infer @@ Driver.poi base @@ Driver.get_mother fam in
-  let from_marriage = infer_death_from_cdate conf (Driver.get_marriage fam) in
-  if
-    Array.exists (( = ) OfCourseDead)
-      [| from_father; from_mother; from_marriage |]
-  then OfCourseDead
+let infer_death conf ~birth ~baptism =
+  if Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism then
+    DeadDontKnowWhen
   else DontKnowIfDead
-
-let infer_death conf base p =
-  let rec aux ~visited conf base p =
-    if Driver.Iper.Set.mem (Driver.get_iper p) visited then
-      (DontKnowIfDead, visited)
-    else
-      let visited = Driver.Iper.Set.add (Driver.get_iper p) visited in
-      let death =
-        infer_death_bb conf
-          (Date.od_of_cdate (Driver.get_birth p))
-          (Date.od_of_cdate (Driver.get_baptism p))
-      in
-      if death <> DontKnowIfDead then (death, visited)
-      else
-        let death, visited =
-          let families = Driver.get_family p in
-          let len = Array.length families in
-          let rec loop_families ~visited i =
-            if i = len then (DontKnowIfDead, visited)
-            else
-              let fam = Driver.foi base families.(i) in
-              match Date.cdate_to_dmy_opt (Driver.get_marriage fam) with
-              | Some d ->
-                  let death = infer_death_from_dmy conf d in
-                  if death <> DontKnowIfDead then (death, visited)
-                  else loop_families ~visited (i + 1)
-              | None ->
-                  let death, visited =
-                    let children = Driver.get_children fam in
-                    let len = Array.length children in
-                    let rec loop_children ~visited j =
-                      if j = len then (DontKnowIfDead, visited)
-                      else
-                        let death, visited =
-                          aux ~visited conf base (Driver.poi base children.(j))
-                        in
-                        if death = OfCourseDead then (OfCourseDead, visited)
-                        else loop_children ~visited (j + 1)
-                    in
-                    loop_children ~visited 0
-                  in
-                  if death = OfCourseDead then (OfCourseDead, visited)
-                  else loop_families ~visited (i + 1)
-          in
-          loop_families ~visited 0
-        in
-        let death =
-          if death <> DontKnowIfDead then death
-          else
-            match Driver.get_parents p with
-            | None -> DontKnowIfDead
-            | Some ifam ->
-                infer_death_from_parents conf base (Driver.foi base ifam)
-        in
-        (death, visited)
-  in
-  fst @@ aux ~visited:Driver.Iper.Set.empty conf base p
 
 (*let restrict_to_small_list el =
   let rec begin_list n rl el =
@@ -1561,7 +1461,10 @@ let insert_person conf base src new_persons (f, s, o, create, var) =
                 _;
               } ->
               (dead, dpl)
-          | Some _ | None -> (infer_death_bb conf birth baptism, "")
+          | Some _ | None ->
+              ( infer_death conf ~birth:(Date.cdate_of_od birth)
+                  ~baptism:(Date.cdate_of_od baptism),
+                "" )
         in
         let occupation =
           match info with
