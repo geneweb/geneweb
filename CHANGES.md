@@ -674,6 +674,14 @@
 - `gwc`: the death of a person marked `od`, `mj` or `0` having other
   events is now in their event list; main events without any data are no
   longer kept.
+- `gwc` sets dead at an unknown date (`0`) the persons without death
+  whose birth, else baptism, is more than 125 years ago. They were alive
+  whatever their age with a birth date, unknown (`?`) or "of course
+  dead" (`od`): a person born in 1700 without recorded death was alive.
+  A date "after", "or" or "between" counts by its latest year, "about"
+  with a margin of 10 years. Only their number is logged (`Deaths`
+  line). The export by `gwu` writes `0` on their line, and that by
+  `gwb2ged` `1 DEAT Y`.
 - In a `.gw` file, a witness line (`wit`) may be followed by `wnote`
   lines holding the witness note, one line of text each. `gwu` writes
   them, or with `-old_gw` writes the note as a plain text paragraph that

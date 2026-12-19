@@ -59,3 +59,23 @@ val proven_dead : t -> Geneweb_db.Driver.person -> bool
     parent more than 80 years after its birth, or a year after its death. A loop
     in the base proves nothing. The death statuses are not read, only the dates.
 *)
+
+(** {2 Statistics of the tools}
+
+    A tool may set the status of millions of persons: only their number is
+    logged. *)
+
+type tally
+(** Number of persons set dead, by former status. *)
+
+val tally : unit -> tally
+
+val count : tally -> Def.death -> unit
+(** [count tally death] counts a person whose status was [death]: [NotDead],
+    [OfCourseDead] or [DontKnowIfDead]. *)
+
+val total : tally -> int
+
+val summary : tally -> string
+(** ["4 persons set dead (2 alive, 1 of course dead, 1 unknown until now)"],
+    ["unchanged"] without any. *)

@@ -12,19 +12,21 @@ Base 0, from the former format:
   $ gwc -bd . -o b0 cases.gw > /dev/null 2>&1
 
 gwu does not repeat in the [pevt] and [fevt] blocks what the person and [fam]
-lines say.
+lines say. The persons without death born more than 125 years ago, alive in
+cases.gw, are now dead at an unknown date ([0]); Anne, born after 1878, stays
+[od].
 
   $ gwu -bd . b0 -o a.gw
   $ cat a.gw
   encoding: utf-8
   gwplus 2
   
-  fam Lebrun Pierre 1840 #bp Avranches + Leroy Jeanne 1842 #bp Avranches
+  fam Lebrun Pierre 1840 #bp Avranches 0 + Leroy Jeanne 1842 #bp Avranches 0
   beg
-  - m Paul 1865 #bp Avranches
+  - m Paul 1865 #bp Avranches 0
   end
   
-  fam Dupont Jean #occu Négociant 1850 #bp Granville #bs AD50 1/1/1920 #dp Granville +12/5/1875 #mp Granville #ms AD50_mariage Martin Marie 1852 #bp Avranches !15/3/1852 #pp Avranches
+  fam Dupont Jean #occu Négociant 1850 #bp Granville #bs AD50 1/1/1920 #dp Granville +12/5/1875 #mp Granville #ms AD50_mariage Martin Marie 1852 #bp Avranches !15/3/1852 #pp Avranches 0
   cbp Granville
   fevt
   #marr
@@ -34,7 +36,7 @@ lines say.
   end fevt
   beg
   - m Louis 3/2/1876 #bs AD50_1876 k1/1/1950 #dp Paris
-  - f Anne 1878 od
+  - f Anne >1878 od
   - m Henri 1880 mj
   - f Rose 1882 1960 #dp Caen #buri 1960 #rp Caen
   - m Jules 1884 1970 #crem 1970
@@ -59,12 +61,12 @@ lines say.
   #occu #p Granville
   end pevt
   
-  fam Dupont Louis + Durand Claire 1880
+  fam Dupont Louis + Durand Claire 1880 0
   fevt
   #enga 1899 #p Caen
   #marr
   end fevt
-  fam Dupont Louis + #noment mf Petit Alice 1885
+  fam Dupont Louis + #noment mf Petit Alice 1885 0
   fevt
   #div 1920 #p Paris
   end fevt
@@ -77,13 +79,13 @@ lines say.
   note Contrat chez maître Leblanc
   end fevt
   
-  fam Blanc Henri 1860 + #noment mf Noir Lucie 1862
+  fam Blanc Henri 1860 0 + #noment mf Noir Lucie 1862 0
   fevt
   #marr 1885 #p Rouen
   #anul 1886
   end fevt
   
-  fam Roux Jean 1740 +1/11/1766 #mp Temple Noir Anne 1745
+  fam Roux Jean 1740 0 +1/11/1766 #mp Temple Noir Anne 1745 0
   fevt
   #marr
   #marr 19/5/1788 #p Saint-Sauveur #s AD34
@@ -137,7 +139,7 @@ place of the cremation.
   $ cat > burial.gw <<EOF
   > gwplus
   > 
-  > fam Durand Paul 1900 1970 #crem 1970 #rp Caen + Leroy Marie 1902
+  > fam Durand Paul 1900 1970 #crem 1970 #rp Caen + Leroy Marie 1950
   > 
   > pevt Durand Paul
   > #buri
@@ -146,7 +148,7 @@ place of the cremation.
   $ gwc -bd . -o b4 burial.gw > /dev/null 2>&1
   $ gwu -bd . b4 -o burial2.gw
   $ grep "^fam" burial2.gw
-  fam Durand Paul 1900 1970 #buri + Leroy Marie 1902
+  fam Durand Paul 1900 1970 #buri + Leroy Marie 1950
 
 The new form opens with [gwplus 2], which an older gwc refuses, the former
 one with [gwplus].

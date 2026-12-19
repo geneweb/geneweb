@@ -66,6 +66,7 @@ The durations and the line ends of Windows are evened out in the outputs.
   info  Config         galichet.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
+  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
@@ -83,6 +84,7 @@ The durations and the line ends of Windows are evened out in the outputs.
   ok    Compile        1 file                                                 <1 s
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
+  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged (skipped)                                    <1 s
@@ -95,6 +97,7 @@ The durations and the line ends of Windows are evened out in the outputs.
   info  Config         foo.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
+  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
@@ -106,6 +109,7 @@ The durations and the line ends of Windows are evened out in the outputs.
   ok    Compile        1 file                                                 <1 s
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
+  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged (skipped)                                    <1 s
@@ -117,6 +121,7 @@ The durations and the line ends of Windows are evened out in the outputs.
   ok    Compile        1 file                                                 <1 s
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
+  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged (skipped)                                    <1 s
@@ -224,12 +229,12 @@ the former folding, without saving nor checking the base of the first pass.
   > 
   > fam Martin Pierre + Durand Anne
   > beg
-  > - h Jean Weiß 1900
+  > - h Jean Weiß 1950
   > end
   > 
   > fam Petit Louis + Leroy Marie
   > beg
-  > - h Jean WEISS 1910
+  > - h Jean WEISS 1960
   > end
   > EOF
   $ gwc -bd . fold.gw
@@ -268,3 +273,47 @@ error.
       Error: Loop in database, Pierre.0 Durand is his/her own ancestor.
   error Failed         loop                                                   <1 s
   [2]
+
+A person whose death the .gw does not tell, alive (nothing), unknown (?) or of
+course dead (od), is dead at an unknown date (0) when its birth or baptism
+proves it born more than 125 years ago: only their number is logged. A birth
+"after 1735" or no date proves nothing here, gwc not looking at the family:
+Marc stays od. Luc, dead by his event, is not counted. The others get a death
+event, as any person marked 0.
+
+  $ cat > deaths.gw <<EOF
+  > encoding: utf-8
+  > gwplus
+  > 
+  > fam Noir Jean 1700 + Blanc Marie 1710 ?
+  > beg
+  > - h Paul >1735
+  > - f Anne
+  > - f Rose !1740 od
+  > - h Luc 1742
+  > end
+  > 
+  > pevt Noir Luc
+  > #deat
+  > end pevt
+  > 
+  > fam Petit Marc 1950 od + Roux Eve 1955
+  > EOF
+  $ gwc -bd . -nc deaths.gw 2>&1 | grep Deaths
+  info  Deaths         3 persons set dead (1 alive, 1 of course dead, 1 unknown until now)
+  $ gwu -bd . deaths -o deaths2.gw
+  $ grep -E '^(fam|- )' deaths2.gw
+  fam Noir Jean 1700 0 + Blanc Marie 1710 0
+  - m Paul >1735
+  - f Anne
+  - f Rose !1740 0
+  - m Luc 1742 0
+  fam Petit Marc 1950 od + Roux Eve 1955
+  $ gwu -old_evt_dup -bd . deaths -o full.gw
+  $ tr -d '\r' < full.gw | grep -c '^#deat$'
+  5
+
+The status is kept by the next rebuild, which has nothing more to set.
+
+  $ gwc -bd . -nc -f deaths2.gw -o deaths 2>&1 | grep Deaths
+  [1]
