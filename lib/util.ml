@@ -1257,6 +1257,19 @@ let std_color conf (s : Adef.safe_string) =
 
 let index_of_sex = function Male -> 0 | Female -> 1 | Neuter -> 2
 
+let death_text conf sex death =
+  let nth key = transl_nth conf key (index_of_sex sex) in
+  match death with
+  | NotDead -> nth "alive"
+  | Death (Killed, _) -> nth "killed (in action)"
+  | Death (Murdered, _) -> nth "murdered"
+  | Death (Executed, _) -> nth "executed (legally killed)"
+  | Death (Disappeared, _) -> nth "disappeared"
+  | Death (Unspecified, _) | DeadDontKnowWhen -> nth "died"
+  | DeadYoung -> nth "died young"
+  | DontKnowIfDead -> transl_nth conf "don't know" 0
+  | OfCourseDead -> transl conf "of course dead"
+
 let string_of_pevent_name conf base epers_name =
   match EventForm.pevent_key epers_name with
   | EventForm.Custom n -> (escape_html (Driver.sou base n) :> Adef.safe_string)

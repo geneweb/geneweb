@@ -113,6 +113,10 @@
 - In the languages with declensions (German, Russian, Polish, Czech...),
   the titles of the family birthdays and of a few other pages no longer
   show the raw marks `@(@(d)...)` around the name.
+- The history of changes (`m=HIST_DIFF`) and the summary shown after an
+  edit tell the change of vital status (alive, dead, "don't know"...) and
+  of reason of death, which they left out. The revisions already recorded
+  hold it.
 - New tool for the wizards, next to the birthdays in the menu of the
   relationships, "Vital status of the relatives" (`m=DEATH_STATUS`): the
   relatives of a person up to a degree of kinship (`v`, 4 by default),

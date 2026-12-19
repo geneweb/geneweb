@@ -24,6 +24,7 @@ The relatives whose death is not known, in a form to tell who is alive or dead
   > end
   > EOT
   $ gwc -bd . family.gw > /dev/null 2>&1
+  $ echo "history_diff=yes" >> family.gwf
 
   $ page () { ./gwd-cgi.sh "b=family&m=$1&p=$2&n=martin$3"; }
   $ listed () { grep -o 'tr><td title="[^"]*"' $1 | cut -d '"' -f 2; }
@@ -68,3 +69,10 @@ Two degrees of kinship from Max: himself, then his four grandparents.
   Jean.0 Martin
   Rose.0 Petit
   Eve.0 Roux
+
+The revision of Lea tells the change.
+
+  $ ./gwd-cgi.sh "b=family&m=HIST_DIFF&t=DIFF&f=lea.0.martin&new=0&old=1" > diff.html
+  $ grep -A 1 'Vital status</dt>' diff.html | grep -Eo '(unknown|alive)</span>'
+  unknown</span>
+  alive</span>

@@ -26005,6 +26005,23 @@ ru: личность
 sv: individ
 tr: bireysel
 
+    vital status
+ca: estat vital
+cs: životní stav
+da: livsstatus
+de: Vitalstatus
+en: vital status
+es: estado vital
+fi: elossaolo
+fr: statut vital
+it: stato in vita
+nl: levensstatus
+no: livsstatus
+pl: status życiowy
+pt: estado vital
+ru: статус жизни
+sv: levnadsstatus
+
     vital status help
 ca: només es mostren els parents, i els seus cònjuges, dels quals no se sap si són vius o morts./En cas de dubte, deixeu l’opció inicial: no es registra res per a aquesta persona.
 cs: uvedeni jsou jen příbuzní a jejich partneři, u nichž není známo, zda žijí./V případě pochybností ponechte výchozí volbu: pro tuto osobu se nic neuloží.
