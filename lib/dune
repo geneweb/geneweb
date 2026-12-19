@@ -21,6 +21,7 @@
   geneweb_def
   geneweb_db
   geneweb_geo
+  geneweb_lifespan
   geneweb_sosa
   geneweb_util
   geneweb_stats
