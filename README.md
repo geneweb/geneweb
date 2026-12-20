@@ -55,17 +55,14 @@ What sets GeneWeb apart:
 <details>
 <summary><strong>Building from source</strong></summary>
 
-You need [OCaml](https://ocaml.org) 4.10+ and
+You need [OCaml](https://ocaml.org) 4.14.4+ and
 [opam](https://opam.ocaml.org).
 
 ```sh
-# Install dependencies, configure and build
+# Install dependencies and build
 opam install . --deps-only
-ocaml ./configure.ml
 make distrib
 ```
-
-See `ocaml ./configure.ml --help` for configuration options.
 
 </details>
 
