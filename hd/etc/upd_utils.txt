@@ -109,9 +109,8 @@
 %( Header of the section xx titled yy, a toggle collapsing it (upd_form.js),
    its chevron at the left, the whole header being clickable; card_header_add
    adds at its right a button adding a row of kind xkind (lexicon entry
-   xlabel) at the head of the list of the section, at its end for the
-   children, preceded by the buttons xtools, the title showing the number
-   of rows from 2. %)
+   xlabel) at the end of the list of the section, preceded by the buttons
+   xtools, the title showing the number of rows from 2. %)
 %define;card_header_add(xx,yy,xkind,xlabel,xtools)
   <h3 class="card-header position-relative p-1 text-center" id="xx">%nn;
     <button type="button" class="btn btn-link link-body-emphasis fs-4 p-0 stretched-link"
@@ -366,7 +365,7 @@
 %end;
 
 %( Buttons ending the source line of an event, just above its witnesses:
-   one adds a witness at their head, the other a godfather and a godmother,
+   one adds a witness at their end, the other a godfather and a godmother,
    shown on a baptism (evt_name), and by upd_form.js on a private or civil
    baptism. %)
 %define;witness_add(evt_name)
