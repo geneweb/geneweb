@@ -5,10 +5,10 @@
  * rows [data-<kind>] (their number) and the buttons [data-<kind>-add],
  * [data-<kind>-up], [data-<kind>-down] and [data-<kind>-del] of the row_*
  * macros (upd_utils.txt). An add button inserts after its row, else at the
- * head of the list holding it, else of the list of its event or section. A
- * new row is cloned from <template id="tpl_<kind>">, its fields renamed after
- * its number. On submit, the rows are renumbered in page order, from the base
- * the server reads them from up to the first missing number.
+ * end of the list of its event or section. A new row is cloned from
+ * <template id="tpl_<kind>">, its fields renamed after its number. On submit,
+ * the rows are renumbered in page order, from the base the server reads them
+ * from up to the first missing number.
  *
  * Sections (card_header) collapse to a one-line summary, remembered per form
  * in the browser. Fields: number and sex of a person (sex_occ), link or
@@ -69,11 +69,9 @@
   const byToken = (v, list, n) => v.replace(TOKEN, n);
 
   const KINDS = {
-    // Witnesses of event <list number>: fields e0_witn0* in the template;
-    // the source line adds at their head, the first one hides its own add.
+    // Witnesses of event <list number>: fields e0_witn0* in the template.
     witness: {
       list: 'witnesses',
-      head: true,
       listKey: list => list.dataset.witnesses,
       rename: (v, list, n) =>
         v.replace(/e0_witn0(?!\d)/g, `e${list.dataset.witnesses}_witn${n}`),
@@ -116,10 +114,8 @@
       base: 0,
       tpl: list => list.dataset.items
     },
-    // Children, added at the end of their list.
     child: {
       list: 'children',
-      tail: true,
       field: /^(ch)(\d+)(?!\d)/,
       added: (list, row) => skipTab(row)
     }
@@ -167,8 +163,6 @@
       }
       row.querySelector(`[data-${kind}-up]`)?.classList.toggle('invisible', i === 0);
       row.querySelector(`[data-${kind}-down]`)?.classList.toggle('invisible', i === all.length - 1);
-      const ins = KINDS[kind].head && row.querySelector(`[data-${kind}-add]`);
-      if (ins) ins.hidden = i === 0;
     });
     const count = list.closest('.card')
       ?.querySelector(`:scope > .card-header:has([data-${kind}-add]) [data-section-count]`);
@@ -207,9 +201,7 @@
     reveal(list);
     const at = btn.closest(`[data-${kind}]`);
     if (at) at.after(row);
-    else if (list.contains(btn)) btn.parentElement.after(row);
-    else if (k.tail) list.append(row);
-    else list.prepend(row);
+    else list.append(row);
     relabel(list, kind);
     k.added?.(list, row);
     bind(row);
@@ -241,11 +233,12 @@
       ? row.querySelector(`[data-${kind}-${action === 'up' ? 'down' : 'up'}]`) : btn)?.focus();
   }
 
-  /** Adds a godmother and a godfather at the head of a baptism's witnesses,
-   * their witness kind locked to godp and their sex set. */
+  /** Adds a godfather and a godmother at the end of a baptism's witnesses,
+   * their witness kind locked to godp and their sex set, the focus on the
+   * godfather. */
   function godparents(btn) {
-    ['F', 'M'].forEach(sex => {
-      const row = add('witness', btn);
+    ['M', 'F'].forEach(sex => {
+      const row = add('witness', btn, sex === 'M');
       if (!row) return;
       row.querySelectorAll('select[name$="_kind"] option:not([value="godp"])')
         .forEach(option => option.remove());
