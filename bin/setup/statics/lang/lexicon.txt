@@ -4679,14 +4679,14 @@ lv: Datu bâzes "%a" sakopðanas proces tiks turpinâts.
 sv: Vi ska gå vidare med att rensa upp databasen "%a".
 
     Welcome to GeneWeb
-co: Benvenuta in %G
-de: Willkommen zu %G
-en: Welcome to %G
-es: Bienvenido a %G
-fr: Bienvenue dans %G
-it: Benvenuti su %G
-lv: Sveicinaati Ghenealoghijas datu baazee %G
-sv: Välkommen till %G
+co: Benvenuta in GeneWeb
+de: Willkommen zu GeneWeb
+en: Welcome to GeneWeb
+es: Bienvenido a GeneWeb
+fr: Bienvenue dans GeneWeb
+it: Benvenuti su GeneWeb
+lv: Sveicinaati Ghenealoghijas datu baazee GeneWeb
+sv: Välkommen till GeneWeb
 
     When a person is born less than <num> years ago, it is not exported \
   unless it is Public.<br>  All the spouses and descendants are also censored.
