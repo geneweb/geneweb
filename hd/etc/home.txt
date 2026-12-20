@@ -114,12 +114,12 @@
   </div>
   <script>
   %( The person picker, loaded on its first use. The person picked is shown
-     in the current tool, as the random person; elsewhere the dialog only
-     links to the persons. %)
+     in the current tool, as the random person, elsewhere on its own page,
+     as from the welcome page. %)
   document.getElementById('hs_pick').addEventListener('click', e => {
     const { url, src } = e.currentTarget.dataset;
     const open = () => PersonPicker.open(undefined,
-      url ? p => { location.href = url + '&i=' + p.i; } : null);
+      p => { location.href = url ? url + '&i=' + p.i : PersonPicker.url(p.acc); });
     const search = document.getElementById('searchmodal');
     search.addEventListener('hidden.bs.modal', () => {
       if (window.PersonPicker) return open();
