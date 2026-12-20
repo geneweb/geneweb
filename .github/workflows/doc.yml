@@ -36,7 +36,6 @@ jobs:
 
       - name: Build documentation
         run: |
-             opam exec -- ocaml ./configure.ml
              opam exec -- make doc
 
       - name: Setup Pages
