@@ -1702,7 +1702,18 @@ let null_reopen flags fd =
     Unix.dup2 fd2 fd;
     Unix.close fd2)
 
-let setup_available_languages = [ "de"; "en"; "es"; "fr"; "it"; "lv"; "sv" ]
+let setup_languages =
+  [
+    ("de", "Deutsch");
+    ("en", "English");
+    ("es", "Espanol");
+    ("fr", "Francais");
+    ("it", "Italiano");
+    ("lv", "Latviesu");
+    ("sv", "Svenska");
+  ]
+
+let setup_available_languages = List.map fst setup_languages
 
 let intro () =
   let default_setup_lang =
@@ -1726,7 +1737,6 @@ let intro () =
   (* All tool invocations inject -bd via exec_f so they find bases in
      bases_dir regardless of cwd. *)
   Secure.set_bases_dir @@ get_bases_dir ();
-  Printf.eprintf "Start gwsetup\n%!";
   default_lang := default_setup_lang;
 
   let get_lang () =
@@ -1746,10 +1756,15 @@ let intro () =
     else if !daemon then default_setup_lang
     else if String.length !lang_param >= 2 then !lang_param
     else begin
-      copy_text "" "intro.txt";
-      let x = String.lowercase_ascii (input_line stdin) in
+      print_string "GeneWeb setup\n\nLanguage of the web interface:\n\n";
+      List.iter (fun (c, n) -> Printf.printf "  %s  %s\n" c n) setup_languages;
+      Printf.printf "\nType a code, then Enter [%s]: %!" default_setup_lang;
+      let x =
+        try String.lowercase_ascii (String.trim (input_line stdin))
+        with End_of_file -> ""
+      in
       let lang =
-        if String.length x >= 2 then String.sub x 0 2 else default_setup_lang
+        if List.mem x setup_available_languages then x else default_setup_lang
       in
       copy_text lang "lang/intro.txt";
       lang
