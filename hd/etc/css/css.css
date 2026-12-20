@@ -411,7 +411,7 @@ a.sosa:any-link {
   text-align: center;
 }
 
-/* m=L (list.js): the dates and parents hidden, and their toggles then
+/* m=L (list.txt): the dates and parents hidden, and their toggles then
    dimmed */
 .list-no-dates .list-dates,
 .list-no-parents .list-parents {
