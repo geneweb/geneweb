@@ -1807,7 +1807,7 @@ let output_wizard_notes bpath wiznotes =
   let rm_rf dir = if Sys.file_exists dir then Mutil.rm_rf dir in
   rm_rf tmp;
   if wiznotes <> [] then (
-    Unix.mkdir tmp 0o755;
+    Mutil.mkdir_p tmp;
     List.iter
       (fun (wizid, text) ->
         write_file_contents (Filename.concat tmp wizid ^ ".txt") text)

@@ -513,7 +513,7 @@ check_ports() {
             fi
         fi
         # Les principaux d’abord, les fils ensuite
-        BUSY_PIDS="$BUSY_PIDS $mains $(for pid in $pids; do case " $mains " in *" $pid "*) ;; *) echo "$pid" ;; esac; done | tr '\n' ' ')"
+        BUSY_PIDS="$BUSY_PIDS $mains $(for pid in $pids; do [[ " $mains " == *" $pid "* ]] || echo "$pid"; done | tr '\n' ' ')"
     done
 }
 
@@ -595,7 +595,7 @@ echo "  gwsetup: $GWSETUP_LOG"
 echo "  gwd: $GWD_LOG"
 
 # Lancer gwsetup et le détacher complètement
-"$GW_DIR/gwsetup" -gd "$GW_DIR" -lang "$DETECTED_LANG" -p "$GWSETUP_PORT" > "$GWSETUP_LOG" 2>&1 &
+"$GW_DIR/gwsetup" -gd "$GW_DIR" -bd "$BASES_DIR" -lang "$DETECTED_LANG" -p "$GWSETUP_PORT" > "$GWSETUP_LOG" 2>&1 &
 GWSETUP_PID=$!
 disown $GWSETUP_PID
 sleep 3
