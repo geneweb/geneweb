@@ -51,9 +51,20 @@ jobs:
           fetch-depth: 1
 
       - name: Setup OCaml
+        if: matrix.platform != 'macos-intel'
         uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: ${{ matrix.ocaml-version }}
+
+      # setup-ocaml installs darcs with Homebrew, which has no Intel binaries left
+      - name: Setup OCaml (macOS Intel)
+        if: matrix.platform == 'macos-intel'
+        run: |
+          curl -fsSL -o /usr/local/bin/opam https://github.com/ocaml/opam/releases/download/2.6.1/opam-2.6.1-x86_64-macos
+          chmod +x /usr/local/bin/opam
+          opam init --bare --auto-setup
+          opam switch create geneweb ocaml-base-compiler.5.5.2
+          echo "HOMEBREW_NO_AUTO_UPDATE=1" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: |
