@@ -613,6 +613,13 @@ let modify_link conf cnt _empty = function
       make_edit_button conf ~mode sfn ~cnt:(Some cnt) ()
   | _ -> ""
 
+(* Edit link of the part before the first title (section 0): put it on its
+   own line instead of inline with the first paragraph *)
+let modify_link_block conf cnt empty edit_opt =
+  match modify_link conf cnt empty edit_opt with
+  | "" -> ""
+  | l -> "<div class=\"d-flex\">" ^ l ^ "</div>\n"
+
 let rec tlsw_list tag1 tag2 lev list sl =
   let btag2 = "<" ^ tag2 ^ ">" in
   let etag2 = "</" ^ tag2 ^ ">" in
@@ -833,7 +840,7 @@ let html_with_summary_of_tlsw conf wi edit_opt s =
          (lines_before_summary @ summary @ lines_after_summary))
   in
   if lines_before_summary <> [] || lines = [] then
-    modify_link conf 0 (s = "") edit_opt ^ s
+    modify_link_block conf 0 (s = "") edit_opt ^ s
   else s
 
 (* v = 0 -> keeps the last lines until a title occurs, discards the rest *)
@@ -934,7 +941,8 @@ let print_sub_part_text conf wi edit_opt cnt0 lines =
   let s = String.concat "\n" lines in
   let s = syntax_links conf wi s in
   let s =
-    if cnt0 < first_cnt then modify_link conf 0 (s = "") edit_opt ^ s else s
+    if cnt0 < first_cnt then modify_link_block conf 0 (s = "") edit_opt ^ s
+    else s
   in
   Output.print_string conf (Util.safe_html s)
 
