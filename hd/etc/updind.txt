@@ -182,8 +182,8 @@
 %end;
 
 %( Type of the death event xcnt: death status and reason, the event being
-   sent only for a dead person; typing in a field of the event while alive
-   or unknown sets "died" (upd_form.js, evtName). "-" (Auto), selected for
+   sent only for a dead person; typing in a field of the event while alive,
+   unknown or of course dead sets "died" (upd_form.js, evtTyped). "-" (Auto), selected for
    an unknown status unless "don't know" was just chosen, gives it from the
    dates and the family when recorded (UpdateIndOk.infer_death). %)
 %define;death_type(xcnt)

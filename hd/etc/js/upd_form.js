@@ -25,6 +25,8 @@
   const GODP = ['#bapt', '#ondo', '#cbap'];
   // Types of the death sent without death event.
   const UNSET_DEATH = ['Auto', 'NotDead', 'DontKnowIfDead'];
+  // Types of the death replaced by "died" once its event is filled.
+  const VAGUE_DEATH = [...UNSET_DEATH, 'OfCourseDead'];
   const PEVENT_TYPE = 'select[id^="pevent_select"]';
   const EVENT_TYPE = `${PEVENT_TYPE}, select[id^="fevent_select"]`;
   const PERSON_MODE = 'select[id$="_p_selct"]';
@@ -289,8 +291,8 @@
 
   // Death and burial events of updind.txt (death_type, burial_type): their
   // type selector gives the event name, the event being sent only for a dead
-  // person; a value typed in a field of the event while its type is unset
-  // sets "died" or "buried".
+  // person; a value typed in a field of the event while its type is unset, or
+  // "of course dead", sets "died" or "buried".
   function evtName(sel) {
     const name = sel.closest('[data-event]')?.querySelector('input[name^="e_name"]');
     if (name) name.value = sel.name !== 'death' ? sel.value : UNSET_DEATH.includes(sel.value) ? '' : '#deat';
@@ -299,7 +301,7 @@
   function evtTyped(field) {
     const sel = field.closest?.('[data-event]')?.querySelector('[data-evt-select]');
     if (!sel || sel === field || field.value === ''
-        || (sel.name === 'death' ? !UNSET_DEATH.includes(sel.value) : sel.value)) return;
+        || (sel.name === 'death' ? !VAGUE_DEATH.includes(sel.value) : sel.value)) return;
     sel.value = sel.name === 'death' ? 'Death' : '#buri';
     evtName(sel);
   }
