@@ -1,1 +1,3 @@
-start "GeneWeb server" /min gw\gwd --bd .\bases --log log.txt
+@echo off
+cd /d "%~dp0"
+start "GeneWeb server (gwd)" /min gw\gwd.exe --log log.txt

@@ -66,7 +66,7 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Dirs]
-Name: "{app}\bases"; Permissions: users-modify
+Name: "{userdocs}\geneweb\bases"
 
 [Files]
 ; Copy entire distribution
@@ -75,14 +75,14 @@ Source: "{#MyDistribution}*"; DestDir: "{app}"; Flags: ignoreversion recursesubd
 [Icons]
 ; Start Menu icons
 Name: "{group}\GeneWeb Server (gwd)"; Filename: "{app}\gwd.bat"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwd.ico"; Flags: runminimized; Comment: "Start GeneWeb server"
-Name: "{group}\GeneWeb Setup (gwsetup)"; Filename: "{app}\gwsetup.bat"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwsetup.ico"; Flags: runminimized; Comment: "GeneWeb configuration wizard"
+Name: "{group}\GeneWeb Setup (gwsetup)"; Filename: "{app}\gwsetup.bat"; Parameters: "-lang {cm:GwLang}"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwsetup.ico"; Flags: runminimized; Comment: "GeneWeb configuration wizard"
 Name: "{group}\Getting Started"; Filename: "{app}\START.htm"; Comment: "Open GeneWeb in browser"
-Name: "{group}\Bases Folder"; Filename: "{app}\bases"; Comment: "Open databases folder"
+Name: "{group}\Bases Folder"; Filename: "{userdocs}\geneweb\bases"; Comment: "Open databases folder"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 ; Desktop icons (optional)
 Name: "{autodesktop}\GeneWeb Server"; Filename: "{app}\gwd.bat"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwd.ico"; Tasks: desktopicon; Flags: runminimized; Comment: "Start GeneWeb server"
-Name: "{autodesktop}\GeneWeb Setup"; Filename: "{app}\gwsetup.bat"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwsetup.ico"; Tasks: desktopicon; Flags: runminimized; Comment: "GeneWeb configuration"
+Name: "{autodesktop}\GeneWeb Setup"; Filename: "{app}\gwsetup.bat"; Parameters: "-lang {cm:GwLang}"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwsetup.ico"; Tasks: desktopicon; Flags: runminimized; Comment: "GeneWeb configuration"
 
 [Run]
 Filename: "{app}\START.htm"; Description: "Open GeneWeb in browser"; Flags: shellexec postinstall skipifsilent nowait unchecked
@@ -129,3 +129,12 @@ italian.CreateQuickLaunchIcon=Crea un'icona nella &barra Avvio veloce
 italian.ProgramOnTheWeb=%1 sul Web
 italian.UninstallProgram=Disinstalla %1
 italian.LaunchProgram=Avvia %1
+english.GwLang=en
+dutch.GwLang=en
+french.GwLang=fr
+german.GwLang=de
+spanish.GwLang=es
+italian.GwLang=it
+polish.GwLang=en
+portuguese.GwLang=en
+russian.GwLang=en
