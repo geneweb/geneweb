@@ -86,6 +86,40 @@
       %if;(b.rpc_datalist=1)data-rpc="%if;("/" in rpc_addr)%rpc_addr;%elseif;(":" in rpc_addr)%rpc_addr;/search%else;%rpc_addr;:8080/search%end;"
       data-base="%base.name;" data-debug="%if;(b.rpc_debug="yes")1%end;"%end;></script>
   %end;
+  %if;((e.m="A" or e.m="D") and e.t="")
+    %( Menus m=A and m=D: a display radio button enables the inputs whose
+       data-for lists its id, and "only"/"image" if its label has ✱/✘, then
+       runs its data-options functions. %)
+    <script>
+    function menuOptions(fns) {
+      const sync = () => {
+        const r = document.querySelector('input%[name="t"%]:checked');
+        const id = r ? r.id : '';
+        const mark = r ? document.querySelector(`label%[for="${id}"%]`).textContent : '';
+        document.querySelectorAll('%[data-for%]').forEach(b => {
+          const off = !b.dataset.for.split(' ').includes(id);
+          (b.matches('input') ? %[b%] : b.querySelectorAll('input:not(%[type="hidden"%])'))
+            .forEach(i => { i.disabled = off; });
+        });
+        %[%['only', '✱'%], %['image', '✘'%]%].forEach((%[i, m%]) => {
+          const el = document.getElementById(i);
+          if (!el) return;
+          el.disabled = !mark.includes(m);
+          if (el.disabled && el.checked) {
+            el.checked = false;
+            el.dispatchEvent(new Event('change'));
+          }
+        });
+      };
+      document.querySelectorAll('input%[name="t"%]%[data-options%]').forEach(r =>
+        r.addEventListener('change', () => {
+          sync();
+          r.dataset.options.split(' ').forEach(f => fns%[f%]());
+        }));
+      sync();
+    }
+    </script>
+  %end;
   %if;(e.m="A" and e.t="T" and (e.t1="m" or e.t1="CT"))
     <script src="%etc_prefix;js/line.js?hash=%apply;hash%with;%etc_prefix;js/line.js%end;"></script>
   %end;

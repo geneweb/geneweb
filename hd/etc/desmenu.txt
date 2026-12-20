@@ -107,7 +107,7 @@
               <i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1
             </label>
           </div>
-          <div class="ms-4">
+          <div class="ms-4" data-for="tL tM tF">
             <div class="form-check">
               <input type="checkbox" class="form-check-input" id="ld_alwsurn" name="alwsurn" value="yes"%nn;
                 %if;(b.always_surname="yes") checked%end;>
@@ -210,7 +210,15 @@
           <i class="fa fa-table fa-fw me-1"></i>[*table] [with] [spouses info]<span class="text-primary ms-1">✱</span><span class="text-info ms-1">✘</span>
         </label>
       </div>
-      <div class="ms-4">
+      <div class="ms-4" data-for="tH tI">
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="t_gen" name="gen" value="1">
+          <label class="form-check-label" for="t_gen">[*display generation]</label>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="t_hl" name="hl" value="1">
+          <label class="form-check-label" for="t_hl">[*highlight gaps/hide highlighting]0</label>
+        </div>
         <div class="form-check">
           <input type="checkbox" class="form-check-input" id="t_num_table" name="num">
           <label class="form-check-label" for="t_num_table">[*display Aboville number]</label>
@@ -301,14 +309,6 @@
         <div class="form-check">
           <input type="checkbox" class="form-check-input" id="t_ns" name="ns" value="1">
           <label class="form-check-label" for="t_ns">[*see descendants notes/sources]</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="t_gen" name="gen" value="1">
-          <label class="form-check-label" for="t_gen">[*display generation]</label>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="t_hl" name="hl" value="1">
-          <label class="form-check-label" for="t_hl">[*highlight gaps/hide highlighting]0</label>
         </div>
       </div>
     </div>
@@ -427,7 +427,9 @@ function long_display_options() {
 function table_options() {
   /* Appelé après no_options() — on coche directement les defaults sans guard. */
   const tmarr = document.getElementById('t_marr');
+  const tmarr2 = document.getElementById('t_marr2');
   if (tmarr) { tmarr.disabled = false; tmarr.checked = true; }
+  if (tmarr2) tmarr2.disabled = true;
   ['t_num_table','t_birth_date','t_birth_place',
    't_marr_place','t_marr_date','t_child',
    't_death_date','t_death_place','t_occu','t_ns','t_gen','t_hl'
@@ -444,13 +446,7 @@ function table_spouse_disabled() {
   if (tmarr)  { tmarr.disabled = true;  tmarr.checked = true; }
   if (tmarr2) { tmarr2.disabled = false; }
 }
-%( Each display radio button resets the options and checks its defaults,
-   through the functions named in its data-options. %)
-const T_OPTIONS = { no_options, long_display_options, table_options, table_spouse_disabled };
-document.querySelectorAll('input%[name="t"%]%[data-options%]').forEach(r => {
-  r.addEventListener('change', () =>
-    r.dataset.options.split(' ').forEach(f => T_OPTIONS%[f%]()));
-});
+menuOptions({ no_options, long_display_options, table_options, table_spouse_disabled });
 </script>
 </body>
 %query_time;
