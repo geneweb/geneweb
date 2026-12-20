@@ -1,2 +1,3 @@
-cd bases
-cmd /c start "gwsetup - GeneWeb setup" /min ..\gw\gwsetup -lang en -gd ..\gw
+@echo off
+cd /d "%~dp0"
+start "GeneWeb setup (gwsetup)" gw\gwsetup.exe -gd gw %*
