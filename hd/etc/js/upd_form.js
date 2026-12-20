@@ -76,7 +76,6 @@
       rename: (v, list, n) =>
         v.replace(/e0_witn0(?!\d)/g, `e${list.dataset.witnesses}_witn${n}`),
       added(list, row) {
-        skipTab(row);
         if (GODP.includes(list.dataset.evt)) {
           row.querySelector('option[value="godp"]')?.classList.remove('d-none');
         } else {
@@ -116,8 +115,7 @@
     },
     child: {
       list: 'children',
-      field: /^(ch)(\d+)(?!\d)/,
-      added: (list, row) => skipTab(row)
+      field: /^(ch)(\d+)(?!\d)/
     }
   };
   const ACTIONS = ['add', 'up', 'down', 'del'];
@@ -132,13 +130,6 @@
     || btn.closest('[data-event], .card')?.querySelector(`[data-${k.list}]`);
 
   /* ---- Rows ---- */
-
-  /** Takes the delete and link buttons after the names of a witness or a
-   * child just added out of the tab order, which goes on to its data. */
-  function skipTab(row) {
-    row.querySelectorAll('.person-sn ~ :is(button, select), .person-sn ~ * :is(button, select)')
-      .forEach(el => { el.tabIndex = -1; });
-  }
 
   /** Expands the collapsed section of an element. */
   function reveal(el) {
