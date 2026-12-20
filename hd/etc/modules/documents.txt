@@ -3,7 +3,7 @@
 %let;d_width;%if;(b.documents_width!="")%b.documents_width;%else;150%end;%in;
 %let;d_size;%if;(d_width<100)18%elseif;(d_width<180)24%elseif;(d_width<280)32%elseif;(d_width<400)40%else;48%end;%in;
 %let;d_icon;%expr(d_size / 2)%in;
-%if;(carrousel_img_nbr>0)
+%if;(is_visible and carrousel_img_nbr>0)
   <div id="mod_documents">
     <h2 class="h3 mt-2 mb-2">%nn;
       %if;(carrousel_img_nbr=1)[*document/documents]0%else;[*document/documents]1%end;%nn;
