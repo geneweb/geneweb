@@ -89,7 +89,7 @@ let rec create_base_and_config bname =
   let bpath = bpath bname in
   let user_wants_reorg = !reorg in
   if Sys.file_exists bpath then migrate_gwf_bidirectional bname user_wants_reorg;
-  Filesystem.create_dir bpath;
+  Filesystem.create_dir ~parent:true bpath;
   let gwf mode = Layout.gwf (Layout.of_bname ~mode bname) in
   if
     (not (Sys.file_exists (gwf Layout.Reorg)))

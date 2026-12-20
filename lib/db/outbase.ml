@@ -210,7 +210,7 @@ let output ?(indexes = true) ?(renumbered = true) ?(replace_notes_d = false)
     base =
   (* create database directory *)
   let bpath = base.data.bpath in
-  if not (Sys.file_exists bpath) then Unix.mkdir bpath 0o755;
+  if not (Sys.file_exists bpath) then Filesystem.create_dir ~parent:true bpath;
   (* temporary files *)
   let tmp_particles = Filename.concat bpath "1particles.txt" in
   let tmp_base = Filename.concat bpath "1base" in
