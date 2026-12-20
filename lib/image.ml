@@ -236,34 +236,33 @@ let scale_to_fit ~max_w ~max_h ~w ~h =
   in
   (w, h)
 
-let is_not_private_img _conf fname =
-  not (Mutil.contains fname ("private" ^ Filename.dir_sep))
+let is_not_private_img conf fname =
+  conf.wizard || conf.friend
+  || not (Mutil.contains fname ("private" ^ Filename.dir_sep))
 
 (** [has_access_to_portrait conf base p] is true iif we can see [p]'s portrait.
 *)
 let has_access_to_image mode conf base p =
   let img = Driver.get_image p in
-  (conf.wizard || conf.friend)
-  || (not conf.no_image)
-     && Util.authorized_age conf base p
-     && ((not (Driver.Istr.is_empty img))
-        || full_image_path mode conf base p false <> None)
-     && is_not_private_img conf (Driver.sou base img)
+  (not conf.no_image)
+  && Util.authorized_age conf base p
+  && is_not_private_img conf (Driver.sou base img)
+  && (conf.wizard || conf.friend
+     || (not (Driver.Istr.is_empty img))
+     || full_image_path mode conf base p false <> None)
 
 (* A blason may be inherited from the paternal line: unlike
    [has_access_to_image], do not require [p] to own an image or a blason
    file, nor look at the privacy of his image field. *)
 let has_access_to_blason conf base p =
-  (conf.wizard || conf.friend)
-  || ((not conf.no_image) && Util.authorized_age conf base p)
+  (not conf.no_image) && Util.authorized_age conf base p
 
 (* TODO: privacy settings should be in db not in url *)
 
 let has_access_to_carrousel conf base p =
-  (conf.wizard || conf.friend)
-  || (not conf.no_image)
-     && Util.authorized_age conf base p
-     && not (Util.is_hide_names conf p)
+  (not conf.no_image)
+  && Util.authorized_age conf base p
+  && (conf.wizard || conf.friend || not (Util.is_hide_names conf p))
 
 let get_portrait_path conf base p =
   if has_access_to_image "portraits" conf base p then

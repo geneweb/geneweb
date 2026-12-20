@@ -129,8 +129,7 @@ let print_album_image conf =
         Hutil.incorrect_request conf
       else
         let fname = Filename.concat (Layout.albums conf.layout) fname in
-        if conf.wizard || conf.friend || Image.is_not_private_img conf fname
-        then
+        if Image.is_not_private_img conf fname then
           Result.fold ~ok:ignore
             ~error:(fun _ -> Hutil.incorrect_request conf)
             (print_image_file conf fname)
@@ -230,7 +229,7 @@ let print_source conf base f =
     | Some p -> Image.has_access_to_carrousel conf base p
     | None -> true
   in
-  if conf.wizard || conf.friend || visible then
+  if visible then
     Result.fold ~ok:ignore
       ~error:(fun e ->
         Log.err (fun k -> k "%s" e);
