@@ -70,10 +70,10 @@ jobs:
         run: |
           # x86_64 sysroot only: conf-gmp also installs the i686 GMP package
           MINGW_BIN=/usr/x86_64-w64-mingw32/sys-root/mingw/bin
-          for dll in libgmp-10.dll libpcre2-8-0.dll; do
+          for dll in libgmp-10.dll; do
             if [ ! -f "$MINGW_BIN/$dll" ]; then
               echo "::error::$dll not found in $MINGW_BIN"
-              find /usr -name "$dll" 2>/dev/null
+              find /usr -name "${dll%%-*}*.dll" 2>/dev/null
               exit 1
             fi
             cp -v "$MINGW_BIN/$dll" distribution/gw/
@@ -203,7 +203,7 @@ jobs:
 
             ### Prerequisites (Unix ZIP archives only)
 
-            **Linux:** `sudo apt-get install libgmp10 libpcre2-dev`
-            **macOS**, use [Homebrew](https://brew.sh/): `brew install gmp pcre2`
+            **Linux:** `sudo apt-get install libgmp10`
+            **macOS**, use [Homebrew](https://brew.sh/): `brew install gmp`
 
             For more information, see the [documentation](https://geneweb.tuxfamily.org/wiki/GeneWeb).
