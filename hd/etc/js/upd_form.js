@@ -555,13 +555,18 @@
   /* ---- Form ---- */
 
   /** Focus at load: the insertion point asked by the server (data-insert),
-   * else in the family form the first empty place or first name. */
+   * else in the family form the first empty field among the first names of
+   * the spouses, the place of the marriage and the first names of the
+   * children. */
   function initFormFocus(form) {
-    const id = form.dataset.insert?.split('/')[0]
-      || (form.id === 'updfam' && [...form.querySelectorAll('input[type="text"]')]
-        .find(el => el.offsetParent && (el.id.startsWith('e_place') || el.id.endsWith('_fn'))
-          && el.value === '')?.id);
-    if (id) document.getElementById(id)?.focus();
+    const id = form.dataset.insert?.split('/')[0];
+    const target = id ? document.getElementById(id)
+      : form.id === 'updfam' && [
+        ...form.querySelectorAll('#pa1_fn, #pa2_fn'),
+        ALT_KEYS.KeyS(),
+        ...form.querySelectorAll('[data-child] input[name$="_fn"]')
+      ].find(el => el?.offsetParent && el.value === '');
+    if (target) target.focus();
   }
 
   /** On a redisplay of the form (data-redisplay), scrolls back to the
