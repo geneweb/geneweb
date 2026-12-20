@@ -122,29 +122,13 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          echo "🍎 Creating macOS bundle and DMG..."
+          bash etc/Mac/create_bundle.sh
+          bash etc/Mac/create_dmg.sh
 
-          chmod +x create_bundle.sh create_dmg.sh
-
-          ./create_bundle.sh
-          ./create_dmg.sh
-
-          VERSION="${{ steps.version.outputs.version }}"
           ARCH_SUFFIX="${{ matrix.platform == 'macos-arm64' && 'arm64' || 'intel' }}"
-
-          # Find and rename the DMG to match tag version (for consistency with ZIP archives)
-          CREATED_DMG=$(ls geneweb-*.dmg 2>/dev/null | head -1)
-
-          if [ -n "$CREATED_DMG" ]; then
-            DMG_NAME="geneweb-${VERSION}-macos-${ARCH_SUFFIX}.dmg"
-            mv "$CREATED_DMG" "${DMG_NAME}"
-            echo "DMG_NAME=${DMG_NAME}" >> $GITHUB_ENV
-            echo "✅ Renamed $CREATED_DMG → ${DMG_NAME}"
-            ls -lh "${DMG_NAME}"
-          else
-            echo "⚠️ No DMG found"
-            ls -la *.dmg 2>/dev/null || echo "No .dmg files in current directory"
-          fi
+          DMG_NAME="geneweb-${{ steps.version.outputs.version }}-macos-${ARCH_SUFFIX}.dmg"
+          mv GeneWeb-*.dmg "$DMG_NAME"
+          echo "DMG_NAME=${DMG_NAME}" >> "$GITHUB_ENV"
 
       - name: Create release archive
         shell: bash
