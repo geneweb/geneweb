@@ -2549,8 +2549,13 @@ let pp_header ppf timestamp src level =
           option ~none:nop @@ pp_brackets ~style:`Yellow (Ptime.pp_rfc3339 ()))
         timestamp
 
+let oc_to_fmt oc =
+  let tty = Compat.Out_channel.isatty oc in
+  let style_renderer = if Console.colored ~tty then `Ansi_tty else `None in
+  Fmt_tty.setup ~style_renderer oc
+
 let reporter ~predictable_mode ppf =
-  let std_formatter = Fmt_tty.setup ~style_renderer:`Ansi_tty stdout in
+  let std_formatter = oc_to_fmt stdout in
   let report src level ~over k msgf =
     let ppf = match level with Logs.App -> std_formatter | _ -> ppf in
     let k ppf =
@@ -2580,11 +2585,6 @@ let setup_log ~predictable_mode t =
     let oc = open_out_gen [ Open_creat; Open_append; Open_text ] 0o644 o.path in
     set_reporter @@ Format.formatter_of_out_channel oc;
     o.oc <- Some oc
-  in
-  let oc_to_fmt oc =
-    if Compat.Out_channel.isatty oc then
-      Fmt_tty.setup ~style_renderer:`Ansi_tty oc
-    else Format.formatter_of_out_channel oc
   in
   let set_sighup_signal o =
     if Sys.unix then

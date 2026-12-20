@@ -3,7 +3,7 @@ let progress_bars = ref false
 let start = Unix.gettimeofday ()
 let tty = Unix.isatty Unix.stderr
 
-let styled =
+let colored ~tty =
   (match Sys.getenv_opt "NO_COLOR" with Some s -> s = "" | None -> true)
   &&
   match Sys.getenv_opt "FORCE_COLOR" with
@@ -15,6 +15,7 @@ let styled =
       | Some _ -> true)
   | Some _ -> true
 
+let styled = colored ~tty
 let sym fancy plain = if styled then fancy else plain
 let sgr code s = if styled then "\027[" ^ code ^ "m" ^ s ^ "\027[0m" else s
 

@@ -5,7 +5,7 @@ let lwt_reporter () =
   let buf_fmt ~like =
     let b = Buffer.create 512 in
     let ppf = Fmt.with_buffer ~like b in
-    Fmt.set_style_renderer ppf `Ansi_tty;
+    if Sys.unix then Fmt.set_style_renderer ppf `Ansi_tty;
     ( ppf,
       fun () ->
         let m = Buffer.contents b in

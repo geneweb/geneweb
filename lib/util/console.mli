@@ -17,6 +17,11 @@
     enables them (e.g. for mintty). On any terminal, a running step shows a
     transient line, with a progress bar if [progress_bars] is set. *)
 
+val colored : tty:bool -> bool
+(** Whether to colour an output, [tty] telling if it is a terminal: only if
+    [TERM] is set, which excludes the console of Windows. [NO_COLOR] and
+    [FORCE_COLOR] take precedence. *)
+
 val verbosity : int ref
 (** [0] (quiet): only the errors and the warnings, with their steps; [1]
     (default): all the steps, the title and the summary; [2] (verbose): the
