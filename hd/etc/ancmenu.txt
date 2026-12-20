@@ -97,6 +97,13 @@ function book_of_ascendants_options() {
   }
 }
 
+function line_options() {
+  /* Décoche tout sauf line_* et image/cgl */
+  document.querySelectorAll(
+    'input[type="checkbox"]:not([id^="line_"]):not([name="im"]):not([name="cgl"])'
+  ).forEach(function(cb) { cb.checked = false; });
+}
+
 function tree_options() {
   /* Décoche tout sauf tree_* et image/cgl */
   document.querySelectorAll(
@@ -417,12 +424,18 @@ function missing_events_options() {
     </div>
     <div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tA" name="t" value="A" data-options="tree_options">
+        <input type="radio" class="form-check-input" id="tA" name="t" value="A" data-options="line_options">
         <label class="form-check-label" for="tA"><i class="fa fa-person fa-fw me-1"></i>[*male line/female line]0<span class="text-info ms-1">✘</span></label>
       </div>
       <div class="form-check">
-        <input type="radio" class="form-check-input" id="tC" name="t" value="C" data-options="tree_options">
+        <input type="radio" class="form-check-input" id="tC" name="t" value="C" data-options="line_options">
         <label class="form-check-label" for="tC"><i class="fa fa-person-dress fa-fw me-1"></i>[*male line/female line]1<span class="text-info ms-1">✘</span></label>
+      </div>
+      <div class="ms-4">
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="line_spouse" name="sp" value="1">
+          <label class="form-check-label" for="line_spouse">[*visualize/show/hide/summary]1 [spouse/spouses]1</label>
+        </div>
       </div>
       <div class="form-check">
         <input type="radio" class="form-check-input" id="tT" name="t" value="T" data-options="tree_options">
@@ -681,7 +694,7 @@ document.getElementById('only').addEventListener('change', function(e) {
 });
 %( Each display radio button resets the options and checks its defaults,
    through the functions named in its data-options. %)
-const T_OPTIONS = { no_options, long_display_options, book_of_ascendants_options, couple_table_options, table_options, tree_options, missing_ancestors_options, missing_events_options };
+const T_OPTIONS = { no_options, long_display_options, book_of_ascendants_options, couple_table_options, table_options, line_options, tree_options, missing_ancestors_options, missing_events_options };
 document.querySelectorAll('input%[name="t"%]%[data-options%]').forEach(r => {
   r.addEventListener('change', () =>
     r.dataset.options.split(' ').forEach(f => T_OPTIONS%[f%]()));
