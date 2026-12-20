@@ -22467,6 +22467,25 @@ nl: correcties tonen
 pt: mostrar as correções
 sv: visa rättelserna
 
+    show undated events
+ca: mostrar els esdeveniments sense data
+co: affissà l’evenimenti senza data
+cs: zobrazit události bez data
+da: vis begivenheder uden dato
+de: undatierte Ereignisse anzeigen
+en: show undated events
+es: mostrar los eventos sin fecha
+fi: näytä päiväämättömät tapahtumat
+fr: afficher les évènements sans date
+it: mostrare gli eventi senza data
+nl: gebeurtenissen zonder datum tonen
+no: vis hendelser uten dato
+pl: pokaż wydarzenia bez daty
+pt: mostrar os eventos sem data
+ru: показать события без даты
+sv: visa händelser utan datum
+tr: tarihsiz olayları göster
+
     show/hide gaps highlighting
 de: Hervorhebung der Lücken einblenden/Hervorhebung der Lücken ausblenden
 en: show gaps highlighting/hide gaps highlighting

@@ -235,6 +235,7 @@
           %apply;tl_toggle%with;allmar%and;%e.allmar;%and;[*visualize/show/hide/summary]1 [marriage/marriages]1 [spouse/spouses]1 & [child/children]1%end;
           %apply;tl_toggle%with;allevt%and;%e.allevt;%and;[*visualize/show/hide/summary]1 [event/events]1 [parents] & [siblings]%end;
           %apply;tl_toggle%with;dup%and;%e.dup;%and;[*visualize/show/hide/summary]1 [duplicates shown in the time line]%end;
+          %apply;tl_toggle%with;undated%and;on%and;[*show undated events]%end;
           %if;(nb_witnessed>0)
             <li><hr class="dropdown-divider"></li>
             <li><h6 class="dropdown-header">[*witness roles]</h6></li>
@@ -432,7 +433,8 @@
     </thead>
     %foreach;sorted_list_item;
       <tr class="align-top%if;(item.4!="self_evt")%if;(item.8!="") tl-role%else; tl-kin%end;%end;"%if;(item.8!="") data-dup="%item.8;"%end;%nn;
-        %if;(item.9!="") data-tl="%item.9;"%if;((item.9="allmar" and e.allmar!="on") or (item.9="allevt" and e.allevt!="on")) hidden%end;%end;>
+        %if;(item.9!="" or item.3="") data-tl="%item.9;%if;(item.3="") undated%end;"%end;%nn;
+        %if;((item.9="allmar" and e.allmar!="on") or (item.9="allevt" and e.allevt!="on")) hidden%end;>
       %(<td class="align-middle">%item.1;</td>%)
         <td class="align-middle text-end tl-date">%item.3;</td>
         <td class="align-middle text-center text-nowrap px-2%nn;
