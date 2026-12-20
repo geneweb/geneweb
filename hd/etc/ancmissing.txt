@@ -294,7 +294,7 @@
                 <td>
                   %apply;person_sex_icon("ancestor")
                   %apply;link(ancestor.access, ancestor, ancestor.index)
-                  %ancestor.title;
+                  %if;(ancestor.title!=""), %ancestor.title;%end;
                 </td>
                 %apply;display_missing_ancestor_info("ancestor")
               </tr>
@@ -311,7 +311,7 @@
                   <td>
                     %apply;person_sex_icon("ancestor.mother")
                     %apply;link(ancestor.mother.access, ancestor.mother, ancestor.mother.index)
-                    %ancestor.mother.title;
+                    %if;(ancestor.mother.title!=""), %ancestor.mother.title;%end;
                   </td>
                   %apply;display_missing_ancestor_info("ancestor.mother")
                 </tr>
@@ -328,7 +328,7 @@
                   <td>
                     %apply;person_sex_icon("ancestor.father")
                     %apply;link(ancestor.father.access, ancestor.father, ancestor.father.index)
-                    %ancestor.father.title;
+                    %if;(ancestor.father.title!=""), %ancestor.father.title;%end;
                   </td>
                   %apply;display_missing_ancestor_info("ancestor.father")
                 </tr>

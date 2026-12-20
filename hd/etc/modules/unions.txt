@@ -456,7 +456,7 @@
                   %foreach;child.family;
                     %if;(family_cnt!=1)
                       <img width="13" height="13"%sp; src="%images_prefix;1pixel.png" alt="1px">%sp;
-                      <em>%child;%child.title;%child.dates;</em>
+                      <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
                     %end;%nn;
                     , %apply;loc_long_married("child")%sp;
                     %apply;person_name_dates("spouse")<br>
@@ -513,7 +513,7 @@
                   %foreach;child.family;
                     %if;(family_cnt!=1)
                       <img width="13" height="13" src="%images_prefix;1pixel.png" alt="1px">
-                      <em>%child;%child.title;%child.dates;</em>%nn;
+                      <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>%nn;
                     %end;
                     <em>, %apply;loc_long_married("child")</em>
                     %apply;person_name_dates("spouse")
@@ -528,7 +528,7 @@
                                 %foreach;child.family;
                                   %if;(family_cnt!=1)
                                     <img width="10" height="10" src="%images_prefix;1pixel.png"  alt="1px">
-                                    <em>%child;%child.title;%child.dates;</em>%nn;
+                                    <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>%nn;
                                   %end;
                                   <em>&nbsp;%apply;loc_long_married("child")</em>
                                   %apply;person_name_dates("spouse")
@@ -644,7 +644,7 @@
                     %if;(family_cnt!=1)
                       <img width="13" height="13"%sp;
                         src="%images_prefix;1pixel.png" alt="1px">%sp;
-                      <em>%child;%child.title;%child.dates;</em>%end;
+                      <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>%end;
                     <em>&nbsp;%apply;married_to("child", 0)</em>
                     %apply;person_name_dates_icon("spouse")%nn;
                     %if;are_separated; [separated]0 %on_separation_date;%end;%nn;
@@ -661,7 +661,7 @@
                                   %if;(family_cnt!=1)
                                     <br><img width="10" height="10"%sp;
                                             src="%images_prefix;1pixel.png" alt="1px">
-                                    <em>%child;%child.title;%child.dates;</em>%nl;%end;
+                                    <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>%nl;%end;
                                   <em>&nbsp;%apply;married_to("child", 0)</em>
                                   %apply;person_name_dates_icon("spouse")
                                   %if;are_separated; [separated]0 %on_separation_date;%end;
