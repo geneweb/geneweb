@@ -69,10 +69,10 @@
   %if;(xx.has_parents and nnn > 0)
     <ul class="fa-ul">
       <li><span class="fa-li"><i class="fa fa-person male fa-fw me-1"></i></span>%nn;
-        %apply;person_link("xx.father", "")%xx.father.title;%xx.father.dates;%nl;
+        %apply;person_link("xx.father", "")%if;(xx.father.title!=""), %xx.father.title;%end;%xx.father.dates;%nl;
         %apply;ancestors_by_list("xx.father", nnn - 1)</li>
       <li><span class="fa-li"><i class="fa fa-person-dress female fa-fw me-1"></i></span>%nn;
-        %apply;person_link("xx.mother", "")%xx.mother.title;%xx.mother.dates;%nl;
+        %apply;person_link("xx.mother", "")%if;(xx.mother.title!=""), %xx.mother.title;%end;%xx.mother.dates;%nl;
         %apply;ancestors_by_list("xx.mother", nnn - 1)</li>
     </ul>
   %end;
@@ -87,7 +87,7 @@
     <span>%nn;
       %if;(not cancel_links)<a href="%prefix;%pp.access;"
         class="sosa_%if;(pp.sosa.v!=zz)implex_%end;%pp.sosa.v;" role="button">%pp;</a>%nn;
-      %else;%pp;%end;%pp.title;%pp.dates;%nn;
+      %else;%pp;%end;%if;(pp.title!=""), %pp.title;%end;%pp.dates;%nn;
     </span>
     %if;(pp.sosa.v!="" and pp.sosa.v!=zz)
       %if;(not cancel_links)

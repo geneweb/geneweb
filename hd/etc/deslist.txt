@@ -58,7 +58,7 @@
 
 %define;link(xx)
   <strong>%apply;person_link("xx", "")</strong>
-  %xx.title;%xx.dates;
+  %if;(xx.title!=""), %xx.title;%end;%xx.dates;
 %end;
 
 %define;somebody_long_info(xx)

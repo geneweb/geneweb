@@ -46,7 +46,7 @@
 %end;
 %define;link2(xxx, nnn)
   %if;(e.cgl="on")%xxx;%else;<a id="innn" href="%prefix;%xxx.access;">%xxx;</a>%end;
-  %xxx.title;%xxx.dates;
+  %if;(xxx.title!=""), %xxx.title;%end;%xxx.dates;
 %end;
 %if;(e.templ!="templm")
 <h1 class="h3 mt-3%if;not cancel_links; ms-2%end;%if;(e.t="Y" or e.t="X") text-center%end;">%nn;
@@ -85,7 +85,7 @@
             %lazy_force;
             <li>[Sosa] %ancestor.anc_sosa; -%sp;
               %apply;person_link("ancestor", "")%nn;
-              %ancestor.title;%ancestor.dates;
+              %if;(ancestor.title!=""), %ancestor.title;%end;%ancestor.dates;
             </li>
           %end;
         %end;

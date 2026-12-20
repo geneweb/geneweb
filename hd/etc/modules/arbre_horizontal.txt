@@ -6,14 +6,14 @@
 %end;
 
 %define;ah_person(nnn)
-  %apply;person_link("nnn", "")%nnn.title;%nn;
+  %apply;person_link("nnn", "")%if;(nnn.title!=""), %nnn.title;%end;%nn;
   <span class="text-nowrap small">%nnn.dates;</span>%nn;
 %end;
 
 %define;access(num,nnn)
   %if;(evars=1)num%end; %apply;person_sosa_icon("nnn")%nn;
   %if;("num" = 1)
-    %nnn;%nnn.title;%nnn.dates;<br>
+    %nnn;%if;(nnn.title!=""), %nnn.title;%end;%nnn.dates;<br>
   %else;
     %apply;ah_person("nnn")<br>
   %end;

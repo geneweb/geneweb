@@ -17,7 +17,7 @@
                 %else;%ancestor;%end;
                 %and;%ancestor.index;
               %end;
-              %if;(ancestor.same="")%ancestor.title;%ancestor.dates;
+              %if;(ancestor.same="")%if;(ancestor.title!=""), %ancestor.title;%end;%ancestor.dates;
               %else;
                 %sp;(<a href="#i%ancestor.index;" title="[implex/implexes]0, [see above]">↑</a>)
               %end;
@@ -58,7 +58,7 @@
             %if;(ancestor.same!="")
               %sp;(<a href="#i%ancestor.index;" title="[implex/implexes]0, [see above]">↑</a>)<br>
             %end;
-            %if;(ancestor.same="")%ancestor.title;%ancestor.dates;%end;
+            %if;(ancestor.same="")%if;(ancestor.title!=""), %ancestor.title;%end;%ancestor.dates;%end;
           </li>%nl;
         %end;
       %end;

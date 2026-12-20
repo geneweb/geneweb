@@ -81,7 +81,7 @@
         %if;(first_name!="")
           <a href="%prefix;%person.access;">%person;</a>%nn;
           %if;wizard;<a href="%prefix;m=MOD_IND&%person.access;">%end;%person.dates;%nn;
-          %if;wizard;</a>%end; %person.title;
+          %if;wizard;</a>%end;%if;(person.title!=""), %person.title;%end;
         %elseif;is_note;
           - <a href="%prefix;m=NOTES%if;(note.page!="");f=%note.page.v;%end;
           %if;(note.part!="");v=%note.part;%end;">

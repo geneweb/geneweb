@@ -277,7 +277,7 @@
 %define;person(xx, p_opt)
   %if;("i" in "p_opt")%apply;person_sex_icon("xx")%end;
   %apply;person_link("xx", "p_opt")
-  %if;("t" in "p_opt")%xx.title;%end;
+  %if;("t" in "p_opt" and xx.title!=""), %xx.title;%end;
   %if;("d" in "p_opt")%apply;person_dates_mod("xx")%end;%nn;
   %if;("D" in "p_opt")<span class="text-nowrap">%xx.dates;</span>%end;%nn;
   %if;("b" in "p_opt" and xx.birthday) ([happy birthday to you!])%end;%nn;
@@ -654,7 +654,7 @@
       %foreach;child.family;
         %if;(family_cnt!=1)
           <br><img src="%images_prefix;1pixel.png" width="13" height="13" alt="1px">
-          <em>%child;%child.title;%child.dates;</em>
+          <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
         %end;
         <span class="ms-1">%apply;married_to("child", 0)</span>
         %apply;person_name_dates("spouse")
@@ -686,7 +686,7 @@
       %foreach;child.family;
         %if;(family_cnt!=1)
           <br><img src="%images_prefix;1pixel.png" width="13" height="13" alt="" title="">
-          <em>%child;%child.title;%child.dates;</em>
+          <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
         %end;
         %sp;<em>%apply;married_to("child", 0)</em>
         %apply;person_name_dates_icon("spouse")
@@ -791,7 +791,7 @@
           %apply;person_sex_icon("spouse")
           %apply;person_sosa_icon("spouse")
           %if;(spouse.access = self.access)
-            <u><b>%spouse;</b></u>%spouse.title;%spouse.dates;
+            <u><b>%spouse;</b></u>%if;(spouse.title!=""), %spouse.title;%end;%spouse.dates;
             %apply;detail_wedding()
             </li>
           %else;
