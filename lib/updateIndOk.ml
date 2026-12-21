@@ -714,17 +714,16 @@ let check_person conf base p =
               | None -> Update.check_own_person conf selves 1 related)))
 
 let error_person conf err =
-  if not conf.api_mode then (
-    let title _ =
-      Output.print_sstring conf (Utf8.capitalize_fst (transl conf "error"))
-    in
-    Hutil.rheader conf title;
-    Output.print_sstring conf
-      (Utf8.capitalize_fst
-         (Update.string_of_error conf err : Adef.safe_string :> string));
-    Output.print_sstring conf "\n";
-    Update.print_return conf;
-    Hutil.trailer conf);
+  let title _ =
+    Output.print_sstring conf (Utf8.capitalize_fst (transl conf "error"))
+  in
+  Hutil.rheader conf title;
+  Output.print_sstring conf
+    (Utf8.capitalize_fst
+       (Update.string_of_error conf err : Adef.safe_string :> string));
+  Output.print_sstring conf "\n";
+  Update.print_return conf;
+  Hutil.trailer conf;
   raise @@ Update.ModErr err
 
 (* TODO EVENT put this in Event *)

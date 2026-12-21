@@ -769,10 +769,6 @@ let aux_effective_mod conf base nsck sfam scpl sdes fi origin_file =
   let nfam =
     update_family_with_fevents base (p_getenv conf.env "nsck" = Some "on") nfam
   in
-  let nfam =
-    (* En mode api, on gère directement la relation de même sexe. *)
-    if conf.api_mode then { nfam with relation = sfam.relation } else nfam
-  in
   if not nsck then (
     let exp sex p =
       let s = Driver.get_sex p in

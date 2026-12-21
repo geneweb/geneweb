@@ -58,7 +58,6 @@ type connections = {
 (** Geneweb configuration data type *)
 type config = {
   from : string;
-  api_mode : bool;
   manitou : bool;
   supervisor : bool;
   wizard : bool;

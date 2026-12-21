@@ -1369,7 +1369,6 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
   let conf =
     {
       from = from_addr;
-      api_mode = false;
       manitou;
       supervisor;
       wizard = ar.ar_wizard && (not wizard_just_friend) && not as_friend;
