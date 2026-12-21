@@ -74,11 +74,6 @@ let run cnt max_cnt =
        Printf.eprintf "%c\008" draw.[k]);
     flush stderr)
 
-let suspend () =
-  if stderr_is_tty then (
-    Printf.eprintf "%c\n" !full;
-    flush stderr)
-
 let restart cnt max_cnt =
   start ();
   for i = 0 to cnt do

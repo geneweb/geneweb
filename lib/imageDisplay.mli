@@ -28,11 +28,6 @@ val print_html : config -> unit
 (** Sends HTTP response with HTML page containg just image specified in
     arguments. *)
 
-val print_placeholder_gendered_portrait :
-  config -> Geneweb_db.Driver.person -> int -> unit
-(** prints html `<img>` tag of the default gendered portrait with square size
-    [size] *)
-
 val print_folder_images_json : config -> string option -> unit
 (** [print_folder_images_json conf folder] sends a JSON array of image paths
     found in [albums_d/folder], as `albums/folder/file.jpg`… Only regular files

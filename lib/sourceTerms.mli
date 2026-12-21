@@ -35,7 +35,6 @@ val known_of_strings : ?threshold:int -> string list -> known
 (** The idents of the [[[w:ident]]] of the strings, and the texts found at least
     [threshold] times (default 20) before a [(] at their start. *)
 
-val known_names : known -> string list
 val parse : known -> string -> segment list
 
 type part = Wizard | Source

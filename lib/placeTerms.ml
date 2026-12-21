@@ -173,8 +173,6 @@ let summary inverted places =
       :: acc)
     h []
 
-let build_summary conf base = summary (Place.places_inverted conf) (places base)
-
 let in_cluster key =
   let h = Hashtbl.create 1024 in
   fun t ->

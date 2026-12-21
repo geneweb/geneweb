@@ -5,7 +5,6 @@ type t = {
   by_key : (string, commune list) Hashtbl.t;
   depts : (string, string * string) Hashtbl.t;
       (** exact name, cluster key of the name and code -> (code, name) *)
-  regions : (string, unit) Hashtbl.t;  (** cluster keys *)
   official : (string, unit) Hashtbl.t;  (** exact spellings *)
 }
 
@@ -31,13 +30,8 @@ let create communes depts regions =
       Hashtbl.replace dh code (code, name);
       Hashtbl.replace official name ())
     depts;
-  let rh = Hashtbl.create 64 in
-  List.iter
-    (fun name ->
-      Hashtbl.replace rh (key name) ();
-      Hashtbl.replace official name ())
-    regions;
-  { communes; by_key; depts = dh; regions = rh; official }
+  List.iter (fun name -> Hashtbl.replace official name ()) regions;
+  { communes; by_key; depts = dh; official }
 
 let empty = create [] [] []
 let is_empty r = r.communes = [] && Hashtbl.length r.depts = 0
@@ -104,33 +98,4 @@ let department r term =
       if Hashtbl.mem r.official term then None
       else Hashtbl.find_opt r.depts (key term)
 
-let is_region r term = Hashtbl.mem r.regions (key term)
-let is_france term = key term = "france"
-let is_official r term = Hashtbl.mem r.official (trim term)
 let to_string c = c.name ^ " (" ^ c.dept ^ ")"
-let file_name = "communes-fr.tsv"
-
-let load_for_tool file =
-  let ( // ) = Filename.concat in
-  let file =
-    match file with
-    | Some f -> Some f
-    | None ->
-        let dir = Filename.dirname Sys.executable_name in
-        List.find_opt Sys.file_exists
-          [ dir // "etc" // file_name; dir // "gw" // "etc" // file_name ]
-  in
-  match file with
-  | None ->
-      Printf.eprintf
-        "Warning: %s not found, Lieux-propres without the communes of France \
-         (see -communes)\n\
-         %!"
-        file_name;
-      empty
-  | Some f -> (
-      Secure.add_assets (Filename.dirname f);
-      try load f
-      with Sys_error e ->
-        Printf.eprintf "Error: cannot read %s: %s\n%!" f e;
-        exit 1)
