@@ -447,10 +447,9 @@ let add_linked_files gen from s some_linked_files =
     then
       let j =
         let rec loop j =
-          if j = slen then j
-          else if
-            j < slen - 2 && s.[j] = ']' && s.[j + 1] = ']' && s.[j + 2] = ']'
-          then j + 3
+          if j > slen - 2 then i
+          else if s.[j] = ']' && s.[j + 1] = ']' then
+            if j + 2 < slen && s.[j + 2] = ']' then j + 3 else i
           else loop (j + 1)
         in
         loop (i + 3)

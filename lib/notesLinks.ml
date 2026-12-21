@@ -75,10 +75,9 @@ let misc_notes_link s i =
     if s.[i + 2] = '[' then
       let j =
         let rec loop j =
-          if j = slen then i
-          else if
-            j <= slen - 3 && s.[j] = ']' && s.[j + 1] = ']' && s.[j + 2] = ']'
-          then j + 3
+          if j > slen - 2 then i
+          else if s.[j] = ']' && s.[j + 1] = ']' then
+            if j + 2 < slen && s.[j + 2] = ']' then j + 3 else i
           else loop (j + 1)
         in
         loop (i + 3)
