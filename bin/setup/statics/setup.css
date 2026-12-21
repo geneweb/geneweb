@@ -110,4 +110,30 @@ table.setup {
   font-weight: bold;
   cursor: help;
 }
+
+/* banner of the pages built on lang/head.htm (result pages, confirmations) */
+.gws-banner {
+  background: url('images/gwlogo.png') no-repeat left top;
+  text-align: center;
+  height: 95px;
+  line-height: 95px;
+  color: #2f6400;
+}
+
+.gws-banner h1 {
+  margin: 0;
+}
+
+.gws-banner.gws-error h1 {
+  color: #c00;
+}
+
+.gws-result details {
+  margin: 1rem 0;
+}
+
+.gws-result summary {
+  cursor: pointer;
+  font-family: monospace;
+}
 </style>

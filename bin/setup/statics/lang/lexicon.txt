@@ -5283,3 +5283,19 @@ fr: Bavard : les pages parcourues et liées.
 aa: update_nldb.htm
 en: Quiet: only the errors and the warnings.
 fr: Silencieux : seulement les erreurs et les avertissements.
+
+# 2026-12 gwsetup result pages
+    gwsetup: dry run, nothing committed
+aa: result_ok.htm
+en: Dry run (-dry-run): the changes were only listed, nothing was committed.
+fr: Essai à blanc (-dry-run) : les modifications ont seulement été listées, rien n'a été enregistré.
+
+    gwsetup: duration
+aa: result_foot.htm
+en: duration
+fr: durée
+
+    gwsetup: these databases will be renamed
+aa: rename_1.htm
+en: These databases will be renamed
+fr: Ces bases vont être renommées
