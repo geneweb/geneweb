@@ -48,7 +48,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Setup OCaml
         if: matrix.platform != 'macos-intel'
