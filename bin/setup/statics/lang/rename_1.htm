@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="%l">
+<head>
+  <!-- Copyright (c) 1998-2006 INRIA - GeneWeb -->
+  <!-- rename_1.htm: confirmation of rename -->
+  <meta charset="utf-8">
+  <meta name="robots" content="none">
+  <link rel="shortcut icon" href="images/favicon_gwsetup.png">
+
+  <title>[Renaming]
+</title>
+%fsetup.css;
+</head>
+<body %Vbody_prop;>
+<div class="gws-banner">
+<h1>[Renaming]</h1>
+</div>
+<p>
+[gwsetup: these databases will be renamed][:]
+<pre>
+%Vgws_renames;
+</pre>
+<p>
+[WARNING: rename has changed folder names]
+<p>
+[Push this button to start][:]
+<form method="post" action="rename_1">
+%h
+<dl><dt><dd>
+<input type="submit" value="[Rename]">
+<input type="submit" name="cancel" value="[cancel]">
+</dl>
+</form>
+<p>
+[Go back to the previous page.] (<a href="%n">back</a>)

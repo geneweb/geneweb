@@ -1,0 +1,37 @@
+%flang/head.htm;
+%( Result page of the operations that could not be done. gwsetup sets
+   gws_kind, gws_title, gws_error=on and, after a failed command,
+   gws_ran, gws_cmds and gws_time. %)
+<div class="gws-result">
+%Igws_kind;failed;{
+<p>[The command "%d" exited with an error code. This operation may have not been done.]
+<p>[Here are the traces of the command, maybe you can find an explanation][:]
+|}
+%Igws_kind;missing;{
+<p>[It is not possible to execute your command. You did not give enough information.]
+|}
+%Igws_kind;name;{
+<p>[You cannot choose "%o" as database name, because it holds forbidden characters.]
+<p>[The name of a database is made of non accentuated letters (uppercase or lowercase), digits and of the character "-". Other characters (particularly space) are forbidden.]
+|}
+%Igws_kind;unknown;{
+<p>[Sorry, this file is unknown:]
+<pre>  %a</pre>
+<p>[Return to the previous page and select the correct file.]
+|}
+%Igws_kind;conflict;{
+<p>[The name "%o" is used several times.]
+|}
+%Igws_kind;outdated;{
+<p>[The previous page is outdated.]
+<p>[Go backward and select "reload" in your Web browser.]
+|}
+%Igws_ran;on;{|<p>[Go back to the previous page.] (<a href="%n">back</a>)}
+%flang/result_foot.htm;
+%Igws_ran;on;{
+<details open>
+<summary>gwsetup.log</summary>
+<pre>%G{- [no traces]}</pre>
+</details>
+|}
+</div>

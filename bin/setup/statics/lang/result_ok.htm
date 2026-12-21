@@ -1,0 +1,67 @@
+%flang/head.htm;
+%( Result page of the operations that succeeded. gwsetup sets gws_kind,
+   gws_title and, when commands ran, gws_ran, gws_cmds and gws_time.
+   The %I blocks do not nest: inside one, a | is written \|. %)
+<div class="gws-result">
+%Igws_kind;base;{
+<p>[Done. The operation is terminated. Your database named "%A" is created.]
+<p>[To consult your database, and possibly modify it, the gwd service must have been launched.]
+<p>[If it is, try the address below. The displayed page is called "welcome page" of your database. Bookmark it.]
+<ul><li><a href="http://%m:%P/%A">http://%m:%P/%A</a></ul>
+<p>[See the anomalies of the base] (<a href="http://%m:%P/%A?w=w&amp;m=ANOMA">%A</a>)
+|}
+%Igws_kind;update;{
+<p>[The operation "%d" on the database "%a" is terminated.]
+<p>[You can consult it][:]
+<ul><li><a href="http://%m:%P/%a">http://%m:%P/%a</a></ul>
+|}
+%Idry-run;on;{<p><b>[gwsetup: dry run, nothing committed]</b>|}
+%Igws_kind;anoma;{
+<p>[The operation "%d" on the database "%a" is terminated.]
+<p>[See the anomalies of the base] (<a href="http://%m:%P/%a?w=w&amp;m=ANOMA">%a</a>)
+|}
+%Igws_kind;gwu;{
+<p>[The extraction of the %G source file is terminated.]
+<p>[This has built the file] "%Vgws_file;".
+|}
+%Igws_kind;gwu_odir;{
+<p>[The extraction of the %G source file is terminated.]
+<p>[Files were reconstructed in the designated directory.]
+<br>[Data created without origin file]
+<br>[It is up to you to manage]
+|}
+%Igws_kind;gwb2ged;{
+<p>[The extraction of the GEDCOM file is terminated.]
+<p>[This has built the file] "%Vgws_file;".
+|}
+%Igws_kind;connex_notes;{
+<p>[Using <b>gwd</b> to visualize the file in the NOTES folder of your base where you
+ have redirected output (%a.gwb/notes_d/connex.txt).<br>
+ This file contains the last set of data stored at this location
+ (which is not necessarily the one you have just computed
+ - see the time stamp at the head of the file).<br>
+ This solution allows you to follow links to designated persons.]
+(<a href="http://%m:%P/%a?w=w;lang=%l;m=NOTES;f=connex">connex.txt</a>)
+|}
+%Igws_kind;connex_file;{
+<p>[Using <b>gwsetup</b> to visualize the file in which results were redirected ("%K").]
+(<a href="gwsetup?lang=%l;o=%K;v=log.htm">log</a>)
+|}
+%Igws_kind;connex_log;{
+<p>[By looking at the terminal window if you have not asked for result redirection.]
+|}
+%Igws_kind;gwdiff;{
+<p>[Done. The operation is terminated.]
+|}
+%Igws_kind;delete;{
+<p>[Here are the deleted databases][:]
+<p>%Vgws_deleted;
+<p>[Here are the remaining databases][:]
+|}
+%Igws_kind;rename;{
+<p>[WARNING: rename has changed folder names]
+<p>[Your databases have been renamed. Here is the new list][:]
+|}
+%Igws_list;on;{<ul>%b{<li><a href="http://%m:%P/%a">%a</a>\|<li>- [there is no database at present]}</ul>|}
+%flang/result_foot.htm;
+</div>
