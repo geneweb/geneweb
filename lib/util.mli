@@ -846,11 +846,6 @@ val get_opt : config -> string -> bool -> bool
 
 val display_options : config -> Adef.escaped_string
 
-type cache_visited_t =
-  (string, (Geneweb_db.Driver.iper * string) list) Hashtbl.t
-
-val record_visited : config -> Geneweb_db.Driver.iper -> unit
-
 val make_key :
   Geneweb_db.Driver.base ->
   ( Geneweb_db.Driver.iper,
