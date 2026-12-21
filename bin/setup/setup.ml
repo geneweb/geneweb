@@ -199,11 +199,17 @@ let create_env s =
   in
   List.map (separate 0) (get_assoc 0 0)
 
+(* the options a form may give several times, as key1, key2, ...; only
+   these: an option name may itself end with a digit (-invalid-utf8) *)
+let repeatable = [ "key"; "sn"; "sep"; "o" ]
+
 let numbered_key k =
   if k = "" then None
   else
     match k.[String.length k - 1] with
-    | '1' .. '9' as c -> Some (String.sub k 0 (String.length k - 1), c)
+    | '1' .. '9' as c ->
+        let base = String.sub k 0 (String.length k - 1) in
+        if List.mem base repeatable then Some (base, c) else None
     | _ -> None
 
 let parameters env =
@@ -214,22 +220,11 @@ let parameters env =
         let k = strip_spaces (decode k) in
         let s = strip_spaces (decode s) in
         match numbered_key k with
-        | Some (k, '1') ->
-            let comm, env =
-              let rec loop2 acc = function
-                | (k1, s1) :: env as genv -> (
-                    match numbered_key k1 with
-                    | Some (k1, _) when k1 = k ->
-                        let s1 = strip_spaces (decode s1) in
-                        let acc = if s1 = "" then acc else s1 :: acc in
-                        loop2 acc env
-                    | _ -> (acc, genv))
-                | [] -> (acc, [])
-              in
-              loop2 (s :: ("-" ^ k) :: comm) env
-            in
-            loop comm env
-        | _ -> (
+        | Some (k, _) ->
+            (* key1, key2, ...: an option given several times, e.g.
+               key1=A;key2=B -> -key A -key B; empty fields are skipped *)
+            loop (if s = "" then comm else s :: ("-" ^ k) :: comm) env
+        | None -> (
             match k with
             (* k with some parameter *)
             | "anon" when s <> "" ->
@@ -238,8 +233,6 @@ let parameters env =
             | "anon_a" when s <> "" -> loop (s :: comm) env
             | "anon_b" when s <> "" -> loop (s :: comm) env
             | "bd" -> loop comm env
-            | "a" when s <> "" && s <> "on" -> loop (s :: "-d" :: comm) env
-            | "d" when s <> "" && s <> "on" -> loop (s :: "-d" :: comm) env
             | "fn_a" -> loop comm env
             | "fn_b" -> loop comm env
             | "i" when s <> "" -> loop (s :: "-i" :: comm) env
@@ -256,7 +249,6 @@ let parameters env =
                   no_o := false;
                   loop (out :: "-o" :: comm) env
             | "ot" when s <> "" -> s :: "-o" :: comm
-            | "o1" when s <> "" -> s :: "-o" :: comm
             | "oc_a" -> loop comm env
             | "oc_b" -> loop comm env
             | "od" -> loop comm env
@@ -1049,9 +1041,8 @@ let gwc_or_ged2gwb out_name_of_in_name conn conf =
     print_file "err_name.htm" conn conf
   else print_file "create.htm" conn conf
 
-let gwc_check conn conf =
-  let conf = { conf with env = ("nofail", "on") :: conf.env } in
-  gwc_or_ged2gwb out_name_of_gw conn conf
+(* -nofail is a checkbox of gwc.htm, checked by default *)
+let gwc_check conn conf = gwc_or_ged2gwb out_name_of_gw conn conf
 
 let ged2gwb_check conf = gwc_or_ged2gwb out_name_of_ged conf
 
@@ -1579,6 +1570,7 @@ let input_lexicon lang =
   in
 
   let t = Hashtbl.create 501 in
+  let prio = Hashtbl.create 501 in
   match Statics.read "lang/lexicon.txt" with
   | None -> t
   | Some content -> (
@@ -1605,15 +1597,23 @@ let input_lexicon lang =
                match String.index_opt line ':' with
                | Some i ->
                    let line_lang = String.sub line 0 i in
-                   (if
-                      line_lang = lang
-                      || (line_lang = derived_lang && not (Hashtbl.mem t k))
-                    then
-                      let v =
-                        if i + 1 = String.length line then ""
-                        else String.sub line (i + 2) (String.length line - i - 2)
-                      in
-                      Hashtbl.add t k v);
+                   (* the language itself wins; else the derived language
+                      (pt for pt-br); else English, so that a key not yet
+                      translated is not shown as "[key]" *)
+                   let v () =
+                     if i + 1 = String.length line then ""
+                     else String.sub line (i + 2) (String.length line - i - 2)
+                   in
+                   let rank =
+                     if line_lang = lang then 3
+                     else if line_lang = derived_lang then 2
+                     else if line_lang = "en" then 1
+                     else 0
+                   in
+                   let best = Option.value ~default:0 (Hashtbl.find_opt prio k) in
+                   if rank > 0 && rank >= best then (
+                     Hashtbl.replace t k (v ());
+                     Hashtbl.replace prio k rank);
                    loop (input_logical_line ic)
                | None -> ()
              in

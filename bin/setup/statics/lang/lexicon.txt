@@ -5011,3 +5011,275 @@ fr: Maintenance
 it: Manutenzione
 lv: Uzturēšana
 sv: Underhåll
+
+# 2026-12 gwsetup forms: options of the recent tool versions
+
+    anoma: do not scan the sources for signatures
+aa: anoma.htm
+en: do not look for the w:ident signatures in the sources: much faster on a large base; the responsible wizard then comes from the history only.
+fr: ne pas chercher les signatures w:ident dans les sources : beaucoup plus rapide sur une grosse base ; le magicien responsable vient alors du seul historique.
+
+    anoma: only merge the pending verifications
+aa: anoma.htm
+en: only merge the pending verifications of the wizards (verified_d) into verified.jsonl, without analysing the base.
+fr: seulement consolider les vérifications en attente des magiciens (verified_d) dans verified.jsonl, sans analyser la base.
+
+    cache_files: binary deprecated
+aa: cache_files.htm
+en: deprecated: these caches are no longer read by gwd
+fr: obsolète : ces caches ne sont plus lus par gwd
+
+    consang: changed
+aa: consang.htm
+en: compute only when the ancestry of at least this number of persons changed since the last run.
+fr: ne calculer que si l'ascendance d'au moins ce nombre de personnes a changé depuis le dernier calcul.
+
+    consang: counts
+aa: consang.htm
+en: count also the distinct ancestors and descendants of every person.
+fr: compter aussi les ascendants et descendants distincts de chaque personne.
+
+    export: no notes at all
+aa: gwexport.htm
+en: no notes at all (implies -nn).
+fr: aucune note (implique -nn).
+
+    export: parentship
+aa: gwexport.htm
+en: select the persons on the path between the two persons given with -key, descendant first.
+fr: sélectionner les personnes du chemin entre les deux personnes données par -key, le descendant en premier.
+
+    export: source
+aa: gwexport.htm
+en: replace the sources of persons and families, and delete the event sources.
+fr: remplacer les sources des personnes et des familles, et supprimer les sources des événements.
+
+    export: verbose
+aa: gwexport.htm
+en: verbose.
+fr: bavard.
+
+    export: witnesses
+aa: gwexport.htm
+en: also export the witnesses of the events of the selected persons and families (one level only).
+fr: exporter aussi les témoins des événements des personnes et familles sélectionnées (un seul niveau).
+
+    Encode the characters in ANSEL.
+aa: gwexport.htm
+en: Encode the characters in ANSEL.
+fr: Coder les caractères en ANSEL.
+
+    Encode the characters in ANSEL (withdrawn 2013, not recommended).
+aa: gwb2ged.htm
+en: Encode the characters in ANSEL (withdrawn 2013, not recommended).
+fr: Coder les caractères en ANSEL (retiré en 2013, déconseillé).
+
+    Encode the characters in ANSI (ISO 8859-1).
+aa: gwexport.htm
+en: Encode the characters in ANSI (ISO 8859-1).
+fr: Coder les caractères en ANSI (ISO 8859-1).
+
+    Encode the characters in ASCII.
+aa: gwexport.htm
+en: Encode the characters in ASCII.
+fr: Coder les caractères en ASCII.
+
+    Encode the characters in UTF-8.
+aa: gwexport.htm
+en: Encode the characters in UTF-8.
+fr: Coder les caractères en UTF-8.
+
+    Extract ancestors or descendants
+aa: gwexport.htm
+en: Extract ancestors or descendants
+fr: Extraire les ascendants ou les descendants
+
+    Number of ancestor levels above key
+aa: gwexport.htm
+en: Number of ancestor levels above key
+fr: Nombre de générations d'ascendants au-dessus de la clé
+
+    Number of descendant levels below key
+aa: gwexport.htm
+en: Number of descendant levels below key
+fr: Nombre de générations de descendants sous la clé
+
+    ged2gwb: surnames in uppercase
+aa: ged2gwb.htm
+en: Convert surnames to uppercase letters.
+fr: Convertir les noms en majuscules.
+
+    ged2gwb: track ids
+aa: ged2gwb.htm
+en: Print the matches between GEDCOM ids and GeneWeb ids (in the traces).
+fr: Afficher les correspondances entre identifiants GEDCOM et GeneWeb (dans les traces).
+
+    ged2gwb: undefined death interval
+aa: ged2gwb.htm
+en: x-y: a person whose death is undefined is alive if born less than x years ago, dead if born more than y years ago, unknown in between.
+fr: x-y : une personne au décès non défini est vivante si elle est née il y a moins de x ans, décédée si plus de y ans, inconnue entre les deux.
+
+    gwb2ged: indexes
+aa: gwb2ged.htm
+en: export the indexes in the GEDCOM file.
+fr: exporter les index dans le fichier GEDCOM.
+
+    gwc: default source
+aa: gwc.htm
+en: source given to the persons and families without source.
+fr: source donnée aux personnes et familles sans source.
+
+    gwc: do not show the warnings
+aa: gwc.htm
+en: Do not show the warnings during the import.
+fr: Ne pas afficher les avertissements pendant l'import.
+
+    gwc: do not stop at the first error
+aa: gwc.htm
+en: Do not stop at the first error.
+fr: Ne pas s'arrêter à la première erreur.
+
+    gwc: index budget
+aa: gwc.htm
+en: size in KiB of the landmarks of each dictionary of the index (default 1024).
+fr: taille en Kio des repères de chaque dictionnaire de l'index (1024 par défaut).
+
+    gwc: no associative pictures
+aa: gwc.htm
+en: Do not create the associative pictures.
+fr: Ne pas créer les images associatives.
+
+    gwc: particles file
+aa: gwc.htm
+en: particles file (default: the predefined particles).
+fr: fichier des particules (par défaut : les particules prédéfinies).
+
+    gwc: quiet
+aa: gwc.htm
+en: Quiet: only the errors and the warnings.
+fr: Silencieux : seulement les erreurs et les avertissements.
+
+    gwc: verbose
+aa: gwc.htm
+en: Verbose.
+fr: Bavard.
+
+    gwdiff: html
+aa: gwdiff.htm
+en: HTML report, with links built from this root.
+fr: rapport en HTML, avec des liens construits sur cette racine.
+
+    gwfixbase: default set
+aa: gwfix.htm
+en: Default set
+fr: Jeu par défaut
+
+    gwfixbase: no fix selected
+aa: gwfix.htm
+en: When no fix is selected, all the fixes of the default set are applied.
+fr: Si aucune correction n'est sélectionnée, toutes celles du jeu par défaut sont appliquées.
+
+    gwfixbase: outside the default set
+aa: gwfix.htm
+en: Outside the default set (to select explicitly)
+fr: Hors du jeu par défaut (à sélectionner explicitement)
+
+    gwfixbase: families' spouses
+aa: gwfix.htm
+en: families' spouses: restore the deleted persons still parents of a family.
+fr: conjoints des familles : restaurer les personnes supprimées encore parents d'une famille.
+
+    gwfixbase: persons not dead
+aa: gwfix.htm
+en: persons not dead: report the persons not dead having a death event without date, a burial or a cremation.
+fr: personnes non décédées : signaler les personnes non décédées ayant un décès sans date, une inhumation ou une crémation.
+
+    gwfixbase: person keys
+aa: gwfix.htm
+en: person keys: duplicate keys and negative occurrence numbers.
+fr: clés des personnes : clés en double et numéros d'occurrence négatifs.
+
+    gwfixbase: invalid UTF-8
+aa: gwfix.htm
+en: invalid UTF-8 sequences.
+fr: séquences UTF-8 invalides.
+
+    gwfixbase: godparents
+aa: gwfix.htm
+en: godparents: move the godparent relations to godparent witnesses of the baptism (the relations left unchanged are listed in the note gwfixbase).
+fr: parrains : transformer les relations de parrainage en témoins parrains du baptême (les relations laissées en l'état sont listées dans la note gwfixbase).
+
+    gwfixbase: infer death
+aa: gwfix.htm
+en: infer death: set dead, at an unknown date, the persons whose dates or family prove they were born more than 125 years ago.
+fr: décès déduit : déclarer décédées, à date inconnue, les personnes que leurs dates ou leur famille font naître il y a plus de 125 ans.
+
+    gwfixbase: unidecode keys
+aa: gwfix.htm
+en: unidecode keys: move a base built with the former folding of the names to the current one. Run it once, before any other fix and before update_nldb.
+fr: clés unidecode : passer une base construite avec l'ancien repliement des noms au repliement actuel. À lancer une fois, avant toute autre correction et avant update_nldb.
+
+    gwfixbase: history
+aa: gwfix.htm
+en: history: convert the history of changes (history_d) to the current format.
+fr: historique : convertir l'historique des modifications (history_d) au format actuel.
+
+    gwfixbase: index
+aa: gwfix.htm
+en: index: rebuild the indexes (the changes are then committed).
+fr: index : reconstruire les index (les modifications sont alors enregistrées).
+
+    gwu: no isolated persons
+aa: gwu.htm
+en: do not export the isolated persons (no parents, family nor relation); they are exported only when the whole database is.
+fr: ne pas exporter les personnes isolées (sans parents, famille ni relation) ; elles ne sont exportées qu'avec la base entière.
+
+    gwu: old gw
+aa: gwu.htm
+en: do not export the additional fields (for a GeneWeb older than 7.00).
+fr: ne pas exporter les champs supplémentaires (pour un GeneWeb antérieur à 7.00).
+
+    gwu: raw
+aa: gwu.htm
+en: raw output, without UTF-8 conversion.
+fr: sortie brute, sans conversion UTF-8.
+
+    gwu: separation with odir
+aa: gwu.htm
+en: Separation of families, with the option -odir
+fr: Séparation de familles, avec l'option -odir
+
+    gwu: sep
+aa: gwu.htm
+en: separate this person and all the ancestors and descendants sharing the same surname; their families go to the traces instead of their files.
+fr: séparer cette personne et tous ses ascendants et descendants de même nom ; leurs familles vont dans les traces au lieu de leurs fichiers.
+
+    gwu: sep only file
+aa: gwu.htm
+en: separate only the groups of this file.
+fr: ne séparer que les groupes de ce fichier.
+
+    gwu: sep limit
+aa: gwu.htm
+en: size under which an isolated group is reconnected to the separated families.
+fr: taille en dessous de laquelle un groupe isolé est rattaché aux familles séparées.
+
+    Enter the name you want to give to your .gw file. If you write nothing, it will be the name of the database ended by the suffix
+aa: gwu.htm
+en: Enter the name you want to give to your .gw file. If you write nothing, it will be the name of the database ended by the suffix
+fr: Entrez le nom à donner à votre fichier .gw. Si vous n'écrivez rien, ce sera le nom de la base suivi du suffixe
+
+    Select the gwu specific options you want
+aa: gwu.htm
+en: Select the gwu specific options you want
+fr: Choisissez les options propres à gwu
+
+    update_nldb: verbose
+aa: update_nldb.htm
+en: Verbose: the pages scanned and linked.
+fr: Bavard : les pages parcourues et liées.
+
+    update_nldb: quiet
+aa: update_nldb.htm
+en: Quiet: only the errors and the warnings.
+fr: Silencieux : seulement les erreurs et les avertissements.

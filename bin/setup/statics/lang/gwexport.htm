@@ -65,7 +65,7 @@
 </td>
 </tr>
 <tr align=left><td> </td>
-<td colspan=3><input name="key" size=30 maxlength=200></td>
+<td colspan=3><input name="key1" size=30 maxlength=200> <input name="key2" size=30 maxlength=200></td>
 </tr>
 </table>
 <p>
@@ -131,8 +131,8 @@ Filter strategy :
 <p>
 <table class="setup">
 <tr align=left>
-<td><input type=checkbox name=mem value="on" id=mem>   
-<label for=mem>-aws</label>[:] [Extract also siblings of exported persons]
+<td><input type=checkbox name=aws value="on" id=aws>   
+<label for=aws>-aws</label>[:] [Extract also siblings of exported persons]
 </td>
 </tr>
 </table>
@@ -144,7 +144,7 @@ Filter strategy :
 </tr>
 <tr align=left><td>[Surname]
 </td>
-<td colspan=3><input name="sn" size=40 maxlength=200></td>
+<td colspan=3><input name="sn1" size=20 maxlength=200> <input name="sn2" size=20 maxlength=200> <input name="sn3" size=20 maxlength=200></td>
 </tr>
 </table>
 <p>
@@ -163,3 +163,26 @@ is Public.<br>  All the spouses and descendants are also censored.
 </tr>
 </table>
 <p>
+<p>
+<table class="setup">
+<tr align="left">
+<td><input type="checkbox" name="parentship" id="parentship" value="on"></td>
+<td><label for="parentship"><tt>-parentship</tt></label> [export: parentship]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="w" id="w" value="on"></td>
+<td><label for="w"><tt>-w</tt></label> [export: witnesses]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="nnn" id="nnn" value="on"></td>
+<td><label for="nnn"><tt>-nnn</tt></label> [export: no notes at all]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="v" id="v" value="on"></td>
+<td><label for="v"><tt>-v</tt></label> [export: verbose]</td>
+</tr>
+<tr align="left">
+<td></td>
+<td><label for="source"><tt>-source</tt></label> <input name="source" id="source" size="30"> [export: source]</td>
+</tr>
+</table>
