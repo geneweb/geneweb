@@ -51,15 +51,18 @@ let printer_conf conn =
 let gwsetup_config () =
   let path_info =
     [
-      ("gwsetup:", Sys.argv.(0));
-      ("working_dir:", Sys.getcwd ());
-      ("setup_dir:", !setup_dir);
-      ("bin_dir:", !bin_dir);
-      ("bases_dir:", get_bases_dir ());
+      ("gwsetup", Sys.argv.(0));
+      ("working_dir", Sys.getcwd ());
+      ("setup_dir", !setup_dir);
+      ("bin_dir", !bin_dir);
+      ("bases_dir", get_bases_dir ());
     ]
   in
-  let pp_br = Fmt.any "<br>" in
-  Fmt.str "%a" Fmt.(list ~sep:pp_br @@ pair string string) path_info
+  let pp_item ppf (k, v) =
+    Fmt.pf ppf "<dt>%s</dt><dd><code>%s</code></dd>" k
+      (Util.escape_html v :> string)
+  in
+  Fmt.str {|<dl class="gws-env">%a</dl>|} Fmt.(list ~sep:nop pp_item) path_info
 
 let slashify s = String.map (function '\\' -> '/' | c -> c) s
 
@@ -152,13 +155,13 @@ let trailer conn _conf =
   Output.print_sstring printer_conf
     {|<a href="https://github.com/geneweb/geneweb/">|};
   Output.print_sstring printer_conf
-    {|<img src="images/logo_bas.png" style="border:0"></a>|};
+    {|<img src="images/logo_bas.png" width="100" height="33" alt="GeneWeb"></a>|};
   Output.print_sstring printer_conf {| Version |};
   Output.print_sstring printer_conf Version.ver;
   Output.print_sstring printer_conf {| commit |};
   Output.print_sstring printer_conf Version.commit_id;
   Output.print_sstring printer_conf
-    "–  Copyright &copy;INRIA 1998-2006</em></div></div></body></html>"
+    " – Copyright &copy; INRIA 1998-2006</em></div></div></body></html>"
 
 let header conn conf title =
   let printer_conf = printer_conf conn in

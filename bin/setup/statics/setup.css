@@ -23,16 +23,87 @@ table.setup {
   border-color:#5bc0de;
 }
 
-div.welcome {
-  width: 830px;
-  border: solid 2px #5bc0de;
-  border-radius:6px;
-  text-align: left;
-  overflow: auto;
-  margin-left: auto;
-  margin-right: auto;
-  padding:5px;
+.gws-head,
+.gws-main,
+.gws-langs,
+.gws #footer {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
+
+.gws-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 3rem;
+}
+
+.gws-head h1 {
+  margin: 0;
+  color: #2f6400;
+}
+
+.gws-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 4rem;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 40rem) {
+  .gws-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gws-main h2 {
+  font-size: 1.15rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.gws-main ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}
+
+.gws-env-box {
+  margin-bottom: 1rem;
+}
+
+.gws-env-box summary {
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.gws-env {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+}
+
+.gws-env dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gws-env code {
+  font-family: monospace;
+}
+
+.gws-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.gws #footer img {
+  vertical-align: middle;
+}
+
 .old-format,
 .unreadable-format {
   color: #c00;
