@@ -85,8 +85,9 @@ Name: "{autodesktop}\GeneWeb Server"; Filename: "{app}\gwd.bat"; WorkingDir: "{a
 Name: "{autodesktop}\GeneWeb Setup"; Filename: "{app}\gwsetup.bat"; Parameters: "-lang {cm:GwLang}"; WorkingDir: "{app}"; IconFilename: "{app}\gw\images\icone_gwsetup.ico"; Tasks: desktopicon; Flags: runminimized; Comment: "GeneWeb configuration"
 
 [Run]
-Filename: "{app}\START.htm"; Description: "Open GeneWeb in browser"; Flags: shellexec postinstall skipifsilent nowait unchecked
-Filename: "{app}\gwd.bat"; Description: "Start GeneWeb server"; Flags: shellexec postinstall skipifsilent nowait unchecked
+Filename: "{app}\gwd.bat"; Description: "Start GeneWeb server (gwd)"; Flags: shellexec postinstall skipifsilent nowait
+Filename: "{app}\gwsetup.bat"; Parameters: "-lang {cm:GwLang}"; Description: "Start GeneWeb setup (gwsetup)"; Flags: shellexec postinstall skipifsilent nowait
+Filename: "{app}\START.htm"; Description: "Open GeneWeb in browser"; Flags: shellexec postinstall skipifsilent nowait
 
 [UninstallDelete]
 ; Clean up logs on uninstall
