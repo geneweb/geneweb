@@ -40,118 +40,106 @@
 <p>
 <li>
 [Select the options you want][:]
-<br>
-[(no selection is equivalent to select all).]
-<p>
-<table class="setup">
-<tr align=left>
-<td><input type="checkbox" name="dry-run" value="on">   </td>
-<td>[do not commit changes (only traces).]
-</td>
-</tr>
-</table>
 <p>
 <table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="q" value="on">   </td>
-<td>[quiet mode.]
-</td>
+<td><input type="checkbox" name="dry-run" id="dry-run" value="on" checked></td>
+<td><label for="dry-run"><tt>-dry-run</tt></label> [do not commit changes (only traces).]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="q" id="q" value="on"></td>
+<td><label for="q"><tt>-q</tt></label> [quiet mode.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="qq" id="qq" value="on"></td>
+<td><label for="qq"><tt>-qq</tt></label> [very quiet mode.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="fast" id="fast" value="on"></td>
+<td><label for="fast"><tt>-fast</tt></label> [fast mode. Needs more memory]</td>
 </tr>
 </table>
 <p>
-<table class="setup">
-<tr align="left">
-<td><input type="checkbox" name="qq" value="on">   </td>
-<td>[very quiet mode.]
-</td>
-</tr>
-</table>
+<b>[gwfixbase: default set]</b><br>
+[gwfixbase: no fix selected]
 <p>
 <table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="fast" value="on">   </td>
-<td>[fast mode. Needs more memory]
-</td>
+<td><input type="checkbox" name="families-parents" id="families-parents" value="on"></td>
+<td><label for="families-parents"><tt>-families-parents</tt></label> [families' parents.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="families-children" id="families-children" value="on"></td>
+<td><label for="families-children"><tt>-families-children</tt></label> [families' children.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="families-spouses" id="families-spouses" value="on"></td>
+<td><label for="families-spouses"><tt>-families-spouses</tt></label> [gwfixbase: families' spouses]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="persons-NBDS" id="persons-NBDS" value="on"></td>
+<td><label for="persons-NBDS"><tt>-persons-NBDS</tt></label> [persons' NBDS.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="persons-parents" id="persons-parents" value="on"></td>
+<td><label for="persons-parents"><tt>-persons-parents</tt></label> [persons' parents.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="persons-families" id="persons-families" value="on"></td>
+<td><label for="persons-families"><tt>-persons-families</tt></label> [persons' families.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="pevents-witnesses" id="pevents-witnesses" value="on"></td>
+<td><label for="pevents-witnesses"><tt>-pevents-witnesses</tt></label> [pevents' witnesses.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="fevents-witnesses" id="fevents-witnesses" value="on"></td>
+<td><label for="fevents-witnesses"><tt>-fevents-witnesses</tt></label> [fevents' witnesses.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="marriage-divorce" id="marriage-divorce" value="on"></td>
+<td><label for="marriage-divorce"><tt>-marriage-divorce</tt></label> [marriage divorce.]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="persons-not-dead" id="persons-not-dead" value="on"></td>
+<td><label for="persons-not-dead"><tt>-persons-not-dead</tt></label> [gwfixbase: persons not dead]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="person-key" id="person-key" value="on"></td>
+<td><label for="person-key"><tt>-person-key</tt></label> [gwfixbase: person keys]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="invalid-utf8" id="invalid-utf8" value="on"></td>
+<td><label for="invalid-utf8"><tt>-invalid-utf8</tt></label> [gwfixbase: invalid UTF-8]</td>
 </tr>
 </table>
 <p>
-<table class="setup">
-<tr align="left">
-<td><input type="checkbox" name="families-parents" value="on">   </td>
-<td>[families' parents.]
-</td>
-</tr>
-</table>
+<b>[gwfixbase: outside the default set]</b>
 <p>
 <table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="families-children" value="on">   </td>
-<td>[families' children.]
-</td>
+<td><input type="checkbox" name="children-order" id="children-order" value="on"></td>
+<td><label for="children-order"><tt>-children-order</tt></label> [children order.]</td>
 </tr>
-</table>
-<p>
-<table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="persons-NBDS" value="on">   </td>
-<td>[persons' NBDS.]
-</td>
+<td><input type="checkbox" name="godparents" id="godparents" value="on"></td>
+<td><label for="godparents"><tt>-godparents</tt></label> [gwfixbase: godparents]</td>
 </tr>
-</table>
-<p>
-<table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="persons-parents" value="on">   </td>
-<td>[persons' parents.]
-</td>
+<td><input type="checkbox" name="infer-death" id="infer-death" value="on"></td>
+<td><label for="infer-death"><tt>-infer-death</tt></label> [gwfixbase: infer death]</td>
 </tr>
-</table>
-<p>
-<table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="persons-families" value="on">   </td>
-<td>[persons' families.]
-</td>
+<td><input type="checkbox" name="unidecode-keys" id="unidecode-keys" value="on"></td>
+<td><label for="unidecode-keys"><tt>-unidecode-keys</tt></label> [gwfixbase: unidecode keys]</td>
 </tr>
-</table>
-<p>
-<table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="pevents-witnesses" value="on">   </td>
-<td>[pevents' witnesses.]
-</td>
+<td><input type="checkbox" name="history" id="history" value="on"></td>
+<td><label for="history"><tt>-history</tt></label> [gwfixbase: history]</td>
 </tr>
-</table>
-<p>
-<table class="setup">
 <tr align="left">
-<td><input type="checkbox" name="fevents-witnesses" value=on>   </td>
-<td>[fevents' witnesses.]
-</td>
-</tr>
-</table>
-<p>
-<table class="setup">
-<tr align="left">
-<td><input type="checkbox" name="marriage-divorce" value="on">   </td>
-<td>[marriage divorce.]
-</td>
-</tr>
-</table>
-<p>
-<table class="setup">
-<tr align="left">
-<td><input type="checkbox" name="children-order" value="on">      </td>
-<td>[children order.]
-</td>
-</tr>
-</table>
-<p>
-<table class="setup">
-<tr align="left">
-<td><input type="checkbox" name="index" value="on">   </td>
-<td>[index. Automatically enabled by any other option]
-</td>
+<td><input type="checkbox" name="index" id="index" value="on"></td>
+<td><label for="index"><tt>-index</tt></label> [gwfixbase: index]</td>
 </tr>
 </table>
 <p>

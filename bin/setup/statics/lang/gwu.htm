@@ -59,12 +59,40 @@
 <p>
 <table class="setup">
 <tr align=left>
-<td><input type=checkbox name=isolated value="on">   </td>
-<td>[extract isolated persons]</td>
+<td><input type=checkbox name=no_isolated id=no_isolated value="on">   </td>
+<td><label for=no_isolated><tt>-no_isolated</tt></label> [gwu: no isolated persons]</td>
 </tr>
 <tr align=left>
 <td><input type=checkbox name=old_evt_dup value="on">   </td>
 <td>[gwu full format]</td>
+</tr>
+</table>
+<p>
+<table class="setup">
+<tr align="left">
+<td><input type="checkbox" name="old_gw" id="old_gw" value="on"></td>
+<td><label for="old_gw"><tt>-old_gw</tt></label> [gwu: old gw]</td>
+</tr>
+<tr align="left">
+<td><input type="checkbox" name="raw" id="raw" value="on"></td>
+<td><label for="raw"><tt>-raw</tt></label> [gwu: raw]</td>
+</tr>
+</table>
+<p>
+[gwu: separation with odir][:]
+<p>
+<table class="setup">
+<tr align="left">
+<td></td>
+<td><label for="sep"><tt>-sep</tt></label> <input name="sep" id="sep" size="30" placeholder="first_name.occ surname"> [gwu: sep]</td>
+</tr>
+<tr align="left">
+<td></td>
+<td><label for="sep_only_file"><tt>-sep_only_file</tt></label> <input name="sep_only_file" id="sep_only_file" size="20"> [gwu: sep only file]</td>
+</tr>
+<tr align="left">
+<td></td>
+<td><label for="sep_limit"><tt>-sep_limit</tt></label> <input name="sep_limit" id="sep_limit" size="4"> [gwu: sep limit]</td>
 </tr>
 </table>
 <p>
