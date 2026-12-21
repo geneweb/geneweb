@@ -24,7 +24,6 @@ let bin_dir = ref default_bin_dir
 let lang_param = ref ""
 let bname = ref ""
 let no_o = ref true
-let command = ref ""
 let debug = ref false
 let daemon = ref false
 let comm_log = Filename.concat (Sys.getcwd ()) "comm.log"
@@ -93,39 +92,7 @@ let pp_stringify ppf s =
 
 let stringify s = Format.asprintf "%a" pp_stringify s
 
-module Command : sig
-  type t
-
-  val make : output:string -> path:string -> args:string list -> t
-  val pp : Format.formatter -> t -> unit
-  val run : t -> Unix.process_status
-  val is_failure : Unix.process_status -> bool
-end = struct
-  type t = { path : string; args : string list; output : string }
-
-  let close_noerr fd = try Unix.close fd with Unix.Unix_error _ -> ()
-
-  let is_failure status =
-    match status with
-    | Unix.WEXITED 0 -> false
-    | Unix.WEXITED _ | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> true
-
-  let run { path; args; output } =
-    let fd = Unix.openfile output [ O_WRONLY; O_CREAT; O_TRUNC ] 0o755 in
-    Fun.protect ~finally:(fun () -> close_noerr fd) @@ fun () ->
-    let argv = Array.of_list (path :: args) in
-    let pid = Unix.create_process path argv Unix.stdin fd fd in
-    let (_ : int), status = Unix.waitpid [] pid in
-    status
-
-  let pp ppf { path; args; output } =
-    let pp_sep ppf () = Format.fprintf ppf " " in
-    Format.fprintf ppf "%a %a >%s 2>&1" pp_stringify path
-      (Format.pp_print_list ~pp_sep pp_stringify)
-      args output
-
-  let[@inline] make ~output ~path ~args = { path; args; output }
-end
+module Command = SetupCmd.Command
 
 let transl conf w =
   try Hashtbl.find conf.lexicon w with Not_found -> "[" ^ w ^ "]"
@@ -294,7 +261,7 @@ let conf_with_env conf k v = { conf with env = list_replace k v conf.env }
 
 let all_db dir =
   match Sys.readdir dir with
-  | exception Unix.Unix_error _ ->
+  | exception (Sys_error _ | Unix.Unix_error _) ->
       Printf.eprintf "all_db: cannot open directory %S\n%!" dir;
       []
   | files ->
@@ -308,6 +275,120 @@ let all_db dir =
 
 let selected env =
   List.fold_right (fun (k, v) env -> if v = "on_" then k :: env else env) env []
+
+(* [name] comes from the request: accept only a valid name of a base that
+   exists in the bases directory *)
+let is_existing_base name =
+  Mutil.good_name name && List.mem name (all_db @@ get_bases_dir ())
+
+(* The forms of a tool. Only their fields become options of the tool: the
+   request cannot add an option that the form does not offer. *)
+let forms_of_comm = function
+  | "gwc" -> [ "lang/gwc.htm"; "lang/simple.htm" ]
+  | "ged2gwb" -> [ "lang/ged2gwb.htm"; "lang/simple.htm" ]
+  | "gwfixbase" -> [ "lang/gwfix.htm" ]
+  | comm -> [ "lang/" ^ comm ^ ".htm" ]
+
+let form_fields_cache = Hashtbl.create 17
+
+let allowed_fields comm =
+  match Hashtbl.find_opt form_fields_cache comm with
+  | Some l -> l
+  | None ->
+      let l =
+        [ "anon"; "lang"; "opt"; "o" ]
+        @ List.concat_map
+            (SetupCmd.form_fields ~read:Statics.read)
+            (forms_of_comm comm)
+      in
+      Hashtbl.add form_fields_cache comm l;
+      l
+
+let allowed_env comm env =
+  let allowed = allowed_fields comm in
+  List.filter
+    (fun (k, v) ->
+      let k = strip_spaces (decode k) in
+      let ok = List.mem k allowed in
+      if (not ok) && strip_spaces (decode v) <> "" then
+        Printf.eprintf "%s: field %S is not in its form, ignored\n%!" comm k;
+      ok)
+    env
+
+let tool_args conf = parameters (allowed_env conf.comm conf.env)
+
+let tool name args =
+  SetupCmd.run
+    (Command.make ~output:comm_log ~path:(!bin_dir // name)
+       ~args:("-bd" :: get_bases_dir () :: args))
+
+(* the .gw files of cleanup and merge: in the bases directory, named after
+   the base, so that the confirmation page shows the very paths used *)
+let tmp_dir () = get_bases_dir () // "gwsetup_tmp"
+let tmp_gw b = tmp_dir () // ("gwsetup_" ^ b ^ ".gw")
+let remove_gw gw = SetupCmd.[ Remove_file gw; Remove_file (gw ^ "o") ]
+
+let cleanup_plan b =
+  let old_dir = get_bases_dir () // "old" in
+  let gw = tmp_gw b in
+  SetupCmd.(
+    [
+      Mkdir (tmp_dir ());
+      tool "gwu" [ b; "-o"; gw ];
+      Mkdir old_dir;
+      Remove_tree (old_dir // (b ^ ".gwb"));
+      Rename (base_path (b ^ ".gwb"), old_dir // (b ^ ".gwb"));
+      tool "gwc" [ gw; "-nofail"; "-o"; b ];
+    ]
+    @ remove_gw gw)
+
+let merge_plan out bases =
+  let gws = List.map (fun b -> (b, tmp_gw b)) bases in
+  let rec gwc_args = function
+    | [] -> []
+    | [ (_, gw) ] -> [ gw ]
+    | (_, gw) :: l -> gw :: "-sep" :: gwc_args l
+  in
+  let gwu (b, gw) =
+    (* gwu exits with 1 when it only warns *)
+    match tool "gwu" [ b; "-o"; gw ] with
+    | SetupCmd.Run r -> SetupCmd.Run { r with ok = [ 0; 1 ] }
+    | step -> step
+  in
+  (SetupCmd.Mkdir (tmp_dir ()) :: List.map gwu gws)
+  @ [ tool "gwc" ("-f" :: "-o" :: out :: gwc_args gws) ]
+  @ List.concat_map (fun (_, gw) -> remove_gw gw) gws
+
+(* The plan of the operation [conf.comm]: what the confirmation page shows
+   (%X) and what the operation runs. *)
+let plan conf =
+  let anon = strip_spaces (s_getenv conf.env "anon") in
+  match conf.comm with
+  | "gwfixbase" ->
+      let args = tool_args conf in
+      let args = if List.mem "-dry-run" args then args else "-apply" :: args in
+      [ tool "gwfixbase" args ]
+  | "ged2gwb" ->
+      (* "" encloses the usual first name in the GEDCOM first names *)
+      [ tool "ged2gwb" ("-fne" :: "\"\"" :: tool_args conf) ]
+  | ( "gwc" | "gwu" | "gwb2ged" | "consang" | "update_nldb" | "cache_files"
+    | "connex" | "anoma" | "gwdiff" ) as comm ->
+      [ tool comm (tool_args conf) ]
+  | "cleanup" | "cleanup_1" ->
+      if is_existing_base anon then cleanup_plan anon else []
+  | "merge" | "merge_1" ->
+      let out = strip_spaces (s_getenv conf.env "o") in
+      let bases = List.filter is_existing_base (selected conf.env) in
+      if Mutil.good_name out && List.length bases >= 2 then merge_plan out bases
+      else []
+  | "delete" | "delete_1" ->
+      List.filter_map
+        (fun (k, v) ->
+          if v = "del" && is_existing_base k then
+            Some (SetupCmd.Remove_tree (base_path (k ^ ".gwb")))
+          else None)
+        conf.env
+  | _ -> []
 
 let parse_upto lim =
   let rec loop len (strm__ : _ Stream.t) =
@@ -729,6 +810,14 @@ let rec copy_from_stream conf print strm =
                   | Some v -> print (esc v)
                   | None -> ())
               | 'W' -> print (gwsetup_config ())
+              | 'X' ->
+                  (* the commands the operation will run, as it runs them *)
+                  List.iter
+                    (fun step ->
+                      print "     $ ";
+                      print (esc (SetupCmd.string_of_step step));
+                      print "\n")
+                    (plan conf)
               | _ -> (
                   match p_getenv conf.env (String.make 1 c) with
                   | Some v -> (
@@ -945,12 +1034,17 @@ let infer_rc conf status =
     Unix.WEXITED rc
   else status
 
-let exec_f conf ~path args =
-  let args = "-bd" :: get_bases_dir () :: args in
-  let cmd = Command.make ~output:comm_log ~path ~args in
-  Format.eprintf "$ %a@." Command.pp cmd;
-  command := Format.asprintf "%a" Command.pp cmd;
-  infer_rc conf @@ Command.run cmd
+let execute conf plan = SetupCmd.execute ~check:(infer_rc conf) plan
+
+(* run the plan of the operation, then show [ok_file] or the error page *)
+let run_plan ok_file conn conf =
+  match plan conf with
+  | [] -> print_file "err_miss.htm" conn conf
+  | plan -> (
+      match execute conf plan with
+      | st, _ when Command.is_failure st ->
+          print_file "err_standard.htm" conn conf
+      | _ -> print_file ok_file conn conf)
 
 let out_name_of_ged in_file =
   let f = Filename.basename in_file in
@@ -1046,34 +1140,16 @@ let gwc_check conn conf = gwc_or_ged2gwb out_name_of_gw conn conf
 
 let ged2gwb_check conf = gwc_or_ged2gwb out_name_of_ged conf
 
-let gwc conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // "gwc") @@ parameters conf.env in
-  let gwo = strip_spaces (s_getenv conf.env "anon") ^ "o" in
-  (try Sys.remove gwo with Sys_error _ -> ());
-  Printf.eprintf "\n";
-  flush stderr;
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file "create_ok.htm" conn conf
+(* the .gwo files are removed by gwc itself with -gwo, a checkbox of gwc.htm *)
+let gwc = run_plan "create_ok.htm"
 
 let gwdiff_check conn conf = print_file "confirm.htm" conn conf
 
-let gwdiff ok_file conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // conf.comm) @@ parameters conf.env in
-  Printf.eprintf "\n";
-  flush stderr;
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
+let gwdiff = run_plan
 
 let gwfixbase_check = print_file "confirm.htm"
 
-let gwfixbase ok_file conn conf =
-  let args = parameters conf.env in
-  let args = if List.mem "-dry-run" args then args else "-apply" :: args in
-  let rc = exec_f conf ~path:(!bin_dir // conf.comm) args in
-  Printf.eprintf "\n";
-  flush stderr;
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
+let gwfixbase = run_plan
 
 let cache_files_check conn conf =
   let in_base =
@@ -1082,27 +1158,15 @@ let cache_files_check conn conf =
   if in_base = "" then print_file "err_miss.htm" conn conf
   else print_file "confirm.htm" conn conf
 
-let cache_files ok_file conn conf =
-  let rc =
-    exec_f conf ~path:(!bin_dir // "cache_files") @@ parameters conf.env
-  in
-  flush stderr;
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
+let cache_files = run_plan
 
 let connex_check conn conf = print_file "confirm.htm" conn conf
 
 (* anoma checks an existing base and writes its anomalies report, which gwd
    shows with m=ANOMA (gwc and ged2gwb write it themselves while building) *)
-let anoma ok_file conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // "anoma") @@ parameters conf.env in
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
+let anoma = run_plan
 
-let connex ok_file conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // "connex") @@ parameters conf.env in
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
+let connex = run_plan
 
 let gwu_or_gwb2ged_check suffix conn conf =
   let in_file =
@@ -1140,13 +1204,13 @@ let gwu_or_gwb2ged_check suffix conn conf =
   else print_file "confirm.htm" conn conf
 
 let gwb2ged_or_gwu_1 ok_file conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // conf.comm) @@ parameters conf.env in
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else
-    let conf =
-      conf_with_env conf "o" (Filename.basename (s_getenv conf.env "o"))
-    in
-    print_file ok_file conn conf
+  match execute conf (plan conf) with
+  | st, _ when Command.is_failure st -> print_file "err_standard.htm" conn conf
+  | _ ->
+      let conf =
+        conf_with_env conf "o" (Filename.basename (s_getenv conf.env "o"))
+      in
+      print_file ok_file conn conf
 
 let gwu_check = gwu_or_gwb2ged_check ".gw"
 let gwu = gwb2ged_or_gwu_1 "gwu_ok.htm"
@@ -1163,11 +1227,6 @@ let check_anon_base conn conf =
 let consang_check = check_anon_base
 let update_nldb_check = check_anon_base
 
-(* [name] comes from the request: accept only a valid name of a base that
-   exists in the bases directory *)
-let is_existing_base name =
-  Mutil.good_name name && List.mem name (all_db @@ get_bases_dir ())
-
 let bad_base_name name conn conf =
   print_file "err_name.htm" conn { conf with env = ("o", name) :: conf.env }
 
@@ -1175,64 +1234,30 @@ let cleanup conn conf =
   let in_base =
     match p_getenv conf.env "anon" with Some f -> strip_spaces f | None -> ""
   in
-  let conf = { conf with comm = "." } in
+  let conf = { conf with comm = "cleanup" } in
   if in_base = "" then print_file "err_miss.htm" conn conf
   else if not (is_existing_base in_base) then bad_base_name in_base conn conf
   else print_file "cleanup1.htm" conn conf
 
 let cleanup_1 conn conf =
-  let in_base =
-    match p_getenv conf.env "anon" with Some f -> strip_spaces f | None -> ""
-  in
-  let in_base_path = base_path in_base in
-  let in_base_dir = in_base ^ ".gwb" in
-  let in_base_dir_path = in_base_path ^ ".gwb" in
-  let old_dir = get_bases_dir () // "old" in
-  if not (is_existing_base in_base) then (
-    bad_base_name in_base conn conf;
-    raise Exit);
-  (* Use a uniquely-named temp file in the system temp dir — completely
-     independent of bases_dir and cwd. Tools get bare base names; exec_f
-     injects -bd so they find the base. *)
-  let tmp_gw = Filename.temp_file "gwsetup_" ".gw" in
-  let rc0 = exec_f conf ~path:(!bin_dir // "gwu") [ in_base; "-o"; tmp_gw ] in
-  if Command.is_failure rc0 then (
-    (* the base is left untouched: rebuilding it from a failed export would
-       replace it with an empty or partial one *)
-    (try Sys.remove tmp_gw with Sys_error _ -> ());
-    Printf.eprintf "cleanup: gwu failed on %s, base left untouched\n%!"
-      in_base;
-    print_file "err_standard.htm" conn { conf with comm = "gwu" };
-    raise Exit);
-  Printf.eprintf "$ mkdir %s\n" old_dir;
-  (try Unix.mkdir old_dir 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
-  if Sys.unix then Printf.eprintf "$ rm -rf %s/%s\n" old_dir in_base_dir
-  else (
-    Printf.eprintf "$ del %s\\%s\\*.*\n" old_dir in_base_dir;
-    Printf.eprintf "$ rmdir %s\\%s\n" old_dir in_base_dir);
-  flush stderr;
-  (try Mutil.rm_rf (old_dir // in_base_dir) with Sys_error _ -> ());
-  if Sys.unix then Printf.eprintf "$ mv %s %s/.\n" in_base_dir_path old_dir
-  else Printf.eprintf "$ move %s %s\\.\n" in_base_dir_path old_dir;
-  flush stderr;
-  Sys.rename in_base_dir_path (old_dir // in_base_dir);
-  let rc1 =
-    exec_f conf ~path:(!bin_dir // "gwc") [ tmp_gw; "-nofail"; "-o"; in_base ]
-  in
-  (try Sys.remove tmp_gw with Sys_error _ -> ());
-  Printf.eprintf "\n";
-  flush stderr;
-  if Command.is_failure rc1 then (
-    (* put the original base back in place of the failed rebuild *)
-    Printf.eprintf "cleanup: gwc failed, restoring %s from %s\n%!"
-      in_base_dir_path old_dir;
-    (try Mutil.rm_rf in_base_dir_path with Sys_error _ -> ());
-    (try Sys.rename (old_dir // in_base_dir) in_base_dir_path
-     with Sys_error msg ->
-       Printf.eprintf "cleanup: restore failed: %s\n%!" msg);
-    let conf = { conf with comm = "gwc" } in
-    print_file "err_standard.htm" conn conf)
-  else print_file "create_ok.htm" conn conf
+  let in_base = strip_spaces (s_getenv conf.env "anon") in
+  if not (is_existing_base in_base) then bad_base_name in_base conn conf
+  else
+    let gwb = base_path (in_base ^ ".gwb") in
+    let saved = get_bases_dir () // "old" // (in_base ^ ".gwb") in
+    match execute conf (cleanup_plan in_base) with
+    | st, rest when Command.is_failure st ->
+        let gw = tmp_gw in_base in
+        (* the base was moved to old/ when only the steps after it are left:
+           the rebuild failed, put the original base back *)
+        if List.length rest = List.length (remove_gw gw) then (
+          Printf.eprintf "cleanup: gwc failed, restoring %s from %s\n%!" gwb
+            saved;
+          ignore
+            (execute conf SetupCmd.[ Remove_tree gwb; Rename (saved, gwb) ]));
+        ignore (execute conf (remove_gw gw));
+        print_file "err_standard.htm" conn conf
+    | _ -> print_file "create_ok.htm" conn conf
 
 let rec check_new_names l1 l2 conn conf =
   match (l1, l2) with
@@ -1362,17 +1387,15 @@ let rename conn conf =
 
 let delete conn conf = print_file "delete_1.htm" conn conf
 
-(* only an existing base, named by a valid base name, may be deleted: the
+(* the plan removes only existing bases, named by a valid base name: the
    keys come from the request and could otherwise name any directory *)
 let delete_1 conn conf =
   List.iter
     (fun (k, v) ->
-      if v = "del" then
-        if is_existing_base k then (
-          Printf.eprintf "$ rm -rf %s\n%!" (base_path (k ^ ".gwb"));
-          Mutil.rm_rf (base_path (k ^ ".gwb")))
-        else Printf.eprintf "delete: refused %S (not a base)\n%!" k)
+      if v = "del" && not (is_existing_base k) then
+        Printf.eprintf "delete: refused %S (not a base)\n%!" k)
     conf.env;
+  ignore (execute conf (plan conf));
   print_file "delete_ok.htm" conn conf
 
 let merge conn conf =
@@ -1385,66 +1408,35 @@ let merge conn conf =
     print_file "err_miss.htm" conn conf
   else if not (Mutil.good_name out_file) then
     print_file "err_name.htm" conn conf
-  else print_file "merge_1.htm" conn conf
+  else
+    match List.find_opt (fun b -> not (is_existing_base b)) bases with
+    | Some b -> bad_base_name b conn conf
+    | None -> print_file "merge_1.htm" conn conf
 
 let merge_1 conn conf =
-  let out_file =
-    match p_getenv conf.env "o" with Some f -> strip_spaces f | _ -> ""
-  in
+  let out_file = strip_spaces (s_getenv conf.env "o") in
   let bases = selected conf.env in
-  Printf.eprintf "merge bases: %s -> %s\n%!" (String.concat ", " bases) out_file;
-  (* Allocate a temp file in /tmp for each base dump. Keyed by base name so
-     gwu and gwc agree on the path. Tools get bare base names; exec_f injects -bd. *)
-  let gw_temps =
-    List.map
-      (fun b -> (b, Filename.temp_file ("gwsetup_" ^ b ^ "_") ".gw"))
-      bases
-  in
-  let rc =
-    let rec loop = function
-      | [] -> Unix.WEXITED 0
-      | (b, gw_out) :: rest -> (
-          match exec_f conf ~path:(!bin_dir // "gwu") [ b; "-o"; gw_out ] with
-          | Unix.WEXITED rc when rc = 0 || rc = 1 -> loop rest
-          | _ as st -> st)
-    in
-    loop gw_temps
-  in
-  let rc =
-    if Command.is_failure rc then rc
-    else
-      let args =
-        let rec loop l =
-          match l with
-          | [] -> []
-          | [ (_, gw) ] -> [ gw ]
-          | (_, gw) :: l -> gw :: "-sep" :: loop l
-        in
-        loop gw_temps
-      in
-      exec_f conf ~path:(!bin_dir // "gwc") ("-f" :: "-o" :: out_file :: args)
-  in
-  List.iter (fun (_, gw) -> try Sys.remove gw with Sys_error _ -> ()) gw_temps;
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file "create_ok.htm" conn conf
+  Printf.eprintf "merge bases: %s -> %s\n%!"
+    (String.concat ", " bases)
+    out_file;
+  match plan conf with
+  | [] -> print_file "err_miss.htm" conn conf
+  | p -> (
+      match execute conf p with
+      | st, _ when Command.is_failure st ->
+          (* remove the .gw files left by the steps not run *)
+          ignore
+            (execute conf
+               (List.concat_map
+                  (fun b -> remove_gw (tmp_gw b))
+                  (List.filter is_existing_base bases)));
+          print_file "err_standard.htm" conn conf
+      | _ -> print_file "create_ok.htm" conn conf)
 
-let ged2gwb conn conf =
-  let rc =
-    exec_f conf ~path:(!bin_dir // conf.comm)
-      ("-fne" :: "\"\"" :: parameters conf.env)
-  in
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file "create_ok.htm" conn conf
+let ged2gwb = run_plan "create_ok.htm"
 
-let consang ok_file conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // conf.comm) @@ parameters conf.env in
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
-
-let update_nldb ok_file conn conf =
-  let rc = exec_f conf ~path:(!bin_dir // conf.comm) @@ parameters conf.env in
-  if Command.is_failure rc then print_file "err_standard.htm" conn conf
-  else print_file ok_file conn conf
+let consang = run_plan
+let update_nldb = run_plan
 
 let print_typed_file conn conf typ fname =
   let printer_conf = printer_conf conn in
@@ -1783,7 +1775,7 @@ let intro () =
   parse_cmd ();
   setup_log ~debug:!debug;
   if !bin_dir = "" then bin_dir := !setup_dir;
-  (* All tool invocations inject -bd via exec_f so they find bases in
+  (* All tool invocations inject -bd (see [tool]) so they find bases in
      bases_dir regardless of cwd. *)
   Secure.set_bases_dir @@ get_bases_dir ();
   default_lang := default_setup_lang;
