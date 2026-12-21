@@ -61,14 +61,3 @@ val base_format_status_of_dir : string -> base_format_status
 (** [base_format_status_of_dir bpath] tells whether the database at [bpath] can
     be read by this version, from the headers of its {i base} and {i patches}
     files only. *)
-
-type synchro_patch = {
-  mutable synch_list : (string * int list * int list) list;
-}
-(** List of commited modifications inside the database. First element is a
-    timestamp of a commit, second - changed/added by considered commit person
-    ids, third - changed/added by considered commit families ids. *)
-
-val input_synchro : string -> synchro_patch
-(** [input_synchro bpath] gets the [synchro_patch] from the database directory
-    [bpath]. *)

@@ -9,12 +9,11 @@
     candidates: each hit is re-read from the base, checked for access and
     matched again on its current text before being shown.
 
-    Changes made after the build are followed through the base's
-    [synchro_patches]: the persons and families modified since then are read
-    live instead of from the corpus (see {!changes}). A base whose persons and
-    families are numbered anew (new [gwc] run, [gwgc]) makes the corpus
-    [Outdated]: it has a new identity ({!Geneweb_db.BaseId}). A rewrite that
-    keeps these numbers ([consang], [gwfixbase]) keeps the corpus. *)
+    Changes made after the build are followed through the base's [patches]: the
+    persons and families it holds are read live instead of from the corpus (see
+    {!Geneweb_db.Driver.patched}). A rewrite of the base ([gwc], [gwgc],
+    [gwfixbase -apply]) empties [patches] and makes the corpus [Outdated];
+    [consang] does not write the base and keeps it. *)
 
 type kind =
   | Person  (** person notes *)
@@ -34,7 +33,6 @@ type entry = {
 type t = {
   fingerprint : string;  (** of the base at build time *)
   built : float;  (** build time, [Unix.time] *)
-  synchro_len : int;  (** number of [synchro_patches] commits at build time *)
 }
 (** Header of a corpus file. The entries are not kept in memory: they are
     streamed by {!fold_entries}. *)
@@ -61,6 +59,10 @@ val build : ?progress:(int -> int -> unit) -> Geneweb_db.Driver.base -> int
 val file : string -> string
 (** [file bname] is the corpus file of the base [bname] (without [.gwb]). *)
 
+val warn_rebuild : string -> unit
+(** [warn_rebuild bname] asks on the console, when the base [bname] has a corpus
+    file, to build it again: to call after a rewrite of the base. *)
+
 val write : string -> entry list -> unit
 (** [write bname entries] writes the corpus file of [bname] with [entries],
     their text being stored {!NotesSearch.fold}ed. The file is written to a
@@ -69,9 +71,7 @@ val write : string -> entry list -> unit
 
 type status =
   | Missing  (** no corpus file, or unreadable *)
-  | Outdated
-      (** built for another numbering of the base (new gwc run, gwgc) or in
-          another file format, or [synchro_patches] was reset since *)
+  | Outdated  (** the base was rewritten since, or another file format *)
   | Available of t
 
 val read : string -> status
@@ -80,8 +80,3 @@ val read : string -> status
 val fold_entries : string -> (kind -> string -> string -> 'a -> 'a) -> 'a -> 'a
 (** [fold_entries bname f acc] reads the corpus file of [bname] line by line,
     calling [f kind id folded_text] on each entry. *)
-
-val changes :
-  string -> t -> Geneweb_db.Driver.Iper.Set.t * Geneweb_db.Driver.Ifam.Set.t
-(** [changes bname corpus] is the set of persons and of families modified since
-    [corpus] was built, from the base's [synchro_patches]. *)

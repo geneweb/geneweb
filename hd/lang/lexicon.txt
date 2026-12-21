@@ -17677,9 +17677,9 @@ en: with “word match”, the word must not be part of a longer word
 fr: avec « mot complet », le mot ne doit pas faire partie d’un mot plus long
 
     notes search index changes %d
-de: seither geänderte Personen oder Familien, direkt aus der Datenbank gelesen: %d
-en: persons or families modified since, read directly from the base: %d
-fr: individus ou familles modifiés depuis, lus directement dans la base : %d
+de: seit dem letzten Neuschreiben der Datenbank geänderte Personen oder Familien, direkt aus der Datenbank gelesen: %d
+en: persons or families modified since the base was last rewritten, read directly from the base: %d
+fr: individus ou familles modifiés depuis la dernière réécriture de la base, lus directement dans la base : %d
 
     notes search index date %s
 de: Notizenindex vom %s

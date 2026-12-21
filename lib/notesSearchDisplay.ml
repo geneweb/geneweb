@@ -585,7 +585,7 @@ let search_corpus conf base q =
              (Util.escape_html bname :> string));
         []
     | NotesCorpus.Available corpus ->
-        let ((ch_p, ch_f) as changes) = NotesCorpus.changes bname corpus in
+        let ((ch_p, ch_f) as changes) = Driver.patched base in
         let n = Driver.Iper.Set.cardinal ch_p + Driver.Ifam.Set.cardinal ch_f in
         Output.printf conf
           {|<p class="small text-body-secondary mt-3">%s%s</p>|}

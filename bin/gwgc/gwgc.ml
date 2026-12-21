@@ -31,4 +31,7 @@ let () =
   let p, f, s = Gwdb_gc.gc ~dry_run base in
   Printf.printf
     "%s:\n\tnb of persons: %d\n\tnb of families: %d\n\tnb of strings: %d\n"
-    bpath (List.length p) (List.length f) (List.length s)
+    bpath (List.length p) (List.length f) (List.length s);
+  if not dry_run then
+    Geneweb.NotesCorpus.warn_rebuild
+      Filename.(remove_extension (basename bpath))

@@ -331,7 +331,7 @@ let new_ifam base = base.data.families.len
 let sync ?(scratch = false) ?indexes base =
   if base.data.perm = RDONLY && not scratch then
     raise Def.(HttpExn (Forbidden, __LOC__))
-  else Outbase.output ?indexes ~renumbered:scratch ~replace_notes_d:scratch base
+  else Outbase.output ?indexes ~replace_notes_d:scratch base
 
 let make bpath particles arrays k =
   Database.make bpath particles arrays (sync ~scratch:true);
@@ -588,6 +588,10 @@ let family_of_gen_family base (f, c, d) =
 
 let iper_exists base = base.func.iper_exists
 let ifam_exists base = base.func.ifam_exists
+
+let patched base =
+  let ipers, ifams = base.func.patched () in
+  (Iper.Set.of_list ipers, Ifam.Set.of_list ifams)
 
 let poi base iper =
   if Iper.is_dummy iper then empty_person base iper

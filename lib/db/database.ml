@@ -115,8 +115,6 @@ let move_with_backup src dst =
 
     nb_persons - number of real persons (with those added by patches)
 
-    synchro_patches - timestamped history of base's modification.
-
     restrict - defines visibility of each person in the base
 *)
 
@@ -531,22 +529,6 @@ let strings_of_sname = function
 let strings_of_fname = function
   | GnWb0026 | GnWb0025 | GnWb0024 | GnWb0023 -> new_strings_of_fname
   | GnWb0022 | GnWb0021 | GnWb0020 -> old_strings_of_fsname
-
-(*
-   Synchro:
-     - synchro_person contient la liste des ip des personnes patchées.
-     - synchro_family contient la liste des ifam des familles patchées.
-     - synchro_patch contient :
-         * le timestamp de la modification
-         * la liste des personnes modifiées
-         * la liste des familles modifiées
-*)
-let synchro_person = ref []
-let synchro_family = ref []
-
-type synchro_patch = {
-  mutable synch_list : (string * int list * int list) list;
-}
 
 (* Input *)
 
@@ -1004,14 +986,6 @@ let base_format_status_of_dir bpath =
         | GnWb0025 | GnWb0024 | GnWb0023 | GnWb0022 | GnWb0021 | GnWb0020 ->
             Older found)
 
-let input_synchro bpath =
-  try
-    Secure.with_open_in_bin (Filename.concat bpath "synchro_patches")
-    @@ fun ic ->
-    let r : synchro_patch = input_value ic in
-    r
-  with _ -> { synch_list = [] }
-
 let person_of_key persons strings persons_of_name first_name surname occ =
   let first_name = Mutil.nominative first_name in
   let surname = Mutil.nominative surname in
@@ -1166,6 +1140,10 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
     make_record_exists (snd patches.h_family) (snd pending.h_family)
       families_len
   in
+  let patched () =
+    let keys (_, ht) = Hashtbl.fold (fun i _ acc -> i :: acc) ht [] in
+    (keys patches.h_person, keys patches.h_family)
+  in
   let ( im_persons,
         im_ascends,
         im_unions,
@@ -1271,24 +1249,6 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
   let strings =
     make_record_access im_strings patches.h_string pending.h_string strings_len
   in
-  let commit_synchro () =
-    let tmp_fname = bpath // "1synchro_patches" in
-    let fname = bpath // "synchro_patches" in
-    let oc9 =
-      try Secure.open_out_bin tmp_fname
-      with Sys_error _ -> raise (Failure "the database is not writable")
-    in
-    let synchro = input_synchro bpath in
-    let synchro =
-      let timestamp = string_of_float (Unix.time ()) in
-      let timestamp = String.sub timestamp 0 (String.index timestamp '.') in
-      let v = (timestamp, !synchro_person, !synchro_family) in
-      { synch_list = v :: synchro.synch_list }
-    in
-    Dutil.output_value_no_sharing oc9 (synchro : synchro_patch);
-    close_out oc9;
-    move_with_backup tmp_fname fname
-  in
   let nbp_fname = bpath // "nb_persons" in
   let is_empty_name p =
     (0 = p.surname || 1 = p.surname) && (0 = p.first_name || 1 = p.first_name)
@@ -1353,50 +1313,43 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
             Dutil.output_value_no_sharing oc (patches : patches_ht));
         move_with_backup tmp_nbp_fname nbp_fname;
         move_with_backup tmp_fname fname;
-        commit_synchro ();
         Sys.remove tm_fname)
   in
   let patch_person i p =
     assert (i <> -1);
     persons.len <- max persons.len (i + 1);
     fst pending.h_person := persons.len;
-    Hashtbl.replace (snd pending.h_person) i p;
-    synchro_person := i :: !synchro_person
+    Hashtbl.replace (snd pending.h_person) i p
   in
   let patch_ascend i a =
     assert (i <> -1);
     ascends.len <- max ascends.len (i + 1);
     fst pending.h_ascend := ascends.len;
-    Hashtbl.replace (snd pending.h_ascend) i a;
-    synchro_person := i :: !synchro_person
+    Hashtbl.replace (snd pending.h_ascend) i a
   in
   let patch_union i a =
     assert (i <> -1);
     unions.len <- max unions.len (i + 1);
     fst pending.h_union := ascends.len;
-    Hashtbl.replace (snd pending.h_union) i a;
-    synchro_person := i :: !synchro_person
+    Hashtbl.replace (snd pending.h_union) i a
   in
   let patch_family i f =
     assert (i <> -1);
     families.len <- max families.len (i + 1);
     fst pending.h_family := families.len;
-    Hashtbl.replace (snd pending.h_family) i f;
-    synchro_family := i :: !synchro_family
+    Hashtbl.replace (snd pending.h_family) i f
   in
   let patch_couple i c =
     assert (i <> -1);
     couples.len <- max couples.len (i + 1);
     fst pending.h_couple := couples.len;
-    Hashtbl.replace (snd pending.h_couple) i c;
-    synchro_family := i :: !synchro_family
+    Hashtbl.replace (snd pending.h_couple) i c
   in
   let patch_descend i c =
     assert (i <> -1);
     descends.len <- max descends.len (i + 1);
     fst pending.h_descend := descends.len;
-    Hashtbl.replace (snd pending.h_descend) i c;
-    synchro_family := i :: !synchro_family
+    Hashtbl.replace (snd pending.h_descend) i c
   in
   let module I = InvertedIndex (struct
     let hash = Hashtbl.hash
@@ -1619,6 +1572,7 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
       nb_of_real_persons = nbp_read;
       iper_exists;
       ifam_exists;
+      patched;
     }
   in
   Fun.protect
@@ -1712,6 +1666,7 @@ let make bpath particles ((persons, families, strings, bnotes) as _arrays) k =
       nb_of_real_persons = (fun _ -> assert false);
       iper_exists = (fun _ -> assert false);
       ifam_exists = (fun _ -> assert false);
+      patched = (fun _ -> assert false);
     }
   in
   k { data; func; version = GnWb0026 }

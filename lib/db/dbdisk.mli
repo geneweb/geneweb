@@ -178,6 +178,9 @@ type base_func = {
   (* Tells if family with giving id exists in the base.
      Pending patches are also considered. *)
   ifam_exists : int -> bool;
+  (* Ids of the persons and of the families of the "patches" file, i.e. those
+     committed since the base was last written. *)
+  patched : unit -> int list * int list;
 }
 (** Functionality part of database. Every modification of the base is stored in
     {i patches} file. Note that, every modification firstly is pendent and

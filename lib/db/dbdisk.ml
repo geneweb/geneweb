@@ -80,6 +80,7 @@ type base_func = {
   nb_of_real_persons : unit -> int;
   iper_exists : int -> bool;
   ifam_exists : int -> bool;
+  patched : unit -> int list * int list;
 }
 
 type base_version =
