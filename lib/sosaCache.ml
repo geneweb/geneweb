@@ -248,30 +248,6 @@ let prev_sosa s =
 let get_sosa_person p =
   try Hashtbl.find sosa_ht (Driver.get_iper p) with Not_found -> Sosa.zero
 
-(* ******************************************************************** *)
-(*  [Fonc] get_single_sosa : config -> base -> person -> Sosa.t          *)
-
-(* ******************************************************************** *)
-
-(** [Description] : Recherche si la personne passée en argument a un numéro de
-    sosa. [Args] :
-    - conf : configuration de la base
-    - base : base de donnée
-    - p : personne dont on cherche si elle a un numéro sosa [Retour] :
-    - Sosa.t : retourne Sosa.zero si la personne n'a pas de numéro de sosa, ou
-      retourne son numéro de sosa sinon [Rem] : Exporté en clair hors de ce
-      module. *)
-let get_single_sosa conf base p =
-  match Util.find_sosa_ref conf base with
-  | None -> Sosa.zero
-  | Some p_sosa as sosa_ref -> (
-      match init_sosa_t conf base p_sosa with
-      | None -> Sosa.zero
-      | Some t_sosa -> (
-          match find_sosa conf base p sosa_ref t_sosa with
-          | Some (z, _) -> z
-          | None -> Sosa.zero))
-
 (* ************************************************************************ *)
 (*  [Fonc] print_sosa : config -> base -> person -> bool -> unit            *)
 

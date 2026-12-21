@@ -112,8 +112,3 @@ val verbose : bool ref
 val compile : bname:string -> output:string -> string -> unit
 (** [compile ~bname ~output input] compiles the .gw file [input] and save result
     to corresponding .gwo file [output]. *)
-
-(* Ajout pour l'API *)
-
-val date_of_string : string -> int -> Adef.date option
-(** Parses [Def.date] from string that starts at pos [i] inside [s] *)
