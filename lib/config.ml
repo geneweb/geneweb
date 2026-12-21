@@ -53,7 +53,6 @@ type connections = {
 
 type config = {
   from : string;
-  api_mode : bool;
   manitou : bool;
   supervisor : bool;
   wizard : bool;
@@ -147,7 +146,6 @@ let empty =
     manitou = false;
     supervisor = false;
     wizard = false;
-    api_mode = false;
     is_printed_by_template = false;
     debug = false;
     query_start = 0.;

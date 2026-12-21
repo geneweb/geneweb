@@ -151,9 +151,8 @@ val print_continue :
     submit button. *)
 
 val prerr : config -> update_error -> (unit -> unit) -> 'a
-(** [prerr conf err callback] In regular mode, prints an error page whose body
-    is written by [callback] (between header and trailer), then raises
-    [ModErr err]. In API mode, only raises [ModErr err]. *)
+(** [prerr conf err callback] prints an error page whose body is written by
+    [callback] (between header and trailer), then raises [ModErr err]. *)
 
 val string_of_error : config -> update_error -> Adef.safe_string
 (** [string_of_error conf err] returns the translated message of [err]. *)

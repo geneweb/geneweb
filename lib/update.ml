@@ -348,16 +348,15 @@ let print_continue conf
     param value =
   print_aux conf param value continue
 
-let prerr conf _err fn =
-  if not conf.api_mode then (
-    let title _ =
-      Output.print_sstring conf (Utf8.capitalize_fst (transl conf "error"))
-    in
-    Hutil.rheader conf title;
-    fn ();
-    Hutil.trailer conf;
-    Output.flush conf);
-  raise @@ ModErr _err
+let prerr conf err fn =
+  let title _ =
+    Output.print_sstring conf (Utf8.capitalize_fst (transl conf "error"))
+  in
+  Hutil.rheader conf title;
+  fn ();
+  Hutil.trailer conf;
+  Output.flush conf;
+  raise @@ ModErr err
 
 let string_of_error conf =
   let fso f s o : Adef.escaped_string =
