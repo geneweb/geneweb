@@ -114,6 +114,3 @@ val p_auth :
 val p_auth_sp :
   Config.config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
 (** returns p_auth or true if both user and p are SemiPublic *)
-
-val wrap_output : Config.config -> Adef.safe_string -> (unit -> unit) -> unit
-(** Display in a very basic HTML doc, with no CSS or JavaScript. *)

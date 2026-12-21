@@ -84,12 +84,6 @@ val compare_date_period : Adef.date -> Adef.date -> int
 (** [compare_date_period d1 d2] Same as [compare_date], using
     [compare_dmy_period] for [Dgreg] dates. *)
 
-val compare_date_strict : Adef.date -> Adef.date -> int option
-(** [compare_date_strict d1 d2] Strict comparison of dates. Return [None] if
-    dates are not reliably comparable (different types, or incompatible
-    precision for [Dgreg] dates). Return [Some x] with same semantics as
-    [compare_date] otherwise. Do not use for sorting lists. *)
-
 val cdate_None : Adef.cdate
 (** Absent compressed date *)
 
@@ -114,11 +108,6 @@ val to_sdn : from:Adef.calendar -> ?lower:bool -> Adef.dmy -> int
 (** Convert [dmy] in calendar [from] to SDN (Serial Day Number). For partial
     dates (day=0 or month=0), returns lower bound by default. Set [lower:false]
     for upper bound. Includes [delta] in result. *)
-
-val convert : from:Adef.calendar -> to_:Adef.calendar -> Adef.dmy -> Adef.dmy
-(** Convert [dmy] between calendars via Gregorian pivot. Partial dates pass
-    through unchanged (no valid SDN representation). Preserves [prec] including
-    OrYear/YearInt variants. *)
 
 val gregorian_of_sdn : prec:Adef.precision -> int -> Adef.dmy
 (** Convert SDN to Gregorian [dmy] with given precision. *)
@@ -160,34 +149,3 @@ val date_to_gregorian_bounds : Adef.date -> Adef.date
 val cdate_to_gregorian_dmy_opt : Adef.cdate -> Adef.dmy option
 (** Like [cdate_to_dmy_opt] but ensures the returned [dmy] contains Gregorian
     values even for partial non-Gregorian dates. *)
-
-val days_between : from:Adef.calendar -> Adef.dmy -> Adef.dmy -> int option
-(** Total days between two complete dates. Returns [None] if either date is
-    partial (day=0 or month=0) or if d2 < d1. *)
-
-val time_elapsed_cal : from:Adef.calendar -> Adef.dmy -> Adef.dmy -> Adef.dmy
-(** Like [time_elapsed] but converts dates to Gregorian first if needed. Allows
-    computing intervals between dates in any calendar. *)
-
-type age = {
-  nb_year : int;
-  nb_month : int;
-  nb_day : int;
-  prec : Adef.precision;
-}
-(** Age/interval result with named fields. *)
-
-val age_between : from:Adef.calendar -> Adef.dmy -> Adef.dmy -> age option
-(** Compute age between two dates. Returns [None] if d2 < d1. Uses SDN for
-    validation on complete dates. *)
-
-type relative_pos =
-  | Before of age
-  | After of age
-  | Same  (** Position of target relative to reference date. *)
-
-val relative_age :
-  from:Adef.calendar -> ref:Adef.dmy -> Adef.dmy -> relative_pos option
-(** Position and distance of date relative to reference. [Before age] means date
-    is [age] before ref. [After age] means date is [age] after ref. Returns
-    [None] if comparison impossible (incompatible partial dates). *)

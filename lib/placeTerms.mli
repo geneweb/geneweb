@@ -45,11 +45,6 @@ val build :
     (with their contexts and places, sorted too: costly for every term of a
     large base). *)
 
-val build_summary : Config.config -> Geneweb_db.Driver.base -> entry list
-(** All terms of the base with their numbers of places and uses, without
-    contexts ([contexts = []]) nor sorting nor [key] ([key = ""]): enough for
-    {!clusters}. *)
-
 val in_cluster : string -> string -> bool
 (** [in_cluster key] tells whether a term belongs to the cluster [key]
     ({!cluster_key}), memoized, for the [only] of {!build}. *)
@@ -63,8 +58,9 @@ val of_places :
     given [(istr, raw place, uses)] triples into sorted entries. *)
 
 val summary : bool -> (Geneweb_db.Driver.istr * string * int) list -> entry list
-(** The pure core of {!build_summary}: the terms with their numbers only, what
-    the list of the clusters needs. *)
+(** [summary inverted places]: all terms of [places] with their numbers of
+    places and uses, without contexts ([contexts = []]) nor sorting nor [key]
+    ([key = ""]): enough for {!clusters}. *)
 
 val clean_term : string -> string
 (** A term as written by a merging of spellings: [Util.only_printable] (as the
@@ -93,6 +89,7 @@ val clusters : entry list -> (string * entry list) list
 
 val summary_clusters :
   Config.config -> Geneweb_db.Driver.base -> (string * entry list) list
-(** [clusters (build_summary conf base)], kept by the process ({!DictMemo}): the
-    list of the spellings to group, long to compute on a large base, is computed
-    once for all its pages until the base is modified. *)
+(** [clusters (summary inverted places)] of the base, kept by the process
+    ({!DictMemo}): the list of the spellings to group, long to compute on a
+    large base, is computed once for all its pages until the base is modified.
+*)

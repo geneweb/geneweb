@@ -183,9 +183,6 @@ val list_replace : 'a -> 'a -> 'a list -> 'a list
     first occurence of [old_v] has been replaced by [new_v]. If [old_v] is
     unbound, the list is returned unchanged. *)
 
-val list_ref_append : 'a list ref -> 'a -> unit
-(** [list_ref_append tl hd] Add [hd] at the beginning of [tl] ref. *)
-
 val input_file_ic : in_channel -> string
 (** Read the content of a file. Starts from the position where it is when
     calling [input_file_ic], and read until the end of the file.

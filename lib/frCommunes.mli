@@ -33,12 +33,6 @@ val load : string -> t
 
 val is_empty : t -> bool
 
-val load_for_tool : string option -> t
-(** [load_for_tool file]: the reference of [file], or by default of
-    [etc/communes-fr.tsv] (or [gw/etc/communes-fr.tsv]) next to the running
-    executable, for the command line tools. Without file, a warning is printed
-    and the reference is {!empty}; an unreadable file is a fatal error. *)
-
 val communes : t -> commune list
 (** Every commune, once per department, sorted by department code then name. *)
 
@@ -52,17 +46,6 @@ val department : t -> string -> (string * string) option
     [term] (["Manche"], ["manche"], ["50"]). A term spelled exactly as another
     name of the reference is not read as a variant: ["Loiré"] (a commune) is not
     the department ["Loire"]. *)
-
-val is_region : t -> string -> bool
-(** [term] is the name of a region, current or former (["Normandie"],
-    ["Basse-Normandie"]). *)
-
-val is_france : string -> bool
-(** [term] is ["France"], whatever the case and accents. *)
-
-val is_official : t -> string -> bool
-(** [term] is spelled exactly as a commune, a department or a region of the
-    reference, or as ["France"]. *)
 
 val to_string : commune -> string
 (** ["name (department)"], e.g. ["Granville (Manche)"]. *)

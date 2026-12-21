@@ -66,11 +66,6 @@ val components : bool -> string -> component list
     comes last as the finest level. Example (not inverted):
     ["[Boileau] - Paris (75)"] gives ["75"; "Paris"; "Boileau"]. *)
 
-val places_to_string : bool -> string list -> string
-(** [places_to_string inverse pl] renders a component list back to a
-    comma-separated string. When [inverse] is [true] the list is reversed before
-    rendering. *)
-
 val split_terms : string -> string list
 (** [split_terms s] The comma-separated terms of [s], trimmed, the empty ones
     dropped. *)

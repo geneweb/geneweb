@@ -200,15 +200,6 @@ let components inverted s =
     let list = if inverted then List.rev list else list in
     match sub with Some c -> list @ [ c ] | None -> list
 
-let places_to_string inverse pl =
-  (* TODO reverse ??*)
-  let pl = if inverse then List.rev pl else pl in
-  let rec loop acc first = function
-    | p :: l -> loop (p ^ (if first then "" else ", ") ^ acc) false l
-    | [] -> acc
-  in
-  loop "" true pl
-
 let split_terms s =
   List.filter_map
     (fun t ->

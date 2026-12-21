@@ -1226,15 +1226,6 @@ let unwrap_paragraph lines =
 let source conf base str = wiki_aux unwrap_paragraph conf base [] str
 let note conf base env str = wiki_aux (fun x -> x) conf base env str
 
-let person_note conf base p str =
-  let env =
-    [
-      ('i', fun () -> Driver.Iper.to_string (Driver.get_iper p));
-      ('k', fun () -> Image.default_image_filename "portraits" base p);
-    ]
-  in
-  note conf base env str
-
 let source_note_with_env conf base env str =
   wiki_aux unwrap_paragraph conf base env str
 

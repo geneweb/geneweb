@@ -9,17 +9,6 @@ module Log = (val Logs.src_log src : Logs.LOG)
 module Driver = Geneweb_db.Driver
 module Code = Geneweb_http.Code
 
-let print_placeholder_gendered_portrait conf p size =
-  let image, alt =
-    match Driver.get_sex p with
-    | Male -> ("male.png", "M")
-    | Female -> ("female.png", "F")
-    | Neuter -> ("sexunknown.png", "?")
-  in
-  Output.printf conf
-    {|<img src="%s/%s" alt="%s" title="sex" width="%d" height="%d">|}
-    (Util.images_prefix conf) image alt size size
-
 (* ************************************************************************** *)
 (*  [Fonc] content : string -> int -> string -> unit                          *)
 (* ************************************************************************** *)

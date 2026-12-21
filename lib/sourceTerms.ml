@@ -10,7 +10,6 @@ type segment = {
 
 type known = { names : (string, unit) Hashtbl.t; lengths : int list }
 
-let known_names k = Hashtbl.fold (fun n () acc -> n :: acc) k.names []
 let is_space c = c = ' ' || c = '\t'
 
 let starts_at s i p =

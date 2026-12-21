@@ -578,9 +578,6 @@ val delete_family_rec : base -> ifam -> unit
 val delete_ascend : base -> iper -> unit
 (** Clear person's ascendants data structure *)
 
-val delete_union : base -> iper -> unit
-(** Clear person's union data structure *)
-
 val delete_family : base -> ifam -> unit
 (** Remplace family with the giving id by dummy family and clear family's data
     structure. *)

@@ -50,10 +50,6 @@ val finish : unit -> unit
 (** Stop printing progression bar and prints a new line. No-op when stderr is
     not a tty. *)
 
-val suspend : unit -> unit
-(** Stop printing progression bar and prints a new line. No-op when stderr is
-    not a tty. *)
-
 val restart : int -> int -> unit
 (** [restart i len] restart progression bar. It's equivalent to call
     successively [run] from 0 to [i]. *)

@@ -631,8 +631,6 @@ let array_find_map f a =
   in
   loop 0
 
-let list_ref_append tl hd = tl := hd :: !tl
-
 let executable_magic =
   match Sys.getenv_opt "GW_EXECUTABLE_MAGIC" with
   | Some x -> x

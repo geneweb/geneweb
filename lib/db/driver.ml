@@ -303,8 +303,6 @@ let delete_person base ip =
 let delete_ascend base ip =
   patch_ascend base ip { parents = None; consang = Adef.no_consang }
 
-let delete_union base ip = patch_union base ip { family = [||] }
-
 let delete_family base ifam =
   patch_family base ifam
     {

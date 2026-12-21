@@ -1356,7 +1356,6 @@ let dir_listing dir =
   | _ -> recompute ()
   | exception Not_found -> recompute ()
 
-let parse_file_cached fl = Geneweb_templ.Parser.parse_file ~src:(`File fl) fl
 let dir_exists_cached dir = dir_listing dir <> None
 
 (* [filename] may itself contain subdirectory components (e.g.
