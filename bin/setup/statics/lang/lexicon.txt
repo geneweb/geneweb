@@ -188,16 +188,16 @@ fr: L’option <i>first names enclosed</i> doit être suivie par une chaîne \
   prénom usuel.<br> Exemples : <span style="font-family: monospace">-fne \
   "\\"</span> ou <span style="font-family: monospace">-fne "()"</span>.
 
-    Configure
+    Tools
 aa: welcome.htm
-en: Configure
-fr: Configurer
+en: Tools
+fr: Outils
 
     build cache files
 aa: welcome.htm
 co: Creà cache per u riempimentu autumaticu
-en: Build cache files for autocompletion and other tools
-fr: Créer les caches pour l’autocomplétion et les autres outils
+en: Build cache files for autocompletion
+fr: Créer les caches pour l’autocomplétion
 
     No redirection (results on terminal only).
 aa: connex.htm
@@ -378,8 +378,8 @@ sv: Eller du kan återvända till <a \
 
     analyse anomalies
 aa: anoma.htm
-en: analyse the anomalies of a database
-fr: analyser les anomalies d’une base
+en: Analyse anomalies
+fr: Analyse des anomalies
 
     anomalies analysis explained
 aa: anoma.htm
@@ -558,15 +558,15 @@ sv: en GEDCOM källfil
 
     a GeneWeb source file
 aa: welcome.htm
-co: un schedariu di fonte %G
-de: eine %G-Quelldatei
-en: a %G source file
-es: un fichero fuente %G
-fi: %G lähdetiedosto
-fr: un fichier source %G
-it: un file sorgente %G
-lv: %G datni
-sv: en %G källfil
+co: un schedariu di fonte GeneWeb
+de: eine GeneWeb-Quelldatei
+en: a GeneWeb source file
+es: un fichero fuente GeneWeb
+fi: GeneWeb lähdetiedosto
+fr: un fichier source GeneWeb
+it: un file sorgente GeneWeb
+lv: GeneWeb datni
+sv: en GeneWeb källfil
 
     Advanced Options
 aa: welcome.htm
@@ -931,15 +931,15 @@ fr: Comparer
 aa: welcome.htm
 co: Calculeghja i cumpunenti cunnessi
 de: Berechne verbundene Bestandteile
-en: Compute connected componants
-fr: Calcule les composantes connexes
+en: Compute connected components
+fr: Calcul des composantes connexes
 
     Compute the difference between two bases
 aa: welcome.htm
 co: Calculeghja a sfarenza trà duie base
 de: Berechne die unterschiede zwischen zwei bases
 en: Compute the difference between two bases
-fr: Calcule la différence entre deux bases
+fr: Calcul de la différence entre deux bases
 
     Configuration
 aa: welcome.htm
@@ -1576,10 +1576,10 @@ fr: parents des familles.
 aa: welcome.htm
 co: l’arburi chì esistenu
 de: Stammbaum
-en: family Trees
+en: existing family trees
 es: árbol genealógico
 fi: sukupuu
-fr: les généalogie existantes
+fr: les généalogies existantes
 it: albero genealogico
 lv: gimenes koks
 sv: family Tree
@@ -1655,8 +1655,8 @@ fr: Corrige une base et recalcule l’index
 aa: welcome.htm
 co: Currege una basa è calculeghja torna l’indici
 de: Löse Probleme in einer base
-en: Fixes problems in a base
-fr: Corrige les problèmes d’une base
+en: Fix problems
+fr: Correction des problèmes
 
     Follow the indications of the GEDCOM header.
 aa: ged2gwb.htm
@@ -2432,7 +2432,7 @@ sv: Information: parametrarna är lagrade i en textfil benämnd "gwd.arg" i \
 aa: welcome.htm
 co: Initialisazione di e consanguinità
 de: Blutsverwandtschaft bereitstellen
-en: initialisation of consanguinities
+en: Initialisation of consanguinities
 es: Inicialización de las consanguinidades
 fi: Perheenjäsenten yhdistäminen
 fr: Calcul de la consanguinité
@@ -4407,10 +4407,10 @@ sv: Okänd fil
 aa: welcome.htm
 co: Attualisazione di i ligami scheda/cronaca famigliale
 de: Aktualisieren Sie Links-Seite / Familien-Chronik
-en: Update links page / family chronicle
+en: Update linked notes
 es: Actualizar página de enlaces / crónica familiar
 fi: Päivitä linkit sivu / sukukronikka
-fr: Mise à jour des liens fiche/chronique familiale
+fr: Mise à jour des notes liées
 it: Aggiornamento pagina dei link / famiglia cronaca
 lv: Atjauninat saites lapu / gimenes hroniku
 sv: Uppdatera länksida / släktkrönika
@@ -4826,14 +4826,14 @@ sv: Du har inte tillåtelse att komma åt denna service. Bara adressen "%o" \
 
     You can also consult the complete documentation of %G.
 aa: welcome.htm
-co: Pudete cunsultà dinù a ducumentazione sana di %G.
-de: Du kannst auch auf die komplette %G-Dokumentation zugreifen.
-en: You can also consult the complete documentation of %G.
-es: Ud puede igualmente consultar la documentación completa de %G.
-fr: Vous pouvez également consulter la documentation complète de %G.
-it: Potete anche consultare la documentazione completa di %G.
-lv: Kâ arî Jûs variet skatît pilnîgu %G aprakstu.
-sv: Du kan också konsultera den kompletta dokumentationen för %G.
+co: Pudete cunsultà dinù a <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">ducumentazione sana</a> di %G.
+de: Du kannst auch auf die <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">komplette %G-Dokumentation</a> zugreifen.
+en: You can also consult the <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">complete documentation</a> of %G.
+es: Ud puede igualmente consultar la <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">documentación completa</a> de %G.
+fr: Vous pouvez également consulter la <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">documentation complète</a> de %G.
+it: Potete anche consultare la <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">documentazione completa</a> di %G.
+lv: Kâ arî Jûs variet skatît <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">pilnîgu %G aprakstu</a>.
+sv: Du kan också konsultera den <a href="https://geneweb.tuxfamily.org/wiki/manual" target="_blank">kompletta dokumentationen</a> för %G.
 
     You can consult it
 aa: update_nldb_ok.htm
@@ -5000,3 +5000,14 @@ fr: Vos bases de données ont été renommées. Voici la nouvelle liste
 it: Le vostre basi di dati hanno cambiato nome. Ecco la nuova lista
 lv: Jûsu datu bâzes ir pârsauktas. Ðeit ir jaunais datu bâzu saraksts
 sv: Dina databaser har blivit omdöpta. Här är den nya listan
+
+    Maintenance
+aa: welcome.htm
+co: Mantenimentu
+de: Wartung
+en: Maintenance
+es: Mantenimiento
+fr: Maintenance
+it: Manutenzione
+lv: Uzturēšana
+sv: Underhåll
