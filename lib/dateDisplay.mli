@@ -82,9 +82,6 @@ val death_symbol : config -> string
 (** [death_symbol conf] Return the value associated to ["death_symbol"] in
     [.gwf] file if it is defined, or use ["†"] if it is not. *)
 
-val code_french_year : config -> int -> string
-(** Returns roman number of the year of French calendar *)
-
 val string_of_date_aux :
   ?link:bool ->
   ?on:bool ->

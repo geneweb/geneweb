@@ -9,14 +9,6 @@ type sosa_t = {
     Hashtbl.t;
 }
 
-val build_sosa_tree_ht :
-  Config.config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit
-(** Construts from the given person sosa table strored in the cache. Sosa table
-    contains association {i person_id -> sosa number} for each person in the
-    base. Person has sosa [Sosa.one] and his ancestors have sosa > [Sosa.one].
-    For non ancestor person sosa number is set to [Sosa.zero]. If multiple sosa
-    (implex) only smalest sosa is stored *)
-
 val init_sosa_t :
   Config.config ->
   Geneweb_db.Driver.base ->
@@ -31,14 +23,6 @@ val build_sosa_ht : Config.config -> Geneweb_db.Driver.base -> unit
 val get_sosa_person : Geneweb_db.Driver.person -> Geneweb_sosa.t
 (** get sosa value for a person. returns Sosa.zero if none assumes that
     init_sosa_t has been executed *)
-
-val get_single_sosa :
-  Config.config ->
-  Geneweb_db.Driver.base ->
-  Geneweb_db.Driver.person ->
-  Geneweb_sosa.t
-(** get sosa value for a person. returns Sosa.zero if none calls init_sosa_t if
-    needed *)
 
 val print_sosa :
   Config.config ->

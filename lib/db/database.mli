@@ -62,8 +62,6 @@ val base_format_status_of_dir : string -> base_format_status
     be read by this version, from the headers of its {i base} and {i patches}
     files only. *)
 
-(* Ajout pour l'API *)
-
 type synchro_patch = {
   mutable synch_list : (string * int list * int list) list;
 }

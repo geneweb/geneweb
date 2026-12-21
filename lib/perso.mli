@@ -85,7 +85,6 @@ val excluded_possible_duplications : config -> excl_dup
 val first_possible_duplication :
   Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> excl_dup -> dup
 
-(* Ajout pour l'API *)
 val nobility_titles_list :
   config ->
   Geneweb_db.Driver.base ->
