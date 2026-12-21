@@ -362,6 +362,7 @@ sv: ogiltigt tecken (%s) i efternamn/förnamn
 tr: soyadda/adda kullanılan geçersiz karakter (%s)
 
     %s has unions with several persons named %s
+de: %s hat Verbindungen mit mehreren Personen namens %s
 en: %s has unions with several persons named %s
 fr: %s a des unions avec plusieurs personnes nommées %s
 
@@ -494,6 +495,7 @@ sv: %t dog före sin egen födelse
 tr: %t doğumundan önce öldü
 
     %t has a younger ancestor %t
+de: %t hat einen jüngeren Vorfahren als sie oder er selbst %t
 en: %t has a younger ancestor %t
 fr: %t a un ancêtre plus jeune que lui ou elle : %t
 
@@ -2648,6 +2650,7 @@ tr: takma ad
 
     alias/aliases
 co: cugnome/cugnomi
+de: Alias/Aliase
 en: alias/aliases
 es: alias/alias
 fr: alias/alias
@@ -3256,270 +3259,337 @@ nl: anomalieën
 pt: anomalias
 
     ANOMALY %d contributions merged, %d verified anomalies
+de: Prüfungsdateien zusammengefasst: %d; geprüfte Anomalien: %d
 en: verification files merged: %d; verified anomalies: %d
 fr: fichiers de vérifications fusionnés : %d ; anomalies vérifiées : %d
 
     ANOMALY all ages
+de: alle Altersgruppen
 en: all ages
 fr: tous les âges
 
     ANOMALY all anomalies
+de: alle Anomalien
 en: all anomalies
 fr: toutes les anomalies
 
     ANOMALY analysis of %s by %s
+de: Analyse von %s (%s)
 en: analysis of %s (%s)
 fr: analyse du %s (%s)
 
     ANOMALY any date
+de: jedes Datum
 en: any date
 fr: toute date
 
     ANOMALY BigAgeBetweenSpouses
+de: große Alterslücke zwischen den Ehegatten
 en: large age gap between spouses
 fr: grand écart d’âge entre époux
 
     ANOMALY BirthAfterDeath
+de: nach ihrem Tod geboren
 en: born after their death
 fr: naissance après le décès
 
     ANOMALY cancel verification
+de: abbrechen der Überprüfung
 en: cancel the verification
 fr: annuler la vérification
 
     ANOMALY ChangedOrderOfChildren
+de: geänderte Reihenfolge der Kinder
 en: changed order of children
 fr: ordre des enfants modifié
 
     ANOMALY ChangedOrderOfFamilyEvents
+de: geänderte Reihenfolge der Familienereignisse
 en: changed order of family events
 fr: ordre des évènements familiaux modifié
 
     ANOMALY ChangedOrderOfMarriages
+de: geänderte Reihenfolge der Ehen
 en: changed order of marriages
 fr: ordre des mariages modifié
 
     ANOMALY ChangedOrderOfPersonEvents
+de: geänderte Reihenfolge der persönlichen Ereignisse
 en: changed order of personal events
 fr: ordre des évènements individuels modifié
 
     ANOMALY ChildrenNotInOrder
+de: Kinder nicht in der Reihenfolge der Geburt
 en: children not in birth order
 fr: enfants hors de l’ordre des naissances
 
     ANOMALY CloseChildren
+de: Kinder sehr nah geboren
 en: children born very close
 fr: enfants nés très rapprochés
 
     ANOMALY consolidate
+de: zusammenführen
 en: merge them
 fr: les fusionner
 
     ANOMALY DeadOld
+de: starb im fortgeschrittenen Alter
 en: died at an advanced age
 fr: décès à un âge avancé
 
     ANOMALY DeadTooEarlyToBeFather
+de: geboren lange nach dem Tod des Vaters
 en: born long after the father’s death
 fr: naissance longtemps après le décès du père
 
     ANOMALY died aged 100 to 109
+de: gestorben im Alter von 100 bis 109 Jahren
 en: died aged 100 to 109
 fr: décès entre 100 et 109 ans
 
     ANOMALY died aged 110 to 119
+de: gestorben im Alter von 110 bis 119 Jahren
 en: died aged 110 to 119
 fr: décès entre 110 et 119 ans
 
     ANOMALY died aged 120 or more
+de: gestorben im Alter von 120 oder älter
 en: died aged 120 or more
 fr: décès à 120 ans ou plus
 
     ANOMALY DistantChildren
+de: Kinder weit voneinander entfernt geboren
 en: children born far apart
 fr: enfants nés très éloignés
 
     ANOMALY extreme ages
+de: extreme Alter
 en: extreme ages
 fr: âges extrêmes
 
     ANOMALY failed
+de: fehlgeschlagen
 en: failed
 fr: échecs
 
     ANOMALY FEventOrder
+de: Familienereignisse außer Ordnung
 en: family events out of order
 fr: évènements familiaux dans le désordre
 
     ANOMALY found
+de: gefunden
 en: found
 fr: trouvées
 
     ANOMALY FWitnessEventAfterDeath
+de: Zeuge eines Familienereignisses nach dem Tod
 en: witness of a family event after their death
 fr: témoin d’un évènement familial après son décès
 
     ANOMALY FWitnessEventBeforeBirth
+de: Zeuge eines Familienereignisses vor der Geburt
 en: witness of a family event before their birth
 fr: témoin d’un évènement familial avant sa naissance
 
     ANOMALY in the history: %s on %s
+de: in der Geschichte: %s auf %s
 en: in the history: %s on %s
 fr: dans l’historique : %s le %s
 
     ANOMALY IncoherentAncestorDate
+de: Vorfahre jünger als ein Nachkomme
 en: ancestor younger than a descendant
 fr: ancêtre plus jeune qu’un descendant
 
     ANOMALY IncoherentSex
+de: Geschlecht nicht kohärent mit Beziehungen
 en: sex not coherent with relations
 fr: sexe incohérent avec les relations
 
     ANOMALY last %d months
+de: < %d Monate
 en: < %d months
 fr: < %d mois
 
     ANOMALY mark as verified
+de: als geprüft kennzeichnen
 en: mark as verified
 fr: marquer comme vérifiée
 
     ANOMALY MarriageDateAfterDeath
+de: nach dem Tod verheiratet
 en: married after their death
 fr: mariage après le décès
 
     ANOMALY MarriageDateBeforeBirth
+de: vor der Geburt verheiratet
 en: married before their birth
 fr: mariage avant la naissance
 
     ANOMALY married at 11 or younger
+de: verheiratet mit 11 oder jünger
 en: married at 11 or younger
 fr: mariage à 11 ans ou moins
 
     ANOMALY married at 12
+de: verheiratet mit 12
 en: married at 12
 fr: mariage à 12 ans
 
     ANOMALY modified since
+de: geändert seit
 en: modified since
 fr: modifiées depuis
 
     ANOMALY MotherDeadBeforeChildBirth
+de: geboren nach dem Tod der Mutter
 en: born after the mother’s death
 fr: naissance après le décès de la mère
 
     ANOMALY my anomalies
+de: meine Anomalien
 en: my anomalies
 fr: mes anomalies
 
     ANOMALY no report
+de: noch keine Anomalien für diese Datenbank gemeldet: Wiederaufbau mit gwc (oder gwsetup) oder führe eine Anomalie-Prüfung durch
 en: no anomalies report for this base yet: rebuild it with gwc (or gwsetup), or run anoma
 fr: pas encore de rapport d’anomalies pour cette base : reconstruisez-la avec gwc (ou gwsetup), ou lancez anoma
 
     ANOMALY no verified anomaly yet
+de: z.Z noch keine geprüften Anomalien
 en: no verified anomaly yet
 fr: aucune anomalie vérifiée pour l’instant
 
     ANOMALY none found
+de: keine Anomalie gefunden
 en: no anomaly found
 fr: aucune anomalie trouvée
 
     ANOMALY OldForMarriage
+de: verheiratet in sehr hohem Alter
 en: married at a very old age
 fr: mariage à un âge très avancé
 
     ANOMALY other checks
+de: sonstige Kontrollen
 en: other checks
 fr: autres contrôles
 
     ANOMALY ParentBornAfterChild
+de: Eltern nach dem Kind geboren
 en: parent born after their child
 fr: parent né après son enfant
 
     ANOMALY ParentTooOld
+de: sehr alter Elternteil
 en: very old parent
 fr: parent très âgé
 
     ANOMALY ParentTooYoung
+de: sehr junge Eltern
 en: very young parent
 fr: parent très jeune
 
     ANOMALY pending contributions
+de: Überprüfungen noch nicht zusammengeführt
 en: verifications not merged yet
 fr: vérifications pas encore fusionnées
 
     ANOMALY persons with several anomalies
+de: Personen mit verschiedenen Arten von Anomalien
 en: persons with several kinds of anomalies
 fr: personnes ayant plusieurs types d’anomalies
 
     ANOMALY PEventOrder
+de: persönliche Ereignisse außer Ordnung
 en: personal events out of order
 fr: évènements individuels dans le désordre
 
     ANOMALY PossibleDuplicateFam
+de: mögliche doppelte Familien
 en: possible duplicate families
 fr: familles possiblement en double
 
     ANOMALY PossibleDuplicateFamHomonymous
+de: mögliche doppelte Familien (homonyme)
 en: possible duplicate families (homonyms)
 fr: familles possiblement en double (homonymes)
 
     ANOMALY PWitnessEventAfterDeath
+de: Zeuge eines persönlichen Ereignisses nach ihrem Tod
 en: witness of a personal event after their death
 fr: témoin d’un évènement individuel après son décès
 
     ANOMALY PWitnessEventBeforeBirth
+de: Zeuge eines persönlichen Ereignisses vor ihrer Geburt
 en: witness of a personal event before their birth
 fr: témoin d’un évènement individuel avant sa naissance
 
     ANOMALY responsible wizard
+de: verantwortlicher Meister
 en: responsible wizard
 fr: magicien responsable
 
     ANOMALY show verified anomalies
+de: auch geprüfte Anomalien anzeigen
 en: show verified anomalies too
 fr: afficher aussi les anomalies vérifiées
 
     ANOMALY signed by %s
+de: unterzeichnet von %s
 en: signed by %s
 fr: signé par %s
 
     ANOMALY signed by %s on %s
+de: signiert von %s auf %s
 en: signed by %s on %s
 fr: signé par %s le %s
 
     ANOMALY TitleDatesError
+de: falsche Titeldaten
 en: incorrect title dates
 fr: dates de titre incorrectes
 
     ANOMALY to check
+de: zu überprüfen
 en: to check
 fr: à vérifier
 
     ANOMALY unattributed
+de: nicht zugeschrieben
 en: unattributed
 fr: non attribuées
 
     ANOMALY UndefinedSex
+de: undefiniertes Geschlecht
 en: undefined sex
 fr: sexe non défini
 
     ANOMALY verified
+de: geprüft/überprüft
 en: verified/verified
 fr: vérifiée/vérifiées
 
     ANOMALY verified anomalies
+de: geprüfte Anomalien
 en: verified anomalies
 fr: anomalies vérifiées
 
     ANOMALY verified by %s on %s
+de: geprüft von %s auf %s
 en: verified by %s on %s
 fr: vérifiée par %s le %s
 
     ANOMALY verified on %s
+de: geprüft auf %s
 en: verified on %s
 fr: vérifiée le %s
 
     ANOMALY YoungForMarriage
+de: sehr jung verheiratet
 en: married very young
 fr: mariage très jeune
 
@@ -5337,6 +5407,7 @@ sv: möjlig son/möjlig dotter/möjliga barn
 tr: oğul olabilir/kız olabilir/çocuk olabilir
 
     cannot be his/her own witness
+de: kann nicht sein eigener Zeuge sein: diesen Eintrag korrigieren / kann nicht mit sich selbst in Beziehung gesetzt werden: diesen Eintrag korrigieren
 en: cannot be his or her own witness: correct this entry/cannot be related to himself or herself: correct this entry
 fr: ne peut pas être son propre témoin : corrigez cette saisie/ne peut pas être en relation avec lui-même ou elle-même : corrigez cette saisie
 
@@ -5792,6 +5863,7 @@ es: error de puntuación
 fr: erreur de ponctuation
 
     chk_data ponctuation error breton trigram help
+de: modifizierter Buchstabenapostroph empfohlen für bretonisches Trigramm cʼh
 en: modified letter apostrophe recommended for breton trigram cʼh
 es: se recomienda la letra modificadora apóstrofo para el trigrama bretón cʼh
 fr: lettre modificative apostrophe recommandée pour le trigramme breton cʼh
@@ -5819,6 +5891,7 @@ en: validation timeout
 fr: délai de validation dépassé
 
     choose a file or a folder
+de: wählen sie eine Datei oder einen Ordner
 en: choose a file or a folder
 fr: choisir un fichier ou un dossier
 
@@ -5882,6 +5955,7 @@ pl: obrzezania
 ru: обрезания
 
     civil baptism
+de: Ziviltaufe
 en: civil baptism
 es: bautizo civil
 fr: baptême civil
@@ -5889,6 +5963,7 @@ it: battesimo civile
 pt: batismo civil
 
     civil baptism (at)
+de: bei der Ziviltaufe
 en: at the civil baptism
 es: en el bautizo civil
 fr: au baptême civil
@@ -5896,6 +5971,7 @@ it: al battesimo civile
 pt: no batismo civil
 
     civil baptism (of)
+de: der Ziviltaufe
 en: of the civil baptism
 es: del bautizo civil
 fr: du baptême civil
@@ -7696,6 +7772,7 @@ fr: bisaïeul(s)
 ->: siblings of the grandparents
 
     cousins.3.1 tt
+de: Brüder und Schwestern von Großeltern
 es: hermanos y hermanas de los abuelos
 fr: frères et sœurs des grands-parents
 
@@ -7710,6 +7787,7 @@ es: primos hermanos de los padres
 fr: grands-cousins
 
     cousins.3.2 tt
+de: Cousins der Eltern, Onkel und Tanten
 es: primos en 1º grado de los padres
 fr: oncles et tantes à la mode de Bourgogne ou Bretagne<br>petits-oncles et petites-tantes (désuets)<hr><- cousins germains des parents, oncles et tantes
 
@@ -7717,6 +7795,7 @@ fr: oncles et tantes à la mode de Bourgogne ou Bretagne<br>petits-oncles et pet
 ->: 2nd cousins
 
     cousins.3.3 tt
+de: Cousins 2. Grades
 es: primos en 2º grado
 fr: cousins au 2<sup>e</sup> degré<br>cousins à la mode de Bourgogne ou Bretagne<br>petits-cousins (désuet)<br>cousins remués de germain (vieilli)<br>cousins sous germain
 
@@ -7784,6 +7863,7 @@ fr: tri(s)aïeul(s)<br>aïeul(s) des aïeuls
 ->: siblings of the great-grandparents
 
     cousins.4.1 tt
+de: Brüder und Schwestern der Urgroßeltern
 es: hermanos y hermanas de los bisabuelos
 fr: frères et sœurs des arrière-grands-parents
 
@@ -7883,6 +7963,7 @@ fr: arrière-arrière-grands-oncles
 
     cousins.5.1 tt
 co: fratelli è surelle di l’arciarcicaccari
+de: Geschwister der Ururgroßeltern
 en: siblings of the great-great-grandparents
 es: hermanos y hermanas de los tatarabuelos
 fr: frères et sœurs des trisaïeuls
@@ -7917,6 +7998,7 @@ es: primos hermanos de los bisabuelos
 fr: arrière-arrière-grands-cousins
 
     cousins.5.2 tt
+de: Cousins von Urgroßeltern und Urgroßonkeln
 es: primos en 1º grado de los bisabuelos
 fr: arrière-grands-oncles et arrière-grands-tantes à la mode de Bourgogne ou Bretagne<hr><- cousins des arrière-grands-parents et arrière-grands-oncles
 
@@ -7926,6 +8008,7 @@ es: primos segundos de los abuelos
 fr: arrière-grands-cousins 2<sup>e</sup>
 
     cousins.5.3 tt
+de: Cousins von Großeltern und Großeltern aus erster Hand
 es: primos en 2º grado de los abuelos
 fr: arrière-grands-cousins au deuxième degré<hr><- cousins issus de germains des grands-parents et grands-oncles
 
@@ -10242,6 +10325,7 @@ ru: адрес изображения помещён в поле URL
 sv: bildens adress har lagts i URL-fältet
 
     duplicates shown in the time line
+de: Duplikate in der Zeitleiste
 en: the duplicates of the time line
 fr: les doublons de la chronologie
 
@@ -11561,6 +11645,7 @@ ru: откройте или создайте папку, чтобы отправ
 sv: öppna eller skapa en mapp för att skicka filer till den
 
     folder/folders
+de: Ordner/Ordner
 en: folder/folders
 fr: dossier/dossiers
 
@@ -11637,6 +11722,7 @@ pt: formulário já guardado
 sv: formuläret är redan sparat
 
     form keyboard help
+de: ein Kind/Vorname/Eheort/Geburtsort/Zeugnis/Beruf/Notizen/Quellen/Umzug nach oben/Umzug nach unten/vorheriger/nächster/Tasten mit Alt, irgendwo im Formular/Taste allein, im Zahlenfeld eines Zeugen, eines Kindes oder einer verwandten Person/ein Buchstabe legt das Geschlecht fest und geht zum Vornamen über/übergibt das Formular, außer in den Personen- oder Familiennotizen/Alt + Geburts-/Todesort hinzufügen
 en: add a child/first name/marriage place/birth place/add a witness/occupation/notes/sources/move up/move down/previous/next/keys held with Alt, anywhere in the form/keys alone, in the number field of a witness, a child or a related person/a sex letter sets the sex and goes on to the first name/submits the form, except in the person or family notes/Alt + add a child/death place
 fr: ajouter un enfant/prénom/lieu du mariage/lieu de naissance/ajouter un témoin/profession/notes/sources/monter/descendre/précédent/suivant/touches avec Alt, partout dans le formulaire/touches seules, dans le numéro d’un témoin, d’un enfant ou d’une personne liée/une lettre de sexe fixe le sexe et passe au prénom/valide le formulaire, sauf dans les notes individuelles ou familiales/Alt + ajouter un enfant/lieu de décès
 
@@ -15862,6 +15948,7 @@ tr: çeşitli notlar
 
     miscellaneous notes help
 co: pagine esterne referenzate in a basa sottu a forma [[[schedariu]]]
+de: externe Seiten, die in der Datenbank als [[[dateiname]] bezeichnet werden
 en: external pages referenced in the base as [[[filename]]]
 es: páginas externas referenciadas en la base como [[[archivo]]]
 fr: pages externes réfécencées dans la base sous la forme [[[fichier]]]
@@ -16303,6 +16390,7 @@ fr: transformer le portrait en blason (le portrait est sauvegardé)
 
     move union comments to notes
 co: trasferisce u campu storicu « cummenti d’unione » versu quellu cuntiguu di e « note d’unione ».
+de: übertragen Sie die historischen "Beziehungs-Kommentar" Einträge zu den benachbarten "Ehenotizen" ein.
 en: transfer the historical “comments of union” input to the adjacent “marriage notes” one.
 es: transferir el campo histórico «comentarios de unión» al campo contiguo «notas de matrimonio».
 fr: transférer le champ historique « commentaires d’union » vers celui des « notes de mariage » ci-contre.
@@ -16570,6 +16658,7 @@ tr: ağaçta gezin
 
     navigate with someone
 co: fà un cliccu nant’à %s per cambià l’individuu di a radica
+de: klicken Sie auf %s, um die Ausgangsperson zu ändern
 en: click on %s to change the root individual
 es: haga clic en %s para cambiar el individuo raíz
 fr: cliquer sur %s pour changer l’individu racine
@@ -17380,6 +17469,7 @@ sv: notarie/notarie/notarier
 
     note is restricted
 co: l’accessu à sta pagina hè limitatu
+de: der Zugriff auf diese Seite ist eingeschränkt
 en: access to this page is restricted
 es: el acceso a esta página está restringido
 fr: l’accès à cette page est restreint
@@ -20091,6 +20181,7 @@ tr: takma ad
 
     qualifier/qualifiers
 co: qualificativu/qualificativi
+de: Beiname/Beinamen
 en: qualifier/qualifiers
 es: calificativo/calificativos
 fr: sobriquet/sobriquets
@@ -20387,6 +20478,7 @@ sv: län&#047;region
 tr: bölge
 
     relation with me
+de: Beziehung zu mir
 en: relation with me
 fr: parenté avec moi
 
@@ -22927,6 +23019,7 @@ en: sources to group
 fr: sources à regrouper
 
     sparents
+de: Eltern des Ehepartners
 en: spouse parents
 fr: les parents du conjoint
 
@@ -25201,6 +25294,7 @@ sv: försök ett annat beräkningssätt
 tr: başka bir hesaplama seçeneği deneyin
 
     type
+de: Typ
 en: type
 fr: type
 
@@ -26360,6 +26454,7 @@ sv: vittne vid äktenskap mellan %s och %s
 tr: %s ve %s evliliğinde tanık
 
     witness roles
+de: Zeugenrollen
 en: witness roles
 fr: rôles de témoin
 
