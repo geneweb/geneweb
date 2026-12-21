@@ -124,6 +124,11 @@ For a hosted example, the [GeneWeb guide for Weeny Cloud](https://weeny.cloud/re
 shows how to deploy on an x86-64 Linux server, import a GEDCOM, invite readers
 to a private HTTPS address, and back up the bases.
 
+The [GeneWeb guide for Simafri](https://www.simafri.com/en/guides/self-host-geneweb/)
+runs the Linux release as a systemd service on a managed VPS, with `gwd` on
+127.0.0.1, wizard and friend passwords and `visitor_access=no` set before Caddy
+serves HTTPS, and backups with `gwu`.
+
 ## Documentation
 
 - **[User documentation](https://geneweb.tuxfamily.org/wiki/GeneWeb)** —
