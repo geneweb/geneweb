@@ -67,6 +67,14 @@ let l =
         WLnone (58, ", http://site.com/eee#fff");
       ],
       "[[[aaa/bbb]], [[ccc/ddd/Ccc Ddd]], http://site.com/eee#fff" );
+    ( [
+        WLnone (1, "[");
+        WLperson (12, ("aaa", "bbb", 0), Short ("aaa", "bbb"), None, None);
+        WLnone (17, "?] x ");
+        WLperson (28, ("ccc", "ddd", 0), Short ("ccc", "ddd"), None, None);
+        WLnone (29, "]");
+      ],
+      "[[[aaa/bbb]]?] x [[ccc/ddd]]]" );
     ([ WLnone (1, "["); WLnone (7, "[[aaa/") ], "[[[aaa/");
     ([ WLnone (1, "["); WLnone (4, "[[w") ], "[[[w");
     ([ WLwizard (8, "hg", "") ], "[[w:hg]]");
