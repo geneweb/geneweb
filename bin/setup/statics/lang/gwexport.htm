@@ -98,7 +98,6 @@ Stratégie de filtrage :
       -ad : -ad n est équivalent à -a n -d n (déprécié, conservé pour compatibilité)
       -aws : exporte aussi la fratrie de la personne
       -w : exporte aussi les témoins des événements des personnes et familles sélectionnées
-      -nsp : ne pas exporter les conjoints
 2/ -sn : (plusieurs possibles) définit une liste de patronymes
 3/ -parentship : (plusieurs possibles) définit une liste de paires de personnes.
       exporte les personnes présentes sur le chemin entre les deux personnes d'une paire
@@ -118,7 +117,6 @@ Filter strategy :
       -ad : -ad n is equivalent to -a n -d n (depreciated, kept for compatibility)
       -aws : export also siblings of persons
       -w : export also the witnesses of the events of the selected persons and families
-      -nsp : do not export spouses
 2/ -sn : (several possible) defines a list of surnames
 3/ -parentship : (several possible) defines a list of pairs of persons.
       export the persons present on the path between the pair elements
@@ -162,14 +160,6 @@ is Public.<br>  All the spouses and descendants are also censored.
 <tr align=left><td>[Years]
 </td>
 <td colspan=3><input name="c" size=10 maxlength=200></td>
-</tr>
-</table>
-<p>
-<table class="setup">
-<tr align=left>
-<td><input type=checkbox name=nsp id=nsp value="on">   
-<label for=nsp>-nsp</label>[:] [Do not extract spouses' parents (for options -a and -d).]
-</td>
 </tr>
 </table>
 <p>

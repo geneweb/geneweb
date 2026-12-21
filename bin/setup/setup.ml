@@ -72,6 +72,9 @@ let slashify_linux_dos s =
 let decode s = Mutil.decode (Adef.encoded s)
 let encode s = (Mutil.encode s :> string)
 
+(* values coming from the request are printed into HTML: escape them *)
+let esc s = (Util.escape_html s :> string)
+
 let rec list_remove_assoc x = function
   | (x1, y1) :: l -> if x = x1 then l else (x1, y1) :: list_remove_assoc x l
   | [] -> []
@@ -361,21 +364,21 @@ let referer conf = Header.extract_param "referer: " '\r' conf.request
 (* like %l, %L, %P, ... and they may be different! %G  *)
 let macro conf = function
   | '/' -> if Sys.unix then "/" else "\\"
-  | 'a' -> strip_spaces (s_getenv conf.env "anon")
+  | 'a' -> esc @@ strip_spaces (s_getenv conf.env "anon")
   | 'A' ->
       (* see %A below *)
       let o = strip_spaces (s_getenv conf.env "o") in
       let a = strip_spaces (s_getenv conf.env "anon") in
-      if o <> "" then o else a
+      esc (if o <> "" then o else a)
   | 'c' -> stringify !setup_dir
   | 'd' -> conf.comm
-  | 'i' -> strip_spaces (s_getenv conf.env "i")
+  | 'i' -> esc @@ strip_spaces (s_getenv conf.env "i")
   | 'l' -> conf.lang
   | 'm' -> server_string conf
-  | 'n' -> referer conf
-  | 'o' -> strip_spaces (s_getenv conf.env "o")
+  | 'n' -> esc @@ referer conf
+  | 'o' -> esc @@ strip_spaces (s_getenv conf.env "o")
   | 'O' ->
-      Filename.remove_extension
+      esc @@ Filename.remove_extension
         (Filename.basename (strip_spaces (s_getenv conf.env "o")))
   | 'p' ->
       let pp_sep ppf () = Format.fprintf ppf " " in
@@ -385,7 +388,7 @@ let macro conf = function
   | 'q' -> Version.ver
   | 'u' -> Filename.dirname (abs_setup_dir ())
   | 'x' -> stringify !bin_dir
-  | 'v' -> strip_spaces (s_getenv conf.env "odir")
+  | 'v' -> esc @@ strip_spaces (s_getenv conf.env "odir")
   | 'w' -> slashify @@ get_bases_dir ()
   | 'z' -> string_of_int !port
   | 'D' -> transl conf "!doc"
@@ -574,9 +577,9 @@ let rec copy_from_stream conf print strm =
                   if k = "opt" then ()
                   else (
                     print ";";
-                    print k;
+                    print (esc k);
                     print "=";
-                    print s;
+                    print (esc s);
                     ()))
                 conf.env
           | 'f' ->
@@ -616,10 +619,10 @@ let rec copy_from_stream conf print strm =
               List.iter
                 (fun (k, s) ->
                   if k <> "opt" then (
-                    print "<input type=hidden name=";
-                    print k;
-                    print " value=\"";
-                    print (decode s);
+                    print "<input type=hidden name=\"";
+                    print (esc k);
+                    print "\" value=\"";
+                    print (esc (decode s));
                     print "\">\n"))
                 conf.env
           | 'j' -> print_selector conf print
@@ -715,7 +718,7 @@ let rec copy_from_stream conf print strm =
                     else if bname <> "" then (bname ^ ".gwb") // outfile1
                     else outfile1
                   in
-                  print outfile
+                  print (esc outfile)
               | 'L' ->
                   let lang = get_variable strm in
                   let lang_def = transl conf "!languages" in
@@ -726,12 +729,12 @@ let rec copy_from_stream conf print strm =
                       (Filename.basename (strip_spaces (s_getenv conf.env "o")))
                   in
                   let fname = slashify_linux_dos fname in
-                  print fname
+                  print (esc fname)
               | 'P' -> print (string_of_int !gwd_port)
               | 'V' | 'F' -> (
                   let k = get_variable strm in
                   match p_getenv conf.env k with
-                  | Some v -> print v
+                  | Some v -> print (esc v)
                   | None -> ())
               | 'W' -> print (gwsetup_config ())
               | _ -> (
@@ -752,7 +755,7 @@ let rec copy_from_stream conf print strm =
                           print s;
                           print "\"";
                           if v = s then print " checked"
-                      | _ -> print (strip_spaces v))
+                      | _ -> print (esc (strip_spaces v)))
                   | None -> print ("BAD MACRO 2" ^ String.make 1 c)))
           | c -> print (macro conf c))
       | c -> print (String.make 1 c)
@@ -816,9 +819,9 @@ and print_selector conf print =
   print "<pre>\n";
   print "     ";
   print "<input type=hidden name=anon value=\"";
-  print sel;
+  print (esc sel);
   print "\">";
-  print sel;
+  print (esc sel);
   let list =
     List.map
       (fun x ->
@@ -852,15 +855,15 @@ and print_selector conf print =
          List.iter
            (fun (k, v) ->
              if k <> "sel" && k <> "body_prop" then (
-               print k;
+               print (esc k);
                print "=";
-               print v;
+               print (esc v);
                print ";"))
            conf.env;
          print "sel=";
          print (encode d);
          print "\">";
-         print x;
+         print (esc x);
          print "</a>";
          if i = n_by_line then (
            newline ();
@@ -935,7 +938,8 @@ let error str conn conf =
   let printer_conf = printer_conf conn in
   header conn conf (fun _ ->
       Output.print_sstring printer_conf "Incorrect request");
-  Output.printf printer_conf "<em>%s</em>\n" (String.capitalize_ascii str);
+  Output.printf printer_conf "<em>%s</em>\n"
+    (esc (String.capitalize_ascii str));
   trailer conn conf
 
 let infer_rc conf status =
@@ -1168,12 +1172,21 @@ let check_anon_base conn conf =
 let consang_check = check_anon_base
 let update_nldb_check = check_anon_base
 
+(* [name] comes from the request: accept only a valid name of a base that
+   exists in the bases directory *)
+let is_existing_base name =
+  Mutil.good_name name && List.mem name (all_db @@ get_bases_dir ())
+
+let bad_base_name name conn conf =
+  print_file "err_name.htm" conn { conf with env = ("o", name) :: conf.env }
+
 let cleanup conn conf =
   let in_base =
     match p_getenv conf.env "anon" with Some f -> strip_spaces f | None -> ""
   in
   let conf = { conf with comm = "." } in
   if in_base = "" then print_file "err_miss.htm" conn conf
+  else if not (is_existing_base in_base) then bad_base_name in_base conn conf
   else print_file "cleanup1.htm" conn conf
 
 let cleanup_1 conn conf =
@@ -1184,14 +1197,22 @@ let cleanup_1 conn conf =
   let in_base_dir = in_base ^ ".gwb" in
   let in_base_dir_path = in_base_path ^ ".gwb" in
   let old_dir = get_bases_dir () // "old" in
+  if not (is_existing_base in_base) then (
+    bad_base_name in_base conn conf;
+    raise Exit);
   (* Use a uniquely-named temp file in the system temp dir — completely
      independent of bases_dir and cwd. Tools get bare base names; exec_f
      injects -bd so they find the base. *)
   let tmp_gw = Filename.temp_file "gwsetup_" ".gw" in
-  (* FIXME: we shouldn't ignore this return code. *)
-  let _ : Unix.process_status =
-    exec_f conf ~path:(!bin_dir // "gwu") [ in_base; "-o"; tmp_gw ]
-  in
+  let rc0 = exec_f conf ~path:(!bin_dir // "gwu") [ in_base; "-o"; tmp_gw ] in
+  if Command.is_failure rc0 then (
+    (* the base is left untouched: rebuilding it from a failed export would
+       replace it with an empty or partial one *)
+    (try Sys.remove tmp_gw with Sys_error _ -> ());
+    Printf.eprintf "cleanup: gwu failed on %s, base left untouched\n%!"
+      in_base;
+    print_file "err_standard.htm" conn { conf with comm = "gwu" };
+    raise Exit);
   Printf.eprintf "$ mkdir %s\n" old_dir;
   (try Unix.mkdir old_dir 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
   if Sys.unix then Printf.eprintf "$ rm -rf %s/%s\n" old_dir in_base_dir
@@ -1210,9 +1231,16 @@ let cleanup_1 conn conf =
   (try Sys.remove tmp_gw with Sys_error _ -> ());
   Printf.eprintf "\n";
   flush stderr;
-  if Command.is_failure rc1 then
+  if Command.is_failure rc1 then (
+    (* put the original base back in place of the failed rebuild *)
+    Printf.eprintf "cleanup: gwc failed, restoring %s from %s\n%!"
+      in_base_dir_path old_dir;
+    (try Mutil.rm_rf in_base_dir_path with Sys_error _ -> ());
+    (try Sys.rename (old_dir // in_base_dir) in_base_dir_path
+     with Sys_error msg ->
+       Printf.eprintf "cleanup: restore failed: %s\n%!" msg);
     let conf = { conf with comm = "gwc" } in
-    print_file "err_standard.htm" conn conf
+    print_file "err_standard.htm" conn conf)
   else print_file "create_ok.htm" conn conf
 
 let rec check_new_names l1 l2 conn conf =
@@ -1343,9 +1371,16 @@ let rename conn conf =
 
 let delete conn conf = print_file "delete_1.htm" conn conf
 
+(* only an existing base, named by a valid base name, may be deleted: the
+   keys come from the request and could otherwise name any directory *)
 let delete_1 conn conf =
   List.iter
-    (fun (k, v) -> if v = "del" then Mutil.rm_rf (base_path (k ^ ".gwb")))
+    (fun (k, v) ->
+      if v = "del" then
+        if is_existing_base k then (
+          Printf.eprintf "$ rm -rf %s\n%!" (base_path (k ^ ".gwb"));
+          Mutil.rm_rf (base_path (k ^ ".gwb")))
+        else Printf.eprintf "delete: refused %S (not a base)\n%!" k)
     conf.env;
   print_file "delete_ok.htm" conn conf
 
@@ -1608,6 +1643,17 @@ let setup conn (_addr, req) comm (env_str : Adef.encoded_string) =
       in
       let lexicon = input_lexicon lang in
       { lang; comm; env; request = req; lexicon }
+  in
+  (* the language code is printed into the pages and names a lexicon entry:
+     keep it to letters, digits and '-' *)
+  let conf =
+    let ok = function
+      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' -> true
+      | _ -> false
+    in
+    if conf.lang <> "" && String.for_all ok conf.lang then conf
+    else
+      { conf with lang = !default_lang; lexicon = input_lexicon !default_lang }
   in
   (* FIXME lang is a conf variable rather that env variable!! *)
   let conf = conf_with_env conf "lang" conf.lang in
