@@ -413,12 +413,12 @@ type write = {
   hold : float;
   commit : float;
   patches : int;
-  synchro : int;
 }
 
 let parse_write l =
   match String.split_on_char '\t' l with
-  | [ _date; start; cmd; outcome; wait; hold; commit; patches; synchro ] -> (
+  | _date :: start :: cmd :: outcome :: wait :: hold :: commit :: patches :: _
+    -> (
       try
         Some
           {
@@ -429,7 +429,6 @@ let parse_write l =
             hold = float_of_string hold;
             commit = float_of_string commit;
             patches = int_of_string patches;
-            synchro = int_of_string synchro;
           }
       with Failure _ -> None)
   | _ -> None
@@ -474,7 +473,6 @@ type wacc = {
   commit_sum : float;
   commit_max : float;
   patches : int option;
-  synchro : int option;
 }
 
 let wacc0 =
@@ -490,7 +488,6 @@ let wacc0 =
     commit_sum = 0.;
     commit_max = 0.;
     patches = None;
-    synchro = None;
   }
 
 let wadd (a : wacc) (w : write) =
@@ -512,7 +509,6 @@ let wadd (a : wacc) (w : write) =
         commit_sum = a.commit_sum +. w.commit;
         commit_max = Float.max a.commit_max w.commit;
         patches = Some w.patches;
-        synchro = Some w.synchro;
       }
   | "bulk" -> { a with bulk = a.bulk + 1 }
   | _ -> { a with locked = a.locked + 1 }
@@ -561,7 +557,6 @@ let writes_json period ~start ~stop = function
           ("commit_mean", col (fun a -> mean a.commit_sum a.commits));
           ("commit_max", col (fun a -> max_or_null a.commits a.commit_max));
           ("patches", col (fun a -> size a.patches));
-          ("synchro", col (fun a -> size a.synchro));
           ( "scatter",
             `List
               (List.filteri (fun i _ -> i mod step = 0) held
@@ -596,7 +591,6 @@ let writes_json period ~start ~stop = function
                 ("hold_max", round3 total.hold_max);
                 ("commit_mean", mean total.commit_sum total.commits);
                 ("patches", size total.patches);
-                ("synchro", size total.synchro);
               ] );
         ]
 

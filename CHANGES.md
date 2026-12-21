@@ -820,15 +820,12 @@
   (`names.*`, `strings.inx`, `base.inx`, `base.dat`), which hold no
   consanguinity: `gwc -cg` no longer writes them twice. The same holds for
   the renumbering of the keys by `gwc`, unless it rewrites links of notes.
-- The notes index of `m=NOTES_SEARCH` (`cache_files -notes`) stays usable
-  after `consang` or `gwfixbase`: it was outdated by any rewrite of the
-  `base` file, and the changes saved in gwd since it was built were
-  forgotten (`synchro_patches` removed). It now records the identity of
-  the base, in the new file `base_id`, renewed only when the persons and
-  families are numbered anew (`gwc`, `ged2gwb`, `gwgc`); a rewrite that
-  keeps their numbers keeps `base_id` and `synchro_patches`. A base
-  written by an earlier version gets its `base_id` at the next
-  `cache_files -notes`.
+- The file `synchro_patches`, rewritten in full at each save, is no longer
+  written: the notes index of `m=NOTES_SEARCH` reads the persons and families
+  modified since its build from `patches`. Run `cache_files -notes` again after
+  `gwc`, `gwgc` or `gwfixbase -apply`, which rewrite the base and say so when
+  the base has an index. `consang` does not write the base: it keeps the index
+  and may run before or after.
 - When keys are equal only with the current folding of the names, `gwc`
   links again with the former folding without saving nor checking the
   base of the first pass, which it rebuilt in full before.

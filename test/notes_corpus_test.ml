@@ -1,9 +1,7 @@
 open Geneweb
-module Database = Geneweb_db.Database
 module Driver = Geneweb_db.Driver
 
-(* A fake base directory with only the files NotesCorpus looks at: "base_id"
-   (fingerprint, or "base" without it) and "synchro_patches". *)
+(* A fake base directory with only the file NotesCorpus looks at: "base". *)
 let with_fake_base f =
   (* Filename.temp_dir needs OCaml 5.1 *)
   let dir = Filename.temp_file "notes_corpus_test" "" in
@@ -19,10 +17,6 @@ let with_fake_base f =
 
 let write_file path s =
   Out_channel.with_open_bin path (fun oc -> output_string oc s)
-
-let write_synchro path l =
-  Out_channel.with_open_bin path (fun oc ->
-      output_value oc { Database.synch_list = l })
 
 let entry kind id text = NotesCorpus.{ kind; id; evt = -1; text }
 
@@ -69,15 +63,10 @@ let test_round_trip () =
     "entries, folded"
     [ "p3:le moulin de l'eglise"; "f0:x" ]
     read;
-  (* a rewrite that keeps the numbers of the persons (consang) keeps it *)
+  (* the rewrite emptied "patches": the changes since the build are lost *)
   write_file (file "base") "version 2";
   Alcotest.(check string)
-    "base rewritten" "available"
-    (status_name (NotesCorpus.read "fake"));
-  (* a base numbered anew (gwc, gwgc) has a new identity: outdated *)
-  ignore (Geneweb_db.BaseId.renew (file "") : string);
-  Alcotest.(check string)
-    "base renumbered" "outdated"
+    "base rewritten" "outdated"
     (status_name (NotesCorpus.read "fake"));
   (* a file of the previous (Marshal) format is outdated, not misread *)
   write_file (file "base") "v1";
@@ -89,31 +78,37 @@ let test_round_trip () =
 
 let test_changes () =
   with_fake_base @@ fun file ->
-  write_file (file "base") "v1";
-  write_synchro (file "synchro_patches") [ ("100", [ 1 ], [ 0 ]) ];
-  NotesCorpus.write "fake" [];
-  let corpus = available "fake" in
-  let names (ps, fs) =
+  let person i = { (Mutil.empty_person 0 1) with Def.key_index = i } in
+  let data =
+    ( ( [| person 0; person 1 |],
+        Array.make 2 { Driver.no_ascend with parents = None },
+        Array.make 2 { Def.family = [||] } ),
+      ([||], [||], [||]),
+      [| ""; "?" |],
+      {
+        Def.nread = (fun _ _ -> "");
+        norigin_file = "";
+        efiles = (fun () -> []);
+      } )
+  in
+  Driver.make (Filename.dirname (file "base")) [] data @@ fun base ->
+  let patched () =
+    let ps, fs = Driver.patched base in
     ( List.map Driver.Iper.to_string (Driver.Iper.Set.elements ps),
       List.map Driver.Ifam.to_string (Driver.Ifam.Set.elements fs) )
   in
-  Alcotest.(check (pair (list string) (list string)))
-    "nothing since the build" ([], [])
-    (names (NotesCorpus.changes "fake" corpus));
-  (* two commits after the build, newest first as gwd writes them *)
-  write_synchro (file "synchro_patches")
-    [ ("300", [ 7 ], [ 2 ]); ("200", [ 5; 7 ], []); ("100", [ 1 ], [ 0 ]) ];
-  Alcotest.(check (pair (list string) (list string)))
-    "later commits"
-    ([ "5"; "7" ], [ "2" ])
-    (names (NotesCorpus.changes "fake" corpus));
+  let check name expected =
+    Alcotest.(check (pair (list string) (list string)))
+      name expected (patched ())
+  in
+  check "nothing since the build" ([], []);
+  NotesCorpus.write "fake" [];
+  let ip = Driver.Iper.of_string "1" in
+  Driver.patch_person base ip (Driver.gen_person_of_person (Driver.poi base ip));
+  Driver.commit_patches base;
+  check "committed person" ([ "1" ], []);
   Alcotest.(check string)
     "still available" "available"
-    (status_name (NotesCorpus.read "fake"));
-  (* fewer commits than at build time: synchro reset, corpus unusable *)
-  write_synchro (file "synchro_patches") [];
-  Alcotest.(check string)
-    "synchro reset" "outdated"
     (status_name (NotesCorpus.read "fake"))
 
 let test_candidate () =
@@ -213,7 +208,7 @@ let v =
     ( "notes-corpus",
       [
         Alcotest.test_case "round trip and fingerprint" `Quick test_round_trip;
-        Alcotest.test_case "synchro changes" `Quick test_changes;
+        Alcotest.test_case "changes since the build" `Quick test_changes;
         Alcotest.test_case "matches" `Quick test_matches;
         Alcotest.test_case "folded candidates" `Quick test_candidate;
         Alcotest.test_case "near" `Quick test_near;

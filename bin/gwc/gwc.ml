@@ -482,6 +482,7 @@ let () =
       exit 2);
     let entries = finish_base bname bpath in
     if !kill_gwo then cleanup gwo_files;
+    Geneweb.NotesCorpus.warn_rebuild bname;
     Console.summary Console.Ok "Done"
       (Console.join
          [

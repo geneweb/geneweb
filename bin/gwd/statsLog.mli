@@ -58,8 +58,8 @@ val record_write :
     [start], the seconds waited for the lock until it was held or refused
     ([wait]), held ([hold], [0] when refused) and spent writing the patches
     ([commit], see {!Geneweb.Util.commit_time}). Called with the lock held for
-    [Held], so that the sizes of the files [patches] and [synchro_patches]
-    recorded with it are those it left. Errors are logged. *)
+    [Held], so that the size of the file [patches] recorded with it is the one
+    it left. Errors are logged. *)
 
 val writes_file : Geneweb.Config.config -> int * int -> string
 (** [writes_file conf (y, m)] is the path of the file of the write requests of
@@ -67,8 +67,8 @@ val writes_file : Geneweb.Config.config -> int * int -> string
     counter directory of the base: a header line, then one tab-separated line
     per request: date (UTC, ISO 8601), timestamp of the first try of the lock
     (with milliseconds), command ([m]), outcome ([held], [locked] or [bulk]),
-    seconds waited, held and spent writing the patches, sizes in bytes of the
-    files [patches] and [synchro_patches]. *)
+    seconds waited, held and spent writing the patches, size in bytes of the
+    file [patches]. *)
 
 val stats_file : Geneweb.Config.config -> string
 (** [stats_file conf] is the path of the snapshot file of the base of [conf]. *)

@@ -330,17 +330,14 @@ fetch(href(period, day) + "&json=1").then(function(r) {
     kpi(L.rbulk, num(WT.bulk, 0), C.o, "gs-wkpi");
     kpi(L.max + " — " + L.wait, num(WT.wait_max, 3) + " " + L.s, C.b, "gs-wkpi");
     kpi(L.max + " — " + L.hold, num(WT.hold_max, 3) + " " + L.s, C.g, "gs-wkpi");
-    kpi("patches / synchro_patches", num(WT.patches, 1) + " / "
-      + num(WT.synchro, 1) + " " + MB, C.p, "gs-wkpi");
+    kpi("patches", num(WT.patches, 1) + " " + MB, C.p, "gs-wkpi");
     new Chart(document.getElementById("gs-wcount"), {
       data:{labels:W.labels, datasets:%[
         {type:"bar", label:L.held, data:W.held, backgroundColor:C.n, stack:"w", order:2},
         {type:"bar", label:L.rlock, data:W.locked, backgroundColor:C.r, stack:"w", order:2},
         {type:"bar", label:L.rbulk, data:W.bulk, backgroundColor:C.o, stack:"w", order:2},
         {type:"line", label:"patches", data:W.patches, borderColor:C.b,
-         spanGaps:true, yAxisID:"y1", order:1},
-        {type:"line", label:"synchro_patches", data:W.synchro, borderColor:C.p,
-         borderDash:%[4,4%], spanGaps:true, yAxisID:"y1", order:1}
+         spanGaps:true, yAxisID:"y1", order:1}
       %]},
       options:{maintainAspectRatio:false, scales:{
         x:{stacked:true, ticks:xTicks()},

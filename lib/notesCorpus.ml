@@ -1,6 +1,5 @@
 module Driver = Geneweb_db.Driver
 module Collection = Geneweb_db.Collection
-module Database = Geneweb_db.Database
 
 let src = Logs.Src.create ~doc:"NotesCorpus" "NCORP"
 
@@ -8,13 +7,12 @@ module Log = (val Logs.src_log src : Logs.LOG)
 
 type kind = Person | Family | Person_event | Family_event
 type entry = { kind : kind; id : string; evt : int; text : string }
-type t = { fingerprint : string; built : float; synchro_len : int }
+type t = { fingerprint : string; built : float }
 
 (* File format: a text header, then one line per note:
      GWNOTES <version>
      <fingerprint>
      <build time>
-     <synchro_len>
      <kind> <id>\t<folded text>
    The text is [NotesSearch.fold] of the plain text: one line, as plain_text
    turns new lines and tabs into spaces. It is read line by line, so that a
@@ -22,24 +20,15 @@ type t = { fingerprint : string; built : float; synchro_len : int }
    [current_version] is bumped when the format or the text kept changes; an
    older file is then [Outdated]. *)
 let magic = "GWNOTES"
-let current_version = 4
+let current_version = 5
 let ( // ) = Filename.concat
 
-(* The identity of the base changes when its persons and families are
-   numbered anew (gwc, gwgc), not when it is rewritten with the same numbers
-   (consang, gwfixbase); commits from gwd are followed with [changes]. A base
-   written by an earlier version has no identity: the "base" file stands for
-   it, rewritten by consang too, until [build] gives it one. *)
+(* The "base" file is rewritten whenever "patches" is emptied into it (gwc,
+   gwgc, gwfixbase): the changes made since the build would be lost. *)
 let fingerprint bname =
-  let bpath = GWPARAM.bpath bname in
-  match Geneweb_db.BaseId.read bpath with
-  | Some id -> id
-  | None -> (
-      match Unix.stat (bpath // "base") with
-      | st -> Printf.sprintf "%.0f-%d" st.Unix.st_mtime st.Unix.st_size
-      | exception Unix.Unix_error _ -> "")
-
-let synchro bname = (Database.input_synchro (GWPARAM.bpath bname)).synch_list
+  match Unix.stat (GWPARAM.bpath bname // "base") with
+  | st -> Printf.sprintf "%.6f-%d" st.Unix.st_mtime st.Unix.st_size
+  | exception Unix.Unix_error _ -> ""
 
 let entry kind id evt note acc =
   let text =
@@ -72,13 +61,7 @@ let family_entries base ifam fam =
   in
   List.rev acc
 
-let header bname =
-  ignore (Geneweb_db.BaseId.ensure (GWPARAM.bpath bname) : string);
-  {
-    fingerprint = fingerprint bname;
-    built = Unix.time ();
-    synchro_len = List.length (synchro bname);
-  }
+let header bname = { fingerprint = fingerprint bname; built = Unix.time () }
 
 let kind_code kind =
   match kind with
@@ -96,14 +79,18 @@ let kind_of_code c =
   | _ -> None
 
 let output_header oc h =
-  Printf.fprintf oc "%s %d\n%s\n%.0f\n%d\n" magic current_version h.fingerprint
-    h.built h.synchro_len
+  Printf.fprintf oc "%s %d\n%s\n%.0f\n" magic current_version h.fingerprint
+    h.built
 
 let output_entry oc e =
   Printf.fprintf oc "%s %s\t%s\n" (kind_code e.kind) e.id
     (NotesSearch.fold e.text)
 
 let file bname = GWPARAM.cache_d bname // (bname ^ "_notes_search.cache")
+
+let warn_rebuild bname =
+  if Sys.file_exists (file bname) then
+    Console.warning "notes index outdated, run: cache_files -notes %s\n" bname
 
 let with_output bname f =
   let file = file bname in
@@ -154,9 +141,8 @@ let input_header ic =
   let* m = line () in
   let* fingerprint = line () in
   let* built = Option.bind (line ()) float_of_string_opt in
-  let* synchro_len = Option.bind (line ()) int_of_string_opt in
   if m = Printf.sprintf "%s %d" magic current_version then
-    Some { fingerprint; built; synchro_len }
+    Some { fingerprint; built }
   else None
 
 let read bname =
@@ -176,8 +162,6 @@ let read bname =
       let fp = fingerprint bname in
       if h.fingerprint <> fp then
         outdated (Printf.sprintf "base %s, index built for %s" fp h.fingerprint)
-      else if h.synchro_len > List.length (synchro bname) then
-        outdated "synchro_patches reset"
       else Available h
 
 let fold_entries bname f acc =
@@ -204,31 +188,3 @@ let fold_entries bname f acc =
                 | [] | _ :: _ -> loop acc))
       in
       loop acc
-
-let changes bname corpus =
-  let l = synchro bname in
-  (* newest commits first: the ones after the build are the first
-     [length - synchro_len] *)
-  let rec take n l acc =
-    match l with
-    | (_, ipl, ifl) :: rest when n > 0 ->
-        let ps, fs = acc in
-        let ps =
-          List.fold_left
-            (fun s i ->
-              Driver.Iper.Set.add (Driver.Iper.of_string (string_of_int i)) s)
-            ps ipl
-        in
-        let fs =
-          List.fold_left
-            (fun s i ->
-              Driver.Ifam.Set.add (Driver.Ifam.of_string (string_of_int i)) s)
-            fs ifl
-        in
-        take (n - 1) rest (ps, fs)
-    | _ :: _ | [] -> acc
-  in
-  take
-    (List.length l - corpus.synchro_len)
-    l
-    (Driver.Iper.Set.empty, Driver.Ifam.Set.empty)

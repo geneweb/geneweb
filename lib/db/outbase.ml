@@ -206,8 +206,7 @@ let remove_name_indexes bpath =
     (fun f -> Mutil.rm (Filename.concat bpath f))
     [ "snames.inx"; "snames.dat"; "fnames.inx"; "fnames.dat" ]
 
-let output ?(indexes = true) ?(renumbered = true) ?(replace_notes_d = false)
-    base =
+let output ?(indexes = true) ?(replace_notes_d = false) base =
   (* create database directory *)
   let bpath = base.data.bpath in
   if not (Sys.file_exists bpath) then Unix.mkdir bpath 0o755;
@@ -380,11 +379,8 @@ let output ?(indexes = true) ?(renumbered = true) ?(replace_notes_d = false)
       Sys.rename tmp_notes_d notes_d);
   Mutil.rm (Filename.concat bpath "patches");
   Mutil.rm (Filename.concat bpath "patches~");
-  (* the commits listed in synchro_patches name persons and families by their
-     numbers: kept while these numbers are *)
-  if renumbered then (
-    Mutil.rm (Filename.concat bpath "synchro_patches");
-    ignore (BaseId.renew bpath : string));
+  Mutil.rm (Filename.concat bpath "synchro_patches");
+  Mutil.rm (Filename.concat bpath "synchro_patches~");
   Mutil.rm (Filename.concat bpath "notes_link");
   Mutil.rm (Filename.concat bpath "restrict");
   remove_name_indexes bpath;

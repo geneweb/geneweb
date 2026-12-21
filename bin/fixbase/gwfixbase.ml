@@ -491,7 +491,8 @@ let main () =
              Console.plural changes "change" "changes"
              ^ " not committed, use -apply"
            else "no change")
-      else
+      else (
+        NotesCorpus.warn_rebuild bname;
         Console.summary Console.Ok "Done"
           (Console.join
              [
@@ -500,7 +501,7 @@ let main () =
                   Console.plural entries "entry" "entries"
                   ^ " in m=NOTES&f=gwfixbase"
                 else "");
-             ]);
+             ]));
       if !dump then dump_persons bpath !ofile
 
 let _ = main ()
