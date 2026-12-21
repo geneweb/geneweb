@@ -2120,7 +2120,6 @@ let rec handle_search_results alias_cache conn conf base query fn_options
     specify { conf with env }
   in
   let redirect_to_person ?(extra = "") ip =
-    record_visited conf ip;
     let p = Driver.poi base ip in
     Connection.http_redirect_temporarily conn
       ((Adef.(Util.commd conf ^^^ Util.acces conf base p) :> string) ^ extra)
