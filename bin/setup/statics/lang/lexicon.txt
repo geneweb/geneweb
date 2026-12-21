@@ -5299,3 +5299,74 @@ fr: durée
 aa: rename_1.htm
 en: These databases will be renamed
 fr: Ces bases vont être renommées
+
+# 2026-12 gwsetup jobs (operations run in the background)
+    gwsetup: running
+aa: job.htm
+en: Running
+fr: En cours
+
+    gwsetup: done
+aa: jobs.htm
+en: done
+fr: terminé
+
+    gwsetup: failed
+aa: jobs.htm
+en: failed
+fr: échec
+
+    gwsetup: stopped
+aa: jobs.htm
+en: stopped
+fr: arrêté
+
+    gwsetup: stopped by the user
+aa: result_err.htm
+en: The operation was stopped before its end. A base being rebuilt by cleanup is put back as it was.
+fr: L'opération a été arrêtée avant sa fin. Une base en cours de reconstruction par cleanup est remise dans son état d'origine.
+
+    gwsetup: busy
+aa: result_err.htm
+en: Another operation is running on this database; wait for its end
+fr: Une autre opération est en cours sur cette base ; attendez sa fin
+
+    gwsetup: job
+aa: job.htm
+en: Operation
+fr: Opération
+
+    gwsetup: step
+aa: job.htm
+en: step
+fr: étape
+
+    gwsetup: last lines of the log
+aa: job.htm
+en: last lines of the log
+fr: dernières lignes du journal
+
+    gwsetup: stop
+aa: job.htm
+en: Stop
+fr: Arrêter
+
+    gwsetup: you may leave this page
+aa: job.htm
+en: The operation goes on if you leave this page; you will find it in the list of the operations.
+fr: L'opération continue si vous quittez cette page ; vous la retrouverez dans la liste des opérations.
+
+    gwsetup: jobs
+aa: jobs.htm
+en: operations
+fr: opérations
+
+    gwsetup: the last jobs
+aa: jobs.htm
+en: The last operations
+fr: Les dernières opérations
+
+    gwsetup: no job
+aa: jobs.htm
+en: no operation yet
+fr: aucune opération pour l'instant
