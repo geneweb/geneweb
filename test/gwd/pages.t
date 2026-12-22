@@ -1,0 +1,250 @@
+The pages of gwd on the galichet database, asked by a wizard. Each one must be
+the page asked for, complete, without error in its template nor in the log.
+Only the requests that fail are printed, with what is wrong.
+
+  $ gwc -bd . ../galichet.gw > /dev/null 2>&1
+  $ gwu -bd . galichet -o before.gw
+
+  $ export GWD_OPTS= GWD_LOG=gwd.log
+  $ check () {
+  >   while read -r q; do
+  >     wrong=$(
+  >       ./gwd-cgi.sh "b=galichet&$q" < /dev/null > page.html || echo "gwd failed"
+  >       sed -n '2{/^Status:/p;}' page.html
+  >       grep -q '</html>' page.html || echo "truncated page"
+  >       ! grep -q 'id="welcome"' page.html || echo "welcome page instead"
+  >       grep -oE '%(get_var\.[^?<"]*|((foreach|apply);)?[a-z_][a-z_.]+)\?' page.html | LC_ALL=C sort -u
+  >       grep -o 'nb_errors = [1-9][0-9]*' page.html
+  >       grep '^ERROR' gwd.log
+  >     )
+  >     test -z "$wrong" || printf '%s\n%s\n' "$q" "$wrong"
+  >   done | tr -d '\r'
+  > }
+
+What this check sees: an unknown variable in a template, printed or in a
+condition, an unknown mode, an unknown person, a missing parameter.
+
+  $ mkdir -p etc/galichet
+  $ echo '%nobody;%if;(nobody.name="x")x%end;%query_time;</html>' > etc/galichet/broken.txt
+  $ check <<EOF
+  > m=H&v=broken
+  > m=NOSUCHMODE
+  > m=A&p=nobody&n=nobody
+  > m=DEL_IND
+  > EOF
+  m=H&v=broken
+  %nobody?
+  nb_errors = 1
+  m=NOSUCHMODE
+  welcome page instead
+  m=A&p=nobody&n=nobody
+  welcome page instead
+  m=DEL_IND
+  Status: 400 Bad Request
+  truncated page
+
+Persons: Laurent has three families and a sister, Anthoine no grandparents,
+Marie no parents.
+
+  $ laurent="p=laurent&n=geruzet"
+  $ check <<EOF
+  > $laurent
+  > p=anthoine&n=geruzet
+  > p=marie&n=dupond
+  > m=PERSO&$laurent
+  > m=F&$laurent
+  > EOF
+
+Each module of the person page, with all its options.
+
+  $ check <<EOF
+  > $laurent&p_mod=a1a2a3a4
+  > $laurent&p_mod=c1c2
+  > $laurent&p_mod=d1
+  > $laurent&p_mod=f1f2f3f4
+  > $laurent&p_mod=g1g2
+  > $laurent&p_mod=h1h2h3h4h5
+  > $laurent&p_mod=i1i2i3
+  > $laurent&p_mod=l1
+  > $laurent&p_mod=n1n2
+  > $laurent&p_mod=p1p2p3p4p5
+  > $laurent&p_mod=r1r2
+  > $laurent&p_mod=s1s2
+  > $laurent&p_mod=u1u2u3u4u5
+  > EOF
+
+Ancestors and descendants.
+
+  $ check <<EOF
+  > m=A&$laurent
+  > m=A&$laurent&t=A&v=5&sp=1
+  > m=A&$laurent&t=C&v=5
+  > m=A&$laurent&t=FC&v=5
+  > m=A&$laurent&t=G&v=3&maxv=19&siblings=on&alias=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on
+  > m=A&$laurent&t=H&v=5
+  > m=A&$laurent&t=I&v=5
+  > m=A&$laurent&t=M&v=5
+  > m=A&$laurent&t=T&v=5
+  > m=A&$laurent&t=T&t1=7&v=5
+  > m=A&$laurent&t=T&t1=CT&v=5&sosa=on
+  > m=A&$laurent&t=T&t1=h6&v=5
+  > m=A&$laurent&t=T&t1=m&v=5
+  > m=A&$laurent&t=Z&v=6&maxv=19&num=on&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&age=on&occu=on&repeat=on&gen=1&ns=1&hl=1
+  > m=D&$laurent
+  > m=D&$laurent&t=A&num=on&v=3
+  > m=D&$laurent&t=D&v=3
+  > m=D&$laurent&t=I&v=3&num=on&birth=on&birth_place=on&marr=on&marr_date=on&marr_place=on&child=on&death=on&death_place=on&age=on&occu=on&gen=1&ns=1&hl=1
+  > m=D&$laurent&t=L&v=3&maxv=3&siblings=on&alias=on&parents=on&rel=on&witn=on&notes=on&src=on&hide=on
+  > m=D&$laurent&t=TV&v=3
+  > m=D&$laurent&t=V&v=3
+  > EOF
+
+Cousins and relationships: Laurent and his sister, Laurent and his wife.
+
+  $ check <<EOF
+  > m=C&$laurent
+  > m=C&$laurent&t=AN
+  > m=C&$laurent&v1=2&v2=2
+  > m=R&$laurent
+  > m=R&p1=laurent&n1=geruzet&p2=marie-jeanne&n2=geruzet
+  > m=RL&p=jacques&n=geruzet&l1=1&p1=laurent&n1=geruzet&l2=1&p2=marie-jeanne&n2=geruzet
+  > m=RLM&p1=laurent&n1=geruzet&p2=marie&n2=dupond
+  > m=RM&p1=laurent&n1=geruzet&p2=marie&n2=dupond
+  > EOF
+
+Searches, lists, anniversaries and statistics.
+
+  $ check <<EOF
+  > m=AD
+  > m=AM
+  > m=AN
+  > m=AN&v=1
+  > m=ANM
+  > m=AS
+  > m=CAL
+  > m=H&v=conf
+  > m=HIST&k=20
+  > m=ISOLATED
+  > m=L&data=place&lv=Australie
+  > m=LB&k=30
+  > m=LD&k=30
+  > m=LL&k=30
+  > m=LM&k=30
+  > m=N&tri=A
+  > m=N&tri=F
+  > m=N&v=geruzet
+  > m=OA&k=30
+  > m=OE&k=30
+  > m=P&tri=A
+  > m=P&tri=F
+  > m=PLACES
+  > m=PLACES&lv=Australie
+  > m=POP_PYR
+  > m=S&pn=anthoine+geruzet
+  > m=STAT
+  > m=STATS
+  > m=TT
+  > m=TT&p=*
+  > EOF
+
+Notes and galleries.
+
+  $ check <<EOF
+  > m=GALLERY&f=Gallery
+  > m=LINKED&$laurent
+  > m=MISC_NOTES
+  > m=MISC_NOTES_SEARCH&s=syntax
+  > m=MOD_GALLERY&f=Gallery
+  > m=MOD_NOTES&f=
+  > m=MOD_NOTES&f=Chantal
+  > m=NOTES
+  > m=NOTES&v=1
+  > m=NOTES&f=Chantal
+  > EOF
+
+Edit forms.
+
+  $ check <<EOF
+  > m=ADD_FAM
+  > m=ADD_FAM&$laurent
+  > m=ADD_PAR&p=marie&n=dupond
+  > m=CHG_CHN&$laurent
+  > m=DEL_FAM&$laurent&f=1
+  > m=DEL_IND&$laurent
+  > m=HIST_CLEAN&f=laurent.0.geruzet
+  > m=MEDIA
+  > m=MEDIA&$laurent
+  > m=MOD_FAM&$laurent&f=1
+  > m=MOD_IND&$laurent
+  > m=MRG&$laurent
+  > m=MRG_DUP&$laurent
+  > EOF
+
+Dictionaries and checks of the data.
+
+  $ check <<EOF
+  > m=CHK_DATA&d_fn=1&d_sn=1&d_pl=1&d_sr=1&e_ic=1&e_ms=1&e_nb=1
+  > m=GWD_STATS
+  > m=MOD_DATA&data=fn
+  > m=MOD_DATA&data=occu
+  > m=MOD_DATA&data=place
+  > m=MOD_DATA&data=place&s=Australie
+  > m=MOD_DATA&data=sn
+  > m=MOD_DATA&data=src
+  > m=OCCU_TERMS
+  > m=PLACE_TERMS
+  > m=SOURCE_TERMS
+  > m=UNKNOWN&ph=
+  > EOF
+
+The places as m=PLACES asks for them in JSON: a level, a search, then the
+surnames of the places received.
+
+  $ page () { ./gwd-cgi.sh "b=galichet&$1"; }
+  $ page "m=PLACES&json=list&lv=Australie" > places.json
+  $ grep -oE 'Nouvelle-Galles|Queensland' places.json | LC_ALL=C sort -u
+  Nouvelle-Galles
+  Queensland
+  $ page "m=PLACES&json=list&k=Brisbane" | grep -o Brisbane | sort -u
+  Brisbane
+  $ ids=$(sed -n 's/.*"i":\[\([0-9,]*\)\].*/\1/p' places.json)
+  $ page "m=PLACES&json=sn&g=$ids" | grep -oE 'Galichet|femme[12]' | LC_ALL=C sort -u
+  Galichet
+  femme1
+  femme2
+
+A new order of the families, the events or the titles is refused when the
+stored one changed since the window was opened (prev), and when it contradicts
+the dates.
+
+  $ for m in CHG_FAM_ORD_OK CHG_EVT_IND_ORD_OK CHG_EVT_FAM_ORD_OK CHG_TIT_ORD_OK; do
+  >   page "m=$m&$laurent&o=0&prev=0" | grep -o '"message":"This list has changed'
+  > done
+  "message":"This list has changed
+  "message":"This list has changed
+  "message":"This list has changed
+  "message":"This list has changed
+  $ page "m=CHG_FAM_ORD_OK&$laurent&o=12,11,13&prev=11,12,13" | grep -o '"message":"This order contradicts the union dates'
+  "message":"This order contradicts the union dates
+
+None of these requests changed the base.
+
+  $ gwu -bd . galichet -o after.gw
+  $ cmp before.gw after.gw
+
+With a file of passwords, the forms ask for one, and the wizards have notes.
+
+  $ echo "hg:secret:Henri" > wizards.txt
+  $ cat >> galichet.gwf <<EOF
+  > authorized_wizards_notes=yes
+  > wizard_passwd_file=wizards.txt
+  > EOF
+  $ check <<EOF
+  > m=MOD_IND&$laurent
+  > w=hg:secret&m=MOD_IND&$laurent
+  > w=hg:secret&m=CONN_WIZ
+  > w=hg:secret&m=MOD_WIZNOTES&f=hg
+  > w=hg:secret&m=WIZNOTES
+  > EOF
+  m=MOD_IND&p=laurent&n=geruzet
+  Status: 401 Unauthorized

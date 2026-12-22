@@ -9,6 +9,11 @@ set -euo pipefail
 : ${HTTP_USER_AGENT="Oz"}
 : ${SCRIPT_NAME="wicked"}
 
+# In predictable mode, the pages do not tell the errors of their templates:
+# set GWD_OPTS to nothing to read them.
+: ${GWD_OPTS="--predictable-mode"}
+: ${GWD_LOG="/dev/null"}
+
 # The assets of the sources, a dependency of the tests: they run again when a
 # template changes. The path is relative because the pages print it.
 GW_PREFIX="../../hd"
@@ -30,8 +35,8 @@ export QUERY_STRING
 export SCRIPT_NAME
 
 gwd \
-  --predictable-mode \
+  $GWD_OPTS \
   --cgi \
   --gw-prefix "$GW_PREFIX" \
   --bd . \
-  2>/dev/null
+  2>"$GWD_LOG"
