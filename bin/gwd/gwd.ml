@@ -1354,19 +1354,22 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
   (* A wizard can display the current page as a friend would see it with
      [asfriend=on]. Not propagated to links: next click is back to wizard. *)
   let as_friend = ar.ar_wizard && p_getenv env "asfriend" = Some "on" in
-  let manitou =
-    try
-      ar.ar_wizard && ar.ar_user <> "" && (not as_friend)
-      && p_getenv env "manitou" <> Some "off"
-      && List.assoc "manitou" base_env = ar.ar_user
-    with Not_found -> false
+  (* With a password common to the wizards, everyone chooses his user name. *)
+  let common_wizard_passwd =
+    let s =
+      match List.assoc_opt "wizard_passwd" base_env with
+      | Some s -> s
+      | None -> Option.value ~default:"" !wizard_passwd
+    in
+    s <> "" && not (String.contains s ':')
   in
-  let supervisor =
-    try
-      ar.ar_wizard && ar.ar_user <> "" && (not as_friend)
-      && List.assoc "supervisor" base_env = ar.ar_user
-    with Not_found -> false
+  let is_user_of key =
+    ar.ar_wizard && ar.ar_user <> "" && (not as_friend)
+    && (not common_wizard_passwd)
+    && List.assoc_opt key base_env = Some ar.ar_user
   in
+  let manitou = is_user_of "manitou" && p_getenv env "manitou" <> Some "off" in
+  let supervisor = is_user_of "supervisor" in
   let wizard_just_friend = if manitou then false else wizard_just_friend in
   let private_years =
     try int_of_string (List.assoc "private_years" base_env)
