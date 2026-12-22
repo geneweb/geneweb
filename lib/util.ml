@@ -1485,9 +1485,12 @@ let find_template_file conf fname auto_txt =
     else normalized_fname
   in
   let search_dirs = generate_search_directories conf in
-  match find_file_in_directories search_dirs final_fname with
-  | Some path -> path
-  | None -> search_in_assets (Filename.concat "etc" final_fname)
+  let path =
+    match find_file_in_directories search_dirs final_fname with
+    | Some path -> path
+    | None -> search_in_assets (Filename.concat "etc" final_fname)
+  in
+  if Secure.check path then path else ""
 
 (* ************************************************************************ *)
 (*  [Fonc] etc_file_name : config -> string -> string                       *)
