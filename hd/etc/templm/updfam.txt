@@ -40,7 +40,7 @@
 %define;load_focus()
   onload="oL1();oL2();%nn;
   %if;(evar_m = "ADD_FAM" or evar_m = "ADD_PAR" or evar_m = "MOD_FAM")
-    jq1b('%evar.i;');%nn;
+    jq1b('%apply;uri_encode%with;%evar.i;%end;');%nn;
     %if;(evar_m = "ADD_FAM" or evar_m = "ADD_PAR")
       %if;(father.first_name = "")
         sIV('pa1_fn')%nn;
