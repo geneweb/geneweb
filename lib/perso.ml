@@ -1420,6 +1420,10 @@ let date_val = function
 let safe_val (x : [< `encoded | `escaped | `safe ] Adef.astring) =
   Templ.VVstring ((x :> Adef.safe_string) :> string)
 
+let src_val = function
+  | `Path s -> str_val s
+  | `Url u -> safe_val (Util.escape_html u)
+
 let gen_string_of_img_sz max_w max_h conf base (p, p_auth) =
   if p_auth then
     match Image.get_portrait_with_size conf base p with
@@ -3972,7 +3976,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       (* TODO what do we want here? can we remove this? *)
       match Image.get_portrait_path conf base p with
       | Some (`Path s) -> str_val s
-      | Some (`Url u) -> str_val u
+      | Some (`Url u) -> Util.escape_html u |> safe_val
       | None -> null_val)
   | "birth_place" ->
       if p_auth then
@@ -4114,12 +4118,12 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
         HistoryDiff.history_file fn sn occ |> str_val
   | "image" | "portrait" -> (
       match Image.get_portrait conf base p with
-      | Some src -> Image.src_to_string src |> str_val
+      | Some src -> src_val src
       | None -> null_val)
   | "old_image" | "old_portrait" -> (
       match Image.get_old_portrait conf base p with
       | Some (`Path s) -> str_val s
-      | Some (`Url u) -> str_val u
+      | Some (`Url u) -> Util.escape_html u |> safe_val
       | None -> null_val)
   | "image_html_url" | "portrait_html_url" ->
       string_of_image_url conf base ep true false |> safe_val
@@ -4162,17 +4166,17 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "blason" -> (
       match Image.get_blason conf base p false with
       | Some (`Path p) when Filename.extension p = ".stop" -> null_val
-      | Some src -> Image.src_to_string src |> str_val
+      | Some src -> src_val src
       | None -> null_val)
   | "old_blason" -> (
       match Image.get_old_blason conf base p false with
       | Some (`Path p) when Filename.extension p = ".stop" -> null_val
-      | Some src -> Image.src_to_string src |> str_val
+      | Some src -> src_val src
       | None -> null_val)
   | "blason_self" -> (
       match Image.get_blason conf base p true with
       | Some (`Path p) when Filename.extension p = ".stop" -> null_val
-      | Some src -> Image.src_to_string src |> str_val
+      | Some src -> src_val src
       | None -> null_val)
   | "portrait_name" -> str_val (Image.get_portrait_name conf base p)
   | "blason_name" -> str_val (Image.get_blason_name conf base p)
@@ -4639,7 +4643,7 @@ and string_of_image_url conf base (p, p_auth) html saved : Adef.escaped_string =
       else Image.get_portrait conf base p
     with
     | Some (`Path fname) when Filename.extension fname = ".url" ->
-        Adef.escaped (Image.read_url_file fname)
+        Util.escape_html (Image.read_url_file fname)
     | Some (`Path fname) ->
         let s = Unix.stat fname in
         let b = acces conf base p in
@@ -4651,7 +4655,7 @@ and string_of_image_url conf base (p, p_auth) html saved : Adef.escaped_string =
           (b :> string)
           k
         |> Adef.escaped
-    | Some (`Url url) -> Adef.escaped url (* FIXME *)
+    | Some (`Url url) -> Util.escape_html url
     | None -> Adef.escaped ""
   else Adef.escaped ""
 
@@ -4659,10 +4663,8 @@ and string_of_blason_url conf base (p, p_auth) html saved : Adef.escaped_string
     =
   if p_auth then
     match Image.get_blason_aux conf base p false saved with
-    | Some (`Path fname) when Filename.extension fname = ".url" -> (
-        match Some (Secure.open_in fname) with
-        | Some ic -> Adef.escaped (input_line ic)
-        | None -> Adef.escaped "")
+    | Some (`Path fname) when Filename.extension fname = ".url" ->
+        Util.escape_html (Image.read_url_file fname)
     | Some (`Path fname) ->
         (* p is not the blason owner *)
         let s = Unix.stat fname in
@@ -4679,7 +4681,7 @@ and string_of_blason_url conf base (p, p_auth) html saved : Adef.escaped_string
           (int_of_float (mod_float s.Unix.st_mtime (float_of_int max_int)))
           access k
         |> Adef.escaped
-    | Some (`Url url) -> Adef.escaped url (* FIXME *)
+    | Some (`Url url) -> Util.escape_html url
     | None -> Adef.escaped ""
   else Adef.escaped ""
 

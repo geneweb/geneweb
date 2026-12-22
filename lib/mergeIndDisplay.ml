@@ -100,7 +100,8 @@ let print_differences conf base branches p1 p2 =
       match Image.get_portrait conf base p with
       | Some (`Url url) ->
           ({|<img src="|} ^<^ escape_html url
-           ^>^ {|" style="max-width:75px;max-height:100px">|} ^ url
+           ^>^ {|" style="max-width:75px;max-height:100px">|}
+           ^ (escape_html url :> string)
             :> Adef.safe_string)
       | Some (`Path path) ->
           let k = Image.default_image_filename "portraits" base p in
@@ -122,7 +123,8 @@ let print_differences conf base branches p1 p2 =
       match Image.get_blason conf base p true with
       | Some (`Url url) ->
           ({|<img src="|} ^<^ escape_html url
-           ^>^ {|" style="max-width:75px;max-height:100px">|} ^ url
+           ^>^ {|" style="max-width:75px;max-height:100px">|}
+           ^ (escape_html url :> string)
             :> Adef.safe_string)
       | Some (`Path path) ->
           let s = Unix.stat path in

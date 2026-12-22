@@ -703,6 +703,11 @@ let safe_html_allowed_tags =
 
    Markup.ml automatically return tags names in lowercase.
 *)
+let is_script_url s =
+  (* the browsers ignore the tabs and the newlines of an URL *)
+  let s = String.of_seq (Seq.filter (fun c -> c >= ' ') (String.to_seq s)) in
+  Mutil.contains (String.lowercase_ascii s) "javascript:"
+
 let safe_html_aux escape_text escape_attribute s =
   let open Markup in
   let stack = ref [] in
@@ -719,8 +724,7 @@ let safe_html_aux escape_text escape_attribute s =
                     (String.length k <= 2
                     || String.get k 0 <> 'o'
                     || String.get k 1 <> 'n')
-                    && not
-                         (Mutil.contains (String.lowercase_ascii v) "javascript"))
+                    && not (is_script_url v))
               attrs
           in
           stack := `OK :: !stack;

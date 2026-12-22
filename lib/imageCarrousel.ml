@@ -377,6 +377,12 @@ let effective_send_c_ok conf base p file file_name =
           | _ -> (typ, content))
     else (GIF, content (* we dont care which type, content = "" *))
   in
+  (* an image is never served as a page or a document *)
+  let file_name =
+    let ext = String.lowercase_ascii (Filename.extension file_name) in
+    if content = "" || Array.mem ext Image.ext_list_1 then file_name
+    else file_name ^ extension_of_type typ
+  in
   if mode = "portraits" || mode = "blasons" then (
     (match send_portrait conf base p mode (extension_of_type typ) content with
     | Ok () -> ()
