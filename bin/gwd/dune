@@ -33,6 +33,7 @@
   cmd_legacy
   robot
   gwd_oidc
+  loginGuard
   geoip
   statsLog
   statsChart))
