@@ -1167,6 +1167,11 @@ the placeholders of the translations with the English ones), `gwlex missing`
 lists the translations to complete for some languages and `gwlex orphans` the
 unused entries and the keys missing from the lexicon.
 
+`make test` and the CI now request the pages of gwd, their notes and their
+images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace
+the scripts `test/run_gw_test.sh` and `test/gwu_test.sh` and their archive of
+images, which are removed.
+
 # GeneWeb version 7.1.0~beta2
 After 20 months of development, this release represents a major evolution of
 GeneWeb with over 1000 commits and 300 merged pull requests. The work has been
