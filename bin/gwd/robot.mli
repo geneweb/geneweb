@@ -27,15 +27,13 @@ val check :
   int ->
   int ->
   Geneweb.Config.config ->
-  bool ->
   Geneweb.Config.connections
-(** [check tm from max_call sec conf suicide] records a request made at time
-    [tm] by the client address [from], then saves the robot file.
+(** [check tm from max_call sec conf] records a request made at time [tm] by the
+    client address [from], then saves the robot file.
 
     The client is blocked when it made more than [max_call] requests within the
-    last [sec] seconds, or when [suicide] is set (the request has a [suicide]
-    parameter). A blocked client, or one matching a blocked pattern, gets
-    {!robot_error}, which raises [Exit].
+    last [sec] seconds. A blocked client, or one matching a blocked pattern,
+    gets {!robot_error}, which raises [Exit].
 
     Otherwise, returns the users connected to the base of [conf] within the last
     [sec] seconds (see {!Geneweb.Config.connections}). *)

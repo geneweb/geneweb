@@ -1635,8 +1635,7 @@ let log_and_robot_check conf auth from request script_name contents =
   Lock.control ~on_exn ~wait:true ~lock_file @@ fun () ->
   let tm = Unix.time () in
   let cnt, sec = robot_params () in
-  let suicide = Util.p_getenv conf.env "suicide" <> None in
-  conf.n_connect <- Some (Robot.check tm from cnt sec conf suicide);
+  conf.n_connect <- Some (Robot.check tm from cnt sec conf);
   log conf from auth request script_name contents
 
 let conf_and_connection =

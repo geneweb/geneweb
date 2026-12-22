@@ -155,7 +155,7 @@ let connections conf sec xcl =
     cn_window = sec;
   }
 
-let check tm from max_call sec conf suicide =
+let check tm from max_call sec conf =
   let nfw =
     if conf.wizard then Wizard conf.user
     else if conf.friend then Friend conf.user
@@ -206,11 +206,10 @@ let check tm from max_call sec conf suicide =
             }
             xcl.who;
         let refused =
-          if suicide || cnt > max_call then (
+          if cnt > max_call then (
             Log.info (fun k ->
-                k "ROBOT %s: BLOCKED after %d req in %.0fs%s\n" from cnt
-                  (tm -. tm0)
-                  (if suicide then " (suicide)" else ""));
+                k "ROBOT %s: BLOCKED after %d req in %.0fs\n" from cnt
+                  (tm -. tm0));
             if not (is_ip_already_covered xcl.excl from) then
               xcl.excl <- (from, ref 1) :: xcl.excl
             else
