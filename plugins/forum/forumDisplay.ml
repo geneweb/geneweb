@@ -100,7 +100,7 @@ and eval_message_var conf base env = function
       else str_val ""
   | [ "from" ] -> (
       match get_env "mess" env with
-      | Vmess (mess, _, _, _, _) -> str_val mess.m_from
+      | Vmess (mess, _, _, _, _) -> safe_val (Util.escape_html mess.m_from)
       | _ -> raise Not_found)
   | [ "hour" ] -> (
       match get_env "mess" env with
@@ -212,7 +212,7 @@ and eval_message_text_var conf base str so = function
             html_highlight case_sens h s
         | None -> s
       in
-      str_val s
+      safe_val (Util.safe_html s)
   | [ "nowiki" ] ->
       let s = string_with_macros conf [] str in
       let s =
@@ -222,8 +222,8 @@ and eval_message_text_var conf base str so = function
             html_highlight case_sens h s
         | None -> s
       in
-      str_val s
-  | [ "raw" ] -> str_val str
+      safe_val (Util.safe_html s)
+  | [ "raw" ] -> safe_val (Util.escape_html str)
   | sl -> eval_message_string_var conf str so sl
 
 and eval_message_string_var conf str so = function
