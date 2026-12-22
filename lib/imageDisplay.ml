@@ -148,7 +148,8 @@ let print_portrait conf base p =
       Output.print_sstring conf "<head><title>";
       Output.print_sstring conf (Util.transl_nth conf "image/images" 0);
       Output.print_sstring conf "</title></head><body>";
-      Output.print_sstring conf (Printf.sprintf {|<img src=%s>|} url);
+      Output.print_sstring conf
+        (Printf.sprintf {|<img src="%s">|} (Util.escape_html url :> string));
       Output.print_sstring conf "</body></html>"
   | None -> Hutil.incorrect_request conf
 
@@ -175,7 +176,8 @@ let print_blason_aux conf base p =
       Output.print_sstring conf "<head><title>";
       Output.print_sstring conf (Util.transl_nth conf "image/images" 0);
       Output.print_sstring conf "</title></head><body>";
-      Output.print_sstring conf (Printf.sprintf {|<img src=%s>|} url);
+      Output.print_sstring conf
+        (Printf.sprintf {|<img src="%s">|} (Util.escape_html url :> string));
       Output.print_sstring conf "</body></html>"
   | None -> Hutil.incorrect_request conf
 

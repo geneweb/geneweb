@@ -871,13 +871,17 @@ val event_symbol : Config.config -> string -> string
     date-display keys [birth_symbol]/[death_symbol]. The result is HTML-escaped.
     Exposed to templates as [%evt_symbol.<name>;]. *)
 
+val is_script_url : string -> bool
+(** [is_script_url s] tells if [s] contains ["javascript:"], whatever its case
+    and the control characters inside it. *)
+
 val safe_html : string -> Adef.safe_string
 (** [safe_html s] sanitizes [s] element in order to fix ill-formed HTML input
     and to prevent XSS injection
 
     It removes any tag which is not allowed by geneweb. It removes all
-    attributes starting with ["on"]. It removes any attribute when the value
-    starts with ["javascript"]. Text is escaped using [escape_html]. *)
+    attributes starting with ["on"]. It removes any attribute when the value is
+    refused by {!is_script_url}. Text is escaped using [escape_html]. *)
 
 val string_with_macros :
   config -> (char * (unit -> string)) list -> string -> string

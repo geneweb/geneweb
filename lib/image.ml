@@ -81,8 +81,11 @@ let ext_list_doc = [| ".pdf"; ".docx"; ".odt" |]
 
 let read_url_file f =
   try
-    Secure.with_open_in_text f (fun ic ->
-        Option.fold ~none:"" ~some:String.trim (In_channel.input_line ic))
+    let url =
+      Secure.with_open_in_text f (fun ic ->
+          Option.fold ~none:"" ~some:String.trim (In_channel.input_line ic))
+    in
+    if Util.is_script_url url then "" else url
   with Sys_error _ -> ""
 
 let find_img_opt f =

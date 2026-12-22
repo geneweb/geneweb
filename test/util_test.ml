@@ -150,7 +150,9 @@ let util_safe_html _ =
   (check string) ""
     {|<a href="localhost:2318/foo_w?lang=fr&#38;image=on">foo</a>|}
     (Util.safe_html {|<a href="localhost:2318/foo_w?lang=fr&image=on">foo</a>|}
-      :> string)
+      :> string);
+  (check string) "script with a tab" "<a>foo</a>"
+    (Util.safe_html {|<a href="java&#9;script:alert(1)">foo</a>|} :> string)
 
 let util_transl_a_of_b _ =
   let conf = Config.empty in
