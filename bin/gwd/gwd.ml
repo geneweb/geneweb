@@ -2055,6 +2055,19 @@ let multipart_params s =
 (* A field [var] gives [var] = its value, trimmed and encoded. A file field
    gives [var] = the raw content of the file, [var_name] = its encoded file
    name and [var_type] = its encoded Content-Type. *)
+(* Percent-encodes the characters that a browser never sends raw in an URL or a
+   form, and which could close an attribute of the page: the parameters are
+   copied as they are in its links. *)
+let encode_unsafe s =
+  let b = Buffer.create (String.length s) in
+  String.iter
+    (function
+      | ('"' | '\'' | '<' | '>' | '`' | '\000' .. '\031' | '\127') as c ->
+          Printf.bprintf b "%%%02X" (Char.code c)
+      | c -> Buffer.add_char b c)
+    s;
+  Buffer.contents b
+
 let extract_multipart boundary str =
   let str = (str : Adef.encoded_string :> string) in
   let len = String.length str in
@@ -2081,7 +2094,7 @@ let extract_multipart boundary str =
               let content = String.sub str start (k - start) in
               let res =
                 match
-                  ( List.assoc_opt "name" params,
+                  ( Option.map encode_unsafe (List.assoc_opt "name" params),
                     List.assoc_opt "filename" params )
                 with
                 | Some var, Some filename ->
@@ -2130,7 +2143,9 @@ let build_env request (contents : Adef.encoded_string) :
         :> string)
     in
     extract_multipart boundary contents
-  else (contents, Util.create_env contents, [])
+  else
+    let contents = Adef.encoded (encode_unsafe (contents :> string)) in
+    (contents, Util.create_env contents, [])
 
 (* Map IPv4-mapped IPv6 addresses (::ffff:a.b.c.d) to plain IPv4, so that
    both forms designate the same host. *)
