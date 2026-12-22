@@ -179,6 +179,8 @@ let print_blason_aux conf base p =
       Output.print_sstring conf "</body></html>"
   | None -> Hutil.incorrect_request conf
 
+(* [None] if [dir] is not a key [first_name.occ.surname], [Some None] if no
+   person has this key. *)
 let person_of_dir base dir =
   let len = String.length dir in
   let name i j =
@@ -192,38 +194,44 @@ let person_of_dir base dir =
     | Some i ->
         let j = digits (i + 1) in
         if j > i + 1 && j < len && dir.[j] = '.' then
-          Option.bind
-            (int_of_string_opt (String.sub dir (i + 1) (j - i - 1)))
-            (Driver.person_of_key base (name 0 i) (name (j + 1) len))
+          Some
+            (Option.bind
+               (int_of_string_opt (String.sub dir (i + 1) (j - i - 1)))
+               (Driver.person_of_key base (name 0 i) (name (j + 1) len)))
         else loop (i + 1)
     | None -> None
   in
-  Option.map (Driver.poi base) (loop 0)
+  Option.map (Option.map (Driver.poi base)) (loop 0)
+
+let path_components f =
+  String.map (fun c -> if c = '\\' then '/' else c) f
+  |> String.split_on_char '/'
+  |> List.filter (fun s -> s <> "" && s <> Filename.current_dir_name)
+
+let has_access_to_file conf base f =
+  Image.is_not_private_img conf f
+  &&
+  match path_components f with
+  | dir :: _ :: _ -> (
+      match person_of_dir base dir with
+      | Some (Some p) -> Image.has_access_to_carrousel conf base p
+      | Some None -> conf.wizard || conf.friend
+      | None -> true)
+  | [ _ ] | [] -> true
+
+let has_access_to_source conf base f =
+  match path_components f with
+  | dir :: (_ :: _ as l) when String.lowercase_ascii dir = "images" ->
+      has_access_to_file conf base (String.concat "/" l)
+  | _ -> Image.is_not_private_img conf f
 
 let print_source conf base f =
-  let f = if f.[0] = '/' then String.sub f 1 (String.length f - 1) else f in
-  let fname = Filename.concat (Layout.images conf.layout) f in
-  let person =
-    match
-      String.split_on_char '/'
-        (String.map (fun c -> if c = '\\' then '/' else c) f)
-    with
-    | dir :: _ :: _ -> person_of_dir base dir
-    | [ _ ] | [] -> None
-  in
-  let visible =
-    Image.is_not_private_img conf fname
-    &&
-    match person with
-    | Some p -> Image.has_access_to_carrousel conf base p
-    | None -> true
-  in
-  if visible then
+  if has_access_to_file conf base f then
     Result.fold ~ok:ignore
       ~error:(fun e ->
         Log.err (fun k -> k "%s" e);
         Hutil.incorrect_request conf)
-      (print_image_file conf fname)
+      (print_image_file conf (Filename.concat (Layout.images conf.layout) f))
   else Hutil.incorrect_request conf
 
 let print conf base =
