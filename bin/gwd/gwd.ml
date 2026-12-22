@@ -2100,13 +2100,14 @@ let multipart_params s =
    gives [var] = the raw content of the file, [var_name] = its encoded file
    name and [var_type] = its encoded Content-Type. *)
 (* Percent-encodes the characters that a browser never sends raw in an URL or a
-   form, and which could close an attribute of the page: the parameters are
-   copied as they are in its links. *)
+   form, and which could close an attribute or a string of the page: the
+   parameters are copied as they are in its links. *)
 let encode_unsafe s =
   let b = Buffer.create (String.length s) in
   String.iter
     (function
-      | ('"' | '\'' | '<' | '>' | '`' | '\000' .. '\031' | '\127') as c ->
+      | ('"' | '\'' | '\\' | '<' | '>' | '`' | '\000' .. '\031' | '\127') as c
+        ->
           Printf.bprintf b "%%%02X" (Char.code c)
       | c -> Buffer.add_char b c)
     s;
