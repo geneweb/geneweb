@@ -169,7 +169,7 @@ val wiki_of_source :
   always_show_link:bool ->
   Geneweb_db.Driver.person ->
   string ->
-  string
+  Adef.safe_string
 (** [wiki_of_source conf base ~always_show_link p s] renders source string [s]
     to HTML in the "NOTES" wiki context, marking links to non-public persons;
     [p] provides the [%i]/[%k] macro env and the person-existence check. *)

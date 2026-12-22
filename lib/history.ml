@@ -431,11 +431,17 @@ let possibly_highlight env s =
 
 let safe_val (s : Adef.safe_string) = Templ.VVstring (s :> string)
 
+let eval_logged env s = function
+  | [ "v" ] -> Templ.VVstring (Mutil.encode s :> string)
+  | [] -> VVstring (possibly_highlight env (escape_html s :> string))
+  | _ -> raise Not_found
+
 let rec eval_var conf base env _ _ = function
   | [ "first_name" ] -> (
       match get_env "info" env with
       | Vinfo (_, _, _, HI_ind p, _) ->
-          Templ.VVstring (Driver.p_first_name base p)
+          safe_val
+            (escape_html (Driver.p_first_name base p) :> Adef.safe_string)
       | _ -> VVstring "")
   | [ "is_note" ] -> (
       match get_env "info" env with
@@ -447,18 +453,11 @@ let rec eval_var conf base env _ _ = function
       | _ -> VVbool false)
   | [ "key" ] -> (
       match get_env "info" env with
-      | Vinfo (_, _, _, _, s) -> VVstring (possibly_highlight env s)
+      | Vinfo (_, _, _, _, s) -> eval_logged env s []
       | _ -> raise Not_found)
   | "note" :: "page" :: sl -> (
       match get_env "info" env with
-      | Vinfo (_, _, _, HI_notes (s, _), _) ->
-          let s =
-            match sl with
-            | [ "v" ] -> s
-            | [] -> possibly_highlight env s
-            | _ -> raise Not_found
-          in
-          VVstring s
+      | Vinfo (_, _, _, HI_notes (s, _), _) -> eval_logged env s sl
       | _ -> raise Not_found)
   | [ "note"; "part" ] -> (
       match get_env "info" env with
@@ -491,14 +490,7 @@ let rec eval_var conf base env _ _ = function
       | _ -> raise Not_found)
   | "user" :: sl -> (
       match get_env "info" env with
-      | Vinfo (_, _, s, _, _) ->
-          let s =
-            match sl with
-            | [ "v" ] -> s
-            | [] -> possibly_highlight env s
-            | _ -> raise Not_found
-          in
-          VVstring s
+      | Vinfo (_, _, s, _, _) -> eval_logged env s sl
       | _ -> raise Not_found)
   | _ -> raise Not_found
 

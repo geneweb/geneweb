@@ -1420,6 +1420,11 @@ let date_val = function
 let safe_val (x : [< `encoded | `escaped | `safe ] Adef.astring) =
   Templ.VVstring ((x :> Adef.safe_string) :> string)
 
+let attr_val html =
+  String.split_on_char '"' html
+  |> String.concat "&#34;" |> String.split_on_char '\'' |> String.concat "&#39;"
+  |> str_val
+
 let src_val = function
   | `Path s -> str_val s
   | `Url u -> safe_val (Util.escape_html u)
@@ -1819,7 +1824,9 @@ and eval_simple_str_var conf base env (p, p_auth) = function
           |> safe_val
       | _ -> null_val)
   | "url_in_env" -> (
-      match get_env "url" env with Vstring x -> str_val x | _ -> str_val "")
+      match get_env "url" env with
+      | Vstring x -> safe_val (Util.escape_html x)
+      | _ -> null_val)
   | "incr_count" -> (
       match get_env "count" env with
       | Vcnt c ->
@@ -1910,7 +1917,8 @@ and eval_simple_str_var conf base env (p, p_auth) = function
       | _ -> raise Not_found)
   | "marriage_place_raw" -> (
       let aux fam =
-        Driver.sou base (Driver.get_marriage_place fam) |> str_val
+        Driver.sou base (Driver.get_marriage_place fam)
+        |> Util.escape_html |> safe_val
       in
       match get_env "fam" env with
       | Vfam (_, fam, _, m_auth) -> if m_auth then aux fam else null_val
@@ -4108,7 +4116,9 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       else Driver.p_first_name base p |> Name.lower |> str_val
   | "first_name_key_strip" ->
       if hide_person conf base p then null_val
-      else Name.strip_c (Driver.p_first_name base p) '"' |> str_val
+      else
+        Name.strip_c (Driver.p_first_name base p) '"'
+        |> Util.escape_html |> safe_val
   | "history_file" ->
       if not p_auth then null_val
       else
@@ -4157,11 +4167,11 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       |> str_val
   | "carrousel_img_note" -> (
       match get_env "carrousel_img_note" env with
-      | Vstring note -> str_val note
+      | Vstring note -> attr_val note
       | _ -> raise Not_found)
   | "carrousel_img_src" -> (
       match get_env "carrousel_img_src" env with
-      | Vstring source -> str_val source
+      | Vstring source -> attr_val source
       | _ -> raise Not_found)
   | "blason" -> (
       match Image.get_blason conf base p false with
@@ -4187,7 +4197,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "X" -> str_val Filename.dir_sep
   | "ext" -> (
       match p_getenv conf.env "file_name" with
-      | Some f -> str_val (Filename.extension f)
+      | Some f -> safe_val (Util.escape_html (Filename.extension f))
       | None -> str_val "no_ext")
   (* end carrousel functions *)
   | "key" ->
@@ -4463,7 +4473,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
             conf.wizard
             || (conf.friend && conf.consent && GWPARAM.is_semi_public p)
           in
-          Notes.wiki_of_source conf base ~always_show_link p s |> str_val
+          Notes.wiki_of_source conf base ~always_show_link p s |> safe_val
       | _ -> null_val)
   | "source_raw" -> (
       match get_env "src" env with
@@ -4494,7 +4504,8 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       else null_val
   | "surname_key_strip" ->
       if GWPARAM.p_auth_sp conf base p then
-        Name.strip_c (Driver.p_surname base p) '"' |> str_val
+        Name.strip_c (Driver.p_surname base p) '"'
+        |> Util.escape_html |> safe_val
       else null_val
   | "title" -> if p_auth then person_title conf base p |> safe_val else null_val
   | "p_auth" -> GWPARAM.p_auth conf base p |> bool_val
