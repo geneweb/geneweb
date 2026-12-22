@@ -100,15 +100,22 @@ should be updated. The changes that may need a new setting are listed in
   `hide_private_names` and their former revisions could be obtained by a
   visitor in some cases. The images kept under the key of a person who is
   no longer in the base are refused to visitors.
+- The page of the cousins (`m=C`) holds the birth and death dates of a
+  person only for the readers allowed to see them.
+- The content of a gallery with a `RESTRICT` header was sent to anyone by
+  `m=GALLERY&ajax=on`.
+- The cache files of the names, places, sources or occupations
+  (`datalist_xxx=1`) are sent only with the hash found in the pages.
 - With OpenID Connect and `--digest-password`, a base without password no
   longer gives everybody the rights of a wizard.
 - With `--digest-password`, a captured request can no longer be replayed
   for ever, nor for another page.
 - In CGI mode, the form digests use a secret salt, kept in
   `cnt/gwd_secret_salt.txt` as in server mode.
-- Scripts can no longer be stored in a note, in the URL of an image or in
-  an image sent to the carrousel, nor sent through the parameters of a
-  page. The names of the files of the carrousel no longer accept a path.
+- Scripts can no longer be stored in a note, a source, a name, a gallery,
+  a message of the forum, the URL of an image or an image sent to the
+  carrousel, nor sent through the parameters of a page. The names of the
+  files of the carrousel no longer accept a path.
 - The headers of a request are limited to 256 KiB and, on Unix, to 10
   seconds; a form without file is limited to 32 MiB, and a message to the
   RPC server to 64 KiB.
