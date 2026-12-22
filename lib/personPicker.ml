@@ -5,12 +5,14 @@ module Gutil = Geneweb_db.Gutil
 
 let max_scanned = 20_000
 
+let has_visible_name conf base p =
+  (not (Util.is_hide_names conf p))
+  || conf.wizard || conf.friend || Util.is_public conf base p
+
 let pickable conf base p =
   let fn = Driver.p_first_name base p in
   let sn = Driver.p_surname base p in
-  (not (fn = "?" || sn = "?"))
-  && ((not (Util.is_hide_names conf p))
-     || conf.wizard || conf.friend || Util.is_public conf base p)
+  (not (fn = "?" || sn = "?")) && has_visible_name conf base p
 
 let lookup_exact base fn sn oc =
   if fn = "?" || sn = "?" then
@@ -253,7 +255,11 @@ let search_json conf base =
     ]
 
 let lookup_print conf base =
-  let list l = `List (List.map (person_json conf base) l) in
+  let list l =
+    `List
+      (List.filter (has_visible_name conf base) l
+      |> List.map (person_json conf base))
+  in
   let json =
     match Util.p_getenv conf.env "exact" with
     | Some "1" ->
