@@ -33,6 +33,9 @@ let test_person_snapshot () =
   (check bool) "other person" true (read (conf "salt") 2 s = None);
   (check bool) "other salt" true (read (conf "other") 1 s = None);
   (check bool) "empty" true (read (conf "salt") 1 "" = None);
+  (check bool) "empty salt" true
+    (read (conf "") 1 (UpdateConflict.person_snapshot (conf "") (person 1))
+    = None);
   (check bool) "altered digest" true (read (conf "salt") 1 (alter s 0) = None);
   (check bool) "altered value" true
     (read (conf "salt") 1 (alter s (dot + 8)) = None);
