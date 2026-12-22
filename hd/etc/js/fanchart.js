@@ -59,7 +59,10 @@ const CONFIG = {
   text_mode_factors: { "C3": 1.10, "C2": 1.05 }, // Mode circulaire (parents/grand-parents)
   marriage_length_thresholds: [4, 14, 24, 34, 44, 54],
   text_reduction_factor: 1,
-  svg_margin: 4
+  svg_margin: 4,
+  // Famille de la personne centrale : épaisseurs des anneaux du conjoint et
+  // des enfants, ouverture totale et d'un enfant (degrés), enfants affichés
+  family: { spouse_r: 56, child_r: 90, mark_r: 10, angle: 100, child_angle: 25, max_children: 5 }
 };
 
 const svgEl = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -238,6 +241,7 @@ const URLManager = {
 
     return {
       tool: urlParams.get('tool') || '',
+      family: urlParams.get('family') !== 'off',
       sortMode: urlParams.has('sort') ? 'alphabetical' : 'frequency',
       showEvents: urlParams.has('events'),
       isCircular: urlParams.get('mode') === 'couple',
@@ -471,6 +475,7 @@ const URLManager = {
         params.push(`angle=${current_angle}`);
       }
       if (lineLayout !== 'sosa') params.push(`lines=${lineLayout}`);
+      if (!FamilyRenderer.visible) params.push('family=off');
     }
 
     if (options.preserveTools) {
@@ -557,15 +562,25 @@ const LocationDataBuilder = {
     }
 
     this.resetLocationData();
-    const filteredAncestors = this.filterAncestorsByGeneration(targetGeneration);
 
     // Traitement principal
-    Object.values(filteredAncestors).forEach(person => {
+    this.getDisplayedPersons(targetGeneration).forEach(person => {
       this.processPersonAllLocations(person);
     });
 
     // Construction de l'array final
     this.buildFinalLocationArray();
+  },
+
+  /**
+   * Personnes affichées, les ancêtres d'abord : le défilement de la famille
+   * ne change pas les classes de leurs lieux (L0, L1…)
+   */
+  getDisplayedPersons: function(maxGeneration) {
+    return [
+      ...Object.values(this.filterAncestorsByGeneration(maxGeneration)),
+      ...FamilyRenderer.getPersons()
+    ];
   },
 
   /**
@@ -1114,11 +1129,8 @@ const PlacesInterface = {
     const personsElement = this.cache.elements.summaryPersons;
     if (!personsElement) return;
 
-    // Utiliser le cache des ancêtres filtrés de LocationDataBuilder
-    const filteredAncestors = LocationDataBuilder.filterAncestorsByGeneration(max_gen);
-
     let personsWithPlaces = 0;
-    Object.values(filteredAncestors).forEach(person => {
+    LocationDataBuilder.getDisplayedPersons(max_gen).forEach(person => {
       // Vérifier si au moins un lieu existe
       const hasPlace = Events.types.some(eventType => {
         const placeField = Events.place(eventType);
@@ -2671,7 +2683,7 @@ const SVGRenderer = {
                 html += `<small> (Sosa ${currentSosa})</small>`;
             }
         } else {
-            html += `<small> (Sosa ${currentSosa})</small>`;
+            html += `<small> (${p.relation || `Sosa ${currentSosa}`})</small>`;
         }
         html += `</h2>`;
 
@@ -2706,6 +2718,10 @@ const SVGRenderer = {
 
       if (displayPerson.age_text) {
         html += `<div><strong>${t('age')}${t('column')}</strong> ${displayPerson.age_text}</div>`;
+      }
+
+      if (p.union_text) {
+        html += `<div>${p.union_text}</div>`;
       }
 
       // Implex notice
@@ -2987,7 +3003,9 @@ const SVGRenderer = {
       // Gérer les mariages selon le Sosa
       if (!isCircularMode) {
         if (person.sosa && person.sosa % 2 === 1) {
-          const spouse = ancestor["S" + (person.sosa - 1)];
+          const spouse = Number(person.sosa) === 1
+            ? FamilyRenderer.getUnion()?.spouse
+            : ancestor["S" + (person.sosa - 1)];
           addPlaceIfExists(spouse?.marriage_place, 'marriage');
         } else {
           addPlaceIfExists(person.marriage_place, 'marriage');
@@ -3215,7 +3233,7 @@ const TextRenderer = {
   calculateRadialParameters: function(r1, r2, a1, a2, lineCount) {
     let myR1, myR2, angles = [];
 
-    if (a1 >= -90) {
+    if (a1 >= -90 && (a1 + a2) / 2 < 90) {
       // Orientation normale
       myR1 = r1;
       myR2 = r2;
@@ -3270,13 +3288,14 @@ const TextRenderer = {
     return { r1: myR1, r2: myR2, angles: angles };
   },
 
+  // Avec a1 > a2, le chemin va de gauche à droite sous le centre
   createCircularPath: function(g, id, r, a1, a2) {
     const path = svgEl("path");
     path.setAttribute("class", "none");
     const p1 = polarToCartesian(r, a1);
     const p2 = polarToCartesian(r, a2);
     path.setAttribute("d",
-      `M ${p1.x},${p1.y} A ${r} ${r} 0 ${(a2 - a1 > 180 ? 1 : 0)} 1 ${p2.x},${p2.y}`
+      `M ${p1.x},${p1.y} A ${r} ${r} 0 ${(a2 - a1 > 180 ? 1 : 0)} ${a2 > a1 ? 1 : 0} ${p2.x},${p2.y}`
     );
     path.setAttribute("id", id);
     g.append(path);
@@ -3370,6 +3389,11 @@ const UIManager = {
       <div>– ${t('help_right_drag')}</div>
       <div>– ${t('help_click_lock')}</div>
       <div>– Ctrl+${t('help_click_sheet')}</div>
+      <div class="help-marks">
+        <div><span class="mark-sample"></span>${t('no_union')}</div>
+        <div><span class="mark-sample union"></span>${t('union_without_children')}</div>
+        <div><span class="mark-sample descendants"></span>${t('with_descendants')}</div>
+      </div>
     `;
     document.body.appendChild(helpPanel);
   },
@@ -4412,6 +4436,199 @@ const SVGGeometry = {
   }
 };
 
+// ========== Famille de la personne centrale ==========
+/**
+ * Conjoint et enfants sous la personne centrale, en ouverture 220° seulement :
+ * une union à la fois et cinq enfants au plus, des flèches mènent aux autres.
+ * Le conjoint porte les données du mariage, comme le père chez les ancêtres.
+ */
+const FamilyRenderer = {
+  visible: true,
+  unions: [],     // { spouse, children }
+  unionIndex: 0,
+  firstChild: 0,
+
+  initialize: function() {
+    const allChildren = Object.values(children);
+    const rank = (label, index, list) => list.length > 1 ? `${label} ${index + 1}/${list.length}` : label;
+
+    this.unions = Object.values(spouses).map((spouse, index, list) => {
+      spouse.relation = rank(t('spouse'), index, list);
+      const siblings = allChildren.filter(child => child.family === index + 1);
+      siblings.forEach((child, i) => {
+        child.relation = rank(t('child'), i, siblings);
+        child.union_text = !child.nb_families ? t('no_union')
+          : !child.nb_children ? t('union_without_children')
+          : `${t('with_descendants')} (${child.nb_children} ${t(child.nb_children > 1 ? 'children' : 'child')})`;
+      });
+      return { spouse: spouse, children: siblings };
+    });
+  },
+
+  isAvailable: function() {
+    return this.unions.length > 0 && current_angle === 220 && !isCircularMode;
+  },
+
+  // Union affichée, null si la famille est masquée
+  getUnion: function() {
+    return this.visible && this.isAvailable() ? this.unions[this.unionIndex] : null;
+  },
+
+  getChildren: function(union) {
+    return union.children.slice(this.firstChild, this.firstChild + CONFIG.family.max_children);
+  },
+
+  getPersons: function() {
+    const union = this.getUnion();
+    return union ? [union.spouse, ...this.getChildren(union)] : [];
+  },
+
+  // Demi-largeur et hauteur occupées sous le centre, les mêmes pour toutes les unions
+  getExtent: function() {
+    if (!this.getUnion()) return { width: 0, height: 0 };
+    const { spouse_r, child_r, mark_r, angle } = CONFIG.family;
+    const hasChildren = this.unions.some(union => union.children.length > 0);
+    const height = CONFIG.a_r[0] + spouse_r + (hasChildren ? child_r + mark_r : 0);
+    return { width: Math.ceil(height * Math.sin(Math.PI / 360 * angle)), height: height };
+  },
+
+  render: function() {
+    const union = this.getUnion();
+    if (!union) return;
+
+    const { spouse_r, child_r, angle, child_angle, max_children } = CONFIG.family;
+    const group = svgEl("g");
+    group.setAttribute("id", "family");
+    $('fanchart-content').append(group);
+
+    // Conjoint, avec le mariage dans la couronne interne
+    const r1 = CONFIG.a_r[0];
+    const r2 = r1 + spouse_r;
+    const a1 = 90 - angle / 2;
+    const a2 = 90 + angle / 2;
+    FanchartApp.renderMarriageSector(group, "F",
+      { r1: r1, r2: r2, a1: a1, a2: a2, delta: 0, inverted: true }, union.spouse);
+    this.renderPerson(group, "P", r1 + 10, r2, a1, a2, union.spouse, 'C3');
+    if (this.unionIndex > 0) {
+      this.renderArrow(group, r1, r2, a2, 1, t('previous_spouse'), () => this.showUnion(this.unionIndex - 1));
+    }
+    if (this.unionIndex < this.unions.length - 1) {
+      this.renderArrow(group, r1, r2, a1, -1, t('next_spouse'), () => this.showUnion(this.unionIndex + 1));
+    }
+
+    // Enfants de gauche à droite, donc par angles décroissants
+    const shown = this.getChildren(union);
+    const r3 = r2 + child_r;
+    const step = Math.min(child_angle, angle / shown.length);
+    let end = 90 + shown.length * step / 2;
+    shown.forEach((child, index) => {
+      // Le contour d'abord : au-dessus, il capterait le survol
+      SVGRenderer.drawContour(group, r2, r3, end - step, end);
+      const g = this.renderPerson(group, "C" + index, r2, r3, end - step, end, child, 'R3');
+      this.renderMark(g, r3 + 6, end - step + 1, end - 1, child);
+      end -= step;
+    });
+    const last = union.children.length - max_children;
+    if (this.firstChild > 0) {
+      this.renderArrow(group, r2, r3, a2, 1, t('previous_children'),
+        () => this.showChildren(Math.max(0, this.firstChild - max_children)));
+    }
+    if (this.firstChild < last) {
+      this.renderArrow(group, r2, r3, a1, -1, t('next_children'),
+        () => this.showChildren(Math.min(last, this.firstChild + max_children)));
+    }
+  },
+
+  // Mêmes couches qu'un ancêtre : fond, texte, zone d'interaction, symbole
+  renderPerson: function(group, id, r1, r2, a1, a2, person, mode) {
+    const g = svgEl("g");
+    g.setAttribute("id", "S" + id);
+    group.append(g);
+
+    SVGRenderer.drawPie(g, r1, r2, a1, a2, person, { type: 'person', isBackground: true });
+    if (person.fn !== "?") {
+      // Sous le centre, le prénom est du côté du centre et se lit de gauche à droite
+      const sector = mode === 'C3' ? { r1: r2, r2: r1, a1: a2, a2: a1 } : { r1: r1, r2: r2, a1: a1, a2: a2 };
+      TextRenderer.drawText(g, mode, { ...sector, sosa: id, p: person });
+    }
+    SVGRenderer.drawPie(g, r1, r2, a1, a2, person, { type: 'person' });
+    // On peut toujours recentrer sur eux, même sans parents : ils ont une famille
+    SVGRenderer.drawParentIndicator(g, r1, a1, a2, id, { ...person, has_parents: true });
+    return g;
+  },
+
+  /**
+   * Trait sous un enfant, comme les puces de la fratrie (li_mark) : la couleur
+   * donne le sexe ; double sans union, plein avec union, un point clair au
+   * milieu quand elle est sans enfant.
+   */
+  renderMark: function(g, r, a1, a2, child) {
+    const arc = (radius, width) => {
+      const p1 = polarToCartesian(radius, a1);
+      const p2 = polarToCartesian(radius, a2);
+      const path = svgEl("path");
+      path.setAttribute("d", `M ${p1.x},${p1.y} A ${radius} ${radius} 0 0 1 ${p2.x},${p2.y}`);
+      path.setAttribute("class", `mark mark-sex-${child.sex}`);
+      path.style.strokeWidth = width;
+      g.append(path);
+    };
+
+    if (!child.nb_families) {
+      arc(r - 2, 2);
+      arc(r + 2, 2);
+      return;
+    }
+    arc(r, 6);
+    if (!child.nb_children) {
+      const dot = svgEl("circle");
+      const middle = polarToCartesian(r, (a1 + a2) / 2);
+      dot.setAttribute("cx", middle.x);
+      dot.setAttribute("cy", middle.y);
+      dot.setAttribute("r", 2);
+      dot.setAttribute("class", "mark-dot");
+      g.append(dot);
+    }
+  },
+
+  // Flèche le long du bord d'un anneau ; direction : 1 à gauche, -1 à droite
+  renderArrow: function(group, r1, r2, edge, direction, label, onclick) {
+    const g = svgEl("g");
+    g.setAttribute("class", "family-arrow link");
+    g.setAttribute("transform", `translate(${center_x} ${center_y}) rotate(${edge})`);
+    g.onclick = onclick;
+
+    const band = svgEl("rect");
+    band.setAttribute("x", r1 + 4);
+    band.setAttribute("y", direction > 0 ? 3 : -19);
+    band.setAttribute("width", r2 - r1 - 8);
+    band.setAttribute("height", 16);
+    band.setAttribute("rx", 3);
+
+    const x = (r1 + r2) / 2;
+    const chevron = svgEl("path");
+    chevron.setAttribute("d", `M ${x - 6},${direction * 8} L ${x},${direction * 14} L ${x + 6},${direction * 8}`);
+
+    const title = svgEl("title");
+    title.textContent = label;
+    g.append(band, chevron, title);
+    group.append(g);
+  },
+
+  showUnion: function(index) {
+    this.unionIndex = index;
+    this.showChildren(0);
+  },
+
+  // Redessine la seule famille : la vue et les ancêtres ne bougent pas
+  showChildren: function(first) {
+    this.firstChild = first;
+    LocationDataBuilder.buildCompleteLocationData();
+    $("family").remove();
+    this.render();
+    FanchartApp.refreshTools();
+  }
+};
+
 // ========== Application principale ==========
 const FanchartApp = {
   window_w: 0,
@@ -4459,6 +4676,8 @@ const FanchartApp = {
     current_angle = state.angle;
     lineLayout = state.lineLayout;
     implexMode = state.implexMode;
+    FamilyRenderer.visible = state.family;
+    FamilyRenderer.initialize();
 
     this.applyInitialBodyClass();
     this.calculateDimensions();
@@ -4512,15 +4731,12 @@ const FanchartApp = {
   },
 
   processAncestorData: function() {
-    // Vue d'ensemble claire : on voit immédiatement les étapes du traitement
-    const ancestorKeys = Object.keys(ancestor);
-
-    ancestorKeys.forEach(key => {
-      const person = ancestor[key];
-
-      // Chaque transformation a sa propre fonction dédiée
-      this.cleanPersonPlaces(person, key);
-      this.cleanPersonDates(person, key);
+    [ancestor, spouses, children].forEach(group => {
+      Object.values(group).forEach(person => {
+        // Chaque transformation a sa propre fonction dédiée
+        this.cleanPersonPlaces(person);
+        this.cleanPersonDates(person);
+      });
     });
 
     // Après le nettoyage, mettre à jour les flags globaux
@@ -4528,13 +4744,13 @@ const FanchartApp = {
   },
 
   // Nettoyage des lieux
-  cleanPersonPlaces: function(person, key) {
+  cleanPersonPlaces: function(person) {
     Events.types.forEach(eventType => {
       const placeField = Events.place(eventType); // 'birth_place', etc.
       const flagName = Events.flagProp(eventType); // 'has_b', etc.
 
       if (person[placeField] !== undefined) {
-        ancestor[key][placeField] = this.cleanPlaceName(person[placeField]);
+        person[placeField] = this.cleanPlaceName(person[placeField]);
         window[flagName] = true;
       }
     });
@@ -4547,13 +4763,13 @@ const FanchartApp = {
   },
 
   // Fonction dédiée au nettoyage des dates
-  cleanPersonDates: function(person, key) {
+  cleanPersonDates: function(person) {
     if (person.dates !== undefined) {
       // Chaînage des transformations de manière claire
       let cleanedDates = person.dates;
       cleanedDates = this.removeHtmlTags(cleanedDates);
       cleanedDates = this.abbreviateCirca(cleanedDates);
-      ancestor[key].dates = cleanedDates;
+      person.dates = cleanedDates;
     }
   },
 
@@ -4609,6 +4825,14 @@ const FanchartApp = {
   },
 
   updateButtonStates: function() {
+    const familyButton = $("b-family");
+    if (familyButton) {
+      const available = FamilyRenderer.isAvailable();
+      familyButton.disabled = !available;
+      familyButton.classList.toggle("disabled", !available);
+      familyButton.classList.toggle("active", available && FamilyRenderer.visible);
+    }
+
     // Gestion du bouton implexes
     const implexButton = $("b-implex");
     if (implexButton) {
@@ -4681,7 +4905,8 @@ const FanchartApp = {
       center_y = size / 2;
     } else {
       // Calcul standard pour tous les angles
-      center_x = max_r + margin;
+      const family = FamilyRenderer.getExtent();
+      center_x = Math.max(max_r, family.width) + margin;
       center_y = max_r + margin;
       svg_w = 2 * center_x;
 
@@ -4693,7 +4918,7 @@ const FanchartApp = {
         center_y = max_r + margin;
         // Angles standard : calcul avec extension
         const halfAngleRad = Math.PI/180 * (current_angle - 180) / 2;
-        const extraHeight = Math.max(CONFIG.a_r[0], Math.round(max_r * Math.sin(halfAngleRad)));
+        const extraHeight = Math.max(CONFIG.a_r[0], Math.round(max_r * Math.sin(halfAngleRad)), family.height);
         svg_h = 2 * margin + max_r + extraHeight;
       } else {
         // Angles > 270° : hauteur complète nécessaire
@@ -4797,6 +5022,7 @@ const FanchartApp = {
       // Mode éventail normal
       this.renderCenterPerson();
       this.renderAncestorsByGeneration();
+      FamilyRenderer.render();
     }
 
     this.updateButtonStates();
@@ -5076,8 +5302,10 @@ const FanchartApp = {
       }
 
       const textRadius = (marriageGeometry.innerRadius + marriageGeometry.outerRadius) / 2;
+      const angles = [marriageGeometry.startAngle, marriageGeometry.endAngle];
+      if (position.inverted) angles.reverse();
       TextRenderer.drawMarriageDate(marriageGroup, fatherSosa, textRadius,
-        marriageGeometry.startAngle, marriageGeometry.endAngle, person.marriage_date, marriageTextClasses);
+        ...angles, person.marriage_date, marriageTextClasses);
     }
 
     // Métadonnée lieu
@@ -5147,7 +5375,15 @@ reRenderWithCurrentGenerations: function() {
     this.renderFanchart();
 
     ImplexResolver.initialize();
+    this.refreshTools();
 
+    this.fitScreen();
+    this.updateButtonStates();
+    this.updateGenerationTitle();
+  },
+
+  // Accorde la légende des âges et le panneau des lieux aux personnes affichées
+  refreshTools: function() {
     if (document.body.classList.contains('age')) {
       AgeHighlighter.analyzeAndHideEmptyCategories();
     }
@@ -5157,10 +5393,6 @@ reRenderWithCurrentGenerations: function() {
       PlacesPanelControls.filterPlaces(document.querySelector('.search-input').value);
       PlacesHighlighter.restoreLock();
     }
-
-    this.fitScreen();
-    this.updateButtonStates();
-    this.updateGenerationTitle();
   },
 
   initializeEvents: function() {
@@ -5173,6 +5405,8 @@ reRenderWithCurrentGenerations: function() {
     // Drag (clic gauche) + Rotation (clic droit, mode circulaire seulement)
     // États des interactions
     let dragState = false;
+    let dragStart = null;
+    let dragged = false;
     let rotateState = false;
     let lastMouseAngle = 0;
 
@@ -5194,6 +5428,8 @@ reRenderWithCurrentGenerations: function() {
 
     fanchart.addEventListener('mousedown', (e) => {
       e.preventDefault();
+      dragged = false;
+      dragStart = { x: e.clientX, y: e.clientY };
       if ((e.button === 2 || (e.button === 0 && e.shiftKey)) && isCircularMode) {
         // Clic droit (mode circulaire seulement) : rotation (également avec shift+clic droit pour macOS)
         rotateState = true;
@@ -5218,6 +5454,7 @@ reRenderWithCurrentGenerations: function() {
     fanchart.addEventListener('mousemove', (e) => {
       if (dragState) {
         e.preventDefault();
+        dragged ||= Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 4;
         this.set_svg_viewbox(
           svg_viewbox_x - Math.round(e.movementX * svg_viewbox_w / this.window_w),
           svg_viewbox_y - Math.round(e.movementY * svg_viewbox_h / this.window_h),
@@ -5232,6 +5469,14 @@ reRenderWithCurrentGenerations: function() {
         applyRotation();
       }
     });
+
+    // Relâcher un glissement au-dessus d'un symbole ou d'un lien n'est pas un clic
+    fanchart.addEventListener('click', (e) => {
+      if (dragged) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
 
     // Désactiver le menu contextuel sur le SVG (pour permettre le clic droit)
     fanchart.addEventListener('contextmenu', (e) => {
@@ -5278,6 +5523,11 @@ reRenderWithCurrentGenerations: function() {
     };
     $("b-zoom-out").onclick = () => {
       this.zoom(this.window_w / 2, this.window_h / 2, this.zoom_factor, -1);
+    };
+    $("b-family").onclick = () => {
+      FamilyRenderer.visible = !FamilyRenderer.visible;
+      this.reRenderWithCurrentGenerations();
+      URLManager.updateCurrentURL();
     };
     $("b-gen-add").onclick = () => {
       if (this.disabled) return;

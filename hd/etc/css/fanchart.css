@@ -52,6 +52,11 @@
   /* Surlignage mariages */
   --fc-marriage-highlight: rgb(250, 185, 120);
   --fc-marriage-hover: rgb(250, 220, 190);
+
+  /* Sexe des enfants, comme --gw-male et --gw-female de css.css */
+  --fc-male: #318ce7;
+  --fc-female: #f653a6;
+  --fc-neuter: #adb5bd;
 }
 
 /* ===========================================
@@ -82,7 +87,7 @@ svg {
   z-index: 1000;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 8px;
-  padding: 10px;
+  padding: 10px 10px 16px; /* la croix sous la rangée des outils */
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   backdrop-filter: blur(10px);
   max-width: 200px;
@@ -159,7 +164,7 @@ svg {
 
 .btn-close {
   position: absolute;
-  bottom: 4px;
+  bottom: 0;
   right: 4px;
   background: none;
   border: none;
@@ -275,6 +280,26 @@ svg .no-link {
 svg .no-link:hover {
   fill: brown;
   opacity: 0.8;
+}
+
+/* Famille de la personne centrale : trait sous un enfant, flèches */
+svg path.mark { stroke: var(--fc-neuter); }
+svg path.mark-sex-0 { stroke: var(--fc-male); }
+svg path.mark-sex-1 { stroke: var(--fc-female); }
+
+svg .mark-dot {
+  fill: white;
+  stroke: none;
+}
+
+svg .family-arrow rect { fill: #adb5bd; }
+svg .family-arrow:hover rect { fill: var(--fc-primary); }
+
+svg .family-arrow path {
+  stroke: white;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Masque l’élément nécessaire aux calculs de métrique */
@@ -1551,9 +1576,42 @@ body.place .places-panel.panel-collapsed .panel-toggle {
   margin-bottom: 4px;
 }
 
+/* Légende des traits sous les enfants */
+.help-marks {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--fc-border-color);
+}
+
+.mark-sample {
+  position: relative;
+  display: inline-block;
+  width: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 5px double var(--fc-male);
+}
+
+.mark-sample.union,
+.mark-sample.descendants {
+  border-top-style: solid;
+}
+
+.mark-sample.union::after {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  content: "";
+  background: white;
+  border-radius: 50%;
+}
+
 /* Impression */
 @media print {
   .noprint,
+  .family-arrow,
   .fanchart-controls,
   .places-panel,
   #navigation-help {

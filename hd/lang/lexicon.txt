@@ -17333,6 +17333,26 @@ sl: ne glede na spol
 sv: enkönig vigsel (ingen könskontroll)
 tr: aynı cinsiyetten çift
 
+    no union/union without children/with descendants
+ca: sense unió/unió sense fills/amb descendència
+cs: bez svazku/svazek bez dětí/s potomky
+da: uden ægteskab/ægteskab uden børn/med efterkommere
+de: ohne Verbindung/Verbindung ohne Kinder/mit Nachkommen
+en: no union/union without children/with descendants
+es: sin unión/unión sin hijos/con descendencia
+fi: ei liittoa/liitto ilman lapsia/jälkeläisiä
+fr: sans union/union sans enfant/avec descendance
+it: senza unione/unione senza figli/con discendenza
+nl: geen verbintenis/verbintenis zonder kinderen/met afstammelingen
+no: uten samliv/samliv uten barn/med etterkommere
+pl: bez związku/związek bezdzietny/z potomstwem
+pt: sem união/união sem filhos/com descendência
+ro: fără uniune/uniune fără copii/cu descendenți
+ru: без союза/союз без детей/с потомками
+sk: bez zväzku/zväzok bez detí/s potomkami
+sv: utan förbindelse/förbindelse utan barn/med ättlingar
+tr: evlilik yok/çocuksuz evlilik/çocuklu evlilik
+
     no user key
 co: stu liame pò cundunce à un omonimu o ancu fiascà perchè a chjave di l’utilizatore ùn hè micca definita in u schedariu «.auth»
 de: dieser Link kann zu einem Homonym führen oder sogar fehlschlagen, weil der Nutzerschlüssel nicht in der „.auth“ Datei definiert ist
@@ -23120,6 +23140,26 @@ sv: stavningstolerans
 de: Schreibweisen
 en: spellings
 fr: graphies
+
+    spouse and children/next spouse/previous spouse/next children/previous children
+ca: cònjuge i fills/cònjuge següent/cònjuge anterior/fills següents/fills anteriors
+cs: partner a děti/následující partner/předchozí partner/následující děti/předchozí děti
+da: partner og børn/næste partner/foregående partner/næste børn/foregående børn
+de: Ehepartner und Kinder/nächster Ehepartner/vorheriger Ehepartner/nächste Kinder/vorherige Kinder
+en: spouse and children/next spouse/previous spouse/next children/previous children
+es: cónyuge e hijos/cónyuge siguiente/cónyuge anterior/hijos siguientes/hijos anteriores
+fi: puoliso ja lapset/seuraava puoliso/edellinen puoliso/seuraavat lapset/edelliset lapset
+fr: conjoint et enfants/conjoint suivant/conjoint précédent/enfants suivants/enfants précédents
+it: coniuge e figli/coniuge seguente/coniuge precedente/figli seguenti/figli precedenti
+nl: partner en kinderen/volgende partner/vorige partner/volgende kinderen/vorige kinderen
+no: partner og barn/neste partner/forrige partner/neste barn/forrige barn
+pl: małżonek i dzieci/następny małżonek/poprzedni małżonek/następne dzieci/poprzednie dzieci
+pt: cônjuge e filhos/cônjuge seguinte/cônjuge anterior/filhos seguintes/filhos anteriores
+ro: partener și copii/partenerul următor/partenerul precedent/copiii următori/copiii precedenți
+ru: супруг и дети/следующий супруг/предыдущий супруг/следующие дети/предыдущие дети
+sk: partner a deti/nasledujúci partner/predchádzajúci partner/nasledujúce deti/predchádzajúce deti
+sv: partner och barn/nästa partner/föregående partner/nästa barn/föregående barn
+tr: eş ve çocuklar/sonraki eş/önceki eş/sonraki çocuklar/önceki çocuklar
 
     spouse/spouses
 af: lewensmaat/lewensmaats
