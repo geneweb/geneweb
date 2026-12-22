@@ -2343,6 +2343,8 @@ let geneweb_cgi ~loaded_plugins ~secret_salt addr script_name contents =
   in
   let request = [] in
   let request = add "cookie" "HTTP_COOKIE" request in
+  let request = add "sec-fetch-site" "HTTP_SEC_FETCH_SITE" request in
+  let request = add "origin" "HTTP_ORIGIN" request in
   let request = add "content-type" "CONTENT_TYPE" request in
   let request = add "accept-language" "HTTP_ACCEPT_LANGUAGE" request in
   let request = add "accept-encoding" "HTTP_ACCEPT_ENCODING" request in

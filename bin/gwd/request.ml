@@ -9,6 +9,7 @@ module Driver = Geneweb_db.Driver
 module Gutil = Geneweb_db.Gutil
 module Registration = Geneweb_register.Registration
 module Server = Geneweb_http.Server
+module Header = Geneweb_http.Header
 module Code = Geneweb_http.Code
 module Connection = Geneweb_http.Connection
 module Media = Geneweb_media.Media
@@ -50,6 +51,51 @@ let this_request_edits conf =
       | "IMAGE_TO_BLASON" ) ->
       true
   | Some m -> String.ends_with ~suffix:"_OK" m
+
+(* The requests with an immediate effect: every validation ([*_OK]) but the
+   advanced search, and the modes that act without one. The forms leading to
+   an update are left out, being opened from links of other sites. *)
+let this_request_writes conf =
+  match p_getenv conf.env "m" with
+  | Some "AS_OK" | None -> false
+  | Some
+      ( "BLASON_MOVE_TO_ANC" | "BLASON_STOP" | "CHANGE_WIZ_VIS" | "FORUM_DEL"
+      | "FORUM_VAL" | "IMAGE_TO_BLASON" | "KILL_ANC" | "MRG_DUP_FAM_Y_N"
+      | "MRG_DUP_IND_Y_N" | "MRG_IND" | "OK_ADD" | "OK_DEL" | "OK_FOLD"
+      | "PORTRAIT_MOVE_TO_BLASON" | "PORTRAIT_TO_BLASON" | "UPD" ) ->
+      true
+  | Some m -> String.ends_with ~suffix:"_OK" m
+
+let hostname host =
+  let host = String.lowercase_ascii host in
+  match String.rindex_opt host ':' with
+  | Some i when not (String.contains_from host i ']') -> String.sub host 0 i
+  | _ -> host
+
+let hostname_of_url url =
+  match String.split_on_char '/' url with
+  | _scheme :: "" :: host :: _ -> hostname host
+  | _ -> ""
+
+(* Browsers tell where a request comes from with Sec-Fetch-Site, sent only
+   over https or to localhost, or else with Origin or Referer. A browser
+   giving none of them is not trusted; other clients (curl, scripts) are, as
+   they do not carry the session of a wizard without his knowledge. *)
+let from_another_site conf =
+  let header name = Header.extract_param (name ^ ": ") '\r' conf.request in
+  let same_host url =
+    let hosts =
+      if conf.cgi then
+        List.filter_map Sys.getenv_opt [ "HTTP_HOST"; "HTTP_X_FORWARDED_HOST" ]
+      else [ header "host"; header "x-forwarded-host" ]
+    in
+    let host = hostname_of_url url in
+    host <> "" && List.exists (fun h -> hostname h = host) hosts
+  in
+  match (header "sec-fetch-site", header "origin", header "referer") with
+  | "", "", "" -> String.starts_with ~prefix:"Mozilla/" (header "user-agent")
+  | "", "", url | "", url, _ -> not (same_host url)
+  | site, _, _ -> site <> "same-origin" && site <> "none"
 
 let request_issue ?(level = `Warning) ~key _conn conf base =
   let title = Util.transl conf ("NOTIF_TT " ^ key) in
@@ -564,7 +610,12 @@ let treat_request =
               | Current | Unreadable _ -> false)
           | None -> false
         in
-        if
+        if this_request_writes conf && from_another_site conf then (
+          Log.warn (fun k ->
+              k "%s: update of %s refused, sent from another site" conf.bname
+                conf.user);
+          GWPARAM.output_error conf Code.Forbidden)
+        else if
           List.assoc_opt "wizards_cant_write" conf.base_env = Some "yes"
           && this_request_updates_database conf
         then
