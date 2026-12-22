@@ -206,7 +206,7 @@
   <div class="control-section">
     <div class="section-title">[*font/default/large/readable]0</div>
     <div class="btn-group-fanchart">
-     <select id="font-selector" class="form-select form-select-sm mx-0">
+     <select id="font-selector" class="form-select form-select-sm mx-0" title="[*installed fonts/fonts hint]1">
        <option value="">[*font/default/large/readable]1</option>
        <option value="mono">Mono</option>
        <option value="serif">Serif</option>
@@ -255,6 +255,7 @@
   <label class="print-date"><input type="checkbox" name="date" checked>[*date/dates]0</label>
   <button type="submit" class="print-submit"><i class="fa fa-print fa-fw" aria-hidden="true"></i>[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]3</button>
   <div class="print-hint">[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]4</div>
+  <div class="print-hint">[*installed fonts/fonts hint]1</div>
 </form>
 <button id="b-show-buttons" class="btn-restore-controls" style="display:none;" title="[*show controls]">
   <i class="fa fa-align-justify"></i>
@@ -441,6 +442,7 @@ window.FC_TRANSLATIONS = {
   'no_union': "[*no union/union without children/with descendants]0",
   'union_without_children': "[*no union/union without children/with descendants]1",
   'with_descendants': "[*no union/union without children/with descendants]2",
+  'installed_fonts': "[*installed fonts/fonts hint]0",
   // Printing
   'print_readable': "[easy to read/text too small]0",
   'print_unreadable': "[easy to read/text too small]1",
