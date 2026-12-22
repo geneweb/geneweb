@@ -64,6 +64,14 @@ const CONFIG = {
 
 const svgEl = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
 
+// Les textes venus du template sont échappés (D&#39;ARCY) : le texte seul,
+// pour ce qui n'est pas du HTML
+function plainText(html) {
+  const el = document.createElement("textarea");
+  el.innerHTML = html;
+  return el.value;
+}
+
 let isCircularMode = false;
 let renderContext = { target: null, idSuffix: '' };
 let current_angle = CONFIG.default_angle;
@@ -79,23 +87,6 @@ let lineLayout = 'sosa';
 // Génère un ID unique selon le contexte de rendu (mode 360° ou standard)
 function contextualId(baseId) {
     return baseId + renderContext.idSuffix;
-}
-
-// Trouve un élément SVG par son ID de base, en tenant compte du préfixe de contexte
-function findElementById(baseId) {
-    // D'abord essayer sans préfixe (mode normal)
-    let element = $(baseId);
-    if (element) return element;
-
-    // En mode circulaire, essayer avec les suffixes
-    if (isCircularMode) {
-        const northEl = $(baseId + '-N');
-        if (northEl) elements.push(northEl);
-        const southEl = $(baseId + '-S');
-        if (southEl) elements.push(southEl);
-    }
-
-    return null;
 }
 
 // Trouve tous les éléments avec le même ID de base (les deux hémisphères)
@@ -295,11 +286,12 @@ const URLManager = {
   /**
    * Construit une URL pour une recherche de lieu
    *
-   * @param {string} placeName - Nom du lieu à rechercher
+   * @param {string} escapedName - Nom du lieu à rechercher
    * @param {Object} options - Options de recherche
    * @returns {string} URL de recherche
    */
-  buildPlaceURL: function(placeName, options = {}) {
+  buildPlaceURL: function(escapedName, options = {}) {
+    const placeName = plainText(escapedName);
     const opts = {
       exactSearch: true,    // Recherche exacte ou partielle
       searchPrefix: true,   // Inclure une recherche par préfixe
@@ -390,11 +382,6 @@ const URLManager = {
    * @param {boolean} stayInFanchart - Rester dans le fanchart vs fiche individuelle
    */
   navigateToPerson: function(person, newTab = false, stayInFanchart = false) {
-    // Nettoyer le cache car on change de contexte
-    if (!stayInFanchart && !newTab) {
-      LocationDataBuilder.clearCache();
-    }
-
     if (!person || !person.fnk || !person.snk) {
       console.warn('URLManager: Personne invalide pour navigation', person);
       return false;
@@ -496,8 +483,7 @@ const URLManager = {
           params.push('events');
         }
 
-        const lockedPlace = PlacesHighlighter?.state?.lockedPlace ||
-                            new URLSearchParams(window.location.search).get('lock');
+        const lockedPlace = PlacesHighlighter.state.lockedPlace;
         if (lockedPlace) {
           params.push(`lock=${encodeURIComponent(lockedPlace)}`);
         }
@@ -558,9 +544,6 @@ const Utils = {
 
 // ========== Module de construction des données de lieux ==========
 const LocationDataBuilder = {
-  _locationCache: new Map(),
-  _generationCache: new Map(),
-
   /*
    * Fonction principale qui orchestre toute la construction des données de lieux
    * @param {number} maxGeneration - Génération maximum à considérer
@@ -573,16 +556,6 @@ const LocationDataBuilder = {
         PlacesInterface.cache.invalidateSort();
     }
 
-    // Vérifier le cache de génération
-    if (this._generationCache.has(targetGeneration)) {
-      const cached = this._generationCache.get(targetGeneration);
-      lieux = cached.lieux;
-      lieux_a = cached.lieux_a;
-      this.restoreGlobalFlags();
-      return;
-    }
-
-    // Construction normale si pas en cache
     this.resetLocationData();
     const filteredAncestors = this.filterAncestorsByGeneration(targetGeneration);
 
@@ -593,13 +566,6 @@ const LocationDataBuilder = {
 
     // Construction de l'array final
     this.buildFinalLocationArray();
-
-    // Mettre en cache pour cette génération
-    this._generationCache.set(targetGeneration, {
-      lieux: { ...lieux },
-      lieux_a: [...lieux_a],
-      flags: this.captureGlobalFlags()
-    });
   },
 
   /**
@@ -668,7 +634,7 @@ const LocationDataBuilder = {
     }
 
     // Mise à jour des compteurs
-    this.updateLocationCounters(lieux[cleanPlaceName], eventType), person.sosa;
+    this.updateLocationCounters(lieux[cleanPlaceName], eventType);
   },
 
   /**
@@ -696,7 +662,6 @@ const LocationDataBuilder = {
     const entry = {
       cnt: 0,
       c: null,
-      maxGeneration: 0,
 
       // Métadonnées géographiques
       isSubLocation: locationStructure.isSubLocation,
@@ -721,17 +686,13 @@ const LocationDataBuilder = {
   },
 
   /**
-   * Met à jour les compteurs pour un lieu donné avec tracking de la génération
+   * Met à jour les compteurs pour un lieu donné
    * @param {Object} locationEntry - Entrée de lieu dans l'objet lieux
    * @param {string} eventType - Type d'événement à incrémenter
    */
-  updateLocationCounters: function(locationEntry, eventType, sosa) {
+  updateLocationCounters: function(locationEntry, eventType) {
     const countField = Events.count(eventType);
     const flagField = Events.svgPrefix(eventType);
-
-    // Calculer la génération depuis le Sosa
-    const generation = sosa ? Math.floor(Math.log2(sosa)) + 1 : 0;
-    locationEntry.maxGeneration = Math.max(locationEntry.maxGeneration, generation);
 
     // Incréments
     locationEntry[countField]++;
@@ -774,29 +735,6 @@ const LocationDataBuilder = {
         console.warn(`⚠️ Données corrompues pour le lieu: ${placeName}`);
       }
     });
-  },
-
-  /**
-   * Capture l'état des flags globaux pour le cache
-   */
-  captureGlobalFlags: function() {
-    const flags = {};
-    Events.types.forEach(eventType => {
-      flags[Events.flagProp(eventType)] = window[Events.flagProp(eventType)];
-    });
-    return flags;
-  },
-
-  /**
-   * Restaure les flags depuis le cache
-   */
-  restoreGlobalFlags: function() {
-    const cached = this._generationCache.get(max_gen);
-    if (cached?.flags) {
-      Object.entries(cached.flags).forEach(([flag, value]) => {
-        window[flag] = value;
-      });
-    }
   },
 
   /**
@@ -872,14 +810,6 @@ const LocationDataBuilder = {
     });
 
     return stats;
-  },
-
- /**
-   * Nettoie le cache (appelé lors des changements majeurs)
-   */
-  clearCache: function() {
-    this._locationCache.clear();
-    this._generationCache.clear();
   }
 };
 
@@ -1369,11 +1299,8 @@ const PlacesPanelControls = {
     const panel = PlacesInterface.cache.elements.panel;
 
     // État des événements
-    if (showEvents) {
-      panel.classList.add('show-events');
-      const icon = document.querySelector('.events-toggle i');
-      if (icon) icon.className = 'far fa-lightbulb';
-    }
+    panel.classList.toggle('show-events', showEvents);
+    this.updateEventsButton();
 
     // Recherche
     const searchInput = panel.querySelector('.search-input');
@@ -1437,23 +1364,16 @@ const PlacesPanelControls = {
   toggleEventsDisplay: function() {
     showEvents = !showEvents;
 
-    const panel = PlacesInterface.cache.elements.panel;
-    panel.classList.toggle('show-events');
-
-    const icon = document.querySelector('.events-toggle i');
-    if (icon) {
-      icon.className = panel.classList.contains('show-events')
-        ? 'fas fa-lightbulb'
-        : 'far fa-lightbulb';
-    }
-
-    // Update toggle button title
-    const btn = document.querySelector('.events-toggle');
-    if (btn) {
-      btn.title = showEvents ? t('hide_events') : t('show_events');
-    }
-
+    PlacesInterface.cache.elements.panel.classList.toggle('show-events', showEvents);
+    this.updateEventsButton();
     URLManager.updateCurrentURL();
+  },
+
+  updateEventsButton: function() {
+    const btn = document.querySelector('.events-toggle');
+    if (!btn) return;
+    btn.title = showEvents ? t('hide_events') : t('show_events');
+    btn.querySelector('i').className = showEvents ? 'fas fa-lightbulb' : 'far fa-lightbulb';
   },
 
   /**
@@ -1710,7 +1630,10 @@ const PlacesHighlighter = {
     this.state.highlighted.add(this.state.lockedPlace);
 
     const lockedData = lieux[this.state.lockedPlace];
-    if (!lockedData) return;
+    if (!lockedData) {
+      this.clearAllHighlights(true);
+      return;
+    }
 
     // Retirer person-match pour que le lieu redevienne violet (pas vert)
     if (lockedData.domElement) {
@@ -2168,7 +2091,7 @@ const PlacesHighlighter = {
       placeName;
 
     // Mettre à jour le texte sans perdre le style
-    nameElement.textContent = fullName;
+    nameElement.innerHTML = fullName;
   },
 
   /**
@@ -2286,29 +2209,13 @@ const PlacesHighlighter = {
    * Restaure l'état visuel du lock après redessin ou chargement
    */
   restoreLock: function() {
-    // Si pas de lock en mémoire, lire depuis l'URL
-    if (!this.state.lockedPlace) {
-      const lockedPlace = new URLSearchParams(window.location.search).get('lock');
-      if (lockedPlace && lieux[lockedPlace]) {
-        this.state.lockedPlace = lockedPlace;
-        const placeData = lieux[lockedPlace];
-        if (placeData) {
-          this.state.lockedPlaceEvents = Events.types.filter(
-            eventType => placeData[Events.svgPrefix(eventType)]
-          );
-        }
-      }
-    }
-
-    if (!this.state.lockedPlace) return;
-
+    // Un lieu absent des personnes affichées reste verrouillé, sans surlignage
     const placeData = lieux[this.state.lockedPlace];
-    if (!placeData || !placeData.domElement) {
-      this.state.lockedPlace = null;
-      this.state.lockedPlaceEvents = [];
-      return;
-    }
+    if (!placeData?.domElement) return;
 
+    this.state.lockedPlaceEvents = Events.types.filter(
+      eventType => placeData[Events.svgPrefix(eventType)]
+    );
     placeData.domElement.classList.add('locked');
     this.restoreLockedPlaceState();
   },
@@ -2429,9 +2336,10 @@ const CircularModeRenderer = {
     }
 
     const title = svgEl("title");
+    const name = plainText(`${person.fn} ${person.sn}`);
     title.textContent = person.has_parents
-      ? `${t('recenter_tree_on')} ${person.fn} ${person.sn}`
-      : `${person.fn} ${person.sn} : ${t('no_known_parents')}`;
+      ? `${t('recenter_tree_on')} ${name}`
+      : `${name} : ${t('no_known_parents')}`;
     text.appendChild(title);
 
     group.appendChild(text);
@@ -2749,7 +2657,7 @@ const SVGRenderer = {
                 // Mode numéroté : essayer d'afficher la chaîne si disponible
                 if (typeof ImplexResolver !== 'undefined' && ImplexResolver.resolveImplexChain) {
                     const resolution = ImplexResolver.resolveImplexChain(currentSosa);
-                    if (resolution && resolution.chain) {
+                    if (resolution.chain.length > 1) {
                         html += `<small> (${resolution.chain.join(' › ')})</small>`;
                     } else {
                         html += `<small> (Sosa ${currentSosa} › ${p.sosasame})</small>`;
@@ -2801,10 +2709,10 @@ const SVGRenderer = {
       }
 
       // Implex notice
-      if (isImplex) {
-        const cloneCount = ImplexResolver.getAllClones(p.sosasame || currentSosa).length;
+      const cloneCount = isImplex ? ImplexResolver.getAllClones(p.sosasame).length : 0;
+      if (cloneCount > 0) {
         html += `<div class="implex-notice">`;
-        html += `<strong>${t('implex')}${t('column')}</strong> ${t('appears')} ${cloneCount + 1} ${cloneCount + 1 > 1 ? t('times') : t('time')}.`;
+        html += `<strong>${t('implex')}${t('column')}</strong> ${t('appears')} ${cloneCount + 1} ${t('times')}.`;
         html += `</div>`;
       }
 
@@ -2880,16 +2788,16 @@ const SVGRenderer = {
       // En mode circulaire, p contient déjà les bonnes données
       // On utilise originalSosa pour l'affichage du numéro Sosa
       const displaySosa = p.originalSosa || p.sosa;
-      const displayData = isCircularMode ? p : ImplexResolver.getDisplayData(p.sosa);
-      if (displayData) {
-        const enhancedPerson = {
-          ...displayData,
-          sosa: displaySosa,  // Afficher le Sosa original
-          sosasame: p.sosasame
-        };
-        this.buildTooltipContent(panel, enhancedPerson, type);
-        panel.style.display = "block";
-      }
+      // Un ancêtre d'implexe déplié n'a pas d'entrée à son propre Sosa
+      const displayData = isCircularMode ? p
+        : ImplexResolver.getDisplayData(p.sosa) || ImplexResolver.getDisplayData(p.sosasame) || p;
+      const enhancedPerson = {
+        ...displayData,
+        sosa: displaySosa,  // Afficher le Sosa original
+        sosasame: p.sosasame
+      };
+      this.buildTooltipContent(panel, enhancedPerson, type);
+      panel.style.display = "block";
     } else if (panel) {
       this.buildTooltipContent(panel, p, type);
       panel.style.display = "block";
@@ -2922,7 +2830,7 @@ const SVGRenderer = {
 
     if (document.body.classList.contains('place') && PlacesInterface.cache.elements.panel) {
         const displayPerson = isCircularMode ? p :
-            ((type === 'person' && p.sosa) ? ImplexResolver.getDisplayData(p.sosa) : p);
+            ((type === 'person' && ImplexResolver.getDisplayData(p.sosa)) || p);
 
         if (displayPerson) {
             const displaySosa = p.originalSosa || p.sosa;
@@ -3138,7 +3046,8 @@ const SVGRenderer = {
       text.innerHTML = `<textPath xlink:href="#${pathId}" startOffset="50%" style="font-size:${fontSize}%;">&#x2716;</textPath>`;
     }
     const title = svgEl("title");
-    title.textContent = hasParents ? `${t('recenter_tree_on')} ${p.fn} ${p.sn}` : `${p.fn} ${p.sn} : ${t('no_known_parents')}`;
+    const name = plainText(`${p.fn} ${p.sn}`);
+    title.textContent = hasParents ? `${t('recenter_tree_on')} ${name}` : `${name} : ${t('no_known_parents')}`;
     text.appendChild(title);
     g.append(text);
     return text;
@@ -3173,7 +3082,7 @@ const TextRenderer = {
 
   getBBoxCached: function(textContent) {
     if (!this._bboxCache[textContent]) {
-      standard.textContent = textContent;
+      standard.textContent = plainText(textContent);
       this._bboxCache[textContent] = standard.getBBox();
       standard.textContent = "";
     }
@@ -3641,8 +3550,13 @@ const ColorManager = {
         // Désactiver colorisation lieux si active
         const placesButton = $("b-places-colorise");
         if (placesButton) placesButton.classList.remove("active");
+
+        AgeHighlighter.analyzeAndHideEmptyCategories();
       }
 
+      // La légende n'a pas la largeur du panneau des lieux
+      FanchartApp.calculateDimensions();
+      FanchartApp.fitScreen();
       URLManager.updateCurrentURL();
     };
   }
@@ -3681,10 +3595,8 @@ const AgeHighlighter = {
     const closeBtn = document.querySelector('.legend-close');
     if (closeBtn) {
       closeBtn.onclick = () => {
-        $('age-legend').style.display = 'none';
-        document.body.classList.remove('age');
-        if (typeof tool !== 'undefined') tool = '';
         this.clearAllHighlights();
+        $("b-age").click();
       };
     }
 
@@ -4306,7 +4218,7 @@ const ImplexResolver = {
       return null;
     }
 
-    if (person.sosasame && implexMode === "numbered") {
+    if (person.sosasame && implexMode !== "reduced") {
       // Résoudre jusqu'à la source pour obtenir les vraies données
       const resolution = this.resolveImplexChain(sosa);
       return resolution.data;
@@ -4542,6 +4454,7 @@ const FanchartApp = {
     tool = state.tool;
     sortMode = state.sortMode;
     showEvents = state.showEvents;
+    PlacesHighlighter.state.lockedPlace = state.lockedPlace;
     isCircularMode = state.isCircular;
     current_angle = state.angle;
     lineLayout = state.lineLayout;
@@ -5085,8 +4998,8 @@ const FanchartApp = {
 
     // Résolution des implexes
     const implexInfo = this.handleImplex(sosa, person);
-    const actualPerson = implexInfo.person;
-    actualPerson.sosa = sosa;
+    // Copie : en mode complet, la même fiche sert à plusieurs Sosa
+    const actualPerson = { ...implexInfo.person, sosa: sosa };
 
     // Calculer la géométrie spécifique à cette personne
     const personGeom = SVGGeometry.getPersonGeometry(sosa, position);
@@ -5226,9 +5139,6 @@ const FanchartApp = {
   },
 
 reRenderWithCurrentGenerations: function() {
-    if (max_gen > LocationDataBuilder._generationCache.size) {
-      LocationDataBuilder.clearCache();
-    }
     DOMCache.invalidate();
     this.calculateDimensions();
     LocationDataBuilder.buildCompleteLocationData(max_gen);
@@ -5244,9 +5154,7 @@ reRenderWithCurrentGenerations: function() {
     if (document.querySelector('.places-panel')) {
       PlacesInterface.generatePlacesList();
       PlacesInterface.updateSummarySection();
-      PlacesPanelControls.initialize();
-      PlacesInterface.setupEventListeners();
-      PlacesHighlighter.setupEventHandlers();
+      PlacesPanelControls.filterPlaces(document.querySelector('.search-input').value);
       PlacesHighlighter.restoreLock();
     }
 
