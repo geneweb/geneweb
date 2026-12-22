@@ -5406,3 +5406,24 @@ fr: Les consanguinités n'ont pas été calculées.
 aa: result_ok.htm
 en: The keys of the names changed: update the links of the notes.
 fr: Les clés des noms ont changé : mettez à jour les liens des notes.
+
+# 2026-12 gwsetup: gwc -bnotes and -reindex
+    gwsetup: default
+aa: gwc.htm
+en: (default)
+fr: (défaut)
+
+    gwc: base notes
+aa: gwc.htm
+en: what becomes of the base notes of the file: dropped, erasing the current ones, kept only if there are none yet, or added to the current ones.
+fr: ce que deviennent les notes de la base du fichier : ignorées, remplaçant les actuelles, gardées seulement s'il n'y en a pas encore, ou ajoutées aux actuelles.
+
+    gwsetup: reindex
+aa: reindex.htm
+en: Rebuild the index of a database
+fr: Reconstruire l'index d'une base
+
+    gwsetup: reindex explained
+aa: reindex.htm
+en: Only the index of the dictionaries (names, places, sources...) is rebuilt, with gwc -reindex: much faster than rebuilding the whole database.
+fr: Seul l'index des dictionnaires (noms, lieux, sources…) est reconstruit, par gwc -reindex : bien plus rapide que de reconstruire toute la base.

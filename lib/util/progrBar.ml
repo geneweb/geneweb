@@ -31,8 +31,7 @@ let report ?(force = false) label cur total =
   | None -> ()
   | Some f ->
       let now = Unix.gettimeofday () in
-      if force || (cur >= total && total > 0) || now -. !report_last >= 0.5
-      then (
+      if force || (cur >= total && total > 0) || now -. !report_last >= 0.5 then (
         report_last := now;
         try
           let tmp = f ^ ".tmp" in

@@ -3,6 +3,8 @@
    seconds, and shows the result page when the job ends. %)
 <div class="gws-result">
 <p>[gwsetup: job] "%d" (%Vgws_bases;) &mdash; [gwsetup: step] %Vgws_step; &mdash; %Vgws_time;
+%Igws_progress;;{|<p><progress max="100" value="%Vgws_pct;"></progress> %Vgws_progress;
+}
 <pre>%Vgws_cmds;</pre>
 <details open>
 <summary>[gwsetup: last lines of the log]</summary>

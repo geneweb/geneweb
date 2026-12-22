@@ -371,8 +371,23 @@ let plan conf =
   | "ged2gwb" ->
       (* "" encloses the usual first name in the GEDCOM first names *)
       [ tool "ged2gwb" ("-fne" :: "\"\"" :: tool_args conf) ]
-  | ( "gwc" | "gwu" | "gwb2ged" | "consang" | "update_nldb" | "cache_files"
-    | "connex" | "anoma" | "gwdiff" ) as comm ->
+  | "gwc" ->
+      (* -bnotes is for the next file: before the files *)
+      let rec split = function
+        | "-bnotes" :: v :: l ->
+            let b, l = split l in
+            ("-bnotes" :: v :: b, l)
+        | x :: l ->
+            let b, l = split l in
+            (b, x :: l)
+        | [] -> ([], [])
+      in
+      let bnotes, args = split (tool_args conf) in
+      [ tool "gwc" (bnotes @ args) ]
+  | "reindex" ->
+      if is_existing_base anon then [ tool "gwc" [ "-reindex"; anon ] ] else []
+  | ( "gwu" | "gwb2ged" | "consang" | "update_nldb" | "cache_files" | "connex"
+    | "anoma" | "gwdiff" ) as comm ->
       [ tool comm (tool_args conf) ]
   | "cleanup" | "cleanup_1" ->
       if is_existing_base anon then cleanup_plan anon else []
@@ -440,7 +455,7 @@ let referer conf = Header.extract_param "referer: " '\r' conf.request
 let tail_file ?(bytes = 1_000_000) ?lines path =
   match open_in_bin path with
   | exception Sys_error _ -> ""
-  | ic ->
+  | ic -> (
       Fun.protect ~finally:(fun () -> close_in_noerr ic) @@ fun () ->
       let len = in_channel_length ic in
       let start = max 0 (len - bytes) in
@@ -460,7 +475,7 @@ let tail_file ?(bytes = 1_000_000) ?lines path =
           let l = String.split_on_char '\n' s in
           let k = List.length l in
           if k <= n then s
-          else String.concat "\n" (List.filteri (fun i _ -> i >= k - n) l)
+          else String.concat "\n" (List.filteri (fun i _ -> i >= k - n) l))
 
 let fmt_secs secs =
   if secs < 60. then Printf.sprintf "%.1f s" secs
@@ -470,6 +485,46 @@ let fmt_secs secs =
 
 (* the jobs: operations run in the background, see SetupCmd.Job *)
 let jobs_root () = Filename.dirname comm_log // "gwsetup_jobs"
+
+(* The confirmation pages carry a token used once: reloading the page that
+   answered "Run", or a link to an operation, does not run it again. Tokens
+   are files, since on Windows each request is served by a new process. *)
+let tokens_dir () = jobs_root () // "tokens"
+
+let new_token () =
+  let dir = tokens_dir () in
+  SetupCmd.mkdir_p dir;
+  (* the tokens of the confirmation pages left for a day are dropped *)
+  (match Sys.readdir dir with
+  | exception Sys_error _ -> ()
+  | l ->
+      Array.iter
+        (fun f ->
+          let f = dir // f in
+          match Unix.stat f with
+          | st when Unix.time () -. st.Unix.st_mtime > 86400. -> (
+              try Sys.remove f with Sys_error _ -> ())
+          | _ -> ()
+          | exception Unix.Unix_error _ -> ())
+        l);
+  Random.self_init ();
+  let t =
+    Digest.to_hex
+      (Digest.string
+         (Printf.sprintf "%.6f %d %d %d" (Unix.gettimeofday ()) (Unix.getpid ())
+            (Random.bits ()) (Random.bits ())))
+  in
+  close_out (open_out_bin (dir // t));
+  t
+
+let use_token conf =
+  match p_getenv conf.env "token" with
+  | Some t when SetupCmd.Job.valid_id t -> (
+      try
+        Sys.remove (tokens_dir () // t);
+        true
+      with Sys_error _ -> false)
+  | _ -> false
 
 let job_status conf = function
   | SetupCmd.Job.Running _ -> transl conf "gwsetup: running"
@@ -536,15 +591,15 @@ let base_info conf =
       | Some (id, _, _) ->
           parts
           @ [
-              Printf.sprintf "<a href=\"job?lang=%s;id=%s\">%s</a>" conf.lang
-                id
+              Printf.sprintf "<a href=\"job?lang=%s;id=%s\">%s</a>" conf.lang id
                 (esc (transl conf "gwsetup: running"));
             ]
       | None -> parts
     in
     if parts = [] then ""
     else
-      " <span class=\"gws-base-info\">(" ^ String.concat " &middot; " parts
+      " <span class=\"gws-base-info\">("
+      ^ String.concat " &middot; " parts
       ^ ")</span>"
 
 let macro conf = function
@@ -1000,6 +1055,10 @@ let rec copy_from_stream conf print strm =
                   | None -> ())
               | 'W' -> print (gwsetup_config ())
               | 'U' -> print_jobs conf print
+              | 'T' ->
+                  print "<input type=\"hidden\" name=\"token\" value=\"";
+                  print (new_token ());
+                  print "\">"
               | 'X' ->
                   (* the commands the operation will run, as it runs them *)
                   List.iter
@@ -1331,6 +1390,17 @@ let job_page conn conf =
           in
           let jconf =
             set_env jconf "gws_bases" (String.concat ", " job.bases)
+          in
+          let jconf =
+            match SetupCmd.Job.progress dir with
+            | Some (label, d, t) when t > 0 ->
+                let pct = min 100 (100 * d / t) in
+                let jconf = set_env jconf "gws_pct" (string_of_int pct) in
+                set_env jconf "gws_progress"
+                  (Printf.sprintf "%s %d %%" label pct)
+            | Some (label, _, _) when label <> "" ->
+                set_env jconf "gws_progress" label
+            | _ -> jconf
           in
           (* reload the job by its address: the page may answer a POST *)
           let jconf =
@@ -1841,26 +1911,33 @@ let raw_file fname conn conf =
   in
   print_typed_file conn conf typ fname
 
+(* an operation runs only with the token of its confirmation page (%T),
+   used once; the token is no option of the tool *)
+let with_token run_fn conn conf =
+  if use_token conf then
+    run_fn conn { conf with env = List.remove_assoc "token" conf.env }
+  else err_page "outdated" conn conf
+
 let with_opt_check check_fn run_fn conn conf =
   match p_getenv conf.env "opt" with
   | Some "check" -> check_fn conn conf
-  | _ -> run_fn conn conf
+  | _ -> with_token run_fn conn conf
 
 let setup_comm_ok s =
   match s with
   | "gwsetup" -> setup_gen
   | "simple" -> simple
   | "cleanup" -> cleanup
-  | "cleanup_1" -> cleanup_1
+  | "cleanup_1" -> with_token cleanup_1
   | "rename" -> rename
-  | "rename_1" -> rename_1
+  | "rename_1" -> with_token rename_1
   | "job" -> job_page
   | "job_stop" -> job_stop
   | "jobs" -> jobs
   | "delete" -> delete
-  | "delete_1" -> delete_1
+  | "delete_1" -> with_token delete_1
   | "merge" -> merge
-  | "merge_1" -> merge_1
+  | "merge_1" -> with_token merge_1
   | "gwc" -> with_opt_check gwc_check gwc
   | "gwu" -> with_opt_check gwu_check gwu
   | "ged2gwb" -> with_opt_check ged2gwb_check ged2gwb
@@ -1872,6 +1949,7 @@ let setup_comm_ok s =
   | "anoma" -> with_opt_check cache_files_check (anoma "anoma")
   | "gwdiff" -> with_opt_check gwdiff_check (gwdiff "gwdiff")
   | "gwfixbase" -> with_opt_check gwfixbase_check (gwfixbase "update")
+  | "reindex" -> with_opt_check cache_files_check (run_plan "update")
   | x ->
       if
         String.starts_with ~prefix:"doc/" x
