@@ -394,7 +394,6 @@ let strip c str =
   else String.sub str start (stop - start)
 
 let strip_spaces = strip ' '
-let strip_newlines = strip '\n'
 
 let parse_name (strm__ : _ Stream.t) =
   skip_spaces strm__;
@@ -1255,32 +1254,15 @@ let notes_from_source_record rl =
   title ^ text
 
 let treat_notes gen rl =
-  let lines = extract_notes gen rl in
-  let buf = Buffer.create (List.length lines) in
-  let () =
-    List.iter
-      (fun (lab, n) ->
-        let spc = String.length n > 0 && n.[0] = ' ' in
-        let end_spc = String.length n > 1 && n.[String.length n - 1] = ' ' in
-        let n = strip_spaces n in
-        if Buffer.length buf = 0 then begin
-          Buffer.add_string buf n;
-          Buffer.add_string buf (if end_spc then " " else "")
-        end
-        else if lab = "CONT" || lab = "NOTE" then begin
-          Buffer.add_string buf "<br>\n";
-          Buffer.add_string buf n;
-          Buffer.add_string buf (if end_spc then " " else "")
-        end
-        else if n = "" then ()
-        else begin
-          Buffer.add_string buf (if spc then "\n" else "");
-          Buffer.add_string buf n;
-          Buffer.add_string buf (if end_spc then " " else "")
-        end)
-      lines
-  in
-  strip_newlines (Buffer.contents buf)
+  let buf = Buffer.create 256 in
+  List.iter
+    (fun (lab, n) ->
+      if Buffer.length buf > 0 then (
+        if lab = "CONT" || lab = "NOTE" then Buffer.add_string buf "<br>\n";
+        Buffer.add_string buf n)
+      else if strip_spaces n <> "" then Buffer.add_string buf n)
+    (extract_notes gen rl);
+  String.trim (Buffer.contents buf)
 
 let treat_source gen r =
   if String.length r.rval > 0 && r.rval.[0] = '@' then (
