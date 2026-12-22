@@ -26,7 +26,6 @@ type t = {
   allowed_tags_file : string option;
   allowed_addresses : string list;
   trusted_proxies : Ipaddr.t list;
-  no_reverse_host : bool;
   ban_threshold : (int * int) option;
   (* HTTP server *)
   interface : string;

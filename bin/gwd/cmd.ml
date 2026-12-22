@@ -33,7 +33,6 @@ type t = {
   allowed_tags_file : string option;
   allowed_addresses : string list;
   trusted_proxies : Ipaddr.t list;
-  no_reverse_host : bool;
   ban_threshold : (int * int) option;
   (* HTTP server *)
   interface : string;
@@ -367,19 +366,14 @@ let trusted_proxies =
   let doc =
     "IPv4 or IPv6 addresses of the reverse proxies placed in front of the \
      server. For requests relayed by these proxies, the client address is read \
-     from the X-Forwarded-For header, without reverse lookup, so that access \
-     logs, address restrictions and robot detection apply to the actual \
-     visitor. Each proxy must set or append to this header itself, otherwise \
-     clients can forge it."
+     from the X-Forwarded-For header, so that access logs, address \
+     restrictions and robot detection apply to the actual visitor. Each proxy \
+     must set or append to this header itself, otherwise clients can forge it."
   in
   C.Arg.(
     value
     & opt (list ipaddr_conv) []
     & info [ "trusted-proxy" ] ~docs:security_section ~docv:"ADDR,..." ~doc)
-
-let no_reverse_host =
-  let doc = "Force no reverse host by address." in
-  C.Arg.(value & flag & info [ "no-reverse-host" ] ~docs:security_section ~doc)
 
 let ban_threshold =
   let doc =
@@ -676,7 +670,6 @@ let t =
   and+ wizard_password = wizard_password
   and+ friend_password = friend_password
   and+ allowed_tags_file = allowed_tags_file
-  and+ no_reverse_host = no_reverse_host
   and+ allowed_addresses = allowed_addresses
   and+ trusted_proxies = trusted_proxies
   and+ ban_threshold = ban_threshold
@@ -721,7 +714,6 @@ let t =
     allowed_tags_file;
     allowed_addresses;
     trusted_proxies;
-    no_reverse_host;
     ban_threshold;
     interface;
     redirect_interface;
@@ -772,7 +764,6 @@ let legacy_arguments =
     ("-max_pending_requests", "--max-pending-requests");
     ("-max_request_size", "--max-request-size");
     ("-min_disp_req", "--min-disp-req");
-    ("-no_host_address", "--no-reverse-host");
     ("-no-fork", "--no-fork");
     ("-nolock", "--no-lock");
     ("-n_workers", "--n-workers");
@@ -791,7 +782,13 @@ let legacy_arguments =
     ("-wjf", "--wizard-just-friend");
   ]
 
-let noop_arguments = [ ("-unsafe", ()); ("-force", ()) ]
+let noop_arguments =
+  [
+    ("-unsafe", ());
+    ("-force", ());
+    ("-no_host_address", ());
+    ("--no-reverse-host", ());
+  ]
 
 let preprocess_legacy_arguments =
   let legacy_tbl : (string, string) Hashtbl.t =
