@@ -10349,6 +10349,46 @@ de: früher/Vorfahren der Generation, die bereits in einer näheren Generation a
 en: earlier/ancestors of the generation already met at a closer generation
 fr: antérieurs/ancêtres de la génération déjà rencontrés à une génération plus proche
 
+    easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next
+ca: impressió fàcil/mida del full/títol imprès/imprimir o desar en PDF/la finestra següent proposa la impressora o desar en PDF
+cs: snadný tisk/velikost listu/tištěný název/vytisknout nebo uložit jako PDF/další okno nabídne tiskárnu nebo uložení do PDF
+da: nem udskrivning/arkstørrelse/trykt titel/udskriv eller gem som PDF/næste vindue tilbyder printeren eller at gemme som PDF
+de: einfach drucken/Blattgröße/gedruckter Titel/drucken oder als PDF speichern/im nächsten Fenster wählen Sie den Drucker oder das Speichern als PDF
+en: easy printing/sheet size/printed title/print or save as PDF/the next window offers your printer or saving as PDF
+es: impresión fácil/tamaño de la hoja/título impreso/imprimir o guardar en PDF/la ventana siguiente propone su impresora o guardar en PDF
+fi: helppo tulostus/arkin koko/tulostettava otsikko/tulosta tai tallenna PDF-tiedostona/seuraavassa ikkunassa valitaan tulostin tai tallennus PDF-tiedostona
+fr: impression facile/taille de la feuille/titre imprimé/imprimer ou enregistrer en PDF/la fenêtre suivante propose votre imprimante ou l’enregistrement en PDF
+it: stampa facile/formato del foglio/titolo stampato/stampare o salvare in PDF/la finestra seguente propone la stampante o il salvataggio in PDF
+nl: eenvoudig afdrukken/papierformaat/afgedrukte titel/afdrukken of opslaan als PDF/het volgende venster biedt uw printer of opslaan als PDF
+no: enkel utskrift/arkstørrelse/trykt tittel/skriv ut eller lagre som PDF/neste vindu tilbyr skriveren eller lagring som PDF
+pl: łatwe drukowanie/rozmiar arkusza/drukowany tytuł/drukuj lub zapisz jako PDF/następne okno proponuje drukarkę lub zapis jako PDF
+pt: impressão fácil/tamanho da folha/título impresso/imprimir ou guardar em PDF/a janela seguinte propõe a impressora ou guardar em PDF
+ro: tipărire ușoară/dimensiunea foii/titlu tipărit/tipărește sau salvează ca PDF/fereastra următoare propune imprimanta sau salvarea ca PDF
+ru: простая печать/размер листа/заголовок на листе/напечатать или сохранить в PDF/в следующем окне можно выбрать принтер или сохранение в PDF
+sk: jednoduchá tlač/veľkosť listu/tlačený názov/vytlačiť alebo uložiť ako PDF/ďalšie okno ponúkne tlačiareň alebo uloženie do PDF
+sv: enkel utskrift/arkstorlek/tryckt titel/skriv ut eller spara som PDF/nästa fönster erbjuder skrivaren eller att spara som PDF
+tr: kolay yazdırma/kâğıt boyutu/yazdırılan başlık/yazdır veya PDF olarak kaydet/sonraki pencerede yazıcı veya PDF olarak kaydetme seçilir
+
+    easy to read/text too small
+ca: text ben llegible/text massa petit
+cs: dobře čitelný text/příliš malý text
+da: letlæselig tekst/for lille tekst
+de: gut lesbarer Text/zu kleiner Text
+en: easy to read/text too small
+es: texto bien legible/texto demasiado pequeño
+fi: helppolukuinen teksti/liian pieni teksti
+fr: texte bien lisible/texte trop petit
+it: testo ben leggibile/testo troppo piccolo
+nl: goed leesbare tekst/te kleine tekst
+no: lettlest tekst/for liten tekst
+pl: tekst dobrze czytelny/zbyt mały tekst
+pt: texto bem legível/texto demasiado pequeno
+ro: text ușor de citit/text prea mic
+ru: текст хорошо читается/слишком мелкий текст
+sk: dobre čitateľný text/príliš malý text
+sv: lättläst text/för liten text
+tr: kolay okunan metin/çok küçük metin
+
     edit a term
 de: einen Begriff bearbeiten
 en: edit a term

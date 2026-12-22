@@ -242,6 +242,7 @@ const URLManager = {
 
     return {
       tool: urlParams.get('tool') || '',
+      printFormat: urlParams.get('print'),
       family: urlParams.get('family') !== 'off',
       sortMode: urlParams.has('sort') ? 'alphabetical' : 'frequency',
       showEvents: urlParams.has('events'),
@@ -459,6 +460,7 @@ const URLManager = {
 
     // État du fanchart si demandé
     if (options.useCurrentState) this._addFanchartState(params, options);
+    if (options.printFormat) params.push(`print=${options.printFormat}`);
 
     return this.config.basePerson + params.join('&');
   },
@@ -3414,9 +3416,10 @@ const UIManager = {
   addNavigationHelp: function() {
     var helpPanel = document.createElement('div');
     helpPanel.id = 'navigation-help';
-    helpPanel.style.display = 'none';
+    helpPanel.className = 'tool-popup';
+    helpPanel.hidden = true;
     helpPanel.innerHTML = `
-      <div class="help-title">${t('navigation_help')}</div>
+      <div class="popup-title">${t('navigation_help')}</div>
       <div>– ${t('help_drag')}</div>
       <div>– ${t('help_wheel')}</div>
       <div>– ${t('help_hover')}</div>
@@ -3432,6 +3435,264 @@ const UIManager = {
     `;
     document.body.appendChild(helpPanel);
   },
+
+  // Aide et impression s'ouvrent au même endroit, l'une ferme l'autre
+  popups: { 'navigation-help': 'b-help', 'print-panel': 'b-print' },
+
+  togglePopup: function(id) {
+    Object.entries(this.popups).forEach(([popupId, buttonId]) => {
+      const popup = $(popupId);
+      popup.hidden = popupId !== id || !popup.hidden;
+      $(buttonId).classList.toggle('active', !popup.hidden);
+      $(buttonId).setAttribute('aria-expanded', !popup.hidden);
+    });
+  }
+};
+
+// ========== Impression facile ==========
+/**
+ * Le navigateur produit la feuille, vectorielle : format par @page, éventail
+ * entier dimensionné en mm, titre et légende dans les angles qu'il laisse
+ * libres. Sa fenêtre d'impression propose l'imprimante ou le PDF.
+ */
+const PrintManager = {
+  MIN_PT: 6,      // corps du plus petit texte lisible, en points
+  LINE_MM: 0.25,  // épaisseur des traits, la même sur tous les formats
+  SAMPLE: 64,     // noms mesurés par génération
+  isChosen: false,
+  saved: null,
+
+  // format : feuille choisie avant de recharger la page pour d'autres générations
+  initialize: function(format) {
+    const panel = $("print-panel");
+    if (!panel) return;
+    panel.elements.title.value = plainText(`${ancestor.S1.fn} ${ancestor.S1.sn} ${ancestor.S1.dates || ''}`).trim();
+
+    $("b-print").onclick = () => {
+      UIManager.togglePopup('print-panel');
+      if (panel.hidden) return;
+      this.refresh();
+      panel.querySelector(':checked').focus();
+    };
+    panel.addEventListener('change', (e) => {
+      if (e.target.name !== 'format') return;
+      this.isChosen = true;
+      this.refresh();
+    });
+    $("print-generations").append(...Array.from({ length: max_gen_limit }, (_, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn-fanchart';
+      button.textContent = i + 1;
+      button.onclick = () => this.setGenerations(i + 1);
+      return button;
+    }));
+    panel.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.prepare();
+      window.print();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        UIManager.togglePopup('print-panel');
+        $("b-print").focus();
+      }
+    });
+
+    // Aussi pour Ctrl+P, au format retenu par défaut
+    window.addEventListener('beforeprint', () => this.prepare());
+    window.addEventListener('afterprint', () => this.restore());
+
+    const radio = Array.from(panel.elements.format).find(r => r.value === format);
+    if (radio) {
+      radio.checked = true;
+      this.isChosen = true;
+      $("b-print").click();
+      URLManager.updateCurrentURL();
+    }
+  },
+
+  setGenerations: function(generations) {
+    if (generations > max_gen_loaded) {
+      URLManager.navigateToGeneration(generations, {
+        printFormat: $("print-panel").querySelector(':checked').value
+      });
+      return;
+    }
+    max_gen = generations;
+    FanchartApp.reRenderWithCurrentGenerations();
+    URLManager.updateCurrentURL();
+  },
+
+  // Dimensions en mm ; la feuille est debout pour un éventail carré (2×180°)
+  getSheet: function(radio, generations = max_gen) {
+    const { long, short } = radio.dataset;
+    const chart = FanchartApp.getChartSize(generations);
+    const isLandscape = chart.width > 1.1 * chart.height;
+    const width = Number(isLandscape ? long : short);
+    const height = Number(isLandscape ? short : long);
+    const margin = Math.max(8, Math.round(0.03 * short));
+    const scale = Math.min((width - 2 * margin) / chart.width, (height - 2 * margin) / chart.height);
+    return { width, height, margin, scale };
+  },
+
+  /**
+   * Corps du texte de chaque anneau, en unités du SVG : les trois quarts des
+   * noms y sont au moins aussi gros. Il ne dépend pas du nombre de générations
+   * affichées ; faute de noms chargés, ceux du dernier anneau connu servent.
+   */
+  getRingTextSizes: function() {
+    const angle = isCircularMode ? 180 : current_angle;
+    const sizes = [];
+    let names = [];
+    let inner = CONFIG.a_r[0];
+
+    for (let ring = 1; ring < CONFIG.a_r.length; ring++) {
+      const outer = inner + CONFIG.a_r[ring];
+      const first = 2 ** (isCircularMode ? ring + 1 : ring);
+      const step = Math.max(1, Math.floor(first / this.SAMPLE));
+      const known = [];
+      for (let sosa = first; sosa < 2 * first; sosa += step) {
+        const person = ancestor["S" + sosa];
+        if (person?.fn && person.fn !== "?") known.push(person);
+      }
+      if (known.length) names = known;
+
+      const mode = CONFIG.a_m[ring];
+      const lines = mode[0] === 'R' ? Number(mode[1]) : 3;
+      const r1 = inner + 10;
+      const arc = r => angle / 2 ** ring / 180 * Math.PI * r;
+      const fit = (text, position) => mode[0] === 'R'
+        ? TextRenderer.getFontSize(text, outer - r1, arc(r1) / lines * (lines === 1 ? TextRenderer.SINGLE_LINE : 1))
+        : TextRenderer.getFontSize(text, arc(r1 + (outer - r1) * position), (outer - r1) / 3,
+          CONFIG.text_mode_factors[mode]);
+      const ringSizes = names.map(p => lines < 3 ? fit(`${p.fn} ${p.sn}`)
+        : Math.min(fit(p.fn, 3 / 4), fit(p.sn, 1 / 2))).sort((a, b) => a - b);
+      sizes.push(TextRenderer.baseSize / 100 * ringSizes[Math.floor(ringSizes.length / 4)]);
+      inner = outer;
+    }
+    return sizes;
+  },
+
+  // Corps en points du texte le plus petit, pour une feuille et des générations
+  getPoints: function(radio, generations, ringSizes) {
+    const rings = isCircularMode ? Math.max(1, generations - 1) : generations;
+    return Math.min(...ringSizes.slice(0, rings)) * this.getSheet(radio, generations).scale / 25.4 * 72;
+  },
+
+  // Conseils de lisibilité ; propose la plus petite feuille qui convient
+  refresh: function() {
+    const radios = Array.from($("print-panel").elements.format);
+    const ringSizes = this.getRingTextSizes();
+    const limits = new Map(); // générations lisibles sur chaque feuille
+
+    radios.forEach(radio => {
+      let limit = 1;
+      while (limit < ringSizes.length && this.getPoints(radio, limit + 1, ringSizes) >= this.MIN_PT) limit++;
+      limits.set(radio, limit);
+
+      const { width, height } = this.getSheet(radio);
+      const points = this.getPoints(radio, max_gen, ringSizes);
+      const isReadable = max_gen <= limit;
+      const label = radio.closest('label');
+      label.querySelector('.print-size').textContent = `${width} × ${height} mm`;
+      label.querySelector('.print-range').textContent = `1–${limit} ${t('generations')}`;
+      label.querySelector('.print-check').className =
+        `print-check fa fa-${isReadable ? 'circle-check' : 'circle-xmark'}`;
+      label.title = `${max_gen} ${t(max_gen > 1 ? 'generations' : 'generation')}${t('column')} ` +
+        `${t(isReadable ? 'print_readable' : 'print_unreadable')} ` +
+        `(${points.toLocaleString(root.lang || undefined, { maximumFractionDigits: 1 })} pt)`;
+    });
+
+    if (!this.isChosen) {
+      (radios.find(radio => max_gen <= limits.get(radio)) || radios[radios.length - 1]).checked = true;
+    }
+
+    const limit = limits.get(radios.find(radio => radio.checked));
+    Array.from($("print-generations").children).forEach((button, i) => {
+      const isTooMany = i + 1 > limit;
+      button.disabled = isTooMany;
+      button.classList.toggle('disabled', isTooMany);
+      button.classList.toggle('active', i + 1 === max_gen);
+      button.title = isTooMany ? t('print_unreadable') : '';
+    });
+  },
+
+  prepare: function() {
+    if (this.saved) return;
+    this.refresh();
+    const panel = $("print-panel");
+    const radio = panel.querySelector(':checked');
+    const { width, height, margin, scale } = this.getSheet(radio);
+
+    // @page n'accepte pas de variable
+    let style = $("print-page");
+    if (!style) {
+      style = document.createElement('style');
+      style.id = "print-page";
+      document.head.append(style);
+    }
+    style.textContent = `@page { size: ${width}mm ${height}mm; margin: 0; }`;
+    root.style.setProperty('--fc-sheet-width', width + 'mm');
+    root.style.setProperty('--fc-sheet-height', height + 'mm');
+    root.style.setProperty('--fc-sheet-margin', margin + 'mm');
+    root.style.setProperty('--fc-sheet-font', Math.min(width, height) * 0.02 + 'mm');
+    root.style.setProperty('--fc-sheet-line', this.LINE_MM / scale + 'px');
+
+    this.fillTitle(panel.elements.title.value.trim(), panel.elements.date.checked);
+    this.fillLegend();
+
+    this.saved = {
+      viewbox: [svg_viewbox_x, svg_viewbox_y, svg_viewbox_w, svg_viewbox_h],
+      title: document.title
+    };
+    FanchartApp.fitScreen();
+    // Nom proposé pour le fichier PDF
+    document.title = `${document.title.replace(/ \(g\d+\)$/, '')} ${max_gen}g ${radio.value}`;
+  },
+
+  restore: function() {
+    if (!this.saved) return;
+    FanchartApp.set_svg_viewbox(...this.saved.viewbox);
+    document.title = this.saved.title;
+    this.saved = null;
+  },
+
+  fillTitle: function(text, hasDate) {
+    const title = document.createElement('strong');
+    title.textContent = text;
+    const details = document.createElement('div');
+    details.textContent = [
+      text && `${max_gen} ${t(max_gen > 1 ? 'generations' : 'generation')}`,
+      hasDate && new Date().toLocaleDateString(root.lang || undefined)
+    ].filter(Boolean).join(' – ');
+    $("print-title").replaceChildren(title, details);
+  },
+
+  // Ce que montrent les couleurs : lieu ou événement verrouillé, âges
+  fillLegend: function() {
+    const note = $("print-legend");
+    note.innerHTML = '';
+    if (tool === 'age') {
+      document.querySelectorAll('#age-legend .legend-section').forEach(section => {
+        note.append(section.cloneNode(true));
+      });
+      note.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      return;
+    }
+    if (tool !== 'place') return;
+
+    const { lockedPlace, lockedEvent } = PlacesHighlighter.state;
+    const counts = lockedEvent ? LocationDataBuilder.getEventStatistics() : null;
+    const place = lieux[lockedPlace];
+    const events = lockedEvent ? [lockedEvent]
+      : place ? Events.types.filter(type => place[Events.count(type)] > 0) : [];
+    if (!events.length) return;
+    note.innerHTML = (place ? `<strong>${lockedPlace}</strong>` : '') + events.map(type => {
+      const count = counts ? counts[type] : place[Events.count(type)];
+      return `<div><span class="event-swatch ${type}"></span>${Events.translate(type, count)}${t('column')} ${count}</div>`;
+    }).join('');
+  }
 };
 
 const ColorManager = {
@@ -4739,6 +5000,7 @@ const FanchartApp = {
     this.applyInitialState();
     PlacesHighlighter.restoreLock();
     UIManager.addNavigationHelp();
+    PrintManager.initialize(state.printFormat);
     this.fitScreen();
   },
 
@@ -4884,6 +5146,29 @@ const FanchartApp = {
     }
   },
 
+  // Taille du SVG et position du centre pour un nombre de générations
+  getChartSize: function(generations) {
+    const margin = CONFIG.svg_margin;
+    // En mode circulaire, un anneau de moins : les parents sont au centre
+    const rings = isCircularMode ? generations : generations + 1;
+    let max_r = 0;
+    for (let i = 0; i < rings; i++) {
+      max_r += CONFIG.a_r[i] || CONFIG.a_r[CONFIG.a_r.length - 1];
+    }
+
+    if (isCircularMode) {
+      const center = max_r + margin;
+      return { width: 2 * center, height: 2 * center, x: center, y: center };
+    }
+
+    // Sous le centre : le cercle central, les bords de l'ouverture ou la famille
+    const family = FamilyRenderer.getExtent();
+    const edges = Math.round(max_r * Math.sin(Math.PI / 360 * (current_angle - 180)));
+    const x = Math.max(max_r, family.width) + margin;
+    const below = Math.max(CONFIG.a_r[0], edges, family.height);
+    return { width: 2 * x, height: max_r + below + 2 * margin, x: x, y: max_r + margin };
+  },
+
   calculateDimensions: function() {
     // Calculer max_gen depuis ancestor
     var ak = Object.keys(ancestor);
@@ -4898,65 +5183,11 @@ const FanchartApp = {
       URLManager.updateCurrentURL();
     }
 
-    // Calculer max_r avec validation
-    let max_r = 0;
-    let rings = max_gen + 1;
-
-    // En mode circulaire, on a un anneau de moins car les parents sont au centre
-    if (isCircularMode) {
-      rings += -1;
-    }
-
-    for (let i = 0; i < rings; i++) {
-      max_r += CONFIG.a_r[i] || CONFIG.a_r[CONFIG.a_r.length - 1];
-    }
-
-    if (isNaN(max_r) || max_r <= 0) {
-      console.error("max_r invalide:", max_r);
-      max_r = 300;
-    }
-
-    // Définir les dimensions du SVG avec validation
-    const margin = CONFIG.svg_margin;
-
-    if (isCircularMode) {
-      // Mode circulaire : même logique que le 359° mais avec un cercle complet
-      // Le viewBox est carré, mais on le positionne comme un éventail large
-      const size = 2 * (max_r + margin);
-      svg_w = size;
-      svg_h = size;
-      center_x = size / 2;
-      center_y = size / 2;
-    } else {
-      // Calcul standard pour tous les angles
-      const family = FamilyRenderer.getExtent();
-      center_x = Math.max(max_r, family.width) + margin;
-      center_y = max_r + margin;
-      svg_w = 2 * center_x;
-
-      if (current_angle === 180) {
-        // Demi-cercle : hauteur réduite, le centre est positionné en haut
-        // MAIS le cercle S1 dépasse vers le bas de CONFIG.a_r[0]
-        svg_h = max_r + CONFIG.a_r[0] + 2 * margin; // Ajouter le rayon du cercle central
-      } else if (current_angle <= 270) {
-        center_y = max_r + margin;
-        // Angles standard : calcul avec extension
-        const halfAngleRad = Math.PI/180 * (current_angle - 180) / 2;
-        const extraHeight = Math.max(CONFIG.a_r[0], Math.round(max_r * Math.sin(halfAngleRad)), family.height);
-        svg_h = 2 * margin + max_r + extraHeight;
-      } else {
-        // Angles > 270° : hauteur complète nécessaire
-        svg_h = 2 * (max_r + margin);
-      }
-    }
-
-    if (isNaN(svg_w) || isNaN(svg_h) || svg_w <= 0 || svg_h <= 0) {
-      console.error("Dimensions SVG calculées invalides:", { svg_w, svg_h, max_r, center_x, center_y });
-      svg_w = 800;
-      svg_h = 600;
-      center_x = svg_w / 2;
-      center_y = svg_h / 2;
-    }
+    const size = this.getChartSize(max_gen);
+    svg_w = size.width;
+    svg_h = size.height;
+    center_x = size.x;
+    center_y = size.y;
 
     // Dimensions de la fenêtre avec limitation pour la liste des lieux
 
@@ -5423,6 +5654,7 @@ reRenderWithCurrentGenerations: function() {
     this.fitScreen();
     this.updateButtonStates();
     this.updateGenerationTitle();
+    if ($("print-panel")?.hidden === false) PrintManager.refresh();
   },
 
   // Accorde la légende des âges et le panneau des lieux aux personnes affichées
@@ -5541,14 +5773,7 @@ reRenderWithCurrentGenerations: function() {
         showBtn.style.display = "none";
       };
     }
-    $("b-help").onclick = function() {
-      const helpPanel = $('navigation-help');
-      if (helpPanel) {
-        const isVisible = helpPanel.style.display !== 'none';
-        helpPanel.style.display = isVisible ? 'none' : 'block';
-        this.classList.toggle("active", !isVisible);
-      }
-    };
+    $("b-help").onclick = () => UIManager.togglePopup('navigation-help');
     $("b-home").onclick = function() {
       window.location = this.getAttribute("data-url");
     };
@@ -5622,6 +5847,7 @@ reRenderWithCurrentGenerations: function() {
       if (this.value) {
         fanchart.classList.add(this.value);
       }
+      if (!$("print-panel").hidden) PrintManager.refresh();
 
       // Mettre à jour l'URL si nécessaire
       // URLManager.updateCurrentURL();
