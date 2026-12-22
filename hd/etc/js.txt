@@ -681,7 +681,8 @@ const DatalistManager = {
 };
 %end;
 %( Type → hash of its .gz file, which versions its URL as for the other
-   assets: gwd lets browsers keep these files a year. %)
+   assets: gwd lets browsers keep these files a year. gwd serves the file only
+   with this hash: list here the types that the reader of the page may have. %)
 %define;gz(xx)%if;(b.datalist_xx=1)xx: '%apply;hash%with;%base.name;/cache/%base.name;_xx.cache.gz%end;',%end;%end;
 const HASHES = {
   %apply;gz("snames")
