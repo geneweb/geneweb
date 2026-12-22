@@ -98,6 +98,8 @@ let colorOffset = 0;
 const $$  = (sel, root) => (root || document).querySelector(sel);
 const $$$ = (sel, root) => (root || document).querySelectorAll(sel);
 const get = v => v !== undefined ? v : '';
+const esc = s => String(s).replace(/%[&<>"'%]/g, c => '&#' + c.charCodeAt(0) + ';');
+const plain = html => new DOMParser().parseFromString(html, 'text/html').body.textContent;
 
 function emptyNode(el) { while (el.firstChild) el.removeChild(el.firstChild); }
 
@@ -171,29 +173,31 @@ function displayImage(img) {
     if (t === 'p') {
       if (!r.fn && !r.sn) { cnt++; return; }
       const oc = get(r.oc) && r.oc != '0' ? `&oc=${r.oc}` : '';
-      href = `%prefix;&p=${r.fn}&n=${r.sn}${oc}`;
-      txt = `${r.fn} ${r.sn}`;
-      rlmParams = `&p${cnt_rlm}=${r.fn}&n${cnt_rlm}=${r.sn}${oc}`;
+      const fn = encodeURIComponent(get(r.fn)), sn = encodeURIComponent(get(r.sn));
+      href = `%prefix;&p=${fn}&n=${sn}${oc}`;
+      txt = esc(`${get(r.fn)} ${get(r.sn)}`);
+      rlmParams = `&p${cnt_rlm}=${fn}&n${cnt_rlm}=${sn}${oc}`;
       cnt_rlm++;
     } else if (t === 'g') {
       href = `%prefix;${get(r.href)}`;
-      txt = get(r.alt) || get(r.href);
+      txt = get(r.alt) || esc(get(r.href));
       comment = '';
     } else if (t === 'e') {
       href = get(r.href);
-      txt = get(r.alt) || get(r.href);
+      txt = get(r.alt) || esc(get(r.href));
       comment = '';
     } else { cnt++; return; }
 
     const groupNum = r.group || 0;
-    const groupClass = (hasGroups && groupNum) ? ` class='group${groupNum}'` : '';
+    const groupClass = (hasGroups && groupNum) ? ` class='group${esc(groupNum)}'` : '';
+    const tip = esc(plain(txt + comment));
     const areaHtml =
-      `<area id='area${cnt}' shape='${get(r.shape)}' coords='${get(r.coords)}'` +
-      ` alt='${txt}${comment}' title='${txt}${comment}'` +
-      ` href='${href}'${groupClass} target='_blank'>`;
+      `<area id='area${cnt}' shape='${esc(get(r.shape))}' coords='${esc(get(r.coords))}'` +
+      ` alt='${tip}' title='${tip}'` +
+      ` href='${esc(href)}'${groupClass} target='_blank'>`;
     const legendHtml =
       `<li class='legend' id='a${cnt}'>` +
-      `<span><a href="${href}" target='_blank'>${txt}</a>${comment}</span></li>`;
+      `<span><a href="${esc(href)}" target='_blank'>${txt}</a>${comment}</span></li>`;
 
     if (rlmParams) {
       rlmEl.setAttribute('href', rlmEl.getAttribute('href') + rlmParams);
@@ -225,8 +229,8 @@ function displayImage(img) {
       });
       legend.insertAdjacentHTML('beforeend',
         `<div class="imap-group mb-2">` +
-        `<div class="imap-group-legend" id="g${g.name}">` +
-        `<a href="#" title="[*lock group]">${g.label}</a></div>` +
+        `<div class="imap-group-legend" id="g${esc(g.name)}">` +
+        `<a href="#" title="[*lock group]">${get(g.label)}</a></div>` +
         `<ul class="list-comma list-unstyled ps-3">${itemsHtml}</ul></div>`);
       delete g._items;
     });

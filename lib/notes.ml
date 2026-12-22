@@ -283,51 +283,21 @@ let safe_gallery conf base s =
       in
       Wiki.syntax_links conf wi s
     in
-    Util.string_with_macros conf [] s
+    (Util.safe_html (Util.string_with_macros conf [] s) :> string)
   in
-  let safe_map e =
-    match e with
-    | `Assoc l ->
-        `Assoc
-          (List.map
-             (function
-               | key, `String s when key = "alt" -> (key, `String (html s))
-               | e -> e)
-             l)
-    | _ -> `Assoc []
-  in
-  let safe_json l =
-    List.map
-      (function
-        | key, `String s when key = "title" -> (key, `String (html s))
-        | key, `String s when key = "chronicle" -> (key, `String (html s))
-        | key, `String s when key = "desc" -> (key, `String (html s))
-        | "map", `List lmap -> ("map", `List (List.map safe_map lmap))
-        | "images", `List images_l ->
-            ( "images",
-              `List
-                (List.map
-                   (function
-                     | `Assoc img_l ->
-                         `Assoc
-                           (List.map
-                              (function
-                                | "map", `List lmap ->
-                                    ("map", `List (List.map safe_map lmap))
-                                | "img", `String s -> ("img", `String s)
-                                | "desc", `String s -> ("desc", `String (html s))
-                                | e -> e)
-                              img_l)
-                     | e -> e)
-                   images_l) )
-        | e -> e)
-      l
+  let rec safe = function
+    | `Assoc l -> `Assoc (List.map safe_field l)
+    | `List l -> `List (List.map safe l)
+    | json -> json
+  and safe_field = function
+    | (("alt" | "title" | "desc" | "chronicle" | "label") as key), `String s ->
+        (key, `String (html s))
+    | "href", `String s when Util.is_script_url s -> ("href", `String "")
+    | key, json -> (key, safe json)
   in
   let json = try Yojson.Basic.from_string s with _ -> `Assoc [] in
-  let json =
-    match json with `Assoc l -> `Assoc (safe_json l) | _ -> `Assoc []
-  in
-  Yojson.Basic.to_string json
+  Yojson.Basic.to_string
+    (match json with `Assoc _ -> safe json | _ -> `Assoc [])
 
 type cache_linked_pages_t = (Def.NLDB.key, int) Hashtbl.t
 

@@ -37,6 +37,8 @@ const Utils = {
     }
 };
 const get = Utils.get;
+const esc = v => String(get(v) ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const isScriptUrl = u => Object.assign(document.createElement('a'), { href: u }).protocol === 'javascript:';
 
 // Creates new row in map table and adds corresponding area and legend elements
 function addNewArea(x1, y1, x2, y2) {
@@ -183,7 +185,7 @@ const SelectionManager = {
                     document.getElementById(`area${rowId}_prev`)?.remove();
                     const mapEl = document.getElementById('map');
                     mapEl.insertAdjacentHTML('beforeend',
-                        `<area id="area${rowId}" shape="rect" coords="${originalCoords}" alt="${rowId}" title="${rowId}">`);
+                        `<area id="area${rowId}" shape="rect" coords="${esc(originalCoords)}" alt="${rowId}" title="${rowId}">`);
                     document.querySelector(`#a${rowId} span`)?.classList.remove('legend-highlighted');
                 }
                 this.redrawMode = false;
@@ -221,7 +223,7 @@ const SelectionManager = {
                 if (originalCoords) {
                     const mapEl = document.getElementById('map');
                     mapEl.insertAdjacentHTML('beforeend',
-                        `<area id="area${rowId}" shape="rect" coords="${originalCoords}" alt="${rowId}" title="${rowId}">`);
+                        `<area id="area${rowId}" shape="rect" coords="${esc(originalCoords)}" alt="${rowId}" title="${rowId}">`);
                     if (img) maphilight.refresh(img);
                 }
 
@@ -273,8 +275,8 @@ function updateGroupsLegend() {
     groups.forEach(group => {
         if (group.label) {
             groupsLegend.insertAdjacentHTML('beforeend', `
-                <li class="group-legend" data-group="${group.name}">
-                    <span class="legend-number">${group.name}.</span> ${group.label}
+                <li class="group-legend" data-group="${esc(group.name)}">
+                    <span class="legend-number">${esc(group.name)}.</span> ${esc(group.label)}
                 </li>
             `);
         }
@@ -327,7 +329,7 @@ const TableManager = {
             const groupNum = this.node().id.replace(/[a-z_]/g, "");
             if (data.label) {
                 const gEl = document.getElementById(`g${groupNum}`);
-                if (gEl) gEl.innerHTML = `<span>${groupNum} : ${data.label}</span>`;
+                if (gEl) gEl.innerHTML = `<span>${groupNum} : ${esc(data.label)}</span>`;
             }
         });
     },
@@ -472,27 +474,27 @@ function createLegendHTML(areaIndex, data) {
     if (!t || t === 'p') {
         if (fn || sn) {
             const occNum = (get(oc) && oc !== '0') ? `&oc=${oc}` : '';
-            const linkText = fn + ' ' + sn;
-            return `<span${hl}>${num}<a href="${GW.prefix}&p=${encodeURIComponent(fn)}&n=${encodeURIComponent(sn)}${occNum}">${linkText}</a>${alt ? ` (${alt})` : ''}</span>`;
+            const linkText = esc(fn + ' ' + sn);
+            return `<span${hl}>${num}<a href="${GW.prefix}&p=${encodeURIComponent(fn)}&n=${encodeURIComponent(sn)}${esc(occNum)}">${linkText}</a>${alt ? ` (${esc(alt)})` : ''}</span>`;
         }
     }
     // GeneWeb or external link
     else if ((t === 'g' || t === 'e') && href) {
-        const baseUrl = t === 'g' ? GW.prefix : '';
-        const linkText = alt || href;
-        return `<span${hl}>${num}<a href="${baseUrl}${href}">${linkText}</a></span>`;
+        const url = t === 'g' ? GW.prefix + href : isScriptUrl(href) ? '#' : href;
+        const linkText = esc(alt || href);
+        return `<span${hl}>${num}<a href="${esc(url)}">${linkText}</a></span>`;
     }
 
     // Fallback: alt text only
-    return `<span${hl}>${num}${alt || ''}</span>`;
+    return `<span${hl}>${num}${esc(alt)}</span>`;
 }
 
 /**
  * Updates area map titles and legend entries with group handling
  */
 function updateAreaAndLegend(data, areaIndex) {
-    const displayText = formatAreaLabel(areaIndex, data);
-    const group = get(data.group);
+    const displayText = esc(formatAreaLabel(areaIndex, data));
+    const group = esc(data.group);
     const groupAttr = group
         ? ` class="group${group}" data-maphilight='{"groupBy":".group${group}"}'`
         : '';
@@ -500,7 +502,7 @@ function updateAreaAndLegend(data, areaIndex) {
     document.getElementById('map')?.insertAdjacentHTML('beforeend', `
         <area id="area${areaIndex}"
               shape="rect"
-              coords="${get(data.coords)}"
+              coords="${esc(data.coords)}"
               alt="${displayText}"
               title="${displayText}"
               role="button"
@@ -838,7 +840,7 @@ function initializeHandlers() {
             document.getElementById(`area${rowId}`)?.remove();
             const mapEl = document.getElementById('map');
             mapEl.insertAdjacentHTML('beforeend',
-                `<area id="area${rowId}_prev" shape="rect" coords="${originalCoords}">`);
+                `<area id="area${rowId}_prev" shape="rect" coords="${esc(originalCoords)}">`);
 
             const previewArea = document.getElementById(`area${rowId}_prev`);
             if (previewArea) {
@@ -1357,7 +1359,7 @@ function initTables() {
                             const dl = GW.hasFnList ? ' list="datalist_fnames" data-book="fn"' : '';
                             return '<div class="d-flex align-items-center">' +
                                 '<button type="button" class="btn btn-link px-1 mx-1 pick-person p-input" title="' + GW.i18n.pickPerson + '"' + disabled + '><i class="fa fa-user-plus"></i></button>' +
-                                '<input class="form-control update p-input" type="text" value="' + get(data) + '"' + disabled + dl + '></div>';
+                                '<input class="form-control update p-input" type="text" value="' + esc(data) + '"' + disabled + dl + '></div>';
                         }
                     },
                     {
@@ -1366,14 +1368,14 @@ function initTables() {
                             if (type === 'sort' || type === 'type') return get(data).toLowerCase();
                             const disabled = (get(row.t) !== '' && row.t !== 'p') ? ' disabled' : '';
                             const dl = GW.hasSnList ? ' list="datalist_snames" data-book="sn"' : '';
-                            return '<input class="form-control update p-input" type="text" value="' + get(data) + '"' + disabled + dl + '>';
+                            return '<input class="form-control update p-input" type="text" value="' + esc(data) + '"' + disabled + dl + '>';
                         }
                     },
                     {
                         data: 'oc', defaultContent: '', orderable: false,
                         render: function(data, type, row) {
                             const disabled = (get(row.t) !== '' && row.t !== 'p') ? ' disabled' : '';
-                            return '<input class="form-control update p-input clear-button" type="number" value="' + get(data) + '" min="0" step="1"' + disabled + '>';
+                            return '<input class="form-control update p-input clear-button" type="number" value="' + esc(data) + '" min="0" step="1"' + disabled + '>';
                         }
                     },
                     {
@@ -1382,20 +1384,20 @@ function initTables() {
                             const disabled = (row.t !== 'e' && row.t !== 'g') ? ' disabled' : '';
                             const placeholder = row.t === 'e' ? ' placeholder="https://…"'
                                              : row.t === 'g' ? ' placeholder="m=…"' : '';
-                            return '<input class="form-control update u-input" type="text" value="' + get(data) + '"' + placeholder + disabled + '>';
+                            return '<input class="form-control update u-input" type="text" value="' + esc(data) + '"' + placeholder + disabled + '>';
                         }
                     },
                     {
                         data: 'alt', defaultContent: '',
                         render: function(data) {
-                            return '<input class="form-control update" type="text" value="' + get(data) + '">';
+                            return '<input class="form-control update" type="text" value="' + esc(data) + '">';
                         }
                     },
                     {
                         data: 'group',
                         render: function(data, type) {
                             if (type === 'sort') return parseInt(data) || 0;
-                            return '<input class="form-control update clear-button w-100" type="number" value="' + get(data) + '" min="0" step="1">';
+                            return '<input class="form-control update clear-button w-100" type="number" value="' + esc(data) + '" min="0" step="1">';
                         }
                     },
                     {
@@ -1494,14 +1496,14 @@ function initTables() {
                         data: 'name', type: 'numeric', orderable: false,
                         render: function(data, type) {
                             if (type === 'sort' || type === 'type') return parseInt(get(data)) || 0;
-                            return '<div class="text-center">' + get(data) + '</div>';
+                            return '<div class="text-center">' + esc(data) + '</div>';
                         }
                     },
                     {
                         data: 'label', orderable: false,
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
-                                return '<input class="form-control update" type="text" value="' + get(data) + '" data-index="' + meta.row + '">';
+                                return '<input class="form-control update" type="text" value="' + esc(data) + '" data-index="' + meta.row + '">';
                             }
                             return data;
                         }
@@ -1516,7 +1518,7 @@ function initTables() {
                     const label = get(data.label);
                     if (label) {
                         const gEl = document.getElementById(`g${index + 1}`);
-                        if (gEl) gEl.innerHTML = `<span>${index + 1} : ${label}</span>`;
+                        if (gEl) gEl.innerHTML = `<span>${index + 1} : ${esc(label)}</span>`;
                     }
                 },
                 initComplete: function() {
@@ -2340,11 +2342,6 @@ const HandlerManager = {
 };
 
 function populateReorderModal() {
-    const esc = s => {
-        const d = document.createElement('div');
-        d.textContent = s ?? '';
-        return d.innerHTML;
-    };
     const tbody = document.querySelector('#reorder_table tbody');
     tbody.innerHTML = '';
     albumImages.forEach((img, i) => {

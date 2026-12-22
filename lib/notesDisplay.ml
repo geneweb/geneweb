@@ -458,6 +458,7 @@ let print_mod_gallery_json conf base =
     List.fold_left (fun s (k, v) -> s ^ k ^ "=" ^ v ^ "\n") "" nenv ^ s
   in
   let digest = Mutil.digest s_digest in
+  let s = if Notes.note_is_restricted conf base nenv then "" else s in
   let s = Notes.mark_pnocs_validity base s in
   Output.printf conf "{\"digest\":\"%s\",\"r\":%s}" digest s
 
@@ -713,7 +714,8 @@ let print_mod_gallery_ok conn conf base =
     Connection.http_redirect_temporarily conn url
 
 let print_gallery_json conf base =
-  let _, s = read_notes_from_conf conf base in
+  let nenv, s = read_notes_from_conf conf base in
+  let s = if Notes.note_is_restricted conf base nenv then "" else s in
   let s = Notes.safe_gallery conf base (Notes.mark_pnocs_validity base s) in
   Output.print_sstring conf s
 
