@@ -726,7 +726,10 @@ let print_mod_gallery conf base =
       (transl conf "note is restricted" |> Utf8.capitalize_fst)
 
 let print_misc_notes conf base =
-  let d = match p_getenv conf.env "d" with Some d -> d | None -> "" in
+  let d =
+    Option.bind (p_getenv conf.env "d") NotesLinks.file_name
+    |> Option.value ~default:""
+  in
   let current_depth =
     if d = "" then 0
     else List.length (String.split_on_char NotesLinks.char_dir_sep d) + 1

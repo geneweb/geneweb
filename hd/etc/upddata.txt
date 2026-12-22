@@ -59,7 +59,7 @@
         <form class="book-search d-flex gap-1" role="search" method="get" action="%action;">
           %hidden;
           <input type="hidden" name="m" value="MOD_DATA">
-          <input type="hidden" name="data" value="%e.data;">
+          <input type="hidden" name="data" value="%escape.e.data;">
           %if;(rv!="")<input type="hidden" name="o" value="r">%end;
           <input type="text" class="form-control font-monospace" name="s" id="book-filter"
             accesskey="R" autocomplete="off" value="%escape.current_s;"
@@ -103,14 +103,14 @@
         <ol class="breadcrumb flex-nowrap flex-shrink-0 align-items-center mb-0" style="--bs-breadcrumb-divider: '›';">
           %if;(e.s!="")
             <li class="breadcrumb-item">
-              <a class="sub-char btn btn-sm btn-outline-primary fs-6 text-nowrap" href="%prefix;m=MOD_DATA&data=%e.data;%rv;"
+              <a class="sub-char btn btn-sm btn-outline-primary fs-6 text-nowrap" href="%prefix;m=MOD_DATA&data=%escape.e.data;%rv;"
                 title="[*back to index and books]" aria-label="[*back to index and books]">%nn;
                 <i class="fa fa-arrow-down-a-z"></i><span class="d-none d-md-inline ms-1">[*alphabetical index]</span></a>
             </li>
             %foreach;substring.s.6;
               <li class="breadcrumb-item">
                 <a class="sub-char btn btn-sm btn-outline-primary fs-6 font-monospace text-nowrap"
-                  href="%prefix;m=MOD_DATA&data=%e.data;&s=%encode.substr;%rv;">%visual_spaces.escape.substr;</a>
+                  href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.substr;%rv;">%visual_spaces.escape.substr;</a>
               </li>
             %end;
             %if;(len_s>6)<li class="breadcrumb-item">…</li>%end;
@@ -118,7 +118,7 @@
           %if;(range_from!="")
             <li class="breadcrumb-item">
               <a class="sub-char btn btn-sm btn-outline-primary fs-6 text-nowrap%if;(e.s!="") font-monospace%end;"
-                href="%prefix;m=MOD_DATA&data=%e.data;&s=%encode.current_s;%rv;">%nn;
+                href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.current_s;%rv;">%nn;
                 %if;(e.s="")<i class="fa fa-arrow-down-a-z me-1"></i>[*alphabetical index]%else;%visual_spaces.escape.current_s;%end;</a>
             </li>
           %end;
@@ -159,7 +159,7 @@
       %foreach;entry;
         <h3 class="subtitle d-flex align-items-center fs-5 pb-1 mx-3 mt-2" id="_%escape.entry_ini;">
           <span class="font-monospace">%nn;
-            %if;(entry_ini!=e.s)<a href="%prefix;m=MOD_DATA&data=%e.data;&s=%encode.entry_ini;%rv;"
+            %if;(entry_ini!=e.s)<a href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.entry_ini;%rv;"
               title="%entry_label;">%end;%nn;
             %visual_spaces.escape.entry_ini;%nn;
             %if;(entry_ini!=e.s)</a>%end;
@@ -179,10 +179,10 @@
                   <a class="btn-link%if;(e.data!="src") d-block%else; stretched-link%end;%if;(entry_blank and (e.data="fn" or e.data="sn")) fw-bold%end;"
                      %if;wizard;role="button"
                        %if;(e.data!="src")title="[*modify]" data-bs-toggle="tooltip"%else;aria-label="[*modify]"%end;
-                       href="%prefix;m=MOD_DATA&data=%e.data;&key=%entry_key;&s=%encode.current_s;%rv;%if;(range_from!="")&from=%encode.range_from;&to=%encode.range_to;%end;"
+                       href="%prefix;m=MOD_DATA&data=%escape.e.data;&key=%entry_key;&s=%encode.current_s;%rv;%if;(range_from!="")&from=%encode.range_from;&to=%encode.range_to;%end;"
                      %else;
                        %if;(e.data="src")aria-label="%escape.printable.entry_value;"%end;
-                       href="%prefix;m=L&data=%e.data;&key=%entry_key;&parents=on"
+                       href="%prefix;m=L&data=%escape.e.data;&key=%entry_key;&parents=on"
                      %end;
                      data-entry="%escape.printable.entry_value;" data-n="%entry_records;"%nn;
                      %if;(entry_blank and (e.data="fn" or e.data="sn")) data-blank%end;%nn;
@@ -213,7 +213,7 @@
       data-error="[*error]" hidden>
       %hidden;
       <input type="hidden" name="m" value="MOD_DATA_OK">
-      <input type="hidden" name="data" value="%e.data;">
+      <input type="hidden" name="data" value="%escape.e.data;">
       %if;(rv!="")<input type="hidden" name="o" value="r">%end;
       <input type="hidden" name="key">
       <input type="hidden" name="s" value="%escape.current_s;">
@@ -223,7 +223,7 @@
       %end;
       <div class="book-row">
         <a class="btn btn-primary text-nowrap" id="book-persons" target="_blank" rel="noopener"
-          href="%prefix;m=L&data=%e.data;&parents=on"
+          href="%prefix;m=L&data=%escape.e.data;&parents=on"
           data-one="[*linked persons %s:::{n}]0" data-many="[*linked persons %s:::{n}]1"></a>
         %if;(e.data="src" or e.data="occu" or e.data="place")
           <textarea class="form-control" id="nx_input" name="nx_input" rows="1"
@@ -268,7 +268,7 @@
     <div id="book-index">
       %foreach;entry;
         %if;page_first;<div class="book-set">%end;
-          <a%if;script; class="%script_class;"%end; href="%prefix;m=MOD_DATA&data=%e.data;%rv;%entry_page;"
+          <a%if;script; class="%script_class;"%end; href="%prefix;m=MOD_DATA&data=%escape.e.data;%rv;%entry_page;"
             title="%entry_label;%if;script; (%script_title;)%end;" aria-label="%entry_label;">
             <span class="fs-3 lh-1 font-monospace">%visual_spaces.escape.entry_ini_display;</span>
             <span class="text-nowrap %if;(entry_count>=nb_max)fw-bold text-warning-emphasis%else;text-body-secondary%end;">%entry_nb;</span>

@@ -356,7 +356,6 @@ var max_gen_limit = %apply;min(10, anc_limit, anc_v_max);
 var tool = "%e.tool;";
 var implexMode = "%e.implex;" === "num" ? "numbered" :
                  "%e.implex;" === "full" ? "full" : "reduced";
-var initial_angle = %if;(e.angle != "")%e.angle;%else;220%end;;
 var ancestor = {
 %foreach;ancestor_level(fv)
   %foreach;ancestor;

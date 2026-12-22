@@ -100,8 +100,6 @@ let eval_var conf jd env _xx _loc = function
   | "date" :: sl -> Templ.eval_date_var conf jd sl
   | "today" :: sl ->
       Templ.eval_date_var conf (Calendar.sdn_of_gregorian conf.today) sl
-  | [ "e"; s ] ->
-      Templ.VVstring (Option.value ~default:"" (Util.p_getenv conf.env s))
   | _ -> raise Not_found
 
 let print_foreach _conf _jd print_ast eval_expr env _xx _loc s sl el al =
