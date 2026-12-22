@@ -262,6 +262,20 @@ let treat_connection ?max_request_size ?on_headers callback client_addr
       in
       callback () (client_addr, request) path query
 
+(* An unexpected exception ends the request, not the server. *)
+let report_exception exn =
+  let bt = Printexc.get_backtrace () in
+  Log.err (fun k ->
+      k ~tags:timestamp "Request failed: %s@ %s" (Printexc.to_string exn) bt);
+  try
+    if !printing_state = Nothing then (
+      http Code.Internal_Server_Error;
+      header "Content-type: text/plain; charset=utf-8";
+      header "Connection: close";
+      print_string "Internal server error.");
+    wflush ()
+  with _ -> ()
+
 let check_stopping () =
   if Sys.file_exists !stop_server then (
     Log.err (fun k -> k "Server stopped by presence of file %s.\n" !stop_server);
@@ -347,8 +361,10 @@ let accept_connection_unix ~timeout ?max_request_size callback socket pid =
   try
     treat_connection ?max_request_size ~on_headers callback client_addr
       client_socket
-  with Headers_timeout ->
-    Log.debug (fun k -> k "Worker %d: no request received in time" pid)
+  with
+  | Headers_timeout ->
+      Log.debug (fun k -> k "Worker %d: no request received in time" pid)
+  | exn -> report_exception exn
 
 let accept_connections_unix ~timeout ?max_request_size ~n_workers callback
     socket =
@@ -460,8 +476,9 @@ let windows_worker ?max_request_size callback =
   Fun.protect ~finally:shutdown (fun () ->
       try
         ignore (treat_connection ?max_request_size callback addr client_socket)
-      with Sys_error _ as e ->
-        Log.info (fun k -> k "%s" (Printexc.to_string e)))
+      with
+      | Sys_error _ as e -> Log.info (fun k -> k "%s" (Printexc.to_string e))
+      | exn -> report_exception exn)
 
 let start ?addr ~port ?(timeout = 0) ?max_request_size ~max_pending_requests
     ~n_workers callback =
