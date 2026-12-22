@@ -33,6 +33,10 @@
         %end;
   %end;
 %elseif;((e.m="D" and e.t="V") or (e.em!="R" and e.m!="RLM" and e.m!="RL" and e.m!="DAG"))
+  %apply;setvar%with;prevsiblingaccess%and;%end;
+  %apply;setvar%with;prevsiblingname%and;%end;
+  %apply;setvar%with;nextsiblingaccess%and;%end;
+  %apply;setvar%with;nextsiblingname%and;%end;
   %if;has_parents;
     %foreach;father.child;
       %if;is_sibling_before;
