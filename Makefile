@@ -173,7 +173,7 @@ test: ## Run tests
 test:
 	@dune build @runtest
 
-ci: ## Run tests, skip known failures
+ci: ## Run tests, and those that need ancient
 ci:
 	@GENEWEB_CI=on dune build @runtest
 
