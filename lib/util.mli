@@ -63,6 +63,11 @@ val get_referer : config -> Adef.escaped_string
 
 val clean_html_tags : string -> string
 val clean_comment_tags : string -> string
+
+val json_for_script : Yojson.Safe.t -> string
+(** The JSON text to print in a [<script>] element: ['<'] is written [\u003c],
+    otherwise a string with [</script>] would close the element. *)
+
 val uri_encode : string -> string
 val uri_decode : string -> string
 

@@ -768,6 +768,11 @@ let clean_html_tags s =
   s
 
 let clean_comment_tags s = Str.global_replace (Str.regexp "<!--.*-->") "" s
+
+let json_for_script json =
+  String.concat "\\u003c"
+    (String.split_on_char '<' (Yojson.Safe.to_string json))
+
 let uri_encode s = Uri.pct_encode ~component:`Query s
 let uri_decode s = try Uri.pct_decode s with _ -> s
 

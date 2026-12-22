@@ -398,13 +398,6 @@ let print_anniv conf base p dead_people level =
         BirthdayDisplay.gen_print_menu_dead conf base f_scan ~root:p mode
       else BirthdayDisplay.gen_print_menu_birth conf base f_scan ~root:p mode
 
-let escape_lt_for_inline_script s =
-  let b = Buffer.create (String.length s) in
-  String.iter
-    (function '<' -> Buffer.add_string b "\\u003c" | c -> Buffer.add_char b c)
-    s;
-  Buffer.contents b
-
 let prec_string = function
   | Adef.Sure -> ""
   | Before -> "<"
@@ -709,7 +702,7 @@ let emit_cousins_json conf base p =
           :: fields)
     | other -> other
   in
-  let json_str = escape_lt_for_inline_script (Yojson.Safe.to_string json) in
+  let json_str = Util.json_for_script json in
   Output.print_sstring conf
     "\n<script id=\"cousins-data\" type=\"application/json\">";
   Output.print_sstring conf json_str;

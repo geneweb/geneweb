@@ -733,8 +733,7 @@ let print_status_message conf ~success ~content =
 
 let send_validation_result_to_opener conf result =
   let json_for_script j =
-    String.concat "\\u003c"
-      (String.split_on_char '<' (Yojson.Basic.to_string j))
+    Util.json_for_script (j : Yojson.Basic.t :> Yojson.Safe.t)
   in
   let k = (List.assoc "k" conf.env :> string) in
   let s = Option.value ~default:"" (Util.p_getenv_notrim conf.env "s") in
