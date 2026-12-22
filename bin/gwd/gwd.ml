@@ -1292,7 +1292,10 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
   in
   let lang, env = extract_assoc "lang" env in
   let env = List.filter (fun (k, _) -> k <> "notif") env in
-  let lang = alias_lang lang in
+  let lang =
+    let lang = alias_lang lang in
+    if List.mem lang Version.available_languages then lang else ""
+  in
   let from, env =
     let x, env = extract_assoc "opt" env in
     match x with
