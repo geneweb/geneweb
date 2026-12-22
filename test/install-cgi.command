@@ -130,7 +130,7 @@ echo "Create test base in $BASES"
 $BIN_DIR/gwc -f -bd $BASES -o test $INSTALL_CGI/test.gw
 
 echo "Create galichet base in $BASES"
-$DIR/gwu_test.sh
+$BIN_DIR/gwc -f -bd $BASES -o galichet $DIR/galichet.gw
 
 rm -f -R $WEB_ROOT/$DISTRIB_NAME
 # Apache follows SymLinks
