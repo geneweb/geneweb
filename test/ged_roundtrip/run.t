@@ -10,3 +10,16 @@ nothing is printed when they all come back.
   $ codes events.gw > in.txt
   $ codes b.gw > out.txt
   $ diff in.txt out.txt
+
+The galichet database, with its notes, sources and places, through ged2gwb:
+its GEDCOM export has the same lines, cross-references and header aside.
+
+  $ gwc -bd . ../galichet.gw > /dev/null 2>&1
+  $ gwb2ged -bd . galichet -o galichet.ged > /dev/null 2>&1
+  $ ged2gwb -bd . galichet.ged -o copy > /dev/null 2>&1
+  $ gwb2ged -bd . copy -o copy.ged > /dev/null 2>&1
+  $ for b in galichet copy; do
+  >   sed -e 's/@[^@]*@/@@/g' -e '/^1 DATE /d' -e '/^2 TIME /d' \
+  >     -e '/^1 FILE /d' -e '/^2 DATA /d' $b.ged | LC_ALL=C sort > $b.txt
+  > done
+  $ diff galichet.txt copy.txt

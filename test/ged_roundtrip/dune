@@ -1,3 +1,9 @@
 (cram
  (package geneweb)
- (deps %{bin:gwc} %{bin:gwb2ged} %{bin:ged2gwb} %{bin:gwu} events.gw))
+ (deps
+  %{bin:gwc}
+  %{bin:gwb2ged}
+  %{bin:ged2gwb}
+  %{bin:gwu}
+  events.gw
+  ../galichet.gw))
