@@ -40,7 +40,8 @@ let incorrect_content_type conf base p s =
   in
   Hutil.header conf title;
   Output.print_sstring conf "<p>\n<em style=\"font-size:smaller\">";
-  Output.printf conf "Error: incorrect image content type: %s" s;
+  Output.printf conf "Error: incorrect image content type: %s"
+    (Util.escape_html s :> string);
   Output.printf conf "</em>\n</p>\n<ul>\n<li>\n%s</li>\n</ul>\n"
     (Util.referenced_person_title_text conf base p :> string);
   Hutil.trailer conf;

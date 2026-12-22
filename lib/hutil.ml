@@ -8,7 +8,8 @@ let get_vother x = x
 let set_vother x = Some x
 
 let incorrect_request ?(comment = "") conf =
-  GWPARAM.output_error conf Code.Bad_Request ~content:(Adef.safe comment)
+  GWPARAM.output_error conf Code.Bad_Request
+    ~content:(Util.escape_html comment :> Adef.safe_string)
 
 let error_cannot_access conf fname =
   GWPARAM.output_error conf Code.Not_Found
