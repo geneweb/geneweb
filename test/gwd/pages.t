@@ -198,18 +198,21 @@ Dictionaries and checks of the data.
   > EOF
 
 The unions and the children the fanchart shows under its central person: the
-length of each union, and what tells the children who have a union or
-descendants.
+length of each union, the forms of the wizards, and what tells the children who
+have a union or descendants.
 
   $ page () { ./gwd-cgi.sh "b=galichet&$1"; }
   $ page "m=A&$laurent&t=FC&v=2" | sed -n '/^var spouses/,/^window/p' |
-  > grep -oE '"(SP|CH)[0-9]"|"(marriage_length|nb_families|nb_children|family|sex)":"?[0-9]*'
+  > grep -oE '"(SP|CH)[0-9]"|"(marriage_length|nb_families|nb_children|family|sex)":"?[0-9]*|"mod_fam"'
   "SP0"
   "marriage_length":"21
+  "mod_fam"
   "SP1"
   "marriage_length":"3
+  "mod_fam"
   "SP2"
   "marriage_length":"18
+  "mod_fam"
   "CH0"
   "family":1
   "sex":0

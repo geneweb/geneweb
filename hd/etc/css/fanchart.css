@@ -302,6 +302,24 @@ svg .family-arrow path {
   stroke-linejoin: round;
 }
 
+/* Cases vides des magiciens : visibles au survol et au clavier */
+svg .add-link {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+svg .add-link:hover,
+svg .add-link:focus-visible {
+  opacity: 1;
+}
+
+svg .add-link path { fill: var(--fc-border-color); }
+
+svg .add-link path.plus {
+  stroke: var(--fc-text-primary);
+  stroke-width: 3px;
+}
+
 /* Masque l’élément nécessaire aux calculs de métrique */
 #standard {
   fill: transparent;
@@ -1510,6 +1528,10 @@ body.place .places-panel.panel-collapsed .panel-toggle {
 
 /* Support tactile */
 @media (hover: none) and (pointer: coarse) {
+  svg .add-link { /* invisibles sans survol, on y toucherait par mégarde */
+    display: none;
+  }
+
   .btn-fanchart {
     min-width: 44px;
     min-height: 44px;
