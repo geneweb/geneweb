@@ -450,38 +450,6 @@ let referer conf = Header.extract_param "referer: " '\r' conf.request
 
 (* this set of macros are used within translations, hence the repeat of some *)
 (* like %l, %L, %P, ... and they may be different! %G  *)
-(* the end of a file: its last [lines] lines within its last [bytes] bytes,
-   so that a large log (gwc on a large base) is not read whole *)
-let tail_file ?(bytes = 1_000_000) ?lines path =
-  match open_in_bin path with
-  | exception Sys_error _ -> ""
-  | ic -> (
-      Fun.protect ~finally:(fun () -> close_in_noerr ic) @@ fun () ->
-      let len = in_channel_length ic in
-      let start = max 0 (len - bytes) in
-      seek_in ic start;
-      let s = really_input_string ic (len - start) in
-      (* drop the line cut by the seek *)
-      let s =
-        if start = 0 then s
-        else
-          match String.index_opt s '\n' with
-          | Some i -> "[...]\n" ^ String.sub s (i + 1) (String.length s - i - 1)
-          | None -> s
-      in
-      match lines with
-      | None -> s
-      | Some n ->
-          let l = String.split_on_char '\n' s in
-          let k = List.length l in
-          if k <= n then s
-          else String.concat "\n" (List.filteri (fun i _ -> i >= k - n) l))
-
-let fmt_secs secs =
-  if secs < 60. then Printf.sprintf "%.1f s" secs
-  else
-    let s = int_of_float secs in
-    Printf.sprintf "%d min %02d s" (s / 60) (s mod 60)
 
 (* the jobs: operations run in the background, see SetupCmd.Job *)
 let jobs_root () = Filename.dirname comm_log // "gwsetup_jobs"
@@ -525,16 +493,6 @@ let use_token conf =
         true
       with Sys_error _ -> false)
   | _ -> false
-
-let job_status conf = function
-  | SetupCmd.Job.Running _ -> transl conf "gwsetup: running"
-  | SetupCmd.Job.Done { code = 0; _ } -> transl conf "gwsetup: done"
-  | SetupCmd.Job.Done { code = 143; _ } -> transl conf "gwsetup: stopped"
-  | SetupCmd.Job.Done _ -> transl conf "gwsetup: failed"
-
-let job_secs = function
-  | SetupCmd.Job.Running { started; _ } -> Unix.gettimeofday () -. started
-  | SetupCmd.Job.Done { secs; _ } -> secs
 
 (* %Y: what the list of the bases tells about the base [anon]: size, last
    change, date of the anomalies report, operation running on it *)
