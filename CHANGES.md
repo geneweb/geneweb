@@ -1095,6 +1095,8 @@
   tells the sex by its color, and whether there is a union or descendants
   by its form, as in the siblings of the person page. A button hides this
   part (`family=off`), for the counts of the ancestors alone or to print.
+  For the wizards, the empty cells of the missing parents and children
+  show on hover a link to the form that adds them.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

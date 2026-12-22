@@ -3046,6 +3046,24 @@ const SVGRenderer = {
     });
   },
 
+  // Case vide : un + au survol, vers un formulaire ouvert dans un nouvel onglet
+  drawAddLink: function(g, r1, r2, a1, a2, params, label) {
+    const link = svgEl("a");
+    link.setAttribute("href", base_url + params);
+    link.setAttribute("target", "_blank");
+    link.setAttribute("class", "add-link");
+    this.drawPie(link, r1, r2, a1, a2);
+
+    const { x, y } = polarToCartesian((r1 + r2) / 2, (a1 + a2) / 2);
+    const plus = svgEl("path");
+    plus.setAttribute("d", `M ${x - 7},${y} h 14 M ${x},${y - 7} v 14`);
+    plus.setAttribute("class", "plus");
+    const title = svgEl("title");
+    title.textContent = label;
+    link.append(plus, title);
+    g.append(link);
+  },
+
   drawNavigationSymbol: function(g, pathId, p, pathLength, hasParents) {
     let fontSize = 55;
     if (2 * standard_width > pathLength) {
@@ -4487,8 +4505,8 @@ const FamilyRenderer = {
   getExtent: function() {
     if (!this.getUnion()) return { width: 0, height: 0 };
     const { spouse_r, child_r, mark_r, angle } = CONFIG.family;
-    const hasChildren = this.unions.some(union => union.children.length > 0);
-    const height = CONFIG.a_r[0] + spouse_r + (hasChildren ? child_r + mark_r : 0);
+    const hasRing = this.unions.some(union => union.children.length > 0 || union.spouse.mod_fam);
+    const height = CONFIG.a_r[0] + spouse_r + (hasRing ? child_r + mark_r : 0);
     return { width: Math.ceil(height * Math.sin(Math.PI / 360 * angle)), height: height };
   },
 
@@ -4509,6 +4527,10 @@ const FamilyRenderer = {
     FanchartApp.renderMarriageSector(group, "F",
       { r1: r1, r2: r2, a1: a1, a2: a2, delta: 0, inverted: true }, union.spouse);
     this.renderPerson(group, "P", r1 + 10, r2, a1, a2, union.spouse, 'C3');
+    const modFam = union.spouse.mod_fam && `m=MOD_FAM&${union.spouse.mod_fam}`;
+    if (union.spouse.fn === "?" && modFam) {
+      SVGRenderer.drawAddLink(group, r1 + 10, r2, a1, a2, modFam, t('modify_family'));
+    }
     if (this.unionIndex > 0) {
       this.renderArrow(group, r1, r2, a2, 1, t('previous_spouse'), () => this.showUnion(this.unionIndex - 1));
     }
@@ -4516,11 +4538,14 @@ const FamilyRenderer = {
       this.renderArrow(group, r1, r2, a1, -1, t('next_spouse'), () => this.showUnion(this.unionIndex + 1));
     }
 
-    // Enfants de gauche à droite, donc par angles décroissants
+    // Enfants de gauche à droite, donc par angles décroissants, puis une case
+    // vide pour les magiciens s'il reste de la place
     const shown = this.getChildren(union);
+    const addable = modFam && shown.length < max_children;
+    const slots = shown.length + (addable ? 1 : 0);
     const r3 = r2 + child_r;
-    const step = Math.min(child_angle, angle / shown.length);
-    let end = 90 + shown.length * step / 2;
+    const step = Math.min(child_angle, angle / slots);
+    let end = 90 + slots * step / 2;
     shown.forEach((child, index) => {
       // Le contour d'abord : au-dessus, il capterait le survol
       SVGRenderer.drawContour(group, r2, r3, end - step, end);
@@ -4528,6 +4553,9 @@ const FamilyRenderer = {
       this.renderMark(g, r3 + 6, end - step + 1, end - 1, child);
       end -= step;
     });
+    if (addable) {
+      SVGRenderer.drawAddLink(group, r2, r3, end - step, end, modFam, t('add_child'));
+    }
     const last = union.children.length - max_children;
     if (this.firstChild > 0) {
       this.renderArrow(group, r2, r3, a2, 1, t('previous_children'),
@@ -5050,9 +5078,6 @@ const FanchartApp = {
       const lastSosa  = Math.pow(2, gen) - 1;
 
       for (let sosa = firstSosa; sosa <= lastSosa; sosa++) {
-        const person = this.getEffectivePerson(sosa);
-        if (!person) continue;
-
         const slot = SVGGeometry.getSectorSlot(sosa, gen, mirror);
         const angle = firstAngle + slot * delta;
 
@@ -5064,11 +5089,25 @@ const FanchartApp = {
           mirrored: SVGGeometry.isMirroredCouple(sosa, gen, mirror)
         };
 
-        this.renderAncestorSector(sosa, pos, person);
+        const person = this.getEffectivePerson(sosa);
+        if (person) {
+          this.renderAncestorSector(sosa, pos, person);
+        } else if (sosa % 2 === 0) {
+          this.renderMissingParents(ancestor["S" + sosa / 2], pos);
+        }
       }
     }
 
     this.updateButtonStates();
+  },
+
+  // Magiciens : ajout des parents, dans les deux cases vides au-dessus d'un ancêtre
+  renderMissingParents: function(child, fatherPosition) {
+    if (!child?.add_par || child.fn === "?") return;
+    const target = renderContext.target || $('fanchart-content');
+    const { startAngle, endAngle } = SVGGeometry.getMarriageGeometry(fatherPosition);
+    SVGRenderer.drawAddLink(target, fatherPosition.r1, fatherPosition.r2, startAngle, endAngle,
+      `m=ADD_PAR&${child.add_par}`, `${t('add_parents')}${t('column')} ${plainText(`${child.fn} ${child.sn}`)}`);
   },
 
   initializeAngleEvents: function() {
@@ -5256,6 +5295,13 @@ const FanchartApp = {
     // Indicateur de navigation
     SVGRenderer.drawParentIndicator(personGroup, personGeom.innerRadius,
       personGeom.startAngle, personGeom.endAngle, sosa, actualPerson);
+
+    // Parent inconnu d'un couple existant
+    const modFam = ancestor["S" + fatherSosa]?.mod_fam;
+    if (actualPerson.fn === "?" && modFam) {
+      SVGRenderer.drawAddLink(personGroup, personGeom.innerRadius, personGeom.outerRadius,
+        personGeom.startAngle, personGeom.endAngle, `m=MOD_FAM&${modFam}`, t('modify_family'));
+    }
 
     return personGroup;
   },

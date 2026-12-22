@@ -61,6 +61,7 @@
       %end;
     %end;
   %end;"%nn;
+  %if;wizard;,"mod_fam":"%family.access;"%end;%nn;
 %end;
 %define;somebody_fanchart_info(xx,iii,ccc)
   "%if;("xx"="ancestor")S%xx.anc_sosa.v;%elseif;("xx"="spouse")SPccc%elseif;("xx"="child")CHccc%end;":%nn;
@@ -76,6 +77,7 @@
   %apply;event("xx","cremated")
   %if;("xx"!="child"),"has_parents":%if(xx.has_parents)true%else;false%end;%end;
   %if;("xx"="ancestor"),"sosa":"%xx.anc_sosa.v;"%nn;
+    %if;(wizard and not xx.has_parents),"add_par":"%xx.access;"%end;
     %if;(xx.index!=iii and xx.is_male)
       %foreach;xx.family;
         %if;(family.index = xx.family.index)%apply;marriage_info("xx","xx","spouse")%end;
@@ -396,6 +398,10 @@ window.FC_TRANSLATIONS = {
   'no_union': "[*no union/union without children/with descendants]0",
   'union_without_children': "[*no union/union without children/with descendants]1",
   'with_descendants': "[*no union/union without children/with descendants]2",
+  // Links to the edit forms
+  'add_parents': "[*add::parents]",
+  'add_child': "[*add::child/children]0",
+  'modify_family': "[*modify::family/families]0",
   // Implex display
   'appears': "[appears/time/times]0",
   'time': "[appears/time/times]1",
