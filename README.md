@@ -18,6 +18,14 @@
 > dictionaries (`base.inx` and `base.dat`). A rebuilt base cannot be read
 > by an older version. See [CHANGES.md](CHANGES.md) for details.
 
+> [!WARNING]
+> **Is your GeneWeb server open to the Internet? Update it.** Versions
+> 7.0.0 and 7.1.0-beta2 let visitors read some text files of the server.
+> With a version built from `master` between 6 September and December 2026,
+> password files too: change the passwords after the update. The fixes are
+> in `master` and will be in the next release. A GeneWeb used only at home
+> is not concerned. See [CHANGES.md](CHANGES.md#security).
+
 ---
 
 ## Why GeneWeb?
