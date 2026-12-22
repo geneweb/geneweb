@@ -129,7 +129,7 @@ let print_matrix_table conf base persons =
   let json_data =
     RelationMatrix.matrix_to_json conf base persons cell_storage n
   in
-  let json_string = Yojson.Safe.to_string json_data in
+  let json_string = Util.json_for_script json_data in
   Output.print_sstring conf
     {|
 <div class="modal fade" id="rmModal" tabindex="-1" role="dialog"

@@ -73,10 +73,13 @@ let links_count conf total =
   Sosa.to_string_sep (Util.transl conf "(thousand separator)") total
 
 (* Fonction utilitaire pour obtenir le nom simple d'une personne *)
-let get_person_simple_name base person =
-  let first_name = Driver.sou base (Driver.get_first_name person) in
-  let surname = Driver.sou base (Driver.get_surname person) in
-  Printf.sprintf "%s %s" first_name surname
+let get_person_simple_name conf base person =
+  if Util.is_hide_names conf person && not (GWPARAM.p_auth_sp conf base person)
+  then Util.private_txt conf ""
+  else
+    let first_name = Driver.sou base (Driver.get_first_name person) in
+    let surname = Driver.sou base (Driver.get_surname person) in
+    Printf.sprintf "%s %s" first_name surname
 
 (* Fonction générique pour créer des liens de parenté *)
 let encoded_key name = (Mutil.encode (Name.lower name) :> string)
@@ -151,7 +154,7 @@ type ancestor_item =
   | `Unique of Driver.iper * int ]
 
 (* Regrouper par ifam pour trouver les partenaires potentiels *)
-let format_ancestors_with_couples base anc_list =
+let format_ancestors_with_couples conf base anc_list =
   let by_ifam = Hashtbl.create 17 in
   List.iter
     (fun anc ->
@@ -187,7 +190,7 @@ let format_ancestors_with_couples base anc_list =
     anc_list;
   let format_group (main, partners) =
     let main_p = Driver.poi base main.Relation.p in
-    let main_name = get_person_simple_name base main_p in
+    let main_name = get_person_simple_name conf base main_p in
     let main_str = Printf.sprintf "%s [%d]" main_name main.Relation.c in
     match partners with
     | [] -> main_str
@@ -196,7 +199,7 @@ let format_ancestors_with_couples base anc_list =
           List.mapi
             (fun idx partner ->
               let p = Driver.poi base partner.Relation.p in
-              let name = get_person_simple_name base p in
+              let name = get_person_simple_name conf base p in
               let sep = if idx = 0 then " & " else " && " in
               Printf.sprintf "%s%s [%d]" sep name partner.Relation.c)
             partners
@@ -207,8 +210,8 @@ let format_ancestors_with_couples base anc_list =
 
 (* Générer le texte pour les tooltips *)
 let make_tooltip_text conf base p1 p2 shortest_path total rel_coeff =
-  let p1_name = get_person_simple_name base p1 in
-  let p2_name = get_person_simple_name base p2 in
+  let p1_name = get_person_simple_name conf base p1 in
+  let p2_name = get_person_simple_name conf base p2 in
   let colon = Util.transl conf ":" in
   let total_links =
     if Sosa.eq total Sosa.zero then 0
@@ -273,7 +276,7 @@ let make_tooltip_text conf base p1 p2 shortest_path total rel_coeff =
           (Util.string_of_decimal_num conf (rel_coeff *. 100.0) ^ "&nbsp;%")
       in
       let anc_html =
-        format_ancestors_with_couples base shortest_path.Relation.anc
+        format_ancestors_with_couples conf base shortest_path.Relation.anc
       in
       let anc_label =
         Util.transl_nth conf "first common ancestor"
@@ -386,7 +389,7 @@ let matrix_to_json conf base persons cell_storage n =
     IperSet.fold
       (fun iper acc ->
         let p = Driver.poi base iper in
-        let name = get_person_simple_name base p in
+        let name = get_person_simple_name conf base p in
         (Driver.Iper.to_string iper, `String name) :: acc)
       !used_ipers []
   in
