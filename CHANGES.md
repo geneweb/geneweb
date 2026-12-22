@@ -940,6 +940,10 @@ The changes that may need a new setting are listed in
   a value, they had no suggestions, a native datalist serving only an
   `<input>`. Enter choosing a suggestion in such a field no longer submits
   the form.
+- The autocompletion finds an entry whatever the typography typed:
+  `oeuilly` finds `Œuilly`, `saint malo` finds `Saint-Malo`, and the
+  straight and typographic apostrophes are the same. These entries were
+  missing without the RPC server, and listed as approximate with it.
 - The base variable `child_surname=father_mother` gives a child created in
   the family form the first surname of its father followed by the first
   surname of its mother (Spanish usage), instead of the surname of the

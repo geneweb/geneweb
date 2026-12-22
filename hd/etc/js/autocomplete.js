@@ -17,7 +17,8 @@
  *   prefix   : the entry starts with the query
  *   internal : the entry contains the query elsewhere
  *   fuzzy    : everything else (approximate matches)
- * Matching ignores case and diacritics.
+ * Matching ignores case and diacritics; ligatures read as two letters,
+ * hyphens and apostrophes as spaces, as in the index of the server.
  *
  * ---------------------------------------------------------------------------
  * Usage from a GeneWeb template (self-configuring):
@@ -86,7 +87,7 @@
   };
 
   // Column definitions: order matters, the first test that passes wins.
-  // Tests receive folded (lower-case, diacritic-free) strings.
+  // Tests receive folded strings.
   const COLUMNS = [
     // A place with a subplace starts with it: "[rue du Port] - Granville"
     { key: 'prefix',   test: (entry, q) => entry.startsWith(q) || entry.startsWith('[' + q) },
@@ -105,16 +106,21 @@
   // ==========================================================================
 
   const COMBINING = /[\u0300-\u036f]/g;
+  // Letters that NFD leaves whole, read as in the index of the server (Unidecode)
+  const WHOLE = { œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd' };
+  // Spaces, apostrophes and hyphens, whatever their typography
+  const SEPARATOR = /[\s'\u02bb\u02bc\u2010-\u2015\u2018\u2019-]/g;
 
-  /** Lower-case and strip diacritics: "Éric" → "eric". */
+  /** Comparison form: "Éric" → "eric", "L’Haÿ-les-Roses" → "l hay les roses". */
   function fold(s) {
-    return s.normalize('NFD').replace(COMBINING, '').toLowerCase();
+    return s.normalize('NFD').replace(COMBINING, '').toLowerCase()
+      .replace(/[œæßøłđ]/g, c => WHOLE[c]).replace(SEPARATOR, ' ');
   }
 
   /**
    * Fold a string and keep, for each code unit of the result, the index of
    * the original character it came from. Needed because folding can change
-   * the length ("İ" → "i̇", decomposed input, …), so positions found in the
+   * the length ("Œ" → "oe", decomposed input, …), so positions found in the
    * folded string cannot be used directly on the original.
    */
   function foldWithMap(text) {
@@ -155,8 +161,10 @@
       frag.append(text);
       return frag;
     }
+    let last = at + q.length;
+    while (map[last] === map[last - 1]) last++;   // a ligature is marked whole
     const start = map[at];
-    const end = map[at + q.length];
+    const end = map[last];
     const mark = el('span', 'gw-ac-match', text.slice(start, end));
     frag.append(text.slice(0, start), mark, text.slice(end));
     return frag;
@@ -341,7 +349,8 @@
           .then(values => values.map(value => ({ value, folded: fold(value) }))));
       }
       const q = fold(query);
-      const words = q.split(/\s+/);
+      const words = q.split(' ').filter(Boolean);
+      if (!words.length) return [];
       const prefix = [], internal = [];
       for (const e of await this.lists.get(index)) {
         if (e.folded.startsWith(q)) { if (prefix.length < size) prefix.push(e.value); }
