@@ -1506,6 +1506,13 @@ let should_log_request contents referer user_agent =
   (* Log the request only if it's NOT one of these useless types *)
   not (is_browser_probe || is_favicon)
 
+let hide_password contents =
+  String.split_on_char '&' contents
+  |> List.map (fun s ->
+      if String.starts_with ~prefix:"w=" s && String.length s > 3 then "w=..."
+      else s)
+  |> String.concat "&"
+
 let log conf from gauth request script_name contents =
   let referer = Header.extract_param "referer: " '\n' request in
   let user_agent = Header.extract_param "user-agent: " '\n' request in
@@ -1518,9 +1525,10 @@ let log conf from gauth request script_name contents =
     Log.info (fun k ->
         k ~tags:timestamp "(PID: %a) %s?%s\n%s%s%s%s%s" pp_pid (Unix.getpid ())
           script_name
-          (if (not conf.debug) && String.length contents > 200 then
-             Printf.sprintf "%s..." (String.sub contents 0 200)
-           else contents)
+          (hide_password
+             (if (not conf.debug) && String.length contents > 200 then
+                Printf.sprintf "%s..." (String.sub contents 0 200)
+              else contents))
           (Printf.sprintf "  From: %s" from)
           (if gauth <> "" then Printf.sprintf "\n  User: %s" gauth else "")
           (if conf.wizard && not conf.friend then
@@ -1729,7 +1737,10 @@ let conf_and_connection =
                 if d > slow_query_threshold then
                   Log.warn (fun k ->
                       k "%s slow query (%.3f)"
-                        (context conf contents : Adef.encoded_string :> string)
+                        (context conf
+                           (Adef.encoded (hide_password (contents :> string)))
+                          : Adef.encoded_string
+                          :> string)
                         d)
               with
               | Exit -> ()
