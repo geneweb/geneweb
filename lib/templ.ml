@@ -181,6 +181,8 @@ let wizard_only_bvars =
     "wizard_passwd";
     "manitou";
     "supervisor";
+    "superwizard";
+    "bulk_corrections";
     "friend_passwd_file";
     "wizard_passwd_file";
     "oidc_client_secret";
