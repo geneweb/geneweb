@@ -29,8 +29,9 @@ let unseal conf kind s =
           (String.sub s (i + 1) (String.length s - i - 1))
       in
       match (Digestif.SHA256.of_hex_opt (String.sub s 0 i), payload) with
-      | Some m, Ok payload when Digestif.SHA256.equal m (mac conf kind payload)
-        ->
+      | Some m, Ok payload
+        when Option.value ~default:"" conf.secret_salt <> ""
+             && Digestif.SHA256.equal m (mac conf kind payload) ->
           Some (Marshal.from_string payload 0)
       | Some _, Ok _ | Some _, Error _ | None, _ -> None)
 

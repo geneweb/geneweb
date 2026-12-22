@@ -2251,6 +2251,8 @@ let load_secret_salt ~predictable_mode () =
     | Some s when s <> "" -> s
     | Some _ | None ->
         let s = generate_secret_salt () in
+        (try Unix.mkdir (GWPARAM.adm_dir ()) 0o755
+         with Unix.Unix_error _ -> ());
         (try
            Secure.with_open_out_gen
              [ Open_wronly; Open_creat; Open_trunc; Open_text ] 0o600 fname
@@ -2501,7 +2503,11 @@ let main ~plugins ~trusted_proxies ?interface ~port ~daemon ~predictable_mode
     let script =
       try Sys.getenv "SCRIPT_NAME" with Not_found -> Sys.argv.(0)
     in
-    let secret_salt = match !cgi_secret_salt with None -> "" | Some s -> s in
+    let secret_salt =
+      match !cgi_secret_salt with
+      | Some s when s <> "" -> s
+      | Some _ | None -> load_secret_salt ~predictable_mode ()
+    in
     geneweb_cgi ~predictable_mode ~loaded_plugins ~secret_salt addr
       (Filename.basename script) query)
   else
