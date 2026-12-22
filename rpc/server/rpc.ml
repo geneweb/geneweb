@@ -117,8 +117,9 @@ let ws_handler ~max_payload_size manager fd rpc_handler sockaddr target wsd =
     else
       match (opcode : Httpun_ws.Websocket.Opcode.t) with
       | #Httpun_ws.Websocket.Opcode.standard_non_control ->
-          if len > max_payload_size then
-            Logs.err (fun k -> k "Too long message")
+          if len > max_payload_size then (
+            Logs.err (fun k -> k "Too long message");
+            Httpun_ws.Wsd.close wsd)
           else read_full_payload ~total:len payload on_read
       | `Connection_close -> Httpun_ws.Wsd.close wsd
       | `Ping -> Httpun_ws.Wsd.send_pong wsd

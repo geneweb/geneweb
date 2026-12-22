@@ -38,6 +38,7 @@ val start :
       private key files are provided. If [tls] is [true], connections are
       accepted only through TLS.
     - [max_payload_size]: Specifies a maximum size for the payload per frame.
+      The connection is closed when a frame exceeds it.
 
     @raise Invalid_argument
       if [tls] is [true] but [certfile] and [keyfile] is missing. *)
