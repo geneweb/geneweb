@@ -196,7 +196,13 @@ svg {
   letter-spacing: -0.15em;
 }
 
-/* Sélecteur de police */
+/* Sélecteur de police, sur la largeur de deux boutons */
+#font-selector {
+  width: 59px;
+  padding: 0;
+  font-size: 11px;
+}
+
 .custom-select {
   padding: 3px 6px;
   border-radius: 4px;
@@ -1614,15 +1620,14 @@ body.place .places-panel.panel-collapsed .panel-toggle {
    11. UTILITAIRES ET HELPERS
    =========================================== */
 
-/* Navigation help */
-#navigation-help {
+/* Aide et impression, à droite des boutons */
+.tool-popup {
   position: absolute;
   top: 8px;
   left: 130px;
   z-index: 1000;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 8px;
-  padding: 10px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   backdrop-filter: blur(10px);
   padding: 8px 12px;
@@ -1631,10 +1636,101 @@ body.place .places-panel.panel-collapsed .panel-toggle {
   transition: opacity 0.15s;
 }
 
-#navigation-help .help-title {
+.tool-popup .popup-title {
   font-weight: bold;
   margin-bottom: 4px;
 }
+
+/* Impression facile */
+#print-panel {
+  max-width: none;
+  width: 370px;
+  padding: 12px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+#print-panel .popup-title { font-size: 16px; }
+
+#print-panel fieldset {
+  margin: 8px 0 0;
+  padding: 0;
+  border: none;
+}
+
+#print-panel legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.print-format {
+  display: grid;
+  grid-template-columns: 20px 30px 1fr auto 26px;
+  align-items: center;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.print-format input { margin: 0; }
+.print-format:hover { background: rgba(0, 0, 0, 0.05); }
+.print-format:has(:checked) { background: rgba(102, 126, 234, 0.25); }
+.print-format:has(:focus-visible) { outline: 2px solid var(--fc-primary); }
+
+.print-name { font-weight: 600; }
+.print-size { color: #495057; }
+.print-check { text-align: right; }
+.print-check.fa-circle-check { color: #1e7e34; }
+.print-check.fa-circle-xmark { color: var(--fc-danger); }
+
+.print-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.print-date input { margin: 0; }
+
+.print-title-field {
+  display: block;
+  margin-top: 10px;
+}
+
+.print-title-field input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.print-submit {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px;
+  background: var(--fc-primary);
+  border: none;
+  border-radius: 5px;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+}
+
+.print-submit:hover { background: var(--fc-primary-hover); }
+.print-submit i { margin-right: 6px; }
+
+.print-hint {
+  margin-top: 8px;
+  color: #495057;
+}
+
+.print-note { display: none; }
 
 /* Légende des traits sous les enfants */
 .help-marks {
@@ -1668,13 +1764,104 @@ body.place .places-panel.panel-collapsed .panel-toggle {
   border-radius: 50%;
 }
 
-/* Impression */
+/* Impression : la feuille est réglée par PrintManager (variables --fc-sheet-*) */
 @media print {
-  .noprint,
-  .family-arrow,
-  .fanchart-controls,
-  .places-panel,
-  #navigation-help {
+  :root { --fc-stroke-width: var(--fc-sheet-line); }
+
+  html,
+  body {
+    width: var(--fc-sheet-width);
+    height: var(--fc-sheet-height);
+    overflow: hidden;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body > :not(#container, .print-note),
+  #person-panel,
+  svg .icon,
+  svg .no-link,
+  svg .add-link,
+  svg .family-arrow {
     display: none !important;
+  }
+
+  #container { position: static !important; }
+
+  #fanchart {
+    top: var(--fc-sheet-margin);
+    left: var(--fc-sheet-margin);
+    width: calc(var(--fc-sheet-width) - 2 * var(--fc-sheet-margin));
+    height: calc(var(--fc-sheet-height) - 2 * var(--fc-sheet-margin));
+  }
+
+  svg text { text-rendering: geometricPrecision; }
+
+  /* Un angle libre : 20 % du grand côté sur 10 % */
+  .print-note {
+    position: absolute;
+    top: var(--fc-sheet-margin);
+    left: var(--fc-sheet-margin);
+    display: block;
+    max-width: calc(0.2 * max(var(--fc-sheet-width), var(--fc-sheet-height)));
+    font-size: var(--fc-sheet-font);
+    line-height: 1.3;
+  }
+
+  #print-title strong { font-size: 1.3em; }
+
+  #print-legend {
+    right: var(--fc-sheet-margin);
+    left: auto;
+    width: max-content;
+    font-size: calc(0.8 * var(--fc-sheet-font));
+  }
+
+  #print-legend:has(.legend-section) {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 1em;
+  }
+
+  /* Mêmes couleurs que les surlignages de l'éventail */
+  .event-swatch {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.4em;
+    border: 0.2mm solid #A0A0A0;
+    vertical-align: -0.1em;
+  }
+
+  .event-swatch.birth { background: rgba(159, 209, 164, 0.4); }
+  .event-swatch.baptism { background: rgba(199, 224, 201, 0.4); }
+  .event-swatch.marriage { background: var(--fc-marriage-hover); }
+  .event-swatch.death { background: rgba(165, 204, 201, 0.4); }
+  .event-swatch.burial { background: rgba(111, 168, 162, 0.4); }
+
+  #print-legend .legend-section {
+    padding: 0;
+    border: none;
+  }
+
+  #print-legend .legend-item,
+  #print-legend .legend-toggle { padding: 0; }
+
+  #print-legend .legend-item.empty,
+  #print-legend .legend-toggle:not([aria-pressed="true"]) { display: none; }
+
+  #print-legend .legend-toggle { background: none !important; }
+  #print-legend .legend-item.locked { background: #FAF183 !important; }
+
+  #print-legend .section-label,
+  #print-legend .legend-text,
+  #print-legend .legend-toggle { font-size: 1em; }
+
+  #print-legend .section-label { margin: 0; }
+
+  #print-legend .legend-swatch {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.4em;
   }
 }

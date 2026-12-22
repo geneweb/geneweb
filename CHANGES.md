@@ -1104,6 +1104,12 @@
   one year are no longer left out.
 - The fanchart draws ten generations, on the bases whose `max_anc_level`
   allows them: the tenth one was drawn nowhere.
+- The fanchart has a panel "easy printing": it tells, for the sizes from
+  A4 to A0, up to how many generations the names can be read, selects the
+  smallest sheet for the chart shown, changes the number of generations at
+  once, and prints or saves as PDF the whole chart alone on the sheet,
+  whatever the view on the screen, with a title, the date and the legend
+  of the colors.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

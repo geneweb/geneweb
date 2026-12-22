@@ -94,6 +94,15 @@
 %define;somebody_fanchart_same(xx)
 "S%xx.anc_sosa.v;":{"fn":"","sn":"%xx.anc_sosa.v › %xx.same","sosasame":"%xx.same;","fnk":"%xx.first_name_key","snk":"%xx.surname_key;","oc":"","dates":"","has_parents":%if;(xx.has_parents)true%else;false%end;},
 %end;
+%define;print_format(p_fmt,p_long,p_short)
+      <label class="print-format">
+        <input type="radio" name="format" value="p_fmt" data-long="p_long" data-short="p_short">
+        <span class="print-name">p_fmt</span>
+        <span class="print-size">p_long × p_short mm</span>
+        <span class="print-range"></span>
+        <i class="print-check" aria-hidden="true"></i>
+      </label>
+%end;
 %define;age_li_item(xx,yy,zz)
       <li id="DA%if;("xx"="marr")M%end;yy" class="legend-item xx-item" role="listitem">
         <span class="legend-swatch xx-yy" aria-hidden="true"></span>
@@ -204,6 +213,9 @@
        <option value="large">[*font/default/large/readable]2</option>
        <option value="readable">[*font/default/large/readable]3</option>
     </select>
+    <button id="b-print" class="btn-fanchart" title="[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]0" aria-expanded="false" aria-controls="print-panel">
+      <i class="fa fa-print fa-fw"></i>
+    </button>
     </div>
   </div>
   <div class="control-section">
@@ -223,6 +235,27 @@
     </div>
   </div>
 </div>
+<form id="print-panel" class="tool-popup" hidden>
+  <div class="popup-title">[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]0</div>
+  <fieldset>
+    <legend>[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]1</legend>
+    %apply;print_format("A4","297","210")
+    %apply;print_format("A3","420","297")
+    %apply;print_format("A2","594","420")
+    %apply;print_format("A1","841","594")
+    %apply;print_format("A0","1189","841")
+  </fieldset>
+  <fieldset>
+    <legend>[*generation/generations]1</legend>
+    <div id="print-generations" class="btn-group-fanchart"></div>
+  </fieldset>
+  <label class="print-title-field">[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]2
+    <input type="text" name="title" autocomplete="off">
+  </label>
+  <label class="print-date"><input type="checkbox" name="date" checked>[*date/dates]0</label>
+  <button type="submit" class="print-submit"><i class="fa fa-print fa-fw" aria-hidden="true"></i>[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]3</button>
+  <div class="print-hint">[*easy printing/sheet size/title on the sheet/print or save as PDF/printer or PDF chosen next]4</div>
+</form>
 <button id="b-show-buttons" class="btn-restore-controls" style="display:none;" title="[*show controls]">
   <i class="fa fa-align-justify"></i>
 </button>
@@ -231,6 +264,10 @@
   <svg id="fanchart" class="bi ba ma de bu" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>
   <div id="person-panel"></div>
 </div>
+
+<!-- Feuille imprimée : titre et légende, dans les angles libres de l'éventail -->
+<div id="print-title" class="print-note"></div>
+<div id="print-legend" class="print-note"></div>
 
 <!-- Panneau des lieux -->
 <div class="places-panel" id="places-panel">
@@ -302,7 +339,7 @@
 <script>
 var base_url = "%prefix;";
 var max_gen = %fv;;
-var max_gen_limit = %apply;min(10, anc_limit);
+var max_gen_limit = %apply;min(10, anc_limit, anc_v_max);
 var tool = "%e.tool;";
 var implexMode = "%e.implex;" === "num" ? "numbered" :
                  "%e.implex;" === "full" ? "full" : "reduced";
@@ -404,6 +441,9 @@ window.FC_TRANSLATIONS = {
   'no_union': "[*no union/union without children/with descendants]0",
   'union_without_children': "[*no union/union without children/with descendants]1",
   'with_descendants': "[*no union/union without children/with descendants]2",
+  // Printing
+  'print_readable': "[easy to read/text too small]0",
+  'print_unreadable': "[easy to read/text too small]1",
   // Links to the edit forms
   'add_parents': "[*add::parents]",
   'add_child': "[*add::child/children]0",
