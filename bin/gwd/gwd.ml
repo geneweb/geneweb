@@ -2287,7 +2287,10 @@ let retrieve_secret_salt () =
           k "Secret salt missing, the worker %d cannot continue its job."
             (Unix.getpid ()));
       exit 1
-  | s -> s
+  | s ->
+      (* not for the commands run by the worker *)
+      Unix.putenv "SECRET_SALT" "";
+      s
 
 (* [load_secret_salt ~predictable_mode ()] reads the secret salt saved in the
    cnt directory, or generates and saves it: the forms opened before a restart
@@ -2385,10 +2388,10 @@ let geneweb_server ~predictable_mode ~loaded_plugins ~trusted_proxies ?interface
         daemonize ~daemon @@ fun () ->
         display_infos ();
         create_cnt_dir ();
-        (* A secret salt is added to the environment to ensure that workers
-           use the same salt for digests on both Unix and Windows platforms. *)
         let secret_salt = load_secret_salt ~predictable_mode () in
-        Unix.putenv "SECRET_SALT" secret_salt;
+        (* On Windows, the workers are new processes, which get the salt from
+           their environment. On Unix, they are forks. *)
+        if not Sys.unix then Unix.putenv "SECRET_SALT" secret_salt;
         secret_salt
   in
   (* FIXME: this hack is necessary to avoid a cyclic dependency between
