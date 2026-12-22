@@ -326,6 +326,18 @@ module Job = struct
         if on = None || on = Some i then ignore (execute ~append:true plan))
       job.rescue
 
+  (* the progress of the current tool: its step, done, total *)
+  let progress dir =
+    match read_file (file dir "progress") with
+    | None -> None
+    | Some s -> (
+        match String.split_on_char '\t' (String.trim s) with
+        | [ label; d; t ] -> (
+            match (int_of_string_opt d, int_of_string_opt t) with
+            | Some d, Some t -> Some (label, d, t)
+            | _ -> None)
+        | _ -> None)
+
   let finish dir ~code ~failed ~secs =
     write_file (file dir "done")
       (Printf.sprintf "%d %d %.1f\n" code
@@ -381,8 +393,12 @@ module Job = struct
             (0, -1) job.plan
           |> snd
         in
+        (* the tools write their progress there, see ProgrBar.report *)
+        Unix.putenv "GW_PROGRESS" (file dir "progress");
         let current = ref 0 in
         let on_step i pid =
+          (if pid = None then
+             try Sys.remove (file dir "progress") with Sys_error _ -> ());
           current := i;
           write_file (file dir "step")
             (Printf.sprintf "%d %.3f %d\n" i t0 (Option.value ~default:0 pid))
