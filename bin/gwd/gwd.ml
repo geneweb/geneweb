@@ -2156,13 +2156,7 @@ let connection ~predictable_mode ~cgi ~loaded_plugins ~secret_salt
         with
         | Client client -> Ok client
         | Invalid s -> Error (peer, s)
-        | Not_forwarded ->
-            (* FIXME: The function `Unix.gethostbyaddr` is very slow on
-               Windows. Calling it increases the page load time by a factor
-               of 15 on my computer. *)
-            if Sys.unix && not !no_host_address then
-              try Ok (Unix.gethostbyaddr iaddr).Unix.h_name with _ -> Ok peer
-            else Ok peer)
+        | Not_forwarded -> Ok peer)
   in
   match from with
   | Error (peer, s) -> bad_forwarded_log printer_conf peer s
@@ -2472,8 +2466,8 @@ let main ~plugins ~trusted_proxies ?interface ~port ~daemon ~predictable_mode
           | s -> Adef.encoded s)
     in
     let addr =
-      try Sys.getenv "REMOTE_HOST"
-      with Not_found -> ( try Sys.getenv "REMOTE_ADDR" with Not_found -> "")
+      try Sys.getenv "REMOTE_ADDR"
+      with Not_found -> ( try Sys.getenv "REMOTE_HOST" with Not_found -> "")
     in
     let script =
       try Sys.getenv "SCRIPT_NAME" with Not_found -> Sys.argv.(0)
@@ -2521,7 +2515,6 @@ let parse_cmd () =
       n_workers := o.n_workers;
       max_pending_requests := o.max_pending_requests;
       max_request_size := o.max_request_size;
-      no_host_address := o.no_reverse_host;
       only_addresses := o.allowed_addresses;
       redirected_addr := o.redirect_interface;
       robot_xcl := o.ban_threshold;
