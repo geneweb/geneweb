@@ -158,7 +158,7 @@ window.Cousins = (function () {
     const enc = encodeURIComponent;
 
     function pUrl(p, ip) {
-      if (IS_ABK && p) {
+      if (IS_ABK && p && p.fn_key && p.sn_key) {
         const oc = p.oc ? '&oc=' + p.oc : '';
         return PREFIX + 'p=' + enc(p.fn_key) + '&n=' + enc(p.sn_key) + oc;
       }
@@ -177,7 +177,7 @@ window.Cousins = (function () {
            + '&l2=' + lvlD + '&i2=' + ip + dag;
     }
     function pParams(p, ip, sfx) {
-      if (IS_ABK && p) {
+      if (IS_ABK && p && p.fn_key && p.sn_key) {
         const oc = p.oc ? '&oc' + sfx + '=' + p.oc : '';
         return 'p' + sfx + '=' + enc(p.fn_key)
              + '&n' + sfx + '=' + enc(p.sn_key) + oc;
@@ -229,9 +229,13 @@ window.Cousins = (function () {
       });
     }
 
+    /* As HTML: names are typed text. */
     function nameOf(ip) {
       const p = persons.get(ip);
-      return p ? p.fn + ' ' + p.sn : '';
+      if (!p) return '';
+      const el = document.createElement('i');
+      el.textContent = p.fn + ' ' + p.sn;
+      return el.innerHTML;
     }
     function gIdx(s) { return (s === 0 || s === 1) ? s : 2; }
     function relTip(j, a1, a2, idx) {
@@ -1147,7 +1151,7 @@ window.Cousins = (function () {
         new bootstrap.Popover(el, {
           container: 'body',
           html: true,
-          sanitize: false,
+          allowList: TOOLTIP_ALLOWLIST,
           trigger: 'click',
         });
       });
