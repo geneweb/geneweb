@@ -392,6 +392,17 @@ let print_redirected conf from request new_addr =
     Output.printf conf "<ul><li><a href=\"%s\">%s</a></li></ul>" link link;
     Hutil.trailer conf
 
+(* For the files holding secrets. The permissions of an existing file are kept
+   when it is opened, hence the [chmod]. *)
+let open_private_out fname =
+  let oc =
+    Secure.open_out_gen
+      [ Open_wronly; Open_creat; Open_trunc; Open_text ]
+      0o600 fname
+  in
+  (try Unix.chmod fname 0o600 with Unix.Unix_error _ -> ());
+  oc
+
 let nonce_private_key =
   Lazy.from_fun (fun () ->
       let fname = GWPARAM.adm_file "gwd_private.txt" in
@@ -413,7 +424,7 @@ let nonce_private_key =
       in
       if k = "" then (
         let k = Geneweb_oidc.Oidc.generate_token () in
-        let oc = open_out fname in
+        let oc = open_private_out fname in
         Printf.fprintf oc
           "# Gwd key for better password protection in communication.\n\
            # Changing it makes all users receive their login window again.\n\
@@ -445,7 +456,7 @@ let trace_auth base_env f =
     let oc =
       open_out_gen
         [ Open_wronly; Open_append; Open_creat ]
-        0o777 "trace_auth.txt"
+        0o600 "trace_auth.txt"
     in
     f oc;
     close_out oc)
@@ -549,7 +560,7 @@ let compatible_tokens check_from (addr1, base1_pw1) (addr2, base2_pw2) =
 let get_actlog check_from utm from_addr base_password =
   let fname = GWPARAM.adm_file "actlog" in
   (if not (Sys.file_exists fname) then
-     let oc = Secure.open_out fname in
+     let oc = open_private_out fname in
      close_out oc);
   try
     let ic = Secure.open_in fname in
@@ -607,7 +618,7 @@ let get_actlog check_from utm from_addr base_password =
 let set_actlog list =
   let fname = GWPARAM.adm_file "actlog" in
   try
-    let oc = Secure.open_out fname in
+    let oc = open_private_out fname in
     List.iter
       (fun ((from, base_pw), (a, c, d, e)) ->
         Printf.fprintf oc "%.0f %s/%s %c%s%s\n" a from base_pw c
