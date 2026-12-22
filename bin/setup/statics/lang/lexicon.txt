@@ -5427,3 +5427,8 @@ fr: Reconstruire l'index d'une base
 aa: reindex.htm
 en: Only the index of the dictionaries (names, places, sources...) is rebuilt, with gwc -reindex: much faster than rebuilding the whole database.
 fr: Seul l'index des dictionnaires (noms, lieux, sources…) est reconstruit, par gwc -reindex : bien plus rapide que de reconstruire toute la base.
+
+    gwsetup: reindex button
+aa: reindex.htm
+en: Rebuild the index
+fr: Reconstruire l'index
