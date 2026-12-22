@@ -44,13 +44,27 @@
             (text ? '/' + p.oc + '/' + text : p.oc ? '/' + p.oc : '') + ']]';
     }
 
-    // Search dialog of person_picker.txt
+    // Search dialog of person_picker.txt, a Bootstrap modal, or inside a
+    // native <dialog> on a page without Bootstrap (fanchart)
     let dialog = null;
+    let native = null;
     let onPicked = null;
     let picked = null;
     let seq = 0;
     // index of the person edited by the person form, which cannot be picked
     let self = null;
+
+    function hide() {
+        if (native) native.close();
+        else bootstrap.Modal.getOrCreateInstance(dialog).hide();
+    }
+
+    // after the focus trap of the dialog is released
+    function onHidden() {
+        if (picked && onPicked)
+            onPicked(picked, dialog.querySelector('.pp-text').value.trim());
+        picked = null;
+    }
 
     function ind(p) {
         const node = document.getElementById('pp-ind')
@@ -71,7 +85,7 @@
             node.classList.add('opacity-50');
         } else pick.addEventListener('click', () => {
             picked = p;
-            bootstrap.Modal.getOrCreateInstance(dialog).hide();
+            hide();
         });
         const name = node.querySelector('.pp-name');
         name.textContent = isSelf ? p.name + ' *' : p.name;
@@ -130,15 +144,23 @@
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     search();
+                } else if (e.key === 'Escape' && native) {
+                    // it would only empty the field
+                    e.preventDefault();
+                    hide();
                 }
             });
-            dialog.addEventListener('shown.bs.modal', () => input.select());
-            // after the focus trap of the dialog is released
-            dialog.addEventListener('hidden.bs.modal', () => {
-                if (picked && onPicked)
-                    onPicked(picked, dialog.querySelector('.pp-text').value.trim());
-                picked = null;
-            });
+            native = dialog.closest('dialog');
+            if (native) {
+                dialog.removeAttribute('aria-hidden');
+                dialog.querySelector('.btn-close').addEventListener('click', hide);
+                // a click beside the content, on the backdrop
+                native.addEventListener('click', e => { if (e.target === native) hide(); });
+                native.addEventListener('close', onHidden);
+            } else {
+                dialog.addEventListener('shown.bs.modal', () => input.select());
+                dialog.addEventListener('hidden.bs.modal', onHidden);
+            }
         }
         onPicked = onPick;
         picked = null;
@@ -148,7 +170,10 @@
         textInput.parentElement.classList.toggle('d-none', text === undefined);
         textInput.value = text || '';
         search();
-        bootstrap.Modal.getOrCreateInstance(dialog).show();
+        if (native) {
+            native.showModal();
+            dialog.querySelector('.pp-query').select();
+        } else bootstrap.Modal.getOrCreateInstance(dialog).show();
     }
 
     function flashValid(el) {
