@@ -1041,7 +1041,8 @@ let digest_authorization ~cgi from_addr request base_env passwd utm bname
     try List.assoc "friend_passwd_file" base_env with Not_found -> ""
   in
   let command = if cgi then command else bname in
-  if wizard_passwd = "" && wizard_passwd_file = "" then
+  let oidc_configured = Gwd_oidc.enabled base_env in
+  if (not oidc_configured) && wizard_passwd = "" && wizard_passwd_file = "" then
     {
       ar_ok = true;
       ar_command = command;
@@ -1122,7 +1123,9 @@ let digest_authorization ~cgi from_addr request base_env passwd utm bname
         ar_can_stale = false;
       }
   else
-    let friend = friend_passwd = "" && friend_passwd_file = "" in
+    let friend =
+      (not oidc_configured) && friend_passwd = "" && friend_passwd_file = ""
+    in
     {
       ar_ok = true;
       ar_command = command;
