@@ -5370,3 +5370,39 @@ fr: Les dernières opérations
 aa: jobs.htm
 en: no operation yet
 fr: aucune opération pour l'instant
+
+# 2026-12 gwsetup menu and list of the bases
+    gwsetup: analyse
+aa: welcome.htm
+en: Analyse
+fr: Analyser
+
+    gwsetup: manage
+aa: welcome.htm
+en: Manage the databases
+fr: Gérer les bases
+
+    gwsetup: modified
+aa: list.htm
+en: modified
+fr: modifiée le
+
+    gwsetup: anomalies
+aa: list.htm
+en: anomalies
+fr: anomalies
+
+    gwsetup: next
+aa: result_ok.htm
+en: What usually follows
+fr: Ce qui suit d'habitude
+
+    gwsetup: consang not computed
+aa: result_ok.htm
+en: The consanguinities have not been computed.
+fr: Les consanguinités n'ont pas été calculées.
+
+    gwsetup: next after unidecode keys
+aa: result_ok.htm
+en: The keys of the names changed: update the links of the notes.
+fr: Les clés des noms ont changé : mettez à jour les liens des notes.

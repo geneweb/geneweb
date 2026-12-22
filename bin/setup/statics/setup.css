@@ -136,4 +136,10 @@ table.setup {
   cursor: pointer;
   font-family: monospace;
 }
+
+/* list of the bases (list.htm, %Y) */
+.gws-base-info {
+  color: #666;
+  font-size: 0.9em;
+}
 </style>

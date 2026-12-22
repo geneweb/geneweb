@@ -435,6 +435,118 @@ let referer conf = Header.extract_param "referer: " '\r' conf.request
 
 (* this set of macros are used within translations, hence the repeat of some *)
 (* like %l, %L, %P, ... and they may be different! %G  *)
+(* the end of a file: its last [lines] lines within its last [bytes] bytes,
+   so that a large log (gwc on a large base) is not read whole *)
+let tail_file ?(bytes = 1_000_000) ?lines path =
+  match open_in_bin path with
+  | exception Sys_error _ -> ""
+  | ic ->
+      Fun.protect ~finally:(fun () -> close_in_noerr ic) @@ fun () ->
+      let len = in_channel_length ic in
+      let start = max 0 (len - bytes) in
+      seek_in ic start;
+      let s = really_input_string ic (len - start) in
+      (* drop the line cut by the seek *)
+      let s =
+        if start = 0 then s
+        else
+          match String.index_opt s '\n' with
+          | Some i -> "[...]\n" ^ String.sub s (i + 1) (String.length s - i - 1)
+          | None -> s
+      in
+      match lines with
+      | None -> s
+      | Some n ->
+          let l = String.split_on_char '\n' s in
+          let k = List.length l in
+          if k <= n then s
+          else String.concat "\n" (List.filteri (fun i _ -> i >= k - n) l)
+
+let fmt_secs secs =
+  if secs < 60. then Printf.sprintf "%.1f s" secs
+  else
+    let s = int_of_float secs in
+    Printf.sprintf "%d min %02d s" (s / 60) (s mod 60)
+
+(* the jobs: operations run in the background, see SetupCmd.Job *)
+let jobs_root () = Filename.dirname comm_log // "gwsetup_jobs"
+
+let job_status conf = function
+  | SetupCmd.Job.Running _ -> transl conf "gwsetup: running"
+  | SetupCmd.Job.Done { code = 0; _ } -> transl conf "gwsetup: done"
+  | SetupCmd.Job.Done { code = 143; _ } -> transl conf "gwsetup: stopped"
+  | SetupCmd.Job.Done _ -> transl conf "gwsetup: failed"
+
+let job_secs = function
+  | SetupCmd.Job.Running { started; _ } -> Unix.gettimeofday () -. started
+  | SetupCmd.Job.Done { secs; _ } -> secs
+
+(* %Y: what the list of the bases tells about the base [anon]: size, last
+   change, date of the anomalies report, operation running on it *)
+let base_info conf =
+  let b = strip_spaces (s_getenv conf.env "anon") in
+  if not (Mutil.good_name b) then ""
+  else
+    let dir = base_path (b ^ ".gwb") in
+    let date t =
+      let tm = Unix.localtime t in
+      Printf.sprintf "%04d-%02d-%02d" (tm.tm_year + 1900) (tm.tm_mon + 1)
+        tm.tm_mday
+    in
+    let size, mtime =
+      match Sys.readdir dir with
+      | exception Sys_error _ -> (0, 0.)
+      | files ->
+          Array.fold_left
+            (fun (size, mtime) f ->
+              match Unix.stat (dir // f) with
+              | { Unix.st_kind = Unix.S_REG; st_size; st_mtime; _ } ->
+                  (size + st_size, Float.max mtime st_mtime)
+              | _ -> (size, mtime)
+              | exception Unix.Unix_error _ -> (size, mtime))
+            (0, 0.) files
+    in
+    let mb = float size /. 1048576. in
+    let parts =
+      (if size = 0 then []
+       else [ (if mb < 1. then "< 1 MB" else Printf.sprintf "%.0f MB" mb) ])
+      @ (if mtime = 0. then []
+         else [ transl conf "gwsetup: modified" ^ " " ^ date mtime ])
+      @
+      match Unix.stat (dir // "config" // "anomalies.jsonl") with
+      | st ->
+          [
+            Printf.sprintf
+              "<a href=\"http://%s:%s/%s?w=w&amp;m=ANOMA\">%s</a> %s"
+              (server_string conf) (string_of_int !gwd_port) b
+              (esc (transl conf "gwsetup: anomalies"))
+              (date st.Unix.st_mtime);
+          ]
+      | exception Unix.Unix_error _ -> []
+    in
+    let running =
+      List.find_opt
+        (fun (_, (j : SetupCmd.Job.t), st) ->
+          (match st with SetupCmd.Job.Running _ -> true | _ -> false)
+          && List.mem b j.bases)
+        (SetupCmd.Job.list (jobs_root ()))
+    in
+    let parts =
+      match running with
+      | Some (id, _, _) ->
+          parts
+          @ [
+              Printf.sprintf "<a href=\"job?lang=%s;id=%s\">%s</a>" conf.lang
+                id
+                (esc (transl conf "gwsetup: running"));
+            ]
+      | None -> parts
+    in
+    if parts = [] then ""
+    else
+      " <span class=\"gws-base-info\">(" ^ String.concat " &middot; " parts
+      ^ ")</span>"
+
 let macro conf = function
   | '/' -> if Sys.unix then "/" else "\\"
   | 'a' -> esc @@ strip_spaces (s_getenv conf.env "anon")
@@ -798,6 +910,7 @@ let rec copy_from_stream conf print strm =
               match c with
               | 'A' -> print (macro conf 'A')
               | 'B' -> print (macro conf 'B')
+              | 'Y' -> print (base_info conf)
               | 'C' | 'E' -> (
                   let k, v = get_binding strm in
                   match p_getenv conf.env k with
@@ -1173,6 +1286,12 @@ let result_of_job (job : SetupCmd.Job.t) conf =
       let conf = set_env conf "gws_file" (base_path o) in
       let conf = conf_with_env conf "o" (Filename.basename o) in
       ((if kind = "gwu" && odir <> "" then "gwu_odir" else kind), conf)
+  | "base" ->
+      (* gwc computes the consanguinities only with -cg *)
+      let todo =
+        job.comm <> "gwc" || strip_spaces (s_getenv conf.env "cg") <> "on"
+      in
+      ("base", if todo then set_env conf "gws_consang" "todo" else conf)
   | kind -> (kind, conf)
 
 (* the page of a job: its progress while it runs, then its result *)
@@ -1765,7 +1884,7 @@ let setup_comm comm conn conf =
   match p_getenv conf.env "cancel" with
   | Some _ ->
       setup_gen conn
-        { conf with env = [ ("lang", conf.lang); ("v", "main.htm") ] }
+        { conf with env = [ ("lang", conf.lang); ("v", "welcome.htm") ] }
   | None -> setup_comm_ok comm conn conf
 
 (* FIXME: This module mimics the in_channel behavior for strings to avoid
