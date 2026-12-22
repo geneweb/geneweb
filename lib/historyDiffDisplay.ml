@@ -1001,7 +1001,10 @@ let print conf base =
           in
           let before = record_of_entry base history (List.nth history before) in
           let after = record_of_entry base history (List.nth history after) in
-          let p = person_of_gen_p_key base after.gen_p in
+          (* the most recent record has the present key of the person: an older
+             key may now be the one of somebody else *)
+          let last = record_of_entry base history (List.hd history) in
+          let p = person_of_gen_p_key base last.gen_p in
           let p_auth = authorized_age conf base p in
           let env =
             Templ.Env.empty
