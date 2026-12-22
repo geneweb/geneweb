@@ -944,6 +944,8 @@ The changes that may need a new setting are listed in
   `oeuilly` finds `Œuilly`, `saint malo` finds `Saint-Malo`, and the
   straight and typographic apostrophes are the same. These entries were
   missing without the RPC server, and listed as approximate with it.
+  Without it, the entries holding the words typed in another order or
+  apart (`granville port`) are listed too: they were counted but hidden.
 - The base variable `child_surname=father_mother` gives a child created in
   the family form the first surname of its father followed by the first
   surname of its mother (Spanish usage), instead of the surname of the
