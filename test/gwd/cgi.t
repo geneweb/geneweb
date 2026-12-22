@@ -13,3 +13,16 @@
 
   $ gwd-cgi "m=S&pn=galichot&p=&n=" | grep 'Galichot'
   [1]
+
+The files out of the directories of the templates and of the languages cannot
+be read:
+
+  $ mkdir -p etc
+  $ echo 'user:secret' > secret.auth
+  $ echo 'secret' > secret.txt
+  $ gwd-cgi "m=H&v=../secret.auth" | grep 'user:secret'
+  [1]
+  $ gwd-cgi "m=H&v=../secret" | grep '^secret'
+  [1]
+  $ gwd-cgi "m=H&v=secret&lang=." | grep '^secret'
+  [1]
