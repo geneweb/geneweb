@@ -2007,7 +2007,7 @@ let datalist_enabled fname =
       | _ -> false)
   | _ -> false
 
-let misc_request conn conf request fname =
+let misc_request conn conf request fname env =
   let is_compressible =
     Filename.check_suffix fname ".js" || Filename.check_suffix fname ".css"
   in
@@ -2026,10 +2026,15 @@ let misc_request conn conf request fname =
             if path <> "" then (path, enc) else try_candidates rest
       in
       try_candidates candidates
-    else if
-      Filename.check_suffix fname ".cache.gz" && not (datalist_enabled fname)
-    then ("", No_encoding)
-    else (find_misc_file conf fname, No_encoding)
+    else
+      let path = find_misc_file conf fname in
+      if
+        Filename.check_suffix fname ".cache.gz"
+        && not
+             (datalist_enabled fname
+             && p_getenv env "hash" = Util.hash_file_cached path)
+      then ("", No_encoding)
+      else (path, No_encoding)
   in
   if actual_fname <> "" then
     let misc_fname =
@@ -2256,7 +2261,7 @@ let connection ~predictable_mode ~cgi ~loaded_plugins ~secret_salt
             let contents, env, uploads = build_env request contents0 in
             if
               (not (asset_image_request printer_conf script_name))
-              && not (misc_request conn printer_conf request script_name)
+              && not (misc_request conn printer_conf request script_name env)
             then
               conf_and_connection ~predictable_mode ~cgi ~loaded_plugins
                 ~secret_salt ~uploads from request script_name contents env conn
