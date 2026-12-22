@@ -938,7 +938,7 @@
 %let;timeline;%if;(count>0)yes%else;no%end;%in;
 
 %( setvar for individual/familial events tooltips %)
-%if;(e.m="" and (p_mod="" or p_mod="zz" or "i" in p_mod))
+%if;((e.m="" or e.m="PERSO") and (p_mod="" or p_mod="zz" or "i" in p_mod))
   %foreach;event;
     %if;(event.name=[birth] or event.name=[baptism] or event.name=[death] or event.name=[burial] or event.name=[cremation])%nn;
       %apply;setvar%with;ns%event.name;%and;
@@ -955,7 +955,7 @@
     %end;
   %end;
 %end;
-%if;(e.m="" and (p_mod="" or p_mod="zz" or "u" in p_mod))
+%if;((e.m="" or e.m="PERSO") and (p_mod="" or p_mod="zz" or "u" in p_mod))
   %reset_count;
   %foreach;family;
     %incr_count;
