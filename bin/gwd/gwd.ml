@@ -1787,6 +1787,9 @@ let conf_and_connection =
                   Gwd_oidc.renew_session conn conf ~bname ~acc ~user ~username
                     ~deadline ~p_mod
               | None -> ());
+              (* no click of a wizard caught by a page of another site *)
+              if conf.wizard then
+                Connection.defer_header conn "X-Frame-Options: SAMEORIGIN";
               try
                 Request.treat_request conn conf;
                 Output.flush conf;
