@@ -64,8 +64,8 @@ val print_gallery_json : Config.config -> Driver.base -> unit
 (** [print_gallery_json conf base] outputs the gallery note content as JSON (no
     HTML wrapping) for the gallery viewer. The payload is run through
     {!Notes.mark_pnocs_validity} to annotate each map entry with its [valid]
-    flag, then {!Notes.safe_gallery} to sanitize embedded HTML in [alt], [desc],
-    [title], [chronicle] fields. *)
+    flag, then {!Notes.safe_gallery}. An empty object is sent for a note with a
+    [RESTRICT] header that applies to the reader. *)
 
 val print_mod_gallery_json : Config.config -> Driver.base -> unit
 (** [print_mod_gallery_json conf base] returns the gallery note content
