@@ -103,6 +103,11 @@
         <i class="print-check" aria-hidden="true"></i>
       </label>
 %end;
+%define;person_button(p_cls)
+<button type="button" class="btn-fanchart b-person p_cls" title="[*person picker title]">
+  <i class="fa fa-user" aria-hidden="true"></i><i class="fa fa-magnifying-glass" aria-hidden="true"></i>
+</button>
+%end;
 %define;age_li_item(xx,yy,zz)
       <li id="DA%if;("xx"="marr")M%end;yy" class="legend-item xx-item" role="listitem">
         <span class="legend-swatch xx-yy" aria-hidden="true"></span>
@@ -266,6 +271,12 @@
   <div id="person-panel"></div>
 </div>
 
+%( Hors du panneau des lieux %)
+%apply;person_button("b-person-float")
+<dialog id="person-dialog" data-src="%etc_prefix;js/person_picker.js?hash=%apply;hash%with;%etc_prefix;js/person_picker.js%end;">
+%include;person_picker
+</dialog>
+
 <!-- Feuille imprimée : titre et légende, dans les angles libres de l'éventail -->
 <div id="print-title" class="print-note"></div>
 <div id="print-legend" class="print-note"></div>
@@ -284,6 +295,7 @@
 
   <!-- Contrôles de recherche, tri et mode complet -->
   <div class="controls-search-section">
+    %apply;person_button("")
     <div class="search-input-wrapper">
       <input type="text" class="search-input" placeholder="[*search/case sensitive]0…">
       <button class="search-clear" title="[*clear input]" style="display: none;">×</button>

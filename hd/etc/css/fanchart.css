@@ -1769,6 +1769,140 @@ body.place .places-panel.panel-collapsed .panel-toggle {
   border-radius: 50%;
 }
 
+/* ===========================================
+   12. SÉLECTEUR DE PERSONNES
+   =========================================== */
+/* Devant la recherche de lieux, et en haut à droite sans leur panneau */
+.b-person {
+  flex-shrink: 0;
+  gap: 2px;
+  width: 44px;
+  font-size: 13px;
+}
+
+.b-person-float {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+body.age .b-person-float { right: 200px; }
+body.place .b-person-float { display: none; }
+
+body.place:has(.panel-collapsed) .b-person-float {
+  right: 76px;
+  display: inline-flex;
+}
+
+/* person_picker.txt dans un <dialog> : ce que la page n'a pas de Bootstrap */
+#person-dialog {
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: min(48rem, 96vw);
+  max-width: 96vw;
+  max-height: 92vh;
+  margin: 4vh auto;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  box-shadow: var(--fc-shadow-lg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+}
+
+#person-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+#person-dialog .d-none { display: none; }
+#person-dialog .text-nowrap { white-space: nowrap; }
+
+#person-dialog .pp-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 16px;
+  background: white;
+}
+
+#person-dialog .pp-head > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#person-dialog .pp-head label { font-weight: 600; }
+
+#person-dialog .pp-query {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  font: inherit;
+}
+
+#person-dialog .btn-close { position: static; }
+#person-dialog .btn-close::before { content: "×"; }
+
+#person-dialog .pp-results { padding: 0 16px 16px; }
+
+#person-dialog .pp-none,
+#person-dialog .pp-truncated,
+#person-dialog .pp-help { margin-bottom: 8px; }
+
+#person-dialog .pp-truncated { color: #997404; }
+#person-dialog .pp-help { color: var(--fc-text-secondary); }
+
+#person-dialog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#person-dialog :is(th, td) {
+  position: relative;
+  padding: 8px 24px 8px 12px;
+  border-bottom: 1px solid var(--fc-border-color);
+  text-align: left;
+}
+
+#person-dialog :is(th, td):nth-child(n+2) { border-left: 1px solid var(--fc-border-color); }
+#person-dialog tbody tr:nth-child(odd) { background: rgba(0, 0, 0, 0.04); }
+#person-dialog .pp-self { font-weight: 600; }
+
+#person-dialog .pp-ind:not(:only-child) {
+  position: relative;
+  margin: 0 -24px 0 -12px;
+  padding: 0 24px 0 12px;
+}
+
+#person-dialog td a {
+  position: relative;
+  z-index: 2;
+  color: var(--fc-primary-hover);
+  text-decoration: none;
+}
+
+#person-dialog td a:hover { text-decoration: underline; }
+
+/* Le bouton de choix couvre la case, ou la ligne d'un conjoint parmi d'autres */
+#person-dialog .pp-pick {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+#person-dialog .pp-pick::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  cursor: pointer;
+}
+
+#person-dialog .pp-pick:hover::after { background: rgba(102, 126, 234, 0.2); }
+
+#person-dialog .pp-pick:focus-visible::after {
+  outline: 2px solid var(--fc-primary);
+  outline-offset: -2px;
+}
+
 /* Impression : la feuille est réglée par PrintManager (variables --fc-sheet-*) */
 @media print {
   :root { --fc-stroke-width: var(--fc-sheet-line); }

@@ -1113,6 +1113,8 @@
 - The font menu of the fanchart offers the fonts installed on the device,
   among the usual ones of the systems and the best known free ones, fits
   the names to the font chosen, and keeps the choice in the browser.
+- The fanchart opens the person picker, to go to the chart of any person
+  of the base with the generations and the tools in use.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

@@ -260,7 +260,8 @@ const URLManager = {
   /**
    * Méthode principale : construit une URL pour une personne
    *
-   * @param {Object} person - Objet personne avec fnk, snk, oc
+   * @param {Object} person - Objet personne avec fnk, snk, oc, ou acc (ses
+   *   paramètres d'URL, donnés par le sélecteur de personnes)
    * @param {Object} options - Options de construction de l'URL
    * @returns {string} URL complète
    */
@@ -450,13 +451,14 @@ const URLManager = {
     // Paramètres de base obligatoires
     const params = [
       `m=${this.config.defaultParams.module}`,
-      `t=${this.config.defaultParams.template}`,
-      `p=${person.fnk}`,
-      `n=${person.snk}`
+      `t=${this.config.defaultParams.template}`
     ];
-
-    // Paramètres optionnels de la personne
-    if (person.oc) params.push(`oc=${person.oc}`);
+    if (person.acc) {
+      params.push(person.acc);
+    } else {
+      params.push(`p=${person.fnk}`, `n=${person.snk}`);
+      if (person.oc) params.push(`oc=${person.oc}`);
+    }
 
     // État du fanchart si demandé
     if (options.useCurrentState) this._addFanchartState(params, options);
@@ -3436,6 +3438,23 @@ const UIManager = {
     document.body.appendChild(helpPanel);
   },
 
+  // Sélecteur de personnes, chargé au premier usage : l'éventail de la personne
+  // choisie garde les générations et les outils en cours
+  openPersonPicker: function() {
+    const open = () => PersonPicker.open(undefined, person => {
+      window.location = URLManager.buildPersonURL(person);
+    });
+    if (window.PersonPicker) {
+      open();
+      return;
+    }
+    window.GW = { prefix: base_url };
+    const script = document.createElement('script');
+    script.src = $("person-dialog").dataset.src;
+    script.onload = open;
+    document.head.append(script);
+  },
+
   // Aide et impression s'ouvrent au même endroit, l'une ferme l'autre
   popups: { 'navigation-help': 'b-help', 'print-panel': 'b-print' },
 
@@ -5847,6 +5866,9 @@ reRenderWithCurrentGenerations: function() {
     $("b-home").onclick = function() {
       window.location = this.getAttribute("data-url");
     };
+    document.querySelectorAll('.b-person').forEach(button => {
+      button.onclick = () => UIManager.openPersonPicker();
+    });
     $("b-rng").onclick = function() {
       const url = this.getAttribute("data-url");
       if (url) { window.location = url; }
