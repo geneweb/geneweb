@@ -2354,6 +2354,16 @@ let read_input len =
      with End_of_file -> ());
     Buffer.contents buff
 
+let secret_options =
+  [
+    "-cgi_secret_salt";
+    "--secret-salt";
+    "-wizard";
+    "--wizard-password";
+    "-friend";
+    "--friend-password";
+  ]
+
 let main ~plugins ~trusted_proxies ?interface ~port ~daemon ~predictable_mode
     ~cgi () =
   let gwd_cmd =
@@ -2361,9 +2371,15 @@ let main ~plugins ~trusted_proxies ?interface ~port ~daemon ~predictable_mode
       | [] -> acc
       | arg :: rest ->
           if skip_next then process (acc ^ "xxx") false rest
-          else if arg = "-cgi_secret_salt" then
+          else if List.mem arg secret_options then
             process (acc ^ "<br><b>" ^ arg ^ "</b> ") true rest
-          else if arg.[0] = '-' then
+          else if String.starts_with ~prefix:"-" arg then
+            let arg =
+              match String.index_opt arg '=' with
+              | Some i when List.mem (String.sub arg 0 i) secret_options ->
+                  String.sub arg 0 (i + 1) ^ "xxx"
+              | _ -> arg
+            in
             process (acc ^ "<br><b>" ^ arg ^ "</b> ") false rest
           else process (acc ^ arg) false rest
     in
