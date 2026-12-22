@@ -13,7 +13,7 @@
 
 (cram
  (package geneweb)
- (applies_to cgi death_status search_title)
+ (applies_to cgi death_status media notes pages search_title)
  (deps
   %{bin:gwc}
   %{bin:gwd}
