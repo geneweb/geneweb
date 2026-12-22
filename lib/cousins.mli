@@ -123,6 +123,11 @@ val max_l1_l2 :
     [j - i] across all populated cells. Legacy template-binding shape: [conf],
     [base] and [person] are ignored. *)
 
+val get_min_max_dates : Geneweb_db.Driver.base -> cousins_i_j -> int * int
+(** Lowest and highest years of the births and deaths of these cousins, the
+    current year for a living one; [(10000, -10000)] without any date. The dates
+    are read whatever the rights on the persons. *)
+
 val min_max_date :
   cousins_sparse ->
   config ->
