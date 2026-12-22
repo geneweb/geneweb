@@ -60,7 +60,16 @@ let printnl () = output_string !wserver_oc "\013\010"
 type printing_state = Nothing | Status | Contents
 
 let printing_state = ref Nothing
-let deferred_headers = ref []
+
+(* Sent with every response: the browser does not guess another type than the
+   one of a file, and gives the other sites the origin of a page, not its URL. *)
+let default_headers =
+  [
+    "X-Content-Type-Options: nosniff";
+    "Referrer-Policy: strict-origin-when-cross-origin";
+  ]
+
+let deferred_headers = ref default_headers
 
 let take_deferred_headers () =
   let l = List.rev !deferred_headers in
@@ -212,7 +221,7 @@ let timeout_handler ~timeout _ =
 let treat_connection ?max_request_size ?on_headers callback client_addr
     client_socket =
   printing_state := Nothing;
-  deferred_headers := [];
+  deferred_headers := default_headers;
   let strm = Stream.of_channel (Unix.in_channel_of_descr client_socket) in
   match
     get_request_and_content ?max_content:max_request_size ?on_headers strm
