@@ -76,3 +76,12 @@ The revision of Lea tells the change.
   $ grep -A 1 'Vital status</dt>' diff.html | grep -Eo '(unknown|alive)</span>'
   unknown</span>
   alive</span>
+
+Her two revisions are listed. Max, never modified, has none: the request is
+refused.
+
+  $ history () { ./gwd-cgi.sh "b=family&m=HIST_DIFF&t=SUM&f=$1.0.martin"; }
+  $ history lea | grep -c 'name="old" value='
+  2
+  $ history max | grep '^Status' | tr -d '\r'
+  Status: 400 Bad Request
