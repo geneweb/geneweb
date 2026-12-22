@@ -169,6 +169,22 @@ let string_search s v =
   in
   loop 0 0
 
+(* The names of files given by the forms are used in the directory of a person,
+   without any path: [Sys.rename] and the copies are not checked by [Secure]. *)
+let without_path fname =
+  let is_sep = function
+    | '/' | '\\' | '\000' -> true
+    | ':' -> Sys.win32
+    | _ -> false
+  in
+  let rec loop i =
+    if i < 0 then fname
+    else if is_sep fname.[i] then
+      String.sub fname (i + 1) (String.length fname - i - 1)
+    else loop (i - 1)
+  in
+  match loop (String.length fname - 1) with "." | ".." -> "" | s -> s
+
 let extract_filename_from_url url =
   try
     let without_protocol =
@@ -325,8 +341,7 @@ let effective_send_c_ok conf base p file file_name =
     in
     if user_provided_name = "" && image_url <> "" then
       extract_filename_from_url image_url
-    else if user_provided_name = "" then ""
-    else user_provided_name
+    else without_path user_provided_name
   in
   let note =
     match Util.p_getenv conf.env "note" with
@@ -510,7 +525,8 @@ let effective_delete_c_ok conf base ?(f_name = "") p =
   in
   let fname =
     if f_name = "" then
-      try List.assoc "file_name" conf.env |> Mutil.decode with Not_found -> ""
+      try List.assoc "file_name" conf.env |> Mutil.decode |> without_path
+      with Not_found -> ""
     else f_name
   in
   let dir =
@@ -619,7 +635,7 @@ let effective_copy_image_to_blason conf base p =
   let fname =
     try List.assoc "file_name" conf.env |> Mutil.decode with Not_found -> ""
   in
-  let fname = Mutil.decode (Adef.encoded fname) in
+  let fname = without_path (Mutil.decode (Adef.encoded fname)) in
   let keydir = Image.default_image_filename "portraits" base p in
   let ext = Filename.extension fname in
   let blason_filename =
@@ -663,7 +679,7 @@ let effective_reset_c_ok conf base p =
     | "portraits" -> Image.default_image_filename "portraits" base p
     | "blasons" -> Image.default_image_filename "blasons" base p
     | "carrousel" -> (
-        try List.assoc "file_name" conf.env |> Mutil.decode
+        try List.assoc "file_name" conf.env |> Mutil.decode |> without_path
         with Not_found -> "")
     | _ -> ""
   in
@@ -744,7 +760,7 @@ let print_main_c conf base =
                         else file_name
                       in
                       let file_name =
-                        (Mutil.decode (Adef.encoded file_name) :> string)
+                        without_path (Mutil.decode (Adef.encoded file_name))
                       in
                       let file =
                         if mode = "note" || mode = "source" then ""
