@@ -1088,6 +1088,13 @@
   around them. In the text of the person page, a Sosa ancestor is
   double underlined in gold instead of preceded by the green icon;
   in the unions with photos, only when no person shown below implies it.
+- The fanchart (`m=A&t=FC`) opened at 220° shows, under its central
+  person, one spouse and up to five of their children, with arrows to the
+  other spouses and children. They are used as the ancestors are: tooltip,
+  recentering, places, ages and their counts. A line under each child
+  tells the sex by its color, and whether there is a union or descendants
+  by its form, as in the siblings of the person page. A button hides this
+  part (`family=off`), for the counts of the ancestors alone or to print.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

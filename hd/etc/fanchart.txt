@@ -28,6 +28,40 @@
   %end;
   %if;(xx.yy_date!=""),"yy_date":"%xx.yy_date;"%end;
 %end;
+%( Mariage de xx dans la famille courante ; p_him et p_her sont les époux %)
+%define;marriage_info(xx,p_him,p_her)
+  %if;(marriage_date!=""),"marriage_date":"%family.date_s;","marriage_date_":"%marriage_date;"%end;
+  %if;(marriage_place!=""),"marriage_place":"%marriage_place;"%end;
+  %if;(marriage_place.sub!=""),"marriage_sub":"%marriage_place.sub;"%nn;
+    %if;(marriage_place.main!=""),"marriage_main":"%marriage_place.main;"%end;
+  %end;%nn;
+  ,"his_marriage_age":"%if;p_him.computable_marriage_age;%p_him.marriage_age.years;%else;?%end;"%nn;
+  ,"her_marriage_age":"%if;p_her.computable_marriage_age;%p_her.marriage_age.years;%else;?%end;"%nn;
+  ,"marriage_length":"%nn;
+  %if;(family.marriage_date.year!="")
+    %if;(not (are_separated or are_divorced))
+      %if;(xx.is_dead and xx.death_date.year!="")
+        %if;(xx.spouse.is_dead and xx.spouse.death_date.year!="")
+          %if;(xx.death_date.year<xx.spouse.death_date.year)
+            %expr(xx.death_date.year-family.marriage_date.year)
+          %else;
+            %expr(xx.spouse.death_date.year-family.marriage_date.year)
+          %end;
+        %else;
+          %expr(xx.death_date.year-family.marriage_date.year)
+        %end;
+      %elseif;(xx.spouse.is_dead and xx.spouse.death_date.year!="")
+        %expr(xx.spouse.death_date.year-family.marriage_date.year)
+      %elseif;(not xx.is_dead or not xx.spouse.is_dead)
+        %expr(today.year-family.marriage_date.year)
+      %end;
+    %else;
+      %if;(family.divorce_date.year!="" and family.divorce_date.year>family.marriage_date.year)
+        %expr(family.divorce_date.year-family.marriage_date.year)
+      %end;
+    %end;
+  %end;"%nn;
+%end;
 %define;somebody_fanchart_info(xx,iii,ccc)
   "%if;("xx"="ancestor")S%xx.anc_sosa.v;%elseif;("xx"="spouse")SPccc%elseif;("xx"="child")CHccc%end;":%nn;
   {"fn":"%if(xx.public_name!="")%xx.public_name;%else;%xx.first_name;%end;","fnk":"%xx.first_name_key"%nn;
@@ -41,43 +75,17 @@
   %apply;event("xx","burial")
   %apply;event("xx","cremated")
   %if;("xx"!="child"),"has_parents":%if(xx.has_parents)true%else;false%end;%end;
-  %if;("xx"="ancestor"),"sosa":"%xx.anc_sosa.v;"%end;
-  %if;(xx.index!=iii and xx.is_male and "xx"!="spouse")
-    %foreach;xx.family;
-      %if;(family.index = xx.family.index)
-        %if;(marriage_date!=""),"marriage_date":"%family.date_s;","marriage_date_":"%marriage_date;"%end;
-        %if;(marriage_place!=""),"marriage_place":"%marriage_place;"%end;
-        %if;(marriage_place.sub!=""),"marriage_sub":"%marriage_place.sub;"%nn;
-          %if;(marriage_place.main!=""),"marriage_main":"%marriage_place.main;"%end;
-        %end;%nn;
-        ,"his_marriage_age":"%if;xx.computable_marriage_age;%xx.marriage_age.years;%else;?%end;"%nn;
-        ,"her_marriage_age":"%if;spouse.computable_marriage_age;%spouse.marriage_age.years;%else;?%end;"%nn;
-        ,"marriage_length":"%nn;
-        %if;(family.marriage_date.year!="")
-          %if;(not (are_separated or are_divorced))
-            %if;(xx.is_dead and xx.death_date.year!="")
-              %if;(xx.spouse.is_dead and xx.spouse.death_date.year!="")
-                %if;(xx.death_date.year<xx.spouse.death_date.year)
-                  %expr(xx.death_date.year-family.marriage_date.year)
-                %else;
-                  %expr(xx.spouse.death_date.year-family.marriage_date.year)
-                %end;
-              %else;
-                %expr(xx.death_date.year-family.marriage_date.year)
-              %end;
-            %elseif;(xx.spouse.is_dead and xx.spouse.death_date.year!="")
-              %expr(xx.spouse.death_date.year-family.marriage_date.year)
-            %elseif;(not xx.is_dead or not xx.spouse.is_dead)
-              %expr(today.year-family.marriage_date.year)
-            %end;
-          %else;
-            %if;(family.divorce_date.year!="" and family.divorce_date.year>family.marriage_date.year)
-              %expr(family.divorce_date.year-family.marriage_date.year)
-            %end;
-          %end;
-        %end;"%nn;
+  %if;("xx"="ancestor"),"sosa":"%xx.anc_sosa.v;"%nn;
+    %if;(xx.index!=iii and xx.is_male)
+      %foreach;xx.family;
+        %if;(family.index = xx.family.index)%apply;marriage_info("xx","xx","spouse")%end;
       %end;
     %end;
+  %elseif;("xx"="spouse")
+    %if;self.is_male;%apply;marriage_info("self","self","spouse")%nn;
+    %else;%apply;marriage_info("self","spouse","self")%end;
+  %else;
+    ,"family":%family_cnt;,"sex":%xx.sex;,"nb_families":%xx.nb_families;,"nb_children":%xx.nb_children_total;%nn;
   %end;},
 %end;
 %define;somebody_fanchart_same(xx)
@@ -201,9 +209,10 @@
         title="[*colorize places]">
         <i class="fa fa-map-location-dot fa-fw"></i>
       </button>
+      <button id="b-family" class="btn-fanchart" title="[*spouse and children/next spouse/previous spouse/next children/previous children]0">
+        <i class="fa fa-people-roof fa-fw"></i>
+      </button>
     </div>
-
-
   </div>
 </div>
 <button id="b-show-buttons" class="btn-restore-controls" style="display:none;" title="[*show controls]">
@@ -376,6 +385,17 @@ window.FC_TRANSLATIONS = {
   // Places panel
   'place_out_of_screen': "[place/places out of screen]0",
   'places_out_of_screen': "[place/places out of screen]1",
+  // Spouse and children
+  'spouse': "[spouse/spouses]0",
+  'child': "[child/children]0",
+  'children': "[child/children]1",
+  'next_spouse': "[*spouse and children/next spouse/previous spouse/next children/previous children]1",
+  'previous_spouse': "[*spouse and children/next spouse/previous spouse/next children/previous children]2",
+  'next_children': "[*spouse and children/next spouse/previous spouse/next children/previous children]3",
+  'previous_children': "[*spouse and children/next spouse/previous spouse/next children/previous children]4",
+  'no_union': "[*no union/union without children/with descendants]0",
+  'union_without_children': "[*no union/union without children/with descendants]1",
+  'with_descendants': "[*no union/union without children/with descendants]2",
   // Implex display
   'appears': "[appears/time/times]0",
   'time': "[appears/time/times]1",

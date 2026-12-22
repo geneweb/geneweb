@@ -197,10 +197,28 @@ Dictionaries and checks of the data.
   > m=UNKNOWN&ph=
   > EOF
 
+The unions and the children the fanchart shows under its central person: the
+length of each union, and what tells the children who have a union or
+descendants.
+
+  $ page () { ./gwd-cgi.sh "b=galichet&$1"; }
+  $ page "m=A&$laurent&t=FC&v=2" | sed -n '/^var spouses/,/^window/p' |
+  > grep -oE '"(SP|CH)[0-9]"|"(marriage_length|nb_families|nb_children|family|sex)":"?[0-9]*'
+  "SP0"
+  "marriage_length":"21
+  "SP1"
+  "marriage_length":"3
+  "SP2"
+  "marriage_length":"18
+  "CH0"
+  "family":1
+  "sex":0
+  "nb_families":1
+  "nb_children":1
+
 The places as m=PLACES asks for them in JSON: a level, a search, then the
 surnames of the places received.
 
-  $ page () { ./gwd-cgi.sh "b=galichet&$1"; }
   $ page "m=PLACES&json=list&lv=Australie" > places.json
   $ grep -oE 'Nouvelle-Galles|Queensland' places.json | LC_ALL=C sort -u
   Nouvelle-Galles
