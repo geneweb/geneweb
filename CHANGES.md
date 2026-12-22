@@ -1110,6 +1110,9 @@
   once, and prints or saves as PDF the whole chart alone on the sheet,
   whatever the view on the screen, with a title, the date and the legend
   of the colors.
+- The font menu of the fanchart offers the fonts installed on the device,
+  among the usual ones of the systems and the best known free ones, fits
+  the names to the font chosen, and keeps the choice in the browser.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

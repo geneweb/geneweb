@@ -11700,9 +11700,24 @@ sv: textstorlek
 tr: yazı boyutu
 
     font/default/large/readable
+ca: tipus de lletra/defecte/gran/llegible
+cs: písmo/výchozí/velké/čitelné
+da: skrifttype/standard/stor/letlæselig
 de: Schriftart/Standard/groß/lesbar
 en: font/default/large/readable
+es: fuente/predeterminada/grande/legible
+fi: fontti/oletus/suuri/helppolukuinen
 fr: police/défaut/grande/lisible
+it: carattere/predefinito/grande/leggibile
+nl: lettertype/standaard/groot/leesbaar
+no: skrifttype/standard/stor/lettlest
+pl: czcionka/domyślna/duża/czytelna
+pt: tipo de letra/predefinido/grande/legível
+ro: font/implicit/mare/lizibil
+ru: шрифт/стандартный/крупный/удобочитаемый
+sk: písmo/predvolené/veľké/čitateľné
+sv: typsnitt/standard/stort/lättläst
+tr: yazı tipi/varsayılan/büyük/okunaklı
 
     for the list in alphabetical order
 ca: per a la llista per ordre alfabètic
@@ -13856,6 +13871,26 @@ sk: vložiť
 sl: vstavi
 sv: infoga
 tr: ekle
+
+    installed fonts/fonts hint
+ca: tipus de lletra instal·lats/el tipus de lletra canvia tot l’aspecte: el menú proposa els instal·lats en el vostre dispositiu, i en podeu instal·lar d’altres. Defecte, Serif i Mono segueixen la configuració del navegador.
+cs: nainstalovaná písma/písmo mění celý vzhled: nabídka obsahuje písma nainstalovaná ve vašem zařízení a můžete si nainstalovat další. Výchozí, Serif a Mono se řídí nastavením prohlížeče.
+da: installerede skrifttyper/skrifttypen ændrer hele udseendet: menuen tilbyder dem, der er installeret på din enhed, og du kan installere flere. Standard, Serif og Mono følger browserens indstillinger.
+de: installierte Schriften/die Schrift verändert das ganze Bild: Das Menü bietet die auf Ihrem Gerät installierten an, und Sie können weitere installieren. Standard, Serif und Mono folgen den Einstellungen des Browsers.
+en: installed fonts/the font changes the whole look: the menu offers those installed on your device, and you can install others. Default, Serif and Mono follow the settings of your browser.
+es: fuentes instaladas/la fuente cambia todo el aspecto: el menú propone las instaladas en su dispositivo, y puede instalar otras. Predeterminada, Serif y Mono siguen los ajustes del navegador.
+fi: asennetut fontit/fontti muuttaa koko ulkoasun: valikko tarjoaa laitteeseesi asennetut fontit, ja voit asentaa lisää. Oletus, Serif ja Mono noudattavat selaimen asetuksia.
+fr: polices installées/la police change tout le rendu : le menu propose celles installées sur votre appareil, et vous pouvez en installer d’autres. Défaut, Serif et Mono suivent les réglages de votre navigateur.
+it: caratteri installati/il carattere cambia tutto l’aspetto: il menu propone quelli installati sul dispositivo, e se ne possono installare altri. Predefinito, Serif e Mono seguono le impostazioni del browser.
+nl: geïnstalleerde lettertypen/het lettertype verandert het hele beeld: het menu biedt de op uw apparaat geïnstalleerde lettertypen, en u kunt er andere installeren. Standaard, Serif en Mono volgen de instellingen van de browser.
+no: installerte skrifttyper/skrifttypen endrer hele uttrykket: menyen tilbyr dem som er installert på enheten din, og du kan installere flere. Standard, Serif og Mono følger nettleserens innstillinger.
+pl: zainstalowane czcionki/czcionka zmienia cały wygląd: menu proponuje czcionki zainstalowane na urządzeniu, można też zainstalować inne. Domyślna, Serif i Mono są zgodne z ustawieniami przeglądarki.
+pt: tipos de letra instalados/o tipo de letra muda todo o aspeto: o menu propõe os instalados no seu dispositivo, e pode instalar outros. Predefinido, Serif e Mono seguem as definições do navegador.
+ro: fonturi instalate/fontul schimbă tot aspectul: meniul propune fonturile instalate pe dispozitiv și puteți instala altele. Implicit, Serif și Mono urmează setările navigatorului.
+ru: установленные шрифты/шрифт меняет весь вид: меню предлагает шрифты, установленные на вашем устройстве, можно установить и другие. Стандартный, Serif и Mono зависят от настроек браузера.
+sk: nainštalované písma/písmo mení celý vzhľad: ponuka obsahuje písma nainštalované vo vašom zariadení a môžete si nainštalovať ďalšie. Predvolené, Serif a Mono sa riadia nastaveniami prehliadača.
+sv: installerade typsnitt/typsnittet ändrar hela utseendet: menyn erbjuder dem som är installerade på din enhet, och du kan installera fler. Standard, Serif och Mono följer webbläsarens inställningar.
+tr: yüklü yazı tipleri/yazı tipi tüm görünümü değiştirir: menü cihazınızda yüklü olanları sunar, başkalarını da yükleyebilirsiniz. Varsayılan, Serif ve Mono tarayıcı ayarlarını izler.
 
     insufficient revision history for %s
 co: a cronolugia di e revisioni di %s hè insufficiente per effettuà i paragoni

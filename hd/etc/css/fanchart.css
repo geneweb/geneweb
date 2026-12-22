@@ -455,6 +455,10 @@ svg.serif text {
   font-family: Georgia, "Times New Roman", serif;
 }
 
+svg.installed-font text {
+  font-family: var(--fc-font), serif;
+}
+
 svg.large text {
   font-size: 105%;
 }
@@ -1727,6 +1731,7 @@ body.place .places-panel.panel-collapsed .panel-toggle {
 
 .print-hint {
   margin-top: 8px;
+  font-size: 13px;
   color: #495057;
 }
 
@@ -1804,6 +1809,7 @@ body.place .places-panel.panel-collapsed .panel-toggle {
     left: var(--fc-sheet-margin);
     display: block;
     max-width: calc(0.2 * max(var(--fc-sheet-width), var(--fc-sheet-height)));
+    font-family: var(--fc-font, inherit);
     font-size: var(--fc-sheet-font);
     line-height: 1.3;
   }

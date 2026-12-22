@@ -3449,6 +3449,74 @@ const UIManager = {
   }
 };
 
+// ========== Police du texte ==========
+/**
+ * Défaut, Mono et Serif suivent les réglages du navigateur. Une page ne peut
+ * pas lister les polices installées, mais elle peut en essayer : celles des
+ * systèmes, puis les plus répandues des polices libres. Le choix vaut pour ce
+ * navigateur, il n'est pas dans l'URL.
+ */
+const FontManager = {
+  STORAGE_KEY: 'fanchart-font',
+  CLASSES: ['mono', 'serif', 'large', 'readable'],
+  CANDIDATES: [
+    'Alegreya', 'Baskerville', 'Book Antiqua', 'Calibri', 'Cambria', 'Candara', 'Cinzel', 'Cochin',
+    'Constantia', 'Corbel', 'Cormorant Garamond', 'Crimson Text', 'Didot', 'EB Garamond', 'Futura',
+    'Garamond', 'Georgia', 'Gill Sans', 'Gill Sans MT', 'Hoefler Text', 'Lato', 'Libertinus Serif',
+    'Libre Baskerville', 'Lora', 'Lucida Calligraphy', 'Merriweather', 'Monotype Corsiva', 'Montserrat',
+    'Noto Sans', 'Noto Serif', 'Open Sans', 'Optima', 'Palatino', 'Palatino Linotype', 'Playfair Display',
+    'Roboto', 'Segoe UI', 'Source Serif 4', 'Spectral', 'Times New Roman', 'Trebuchet MS', 'Verdana'
+  ],
+
+  initialize: function() {
+    const select = $("font-selector");
+    const installed = this.CANDIDATES.filter(this.isInstalled);
+    if (installed.length) {
+      const group = document.createElement('optgroup');
+      group.label = t('installed_fonts');
+      installed.forEach(name => {
+        const option = new Option(name, name);
+        option.style.fontFamily = `"${name}"`;
+        group.append(option);
+      });
+      select.append(group);
+    }
+
+    let saved = '';
+    try { saved = localStorage.getItem(this.STORAGE_KEY) || ''; } catch (e) { /* stockage refusé */ }
+    select.value = saved;
+    if (select.selectedIndex < 0) select.value = '';
+    this.apply(select.value);
+
+    select.onchange = () => {
+      try { localStorage.setItem(this.STORAGE_KEY, select.value); } catch (e) { /* stockage refusé */ }
+      this.apply(select.value);
+      // Chaque nom est ajusté à sa case selon la largeur de la police
+      TextRenderer._bboxCache = {};
+      FanchartApp.reRenderWithCurrentGenerations();
+    };
+  },
+
+  // Une police absente a la largeur de la police générique qui la remplace
+  isInstalled: function(name) {
+    const context = document.createElement('canvas').getContext('2d');
+    const width = family => {
+      context.font = `72px ${family}`;
+      return context.measureText('Généalogie mWil 1789').width;
+    };
+    return ['monospace', 'serif'].some(generic => width(`"${name}", ${generic}`) !== width(generic));
+  },
+
+  apply: function(value) {
+    const isClass = this.CLASSES.includes(value);
+    fanchart.classList.remove(...this.CLASSES);
+    if (isClass) fanchart.classList.add(value);
+    fanchart.classList.toggle('installed-font', !isClass && value !== '');
+    if (isClass || value === '') root.style.removeProperty('--fc-font');
+    else root.style.setProperty('--fc-font', `"${value}"`);
+  }
+};
+
 // ========== Impression facile ==========
 /**
  * Le navigateur produit la feuille, vectorielle : format par @page, éventail
@@ -4987,6 +5055,8 @@ const FanchartApp = {
       if (circularBtn) circularBtn.classList.add('active');
     }
 
+    FontManager.initialize();
+
     // INITIALISATION DES ÉVÉNEMENTS
     DOMCache.preload();
     this.initializeEvents();
@@ -5836,21 +5906,6 @@ reRenderWithCurrentGenerations: function() {
 
       FanchartApp.reRenderWithCurrentGenerations();
       URLManager.updateCurrentURL();
-    };
-    $("font-selector").onchange = function() {
-      const fanchart = $("fanchart");
-
-      ['mono', 'serif', 'large', 'readable'].forEach(cls => {
-        fanchart.classList.remove(cls);
-      });
-
-      if (this.value) {
-        fanchart.classList.add(this.value);
-      }
-      if (!$("print-panel").hidden) PrintManager.refresh();
-
-      // Mettre à jour l'URL si nécessaire
-      // URLManager.updateCurrentURL();
     };
 
   },
