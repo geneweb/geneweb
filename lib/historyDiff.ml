@@ -278,7 +278,9 @@ let history_d conf =
   in
   if Filename.is_relative path then
     Filename.concat (GWPARAM.bpath conf.bname) path
-  else path
+  else (
+    Secure.allow_dir path;
+    path)
 
 (* Folder name for the character of [fname] starting at byte [i], and the
    index of the next character. A multi-byte UTF-8 character is kept whole:

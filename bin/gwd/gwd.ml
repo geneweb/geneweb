@@ -251,8 +251,8 @@ let rec extract_assoc key = function
         let v, kvl = extract_assoc key kvl in
         (v, kv :: kvl)
 
-let tmp = Filename.get_temp_dir_name ()
-let lexicon_fname = ref (Filename.concat tmp "lexicon.bin.")
+(* in the cnt directory *)
+let lexicon_fname = ref "lexicon.bin."
 
 (* NB: Lexicon will be impacted by plugins even if the base
    does not activate this plugin in .gwf file. *)
@@ -287,7 +287,7 @@ let load_lexicon =
         Mutil.input_lexicon lang ht (fun () -> Secure.open_in fname)
       else Log.warn (fun k -> k "File %s unavailable\n" fname)
     in
-    let fname = !lexicon_fname ^ lang in
+    let fname = GWPARAM.adm_file (!lexicon_fname ^ lang) in
     match Hashtbl.find_opt lexicon_cache fname with
     | Some lex -> lex
     | None ->
@@ -344,6 +344,7 @@ let load_all_plugins () =
   Sites.Plugins.Plugins.load_all ()
 
 let load_plugins plugins =
+  List.iter Secure.allow_dir Sites.Sites.plugins;
   match plugins with
   | Cmd.All -> load_all_plugins ()
   | List l -> List.iter load_plugin l
@@ -1580,9 +1581,7 @@ let auth_err conf request auth_file =
     match basic_credentials request with
     | Error e -> (true, e)
     | Ok auth -> (
-        match
-          try Some (Secure.open_in auth_file) with Sys_error _ -> None
-        with
+        match try Some (open_in auth_file) with Sys_error _ -> None with
         | Some ic -> (
             try
               let rec loop () =

@@ -12,6 +12,10 @@ val bases_dir : unit -> string
 val add_assets : string -> unit
 (** Add new asset to the [assets] list *)
 
+val allow_dir : string -> unit
+(** Allow the files of a directory in {!check}, without adding it to the
+    [assets] list *)
+
 val set_bases_dir : string -> unit
 (** Set the bases directory. *)
 

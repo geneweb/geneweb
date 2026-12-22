@@ -290,7 +290,9 @@ let urlorpath_of_string conf s =
     (* FIXME basename does not work with sub fodlers *)
     let s = Filename.basename s in
     match List.assoc_opt "images_path" conf.base_env with
-    | Some p when p <> "" -> `Path (Filename.concat p s)
+    | Some p when p <> "" ->
+        Secure.allow_dir p;
+        `Path (Filename.concat p s)
     | Some _ | None ->
         let fname = Filename.concat (portrait_folder conf) s in
         `Path fname

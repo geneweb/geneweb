@@ -31,17 +31,23 @@ let decompose =
   in
   loop []
 
+(* The current directory is an empty list, a prefix of every path: it is left
+   out, the relative paths being allowed by [check]. *)
+let allow_dir d =
+  match decompose d with
+  | [] -> ()
+  | l -> if not (List.mem l !ok_r) then ok_r := l :: !ok_r
+
 (* add asset to the list of allowed to acces assets *)
 let add_assets d =
   if not (List.mem d !assets_r) then (
     assets_r := List.rev (d :: List.rev !assets_r);
-    ok_r := decompose d :: !ok_r)
+    allow_dir d)
 
 (* set bases dir to which acces could be allowed *)
 let set_bases_dir d =
-  let ok = decompose d in
   bd_r := Some d;
-  ok_r := ok :: (List.filter (( <> ) ok)) !ok_r
+  allow_dir d
 
 let () = set_bases_dir @@ Dirs.path default_bases_dir
 
