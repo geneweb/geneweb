@@ -15,7 +15,7 @@
  *
  * Results are split client-side into three columns:
  *   prefix   : the entry starts with the query
- *   internal : the entry contains the query elsewhere
+ *   internal : the entry contains the query, or all its words, elsewhere
  *   fuzzy    : everything else (approximate matches)
  * Matching ignores case and diacritics; ligatures read as two letters,
  * hyphens and apostrophes as spaces, as in the index of the server.
@@ -87,11 +87,11 @@
   };
 
   // Column definitions: order matters, the first test that passes wins.
-  // Tests receive folded strings.
+  // Tests receive the folded entry and query, and the words of the query.
   const COLUMNS = [
     // A place with a subplace starts with it: "[rue du Port] - Granville"
     { key: 'prefix',   test: (entry, q) => entry.startsWith(q) || entry.startsWith('[' + q) },
-    { key: 'internal', test: (entry, q) => entry.includes(q) },
+    { key: 'internal', test: (entry, q, words) => hasWords(entry, words) },
     { key: 'fuzzy',    test: () => true }
   ];
 
@@ -117,6 +117,16 @@
       .replace(/[œæßøłđ]/g, c => WHOLE[c]).replace(SEPARATOR, ' ');
   }
 
+  /** The words of a folded query. */
+  function wordsOf(q) {
+    return q.split(' ').filter(Boolean);
+  }
+
+  /** A folded entry holds every word, in any order. */
+  function hasWords(entry, words) {
+    return words.length > 0 && words.every(w => entry.includes(w));
+  }
+
   /**
    * Fold a string and keep, for each code unit of the result, the index of
    * the original character it came from. Needed because folding can change
@@ -140,13 +150,14 @@
   /** Deduplicate a flat result list and split it into COLUMNS. */
   function classify(values, query) {
     const q = fold(query);
+    const words = wordsOf(q);
     const cols = COLUMNS.map(() => []);
     const seen = new Set();
     for (const v of values) {
       if (typeof v !== 'string' || seen.has(v)) continue;
       seen.add(v);
       const f = fold(v);
-      cols[COLUMNS.findIndex(c => c.test(f, q))].push(v);
+      cols[COLUMNS.findIndex(c => c.test(f, q, words))].push(v);
     }
     return cols;
   }
@@ -349,12 +360,12 @@
           .then(values => values.map(value => ({ value, folded: fold(value) }))));
       }
       const q = fold(query);
-      const words = q.split(' ').filter(Boolean);
+      const words = wordsOf(q);
       if (!words.length) return [];
       const prefix = [], internal = [];
       for (const e of await this.lists.get(index)) {
         if (e.folded.startsWith(q)) { if (prefix.length < size) prefix.push(e.value); }
-        else if (internal.length < size && words.every(w => e.folded.includes(w))) internal.push(e.value);
+        else if (internal.length < size && hasWords(e.folded, words)) internal.push(e.value);
       }
       return prefix.concat(internal);
     }
