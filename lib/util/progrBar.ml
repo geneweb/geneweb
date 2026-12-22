@@ -14,6 +14,37 @@ let default_full = '#'
 let stdout_is_tty = Unix.isatty Unix.stdout
 let stderr_is_tty = Unix.isatty Unix.stderr
 
+(* GW_PROGRESS=<file>: the progress is also written to this file, one line
+   "<label>\t<done>\t<total>", replaced at most every half second, whatever
+   the terminal and the verbosity: gwsetup reads it to show the progress of
+   the tool it runs *)
+let report_file =
+  match Sys.getenv_opt "GW_PROGRESS" with
+  | Some f when f <> "" -> Some f
+  | _ -> None
+
+let report_last = ref 0.
+let report_label = ref ""
+
+let report ?(force = false) label cur total =
+  match report_file with
+  | None -> ()
+  | Some f ->
+      let now = Unix.gettimeofday () in
+      if force || (cur >= total && total > 0) || now -. !report_last >= 0.5
+      then (
+        report_last := now;
+        try
+          let tmp = f ^ ".tmp" in
+          Out_channel.with_open_bin tmp (fun oc ->
+              Printf.fprintf oc "%s\t%d\t%d\n" label cur total);
+          Sys.rename tmp f
+        with Sys_error _ -> ())
+
+let set_label label =
+  report_label := label;
+  report ~force:true label 0 0
+
 type t = {
   ppf : Format.formatter;
   width : int;
@@ -24,6 +55,7 @@ type t = {
 }
 
 let progress t current total =
+  report !report_label current total;
   if not @@ t.disabled then
     let now = Unix.gettimeofday () in
     if now -. t.last_output < 0.2 then ()
@@ -51,6 +83,7 @@ let with_bar ?(width = default_width) ?(empty = default_empty)
   else f t
 
 let start () =
+  report ~force:true !report_label 0 1;
   if stderr_is_tty then (
     for _i = 1 to size do
       Printf.eprintf "%c" !empty
@@ -58,6 +91,7 @@ let start () =
     Printf.eprintf "\013")
 
 let run cnt max_cnt =
+  report !report_label (cnt + 1) max_cnt;
   if stderr_is_tty then (
     let pb_cnt = if max_cnt < pb_cnt then size * draw_len else pb_cnt in
     let already_disp = cnt * size / max_cnt in
