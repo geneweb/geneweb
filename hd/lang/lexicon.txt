@@ -18134,6 +18134,40 @@ sv: Den nya ordningen har sparats.
 tr: Yeni sıra kaydedildi.
 zh: 新顺序已保存。
 
+    NOTIF too many login failures
+af: Te veel mislukte aanmeldings. Vir die veiligheid van die databasis, probeer asseblief weer oor 15 minute.
+ar: محاولات تسجيل دخول فاشلة كثيرة. حفاظًا على أمان القاعدة، يرجى المحاولة مجددًا بعد 15 دقيقة.
+bg: Твърде много неуспешни опити за влизане. От съображения за сигурност опитайте отново след 15 минути.
+ca: Massa intents de connexió fallits. Per seguretat, torneu-ho a provar d’aquí a 15 minuts.
+co: Troppu tentativi di cunnessione falliti. Per a sicurità, pruvate torna in 15 minuti.
+cs: Příliš mnoho neúspěšných přihlášení. Z bezpečnostních důvodů to zkuste znovu za 15 minut.
+da: For mange mislykkede loginforsøg. Prøv af sikkerhedshensyn igen om 15 minutter.
+de: Zu viele fehlgeschlagene Anmeldungen. Bitte versuchen Sie es aus Sicherheitsgründen in 15 Minuten erneut.
+en: Too many failed logins. For security reasons, please try again in 15 minutes.
+eo: Tro da malsukcesaj ensalutoj. Pro sekureco, bonvolu reprovi post 15 minutoj.
+es: Demasiados intentos de conexión fallidos. Por seguridad, vuelva a intentarlo dentro de 15 minutos.
+et: Liiga palju ebaõnnestunud sisselogimisi. Turvalisuse huvides proovige uuesti 15 minuti pärast.
+fi: Liian monta epäonnistunutta kirjautumista. Yritä turvallisuussyistä uudelleen 15 minuutin kuluttua.
+fr: Trop de tentatives de connexion ont échoué. Par sécurité, veuillez réessayer dans 15 minutes.
+he: יותר מדי ניסיונות התחברות נכשלו. מטעמי אבטחה, נסו שוב בעוד 15 דקות.
+is: Of margar misheppnaðar innskráningar. Reyndu aftur eftir 15 mínútur af öryggisástæðum.
+it: Troppi tentativi di accesso non riusciti. Per sicurezza, riprovare tra 15 minuti.
+lt: Per daug nepavykusių prisijungimų. Saugumo sumetimais bandykite dar kartą po 15 minučių.
+lv: Pārāk daudz neveiksmīgu pieteikšanās mēģinājumu. Drošības nolūkos mēģiniet vēlreiz pēc 15 minūtēm.
+nl: Te veel mislukte aanmeldingen. Probeer het om veiligheidsredenen over 15 minuten opnieuw.
+no: For mange mislykkede innlogginger. Av sikkerhetsgrunner bør du prøve igjen om 15 minutter.
+oc: Tròp de temptativas de connexion an fracassat. Per seguretat, tornatz ensajar dins 15 minutas.
+pl: Zbyt wiele nieudanych prób logowania. Ze względów bezpieczeństwa spróbuj ponownie za 15 minut.
+pt: Demasiadas tentativas de início de sessão falhadas. Por segurança, tente novamente dentro de 15 minutos.
+pt-br: Muitas tentativas de login malsucedidas. Por segurança, tente novamente em 15 minutos.
+ro: Prea multe autentificări nereușite. Din motive de securitate, încercați din nou peste 15 minute.
+ru: Слишком много неудачных попыток входа. В целях безопасности повторите попытку через 15 минут.
+sk: Príliš veľa neúspešných prihlásení. Z bezpečnostných dôvodov to skúste znova o 15 minút.
+sl: Preveč neuspešnih prijav. Zaradi varnosti poskusite znova čez 15 minut.
+sv: För många misslyckade inloggningar. Försök igen om 15 minuter av säkerhetsskäl.
+tr: Çok fazla başarısız giriş denemesi. Güvenlik nedeniyle lütfen 15 dakika sonra yeniden deneyin.
+zh: 登录失败次数过多。出于安全考虑，请在 15 分钟后重试。
+
     NOTIF unknown base %s
 de: Die Datenbank <b>%s</b> existiert nicht.
 en: Database <b>%s</b> does not exist.

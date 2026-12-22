@@ -152,7 +152,7 @@ type auth_report = {
   ar_name : string;
   ar_wizard : bool;
   ar_friend : bool;
-  ar_uauth : string;
+  ar_uauth : string; (* the credentials of a login failure *)
   ar_can_stale : bool;
 }
 
@@ -842,6 +842,9 @@ let basic_authorization ~cgi from_addr request base_env passwd access_type utm
   let uauth = if passwd = "w" || passwd = "f" then passwd1 else passwd in
   let auto = Header.extract_param "gw-connection-type: " '\r' request in
   let uauth = if auto = "auto" then passwd1 else uauth in
+  let uauth =
+    if uauth <> "" && LoginGuard.blocked utm from_addr then "" else uauth
+  in
   let oidc_configured = Gwd_oidc.enabled base_env in
   let ok, wizard, friend, username =
     if (not cgi) && (passwd = "w" || passwd = "f") then
@@ -883,6 +886,13 @@ let basic_authorization ~cgi from_addr request base_env passwd access_type utm
             with
             | Some username -> (true, false, true, username)
             | None -> (true, false, false, ""))
+  in
+  let failed =
+    let open_to_friends =
+      (not oidc_configured) && friend_passwd = "" && friend_passwd_file = ""
+    in
+    uauth <> "" && (not wizard)
+    && ((not friend) || (open_to_friends && passwd <> "f"))
   in
   let user =
     match String.index_opt uauth ':' with
@@ -934,7 +944,7 @@ let basic_authorization ~cgi from_addr request base_env passwd access_type utm
     ar_name = username;
     ar_wizard = wizard;
     ar_friend = friend;
-    ar_uauth = uauth;
+    ar_uauth = (if failed then uauth else "");
     ar_can_stale = false;
   }
 
@@ -1014,7 +1024,8 @@ let test_passwd ds nonce command wf_passwd wf_passwd_file passwd_char wiz bname
           ar_can_stale = false;
         }
 
-let digest_authorization ~cgi request base_env passwd utm bname command =
+let digest_authorization ~cgi from_addr request base_env passwd utm bname
+    command =
   let wizard_passwd =
     try List.assoc "wizard_passwd" base_env
     with Not_found -> Option.value ~default:"" !wizard_passwd
@@ -1044,7 +1055,10 @@ let digest_authorization ~cgi request base_env passwd utm bname command =
       ar_can_stale = false;
     }
   else if passwd = "w" || passwd = "f" then
-    let auth = Header.extract_param "authorization: " '\r' request in
+    let auth =
+      if LoginGuard.blocked utm from_addr then ""
+      else Header.extract_param "authorization: " '\r' request
+    in
     if String.starts_with ~prefix:"Digest " auth then
       let meth =
         match Header.extract_param "GET " ' ' request with
@@ -1179,7 +1193,8 @@ let authorization ~cgi from_addr request base_env passwd access_type utm bname
       }
   | ATnone | ATset ->
       if !digest_password then
-        digest_authorization ~cgi request base_env passwd utm bname command
+        digest_authorization ~cgi from_addr request base_env passwd utm bname
+          command
       else
         basic_authorization ~cgi from_addr request base_env passwd access_type
           utm bname command
@@ -1494,7 +1509,10 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
   if access_type = ATset && not (ar.ar_wizard || ar.ar_friend) then
     Notif.error
       ~title:(transl conf "NOTIF_TT access refused")
-      (transl conf "NOTIF access refused");
+      (transl conf
+         (if LoginGuard.blocked utm from_addr then
+            "NOTIF too many login failures"
+          else "NOTIF access refused"));
   (conf, ar, oidc_renew)
 
 (* Filter to avoid logging requests that don't provide useful information *)
@@ -1551,8 +1569,10 @@ let is_robot from =
   let robxcl, _ = Robot.robot_excl () in
   List.mem_assoc from robxcl.Robot.excl
 
-let auth_err request auth_file =
+let auth_err conf request auth_file =
   if auth_file = "" then (false, "")
+  else if LoginGuard.blocked conf.ctime conf.from then
+    (true, "(too many login failures)")
   else
     match basic_credentials request with
     | Error e -> (true, e)
@@ -1577,7 +1597,9 @@ let auth_err request auth_file =
               loop ()
             with End_of_file ->
               close_in ic;
-              (true, auth))
+              let user = List.hd (String.split_on_char ':' auth) in
+              LoginGuard.record conf.ctime conf.from user;
+              (true, user))
         | None -> (true, "(auth file '" ^ auth_file ^ "' not found)"))
 
 let no_access conf =
@@ -1648,6 +1670,11 @@ let conf_and_connection =
         conn from request script_name env
     in
     let conf = { conf with uploads } in
+    (* a refused digest has no [ar_uauth], but has a user name *)
+    if
+      passwd_err.ar_uauth <> ""
+      || ((not passwd_err.ar_ok) && passwd_err.ar_user <> "")
+    then LoginGuard.record conf.ctime from passwd_err.ar_user;
     let m = Util.p_getenv env "m" in
     let is_binary =
       match m with
@@ -1679,7 +1706,7 @@ let conf_and_connection =
         let auth_err, auth =
           if conf.auth_file = "" then (false, "")
           else if cgi then (true, "")
-          else auth_err request conf.auth_file
+          else auth_err conf request conf.auth_file
         in
         let mode = Util.p_getenv conf.env "m" in
         (if mode <> Some "IM" then
