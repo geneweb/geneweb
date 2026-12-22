@@ -140,16 +140,21 @@ module Server : sig
 
   exception Payload_too_large of int
   (** Raised by [get_request_and_content] with the [Content-Length] of the
-      refused request. *)
+      refused request, or the size read of its headers. *)
 
   val get_request_and_content :
-    ?max_content:int -> char Stream.t -> string list * string
-  (** [get_request_and_content ?max_content strm] returns the header lines and
-      the content of the request read from the stream [strm] of a socket.
+    ?max_content:int ->
+    ?on_headers:(unit -> unit) ->
+    char Stream.t ->
+    string list * string
+  (** [get_request_and_content ?max_content ?on_headers strm] returns the header
+      lines and the content of the request read from the stream [strm] of a
+      socket. [on_headers] is called between the two.
 
       @raise Payload_too_large
-        if the [Content-Length] of the request exceeds [max_content] bytes. The
-        content is then left unread. *)
+        if the [Content-Length] of the request exceeds [max_content] bytes, or
+        32 MiB for a request which is not [multipart/form-data], or if its
+        headers exceed 256 KiB. The rest of the request is then left unread. *)
 
   val stop_server : string ref
   (** Name of the file whose presence tells the server to stop (at least one
