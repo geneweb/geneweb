@@ -545,6 +545,11 @@ let w_wizard fn conn conf base =
    binding, not a function definition) and shared across every request.
    The actual per-request entry point is the [fun conf -> ...] at the
    end of this binding. *)
+let print_source_file conf base f =
+  if ImageDisplay.has_access_to_source conf base f then
+    SrcfileDisplay.print_source conf base f
+  else GWPARAM.output_error conf Code.Forbidden
+
 let treat_request =
   let w_lock =
     w_lock
@@ -655,7 +660,7 @@ let treat_request =
                | Some f ->
                    if Filename.check_suffix f ".txt" then
                      let f = Filename.chop_suffix f ".txt" in
-                     SrcfileDisplay.print_source conf base f
+                     print_source_file conf base f
                    else print conf f
                | _ -> request_issue conn conf base ~key:"missing doc param"
              in
@@ -1059,7 +1064,7 @@ let treat_request =
              | "SRC" -> (
                  w_base @@ fun conf base ->
                  match p_getenv conf.env "v" with
-                 | Some f -> SrcfileDisplay.print_source conf base f
+                 | Some f -> print_source_file conf base f
                  | _ -> request_issue conn conf base ~key:"missing v param")
              | "STAT" ->
                  w_base @@ fun conf _ -> BirthDeathDisplay.print_statistics conf

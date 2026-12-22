@@ -1788,17 +1788,29 @@ let excluded from =
     loop ()
   with Sys_error _ -> false
 
+(* The current directory is one of the assets: when gwd runs from the directory
+   of the bases, images/ is there the directory of their portraits. *)
+let is_base_image path =
+  try
+    let dir = Filename.concat (Secure.bases_dir ()) "images" in
+    String.starts_with
+      ~prefix:(Unix.realpath dir ^ Filename.dir_sep)
+      (Unix.realpath path)
+  with Unix.Unix_error _ | Sys_error _ -> false
+
 (* FIXME: base images cannot be served here: [conf.bname] is empty because
    this function runs before the real config is built, and permissions
    cannot be checked. Only asset images are served. *)
 let asset_image_request conf fname =
   if String.starts_with ~prefix:"images/" fname then (
     let path = Util.search_in_assets fname in
-    match ImageDisplay.print_image_file conf path with
-    | Ok () -> true
-    | Error e ->
-        Log.err (fun k -> k "%s" e);
-        false)
+    if is_base_image path then false
+    else
+      match ImageDisplay.print_image_file conf path with
+      | Ok () -> true
+      | Error e ->
+          Log.err (fun k -> k "%s" e);
+          false)
   else false
 
 (* Une version un peu à cheval entre avant et maintenant afin de   *)

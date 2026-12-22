@@ -238,7 +238,13 @@ let scale_to_fit ~max_w ~max_h ~w ~h =
 
 let is_not_private_img conf fname =
   conf.wizard || conf.friend
-  || not (Mutil.contains fname ("private" ^ Filename.dir_sep))
+  ||
+  let fname =
+    String.map
+      (fun c -> if c = '\\' then '/' else c)
+      (String.lowercase_ascii fname)
+  in
+  not (Mutil.contains fname "private/")
 
 (** [has_access_to_portrait conf base p] is true iif we can see [p]'s portrait.
 *)
