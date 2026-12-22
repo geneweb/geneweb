@@ -3,6 +3,9 @@ module Service = Geneweb_rpc.Service
 module Analyze = Geneweb_search.Analyze
 module Index = Geneweb_search.Index.Default
 
+(* 64 KiB: the requests of a search are short *)
+let max_payload_size = 65_536
+
 let set_levels dflags =
   let flag_to_src (d : Cmd.dflag) =
     match d with TLS -> Tls.Core.src | RPC -> Logs.default
@@ -85,7 +88,7 @@ let () =
       in
       Rpc.start ~interface:cfg.interface ~port:cfg.port
         ?max_connection:cfg.max_connection ?idle_timeout:cfg.idle_timeout
-        ?task_timeout:cfg.task_timeout ~tls ?certfile ?keyfile
+        ?task_timeout:cfg.task_timeout ~tls ?certfile ?keyfile ~max_payload_size
       @@ Route.route
            [
              Route.path "/pingpong" Service.PingPong.srv;
