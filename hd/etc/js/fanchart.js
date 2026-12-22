@@ -54,8 +54,9 @@ const CONFIG = {
   zoom_factor: 1.12,
   default_angle: 220,
   available_angles: [180, 220],
-  a_r: [56, 56, 54, 54, 70, 72, 100, 150, 130, 90],
-  a_m: ["S1", "C3", "C2", "C1", "R4", "R3", "R2", "R1", "R1", "R1"],
+  // Épaisseur et mode de texte des anneaux : le centre et dix générations
+  a_r: [56, 56, 54, 54, 70, 72, 100, 150, 130, 90, 90],
+  a_m: ["S1", "C3", "C2", "C1", "R4", "R3", "R2", "R1", "R1", "R1", "R1"],
   text_mode_factors: { "C3": 1.10, "C2": 1.05 }, // Mode circulaire (parents/grand-parents)
   marriage_length_thresholds: [4, 14, 24, 34, 44, 54],
   text_reduction_factor: 1,
@@ -3133,6 +3134,8 @@ const SVGRenderer = {
 // ========== Système de rendu de texte unifié ==========
 const TextRenderer = {
   _bboxCache: {},
+  baseSize: 16,       // corps du texte du SVG avant ajustement
+  SINGLE_LINE: 1.15,  // hauteur de ligne que le texte seul dans sa case récupère
 
   getBBoxCached: function(textContent) {
     if (!this._bboxCache[textContent]) {
@@ -3258,10 +3261,10 @@ const TextRenderer = {
         const pathLength2 = this.createRadialPath(g, pathId2, params.r1, params.r2, params.angles[1]);
         this.placeTextOnPath(g, pathId2, p.dates, classes + " dates", pathLength2, height);
     } else { // lineCount === 1
-        // Une ligne : nom complet seulement
+        // Une ligne : nom complet seulement, sans interligne à réserver
         const pathId1 = contextualId(`tp1S${sosa}`);
         const pathLength = this.createRadialPath(g, pathId1, params.r1, params.r2, params.angles[0]);
-        this.placeTextOnPath(g, pathId1, `${p.fn} ${p.sn}`, classes, pathLength, height);
+        this.placeTextOnPath(g, pathId1, `${p.fn} ${p.sn}`, classes, pathLength, height * this.SINGLE_LINE);
     }
     return g;
   },
@@ -3353,29 +3356,25 @@ const TextRenderer = {
     return Math.abs(r2 - r1);
   },
 
+  // Taille en % pour tenir sur un chemin, au plus 100 % avant sizeFactor
+  getFontSize: function(textContent, pathLength, pathHeight, sizeFactor = 1.0) {
+    const { width, height } = this.getBBoxCached(textContent);
+    const fit = (available, needed) => Math.min(100, Math.round(100 * available * CONFIG.security / needed));
+    return Math.min(fit(pathLength, width), fit(pathHeight, height)) * sizeFactor;
+  },
+
   placeTextOnPath: function(g, pathId, textContent, classes, pathLength, pathHeight, sizeFactor = 1.0) {
-    const bbox = this.getBBoxCached(textContent);
-    const textWidth = bbox.width;
-    const textHeight = bbox.height;
-
-    let fontSizeByWidth = 100;
-    if (textWidth > pathLength * CONFIG.security) {
-      fontSizeByWidth = Math.round(100 * pathLength * CONFIG.security / textWidth);
-    }
-
-    let fontSizeByHeight = 100;
-    if (textHeight > pathHeight * CONFIG.security) {
-      fontSizeByHeight = Math.round(100 * pathHeight * CONFIG.security / textHeight);
-    }
-
-    let finalFontSize = Math.min(fontSizeByWidth, fontSizeByHeight) * sizeFactor;
+    const percent = this.getFontSize(textContent, pathLength, pathHeight, sizeFactor);
+    // Chrome remonte à 6px une taille relative, pas une taille absolue
+    const pixels = percent / 100 * this.baseSize;
+    const fontSize = pixels < 6 ? pixels + 'px' : percent + '%';
 
     // Création de l'élément text avec textPath
     const text = svgEl("text");
     text.setAttribute("class", "text " + classes);
     text.style.pointerEvents = "none";
     text.innerHTML =
-      `<textPath xlink:href="#${pathId}" startOffset="50%" style="font-size:${finalFontSize}%;">` +
+      `<textPath xlink:href="#${pathId}" startOffset="50%" style="font-size:${fontSize};">` +
       textContent +
       `</textPath>`;
 
@@ -4888,7 +4887,8 @@ const FanchartApp = {
   calculateDimensions: function() {
     // Calculer max_gen depuis ancestor
     var ak = Object.keys(ancestor);
-    max_gen_loaded = Math.trunc(Math.log(Number(ak[ak.length-1].replace(/^S/, "")))/Math.log(2));
+    max_gen_loaded = Math.min(CONFIG.a_r.length - 1,
+      Math.trunc(Math.log2(Number(ak[ak.length-1].replace(/^S/, "")))));
 
     if (typeof max_gen === 'undefined') {
       max_gen = max_gen_loaded;
@@ -5158,6 +5158,7 @@ const FanchartApp = {
     standard.setAttribute("y", center_y);
     target.append(standard);
 
+    TextRenderer.baseSize = parseFloat(getComputedStyle(standard).fontSize);
     const bbox = standard.getBBox();
     return {
       element: standard,

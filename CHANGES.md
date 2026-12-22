@@ -1102,6 +1102,8 @@
   in the URL. With the tool of the ages, a star marks the living persons,
   as the legend turns on or off (`alive=off`), and the persons dead before
   one year are no longer left out.
+- The fanchart draws ten generations, on the bases whose `max_anc_level`
+  allows them: the tenth one was drawn nowhere.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt
