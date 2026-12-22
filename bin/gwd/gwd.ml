@@ -611,25 +611,13 @@ let get_token check_from utm from_addr base_password =
   if changed then set_actlog list;
   r
 
-let mkpasswd () =
-  let rec loop len =
-    if len = 9 then Buff.get len
-    else
-      let v = Char.code 'a' + Random.int 26 in
-      loop (Buff.store len (Char.chr v))
-  in
-  loop 0
-
-let random_self_init () =
-  let seed = int_of_float (mod_float (Unix.time ()) (float max_int)) in
-  Random.init seed
+let mkpasswd () = String.sub (Geneweb_oidc.Oidc.generate_token ()) 0 32
 
 let set_token utm from_addr bname acc user username =
   let lock_file = GWPARAM.adm_file "gwd.lck" in
   (* FIXME: we silently ignore errors if we cannot lock the database. *)
   let on_exn _exn _bt = "" in
   Lock.control ~on_exn ~wait:true ~lock_file @@ fun () ->
-  random_self_init ();
   let list, _, _ = get_actlog false utm "" "" in
   let x, xx =
     let base = bname ^ "_" in
