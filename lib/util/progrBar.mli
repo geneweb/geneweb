@@ -28,6 +28,16 @@ val with_bar :
 
     The bar is disabled when stdout is not a terminal. *)
 
+val report : ?force:bool -> string -> int -> int -> unit
+(** [report label done total] writes the progress to the file named by the
+    environment variable [GW_PROGRESS], if set: one line
+    ["<label>\t<done>\t<total>"], at most every half second unless [force].
+    The bars of this module call it; gwsetup reads the file to show the
+    progress of the tool it runs. *)
+
+val set_label : string -> unit
+(** [set_label label] names the step the next progress belongs to. *)
+
 (* XXX: The below bar is deprecated and should not be used in new code. *)
 
 val empty : char ref
