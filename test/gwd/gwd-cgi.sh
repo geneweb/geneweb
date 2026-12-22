@@ -9,12 +9,9 @@ set -euo pipefail
 : ${HTTP_USER_AGENT="Oz"}
 : ${SCRIPT_NAME="wicked"}
 
-# HACK: The dune sandbox prevents us from accessing assets files directly.
-# The template engine prints absolute paths of ressources, which is not
-# predictable and break cram tests. The right solution is to abstract the
-# gw_prefix in all the paths and print a dummy value in predictable mode.
-# This solution is to extensive and should be implemented later.
-GW_PREFIX="../../../../../install/default/share/geneweb/hd"
+# The assets of the sources, a dependency of the tests: they run again when a
+# template changes. The path is relative because the pages print it.
+GW_PREFIX="../../hd"
 
 # HACK: Always use english language for reproductibilty.
 export LANG="en.UTF-8"

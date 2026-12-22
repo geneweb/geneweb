@@ -14,7 +14,7 @@ let person i =
   { (Mutil.empty_person empty_string quest_string) with occ = i; key_index = i }
 
 let family i = { (Mutil.empty_family empty_string) with fam_index = i }
-let iper (i : int) : Driver.iper = Obj.magic i
+let iper i = Driver.Iper.of_string (string_of_int i)
 
 let test_is_ancestor () =
   let child = person 0 in

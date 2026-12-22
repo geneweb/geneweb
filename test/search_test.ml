@@ -2,27 +2,6 @@ module A = Alcotest
 module Trie = Geneweb_search.Trie.Default
 module Iterator = Geneweb_search.Iterator
 
-(* Compute the Levenshtein distance of [s1] and [s2]. *)
-(* Unused --
-let distance s1 s2 =
-  let l1 = String.length s1 in
-  let l2 = String.length s2 in
-  let l1, l2, s1, s2 = if l2 < l1 then (l2, l1, s2, s1) else (l1, l2, s1, s2) in
-  let prev = Array.init (l2 + 1) (fun j -> j) in
-  let dp = Array.init (l2 + 1) (fun _ -> 0 (* dummy *)) in
-  for i = 1 to l1 do
-    dp.(0) <- i;
-    for j = 1 to l2 do
-      if String.get s1 (i - 1) = String.get s2 (j - 1) then
-        dp.(j) <- prev.(j - 1)
-      else
-        let u = min prev.(j) dp.(j - 1) in
-        dp.(j) <- 1 + min u prev.(j - 1)
-    done;
-    Array.blit dp 0 prev 0 (l2 + 1)
-  done;
-  prev.(l2) *)
-
 module Trie_tests = struct
   let test_cardinal _trie _a () =
     let trie =

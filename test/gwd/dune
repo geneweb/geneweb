@@ -13,18 +13,15 @@
 
 (cram
  (package geneweb)
- (applies_to cgi)
- (deps %{bin:gwc} %{bin:gwd} ./gwd-cgi.sh ../galichet.gw))
-
-(cram
- (package geneweb)
- (applies_to death_status)
- (deps %{bin:gwc} %{bin:gwd} %{bin:gwu} ./gwd-cgi.sh))
-
-(cram
- (package geneweb)
- (applies_to search_title)
- (deps %{bin:gwc} %{bin:gwd} ./gwd-cgi.sh ./lords.gw))
+ (applies_to cgi death_status search_title)
+ (deps
+  %{bin:gwc}
+  %{bin:gwd}
+  %{bin:gwu}
+  ./gwd-cgi.sh
+  ./lords.gw
+  ../galichet.gw
+  (source_tree ../../hd)))
 
 (cram
  (package geneweb)
