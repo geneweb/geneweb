@@ -11,7 +11,6 @@ on:
       - master
     paths-ignore:
       - 'etc/**'
-      - 'hd/**'
       - 'man/**'
       - '**/*.md'
       - 'geneweb_colab.ipynb'
@@ -31,7 +30,6 @@ on:
       - master
     paths-ignore:
       - 'etc/**'
-      - 'hd/**'
       - 'man/**'
       - '**/*.md'
       - 'geneweb_colab.ipynb'
@@ -52,13 +50,53 @@ env:
   OPAMYES: true
 
 jobs:
+  # The templates, scripts and lexicon of hd do not depend on the system: when
+  # nothing else changes, one build is enough to test them.
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      os: ${{ steps.select.outputs.os }}
+      ocaml: ${{ steps.select.outputs.ocaml }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Select the builds
+        id: select
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          os='["ubuntu-26.04", "xcode-27", "windows-2025"]'
+          ocaml='[4, 5]'
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;
+            push) git fetch -q --depth 1 origin "$BEFORE" && base=FETCH_HEAD || base= ;;
+            *) base= ;;
+          esac
+          if [ -n "$base" ]; then
+            files=$(git diff --name-only "$base" HEAD)
+            echo "$files"
+            if grep -q '^hd/' <<< "$files" &&
+              ! grep -qvE '^(hd|etc|man)/|\.md$' <<< "$files"; then
+              os='["ubuntu-26.04"]'
+              ocaml='[5]'
+            fi
+          fi
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+          echo "ocaml=$ocaml" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: [matrix]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, xcode-27, windows-2025]
-        ocaml-compiler: [4, 5]
+        os: ${{ fromJSON(needs.matrix.outputs.os) }}
+        ocaml-compiler: ${{ fromJSON(needs.matrix.outputs.ocaml) }}
     outputs:
       total_matrix_jobs: ${{ strategy.job-total || 0 }}
       metric: ${{ steps.collect-metrics.outputs.metric }}
