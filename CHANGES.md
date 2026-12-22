@@ -1097,6 +1097,11 @@
   part (`family=off`), for the counts of the ancestors alone or to print.
   For the wizards, the empty cells of the missing parents and children
   show on hover a link to the form that adds them.
+- The fanchart keeps the highlight of a type of event, of an age range or
+  of a marriage length once clicked, as it does for a place, and keeps it
+  in the URL. With the tool of the ages, a star marks the living persons,
+  as the legend turns on or off (`alive=off`), and the persons dead before
+  one year are no longer left out.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

@@ -69,7 +69,8 @@
   ,"sn":"%xx.surname","snk":"%xx.surname_key;"%if;(xx.occ!=0),"oc":"%xx.occ"%end;,"dates":"%xx.dates;"%nn;
   %if;(xx.computable_death_age or xx.computable_age)
     ,"age_text":"%if;xx.is_dead;%if;xx.computable_death_age;%xx.death_age;%end;%else;%if;xx.computable_age;%xx.age;%end;%end;"%nn;
-    ,"age":"%if;xx.is_dead;%if;xx.computable_death_age;%xx.death_age.years;%end;%else;%if;xx.computable_age;%xx.age.years;%end;%end;"%end;
+    ,"age":"%if;xx.is_dead;%if;xx.computable_death_age;%xx.death_age.years;%end;%else;%if;xx.computable_age;%xx.age.years;%end;%end;"%nn;
+    %if;(not xx.is_dead and xx.computable_age),"alive":"%apply;nth([alive],xx.sex)"%end;%end;
   %apply;event("xx","birth")
   %apply;event("xx","baptism")
   %apply;event("xx","death")
@@ -125,6 +126,11 @@
       %apply;age_li_item("marr",3,"40-54")
       %apply;age_li_item("marr",4,"55+")
     </ul>
+  </div>
+  <div class="legend-section">
+    <button type="button" id="b-alive" class="legend-toggle" aria-pressed="true">
+      <i class="fas fa-star fa-fw" aria-hidden="true"></i>[*alive]3
+    </button>
   </div>
 </div>
 %if;(e.pdf!="on")

@@ -10266,14 +10266,14 @@ pl: obdarowania (LDS)
 ru: облечения (СПД)
 
     drag/wheel/hover/lock/rotate
-de: Ziehen: verschieben/Rad: zoomen/Zeigen: Details/Klick Ort: fixieren/Rechtsklick: drehen (360°)
-en: drag: move/wheel: zoom/hover: details/click place: lock/right-drag: rotate (360°)
-es: arrastrar: mover/rueda: zoom/pasar el ratón: detalles/clic en un lugar: bloquear/arrastrar con clic derecho: girar (360°)
-fr: glisser : déplacer/molette : zoomer/survol : détails/clic lieu : verrouiller/clic droit : pivoter (360°)
-it: trascinare: spostare/rotella: zoom/passaggio del mouse: dettagli/clic su un luogo: bloccare/trascinare col tasto destro: ruotare (360°)
-no: dra: flytt/hjul: zoom/hold over: detaljer/klikk sted: lås/høyredra: roter (360°)
-pl: przeciągnięcie: przesuwanie/kółko: powiększanie/najechanie: szczegóły/kliknięcie miejsca: zablokuj/przeciąganie prawym: obrót (360°)
-ru: перетаскивание: перемещение/колесо: масштаб/наведение: подробности/щелчок по месту: зафиксировать/перетаскивание правой кнопкой: поворот (360°)
+de: Ziehen: verschieben/Rad: zoomen/Zeigen: Details/Klick auf Ort, Ereignis oder Alter: fixieren/Rechtsklick: drehen (360°)
+en: drag: move/wheel: zoom/hover: details/click place, event or age: lock/right-drag: rotate (360°)
+es: arrastrar: mover/rueda: zoom/pasar el ratón: detalles/clic en un lugar, evento o edad: bloquear/arrastrar con clic derecho: girar (360°)
+fr: glisser : déplacer/molette : zoomer/survol : détails/clic lieu, évènement ou âge : verrouiller/clic droit : pivoter (360°)
+it: trascinare: spostare/rotella: zoom/passaggio del mouse: dettagli/clic su un luogo, evento o età: bloccare/trascinare col tasto destro: ruotare (360°)
+no: dra: flytt/hjul: zoom/hold over: detaljer/klikk sted, hendelse eller alder: lås/høyredra: roter (360°)
+pl: przeciągnięcie: przesuwanie/kółko: powiększanie/najechanie: szczegóły/kliknięcie miejsca, zdarzenia lub wieku: zablokuj/przeciąganie prawym: obrót (360°)
+ru: перетаскивание: перемещение/колесо: масштаб/наведение: подробности/щелчок по месту, событию или возрасту: зафиксировать/перетаскивание правой кнопкой: поворот (360°)
 
     draw selection
 af: teken ’n reghoekige area op die beeld
