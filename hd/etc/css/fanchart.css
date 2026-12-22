@@ -558,12 +558,13 @@ body:not(.age) #age-legend { display: none; }
 
 .legend-item:hover { background: rgba(0, 0, 0, 0.05); }
 
-.legend-item[style*="opacity: 0.3"] {
-  cursor: not-allowed !important;
+.legend-item.empty {
+  opacity: 0.3;
+  cursor: not-allowed;
   filter: grayscale(1);
 }
 
-.legend-item[style*="opacity: 0.3"] .legend-text {
+.legend-item.empty .legend-text {
   color: #999 !important;
   font-style: italic;
 }
@@ -578,6 +579,43 @@ body:not(.age) #age-legend { display: none; }
 }
 
 .legend-text { flex: 1; font-size: 12px; color: #333; }
+
+/* Tranche ou événement verrouillé, bascule active : violet comme un lieu
+   verrouillé */
+.legend-item.locked,
+.legend-toggle[aria-pressed="true"] {
+  background: rgba(102, 126, 234, 0.25) !important;
+}
+
+.summary-event-label.locked {
+  box-shadow: 0 0 0 2px #667eea;
+}
+
+/* Personnes vivantes : étoile sur l'éventail, bascule dans la légende */
+svg .alive-mark { display: none; }
+body.age svg:not(.no-alive) .alive-mark { display: inline; }
+
+.legend-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  color: #333;
+  cursor: pointer;
+}
+
+.legend-toggle:hover { background: rgba(0, 0, 0, 0.05); }
+
+.legend-toggle:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
 
 /* Couleurs palettes */
 /* Palette âges - Bleus avec contraste garanti > 4.5:1 */
@@ -645,7 +683,7 @@ body.age svg .highlight text {
 }
 
 /* Surlignage légende - simplifié sans bordure ni triangle */
-.legend-item.hl { background: #f0f0f0 !important; }
+.legend-item.hl:not(.locked) { background: #f0f0f0 !important; }
 .legend-item.hl .legend-text { font-weight: 600; color: #222; }
 
 /* Colorisation par lieux */

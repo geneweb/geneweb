@@ -249,7 +249,9 @@ const URLManager = {
       lineLayout: LINE_LAYOUTS.includes(urlParams.get('lines')) ? urlParams.get('lines') : 'sosa',
       implexMode: urlParams.get('implex') === 'num' ? 'numbered' :
                   urlParams.get('implex') === 'full' ? 'full' : 'reduced',
-      lockedPlace: urlParams.get('lock') || null
+      lock: urlParams.get('lock'), // lieu, ou tranche d'âge avec tool=age
+      showAlive: urlParams.get('alive') !== 'off',
+      lockedEvent: Events.isValid(urlParams.get('lockevt')) ? urlParams.get('lockevt') : null
     };
   },
 
@@ -488,10 +490,15 @@ const URLManager = {
           params.push('events');
         }
 
-        const lockedPlace = PlacesHighlighter.state.lockedPlace;
+        const { lockedPlace, lockedEvent } = PlacesHighlighter.state;
         if (lockedPlace) {
           params.push(`lock=${encodeURIComponent(lockedPlace)}`);
+        } else if (lockedEvent) {
+          params.push(`lockevt=${lockedEvent}`);
         }
+      } else if (tool === 'age') {
+        if (AgeHighlighter.lockedId) params.push(`lock=${AgeHighlighter.lockedId}`);
+        if (!AgeHighlighter.showAlive) params.push('alive=off');
       }
       if (implexMode === 'numbered') params.push('implex=num');
       else if (implexMode === 'full') params.push('implex=full');
@@ -503,7 +510,7 @@ const URLManager = {
 const Utils = {
   ageCategory: function (age) {
     const a = Number(age);
-    if (!Number.isFinite(a) || a <= 0) return null;
+    if (!Number.isFinite(a) || a < 0) return null;
 
     const limits = [40, 55, 70, 85];
     for (let i = 0; i < limits.length; i++) {
@@ -1172,43 +1179,16 @@ const PlacesInterface = {
    * Configuration du surlignage des totaux d'événements
    */
   setupEventTotalHighlights: function() {
-    // Sauvegarde du lock pendant le survol des totaux
-    let savedLockState = null;
-
     document.querySelectorAll('.summary-event-label').forEach(label => {
       const eventType = label.dataset.eventType;
       if (!eventType) return;
 
-      label.style.cursor = 'pointer';
-
       label.addEventListener('mouseenter', () => {
-        // Sauvegarder l'état complet du lock
-        savedLockState = PlacesHighlighter.state.lockedPlace ? {
-          place: PlacesHighlighter.state.lockedPlace,
-          events: [...PlacesHighlighter.state.lockedPlaceEvents]
-        } : null;
-
-        // Afficher le surlignage des totaux (efface tout)
+        clearTimeout(PlacesHighlighter.state.hoverTimeout);
         PlacesHighlighter.highlightByEventType(eventType);
       });
-
-      label.addEventListener('mouseleave', () => {
-        PlacesHighlighter.clearAllHighlights();
-
-        // Restaurer le lock s'il y en avait un
-        if (savedLockState) {
-          PlacesHighlighter.state.lockedPlace = savedLockState.place;
-          PlacesHighlighter.state.lockedPlaceEvents = savedLockState.events;
-
-          const lockedPlaceData = lieux[savedLockState.place];
-          if (lockedPlaceData?.domElement) {
-            lockedPlaceData.domElement.classList.add('locked');
-          }
-          PlacesHighlighter.restoreLockedPlaceState();
-        }
-
-        savedLockState = null;
-      });
+      label.addEventListener('mouseleave', () => PlacesHighlighter.restoreLockedState());
+      label.addEventListener('click', () => PlacesHighlighter.toggleEventLock(eventType));
     });
   },
 
@@ -1480,6 +1460,8 @@ const PlacesHighlighter = {
     hoverTimeout: null,
     lockedPlace: null,
     lockedPlaceEvents: [],
+    lockedEvent: null,
+    overflowTimeout: null,
     tempIndicators: false
   },
 
@@ -1543,9 +1525,10 @@ const PlacesHighlighter = {
 
       // Hors d'un lieu : nettoyer et restaurer le lock
       if (!placeContent) {
-        this.cleanupHoveredPlaces();
-        this.restoreLockedPlaceState();
+        // Déjà au repos : tous les lieux de l'événement sont à surligner
+        if (this.state.lockedEvent && !this.state.currentHoveredPlace) return;
         this.state.currentHoveredPlace = null;
+        this.restoreLockedState();
         return;
       }
 
@@ -1570,16 +1553,7 @@ const PlacesHighlighter = {
       }
 
       // Suspendre visuellement le lieu locké pendant le survol d'un autre
-      if (this.state.lockedPlace) {
-        const lockedData = lieux[this.state.lockedPlace];
-        if (lockedData) {
-          this.highlightInSVG(this.state.lockedPlace, lockedData, false);
-          if (lockedData.indicatorElement) {
-            lockedData.indicatorElement.querySelectorAll('.indicator, .line-break').forEach(el => el.remove());
-          }
-        }
-      }
-
+      this.suspendLockedPlace();
       this.highlightPlace(placeName, 'list');
     }, { capture: true, passive: true });
 
@@ -1588,14 +1562,8 @@ const PlacesHighlighter = {
       if (!placesList.contains(e.relatedTarget)) {
         clearTimeout(this.state.hoverTimeout);
         this.state.hoverTimeout = setTimeout(() => {
-          this.cleanupHoveredPlaces();
           this.state.currentHoveredPlace = null;
-
-          if (this.state.lockedPlace) {
-            this.restoreLockedPlaceState();
-          } else {
-            this.clearAllHighlights();
-          }
+          this.restoreLockedState();
         }, 50);
       }
     });
@@ -1729,6 +1697,12 @@ const PlacesHighlighter = {
     });
 
     this.applyHighlights(highlightMap, source);
+
+    // La liste montre les lieux de la personne survolée, l'éventail garde
+    // l'événement verrouillé
+    if (this.state.lockedEvent) {
+      this.highlightEventSectors(this.state.lockedEvent, this.getPlacesWithEvent(this.state.lockedEvent));
+    }
   },
 
 
@@ -1819,8 +1793,8 @@ const PlacesHighlighter = {
     this.grayOutOthers();
 
     // Gestion de l'overflow
-    if (elementsToShow.length > 0 && typeof ModernOverflowManager !== 'undefined') {
-      setTimeout(() => {
+    if (elementsToShow.length > 0) {
+      this.state.overflowTimeout = setTimeout(() => {
         ModernOverflowManager.handleOverflow(elementsToShow);
       }, 50);
     }
@@ -1833,7 +1807,7 @@ const PlacesHighlighter = {
     // Deux logiques distinctes :
     // - preserveLock : il y a un lock actif à préserver
     // - isLockingThisPlace : ce lieu EST le lieu locké (ne pas ajouter person-match)
-    const preserveLock = !!this.state.lockedPlace;
+    const preserveLock = this.hasLock();
     const isLockingThisPlace = (this.state.lockedPlace === placeName);
     this.clearAllHighlights(preserveLock);
 
@@ -1958,34 +1932,75 @@ const PlacesHighlighter = {
    * Surlignage spécialisé pour les totaux d’événement NBMDS
    */
   highlightByEventType: function(eventType) {
-    this.clearAllHighlights();
+    this.suspendLockedPlace();
+    this.clearAllHighlights(true);
 
-    const placesToHighlight = [];
+    const places = this.getPlacesWithEvent(eventType);
+    if (!places.length) return;
 
-    // Collecter tous les lieux ayant ce type d'événement
-    Object.entries(lieux).forEach(([placeName, placeData]) => {
-      if (placeData[Events.svgPrefix(eventType)]) {
-        placesToHighlight.push(placeName);
-      }
+    places.forEach(placeName => {
+      lieux[placeName].domElement?.classList.add('person-match');
+      this.state.highlighted.add(placeName);
     });
-
-    // Surligner les lieux dans la liste (inchangé)
-    placesToHighlight.forEach(placeName => {
-      const placeData = lieux[placeName];
-      if (placeData?.domElement) {
-        placeData.domElement.classList.add('person-match');
-        this.state.highlighted.add(placeName);
-      }
-    });
-
-    // Logique SVG simplifiée par type d'événement
-    if (eventType === 'marriage') {
-      this.highlightMarriageSectors(placesToHighlight);
-    } else {
-      this.highlightPersonSectorsByEvent(placesToHighlight, eventType);
-    }
-
+    this.highlightEventSectors(eventType, places);
     this.grayOutOthers();
+  },
+
+  getPlacesWithEvent: function(eventType) {
+    return Object.keys(lieux).filter(placeName => lieux[placeName][Events.svgPrefix(eventType)]);
+  },
+
+  highlightEventSectors: function(eventType, places) {
+    if (eventType === 'marriage') {
+      this.highlightMarriageSectors(places);
+    } else {
+      this.highlightPersonSectorsByEvent(places, eventType);
+    }
+  },
+
+  // Le verrou est unique : un lieu ou un type d'événement
+  hasLock: function() {
+    return !!(this.state.lockedPlace || this.state.lockedEvent);
+  },
+
+  toggleEventLock: function(eventType) {
+    const isLocking = this.state.lockedEvent !== eventType;
+    if (isLocking && !this.getPlacesWithEvent(eventType).length) return;
+
+    this.clearAllHighlights();
+    if (isLocking) {
+      this.state.lockedEvent = eventType;
+      this.restoreLock();
+    }
+    URLManager.updateCurrentURL();
+  },
+
+  // Efface le lieu verrouillé, sans le déverrouiller, le temps d'un survol
+  suspendLockedPlace: function() {
+    const lockedData = lieux[this.state.lockedPlace];
+    if (!lockedData) return;
+    this.highlightInSVG(this.state.lockedPlace, lockedData, false);
+    lockedData.indicatorElement?.querySelectorAll('.indicator, .line-break').forEach(el => el.remove());
+  },
+
+  // Affichage au repos, après un survol : le verrou s'il y en a un
+  restoreLockedState: function() {
+    if (!document.body.classList.contains('place')) return;
+    if (this.state.lockedEvent) {
+      this.highlightByEventType(this.state.lockedEvent);
+    } else if (this.state.lockedPlace) {
+      this.clearOverflow();
+      this.clearTemporaryIndicators();
+      this.cleanupHoveredPlaces();
+      this.restoreLockedPlaceState();
+    } else {
+      this.clearAllHighlights();
+    }
+  },
+
+  clearOverflow: function() {
+    clearTimeout(this.state.overflowTimeout);
+    ModernOverflowManager.clearOverflowSections();
   },
 
   /**
@@ -2186,9 +2201,7 @@ const PlacesHighlighter = {
     }
 
     // Nettoyer l'overflow si présent
-    if (typeof ModernOverflowManager !== 'undefined' && ModernOverflowManager.clearOverflowSections) {
-      ModernOverflowManager.clearOverflowSections();
-    }
+    this.clearOverflow();
 
     // Nettoyer le verrou visuel (sauf si préservé)
     if (!preserveLock) {
@@ -2198,6 +2211,8 @@ const PlacesHighlighter = {
       }
       this.state.lockedPlace = null;
       this.state.lockedPlaceEvents = [];
+      document.querySelector('.summary-event-label.locked')?.classList.remove('locked');
+      this.state.lockedEvent = null;
     }
   },
 
@@ -2221,6 +2236,12 @@ const PlacesHighlighter = {
    * Restaure l'état visuel du lock après redessin ou chargement
    */
   restoreLock: function() {
+    if (this.state.lockedEvent) {
+      document.querySelector(`.summary-event-label[data-event-type="${this.state.lockedEvent}"]`).classList.add('locked');
+      this.restoreLockedState();
+      return;
+    }
+
     // Un lieu absent des personnes affichées reste verrouillé, sans surlignage
     const placeData = lieux[this.state.lockedPlace];
     if (!placeData?.domElement) return;
@@ -2531,26 +2552,7 @@ const SVGRenderer = {
     circle.setAttribute("r", r);
 
     if (options.isBackground) {
-      let classes = ['bg'];
-
-      if (p.birth_place && lieux[p.birth_place]) {
-        classes.push("bi-" + lieux[p.birth_place].c);
-      }
-      if (p.baptism_place && lieux[p.baptism_place]) {
-        classes.push("ba-" + lieux[p.baptism_place].c);
-      }
-      if (p.death_place && lieux[p.death_place]) {
-        classes.push("de-" + lieux[p.death_place].c);
-      }
-      if (p.burial_place && lieux[p.burial_place]) {
-        classes.push("bu-" + lieux[p.burial_place].c);
-      }
-      if (p.age) {
-        const ageClass = Utils.ageClass(Number(p.age));
-        if (ageClass) classes.push(ageClass);
-      }
-
-      circle.setAttribute("class", classes.join(' '));
+      this.applyBackgroundClasses(circle, p, 'person');
     } else {
       circle.setAttribute("class", "link");
 
@@ -2558,6 +2560,7 @@ const SVGRenderer = {
     }
 
     g.append(circle);
+    if (options.isBackground) this.drawAliveMark(g, r - 8, -45, p);
     return circle;
   },
 
@@ -2583,7 +2586,28 @@ const SVGRenderer = {
     }
 
     g.append(path);
+    if (options.isBackground && options.type === 'person') {
+      // Dans l'angle extérieur gauche du secteur
+      const r = r2 - 7;
+      this.drawAliveMark(g, r, a1 + 7 / r * 180 / Math.PI, p);
+    }
     return path;
+  },
+
+  // Étoile des personnes vivantes, visible avec l'outil des âges ; noire comme
+  // le texte, le plus contrasté sur tous les fonds de la palette
+  drawAliveMark: function(g, r, angle, p) {
+    if (!p.alive) return;
+    const { x, y } = polarToCartesian(r, angle);
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const radius = i % 2 ? 1.5 : 3.6;
+      const a = Math.PI * (i / 5 - 0.5);
+      return `${x + radius * Math.cos(a)},${y + radius * Math.sin(a)}`;
+    });
+    const mark = svgEl("polygon");
+    mark.setAttribute("points", points.join(' '));
+    mark.setAttribute("class", "alive-mark");
+    g.append(mark);
   },
 
   applyBackgroundClasses: function(element, p, type) {
@@ -2717,7 +2741,7 @@ const SVGRenderer = {
       }
 
       if (displayPerson.age_text) {
-        html += `<div><strong>${t('age')}${t('column')}</strong> ${displayPerson.age_text}</div>`;
+        html += `<div><strong>${t('age')}${t('column')}</strong> ${displayPerson.age_text}${displayPerson.alive ? ` (${displayPerson.alive})` : ''}</div>`;
       }
 
       if (p.union_text) {
@@ -2735,7 +2759,7 @@ const SVGRenderer = {
       panel.innerHTML = html;
 
     } else if (type === "marriage") {
-      const years = parseInt(p.marriage_length) || -1;
+      const years = p.marriage_length ? parseInt(p.marriage_length) : -1;
       let html = `<h2>${t('marriage')}</h2>`;
 
       const marriageDate = p.marriage_date_ || p.marriage_date;
@@ -2841,7 +2865,7 @@ const SVGRenderer = {
 
     // 3. Modes spéciaux
     if (document.body.classList.contains('age')) {
-      AgeHighlighter.handleSVGHover(p, type, 'enter');
+      AgeHighlighter.handleSVGHover(p, type);
     }
 
     if (document.body.classList.contains('place') && PlacesInterface.cache.elements.panel) {
@@ -2878,7 +2902,7 @@ const SVGRenderer = {
               }
 
               // Afficher les indicateurs de l'individu (comportement normal)
-              const hasLock = !!PlacesHighlighter.state.lockedPlace;
+              const hasLock = PlacesHighlighter.hasLock();
               PlacesHighlighter.highlight(placeNames, events, 'svg', hasLock);
             } else if (PlacesHighlighter.state.lockedPlace) {
               // L'individu n'a aucun lieu - supprimer les indicateurs du lieu locké
@@ -2947,17 +2971,11 @@ const SVGRenderer = {
 
     // 3. Modes spéciaux place puis age
     if (document.body.classList.contains('place')) {
-      if (PlacesHighlighter.state.lockedPlace) {
-        PlacesHighlighter.clearTemporaryIndicators();
-        PlacesHighlighter.cleanupHoveredPlaces();
-        PlacesHighlighter.restoreLockedPlaceState();
-      } else {
-        PlacesHighlighter.clearAllHighlights();
-      }
+      PlacesHighlighter.restoreLockedState();
     }
 
     if (document.body.classList.contains('age')) {
-      AgeHighlighter.clearAllHighlights();
+      AgeHighlighter.restoreLock();
     }
 
     // 4. Nettoyage des implexes
@@ -3558,8 +3576,8 @@ const ColorManager = {
         const ageButton = $("b-age");
         if (ageButton) ageButton.classList.remove("active");
 
-        // Restaurer le lock SVG si un lieu était verrouillé
-        PlacesHighlighter.restoreLockedPlaceState();
+        AgeHighlighter.clearAllHighlights();
+        PlacesHighlighter.restoreLock();
 
         // Recalculer les dimensions SVG (panneau ouvert = moins d'espace)
         FanchartApp.calculateDimensions();
@@ -3578,6 +3596,7 @@ const ColorManager = {
 
       if (isActive) {
         // Désactiver complètement
+        AgeHighlighter.setLock(null);
         document.body.className = "";
         tool = "";
         this.classList.remove("active");
@@ -3593,7 +3612,7 @@ const ColorManager = {
         const placesButton = $("b-places-colorise");
         if (placesButton) placesButton.classList.remove("active");
 
-        AgeHighlighter.analyzeAndHideEmptyCategories();
+        AgeHighlighter.refresh();
       }
 
       // La légende n'a pas la largeur du panneau des lieux
@@ -3606,120 +3625,93 @@ const ColorManager = {
 
 const AgeHighlighter = {
   currentHighlight: null,
+  lockedId: null, // tranche verrouillée : DA0…, DAM0…
+  showAlive: true,
   emptyCategories: new Set(),
 
   /**
-   * Gère le survol des secteurs SVG en mode âge
-   * Surligne la catégorie correspondante dans la légende
-   * @param {Object} p - Données de la personne ou du mariage
-   * @param {string} type - 'person' ou 'marriage'
-   * @param {string} action - 'enter' (leave géré par clearAllHighlights)
+   * Survol d'un secteur du SVG : surligne sa tranche dans la légende, et ses
+   * semblables sur l'éventail sauf si une autre tranche y est verrouillée
    */
-  handleSVGHover: function(p, type, action) {
-    if (action !== 'enter') return;
+  handleSVGHover: function(p, type) {
+    const categoryClass = type === 'person'
+      ? (p.age && Utils.ageClass(p.age))
+      : (p.marriage_length && Utils.marriageLengthClass(p.marriage_length));
+    if (!categoryClass) return;
 
-    let categoryClass = '';
-
-    if (type === 'person' && p.age) {
-      // Catégorie d'âge au décès (DA0-DA4)
-      categoryClass = Utils.ageClass(p.age);
-    } else if (type === 'marriage' && p.marriage_length) {
-      // Catégorie de durée de mariage (DAM0-DAM4)
-      categoryClass = Utils.marriageLengthClass(p.marriage_length);
-    }
-
-    if (categoryClass && !this.emptyCategories.has(categoryClass)) {
+    if (this.lockedId) {
+      $(categoryClass)?.classList.add('hl');
+    } else {
       this.setHighlight(categoryClass);
     }
   },
 
   initialize: function() {
-    const closeBtn = document.querySelector('.legend-close');
-    if (closeBtn) {
-      closeBtn.onclick = () => {
-        this.clearAllHighlights();
-        $("b-age").click();
-      };
-    }
-
     const container = $('age-legend');
-    if (container) {
-      container.addEventListener('mouseenter', this.handleLegendEnter.bind(this), true);
-      container.addEventListener('mouseleave', this.handleLegendLeave.bind(this), true);
-    }
+    container.querySelector('.legend-close').onclick = () => $("b-age").click();
+
+    container.querySelectorAll('.legend-item').forEach(item => {
+      item.addEventListener('mouseenter', () => this.setHighlight(item.id));
+      item.addEventListener('mouseleave', () => this.restoreLock());
+      item.addEventListener('click', () => {
+        this.setLock(item.id === this.lockedId ? null : item.id);
+        URLManager.updateCurrentURL();
+      });
+    });
+
+    $("b-alive").onclick = () => {
+      this.showAlive = !this.showAlive;
+      this.refresh();
+      URLManager.updateCurrentURL();
+    };
   },
 
-  // Analyser les catégories vides
-  analyzeAndHideEmptyCategories: function() {
+  // Grise les tranches vides, puis rétablit la tranche verrouillée
+  refresh: function() {
     this.emptyCategories.clear();
-
-    // D'abord, remettre toutes les catégories visibles
-    const categoryTypes = [
-      { prefix: 'DA', title: t('no_person_age_range') },
-      { prefix: 'DAM', title: t('no_marriage_duration_range') }
-    ];
-
-    categoryTypes.forEach(type => {
-      for (let category = 0; category <= 4; category++) {
-        const className = type.prefix + category;
-        const legendItem = $(className);
-        if (legendItem) {
-          // Réinitialiser l'état
-          legendItem.style.opacity = '';
-          legendItem.style.pointerEvents = '';
-          legendItem.title = '';
-        }
-      }
+    document.querySelectorAll('.legend-item').forEach(item => {
+      const isEmpty = !fanchart.getElementsByClassName(item.id).length;
+      if (isEmpty) this.emptyCategories.add(item.id);
+      item.classList.toggle('empty', isEmpty);
+      item.title = !isEmpty ? ''
+        : t(item.id.startsWith('DAM') ? 'no_marriage_duration_range' : 'no_person_age_range');
     });
 
-    // Puis analyser dans le SVG actuel
-    const svg = $('fanchart');
-    if (!svg) return;
+    const aliveButton = $("b-alive");
+    aliveButton.disabled = !fanchart.querySelector('.alive-mark');
+    aliveButton.setAttribute('aria-pressed', this.showAlive && !aliveButton.disabled);
+    fanchart.classList.toggle('no-alive', !this.showAlive);
+    this.restoreLock();
+  },
 
-    categoryTypes.forEach(type => {
-      for (let category = 0; category <= 4; category++) {
-        const className = type.prefix + category;
-        const elements = svg.getElementsByClassName(className);
+  setLock: function(legendId) {
+    if (this.emptyCategories.has(legendId)) return;
+    this.lockedId = legendId;
+    this.restoreLock();
+  },
 
-        if (elements.length === 0) {
-          this.emptyCategories.add(className);
-          const legendItem = $(className);
-          if (legendItem) {
-            legendItem.style.opacity = '0.3';
-            legendItem.style.pointerEvents = 'none';
-            legendItem.title = type.title;
-          }
-        }
-      }
+  restoreLock: function() {
+    document.querySelectorAll('.legend-item').forEach(item => {
+      item.classList.toggle('locked', item.id === this.lockedId);
     });
-  },
-
-  handleLegendEnter: function(e) {
-    const legendItem = e.target.closest('.legend-item');
-    if (!legendItem || !legendItem.id || this.emptyCategories.has(legendItem.id)) return;
-    this.setHighlight(legendItem.id);
-  },
-
-  handleLegendLeave: function(e) {
-    if (!e.relatedTarget || !$('age-legend').contains(e.relatedTarget)) {
+    if (this.lockedId) {
+      this.setHighlight(this.lockedId);
+    } else {
       this.clearAllHighlights();
     }
   },
 
   setHighlight: function(legendId) {
-    if (this.emptyCategories.has(legendId)) return;
-
     this.clearAllHighlights();
+    if (this.emptyCategories.has(legendId)) return;
     this.currentHighlight = legendId;
 
     requestAnimationFrame(() => {
-      const legendItem = $(legendId);
-      if (legendItem) legendItem.classList.add('hl');
-
-      const svgElements = document.getElementsByClassName(legendId);
-      for (let i = 0; i < svgElements.length; i++) {
-        svgElements[i].classList.add('highlight');
-      }
+      if (this.currentHighlight !== legendId) return;
+      $(legendId)?.classList.add('hl');
+      Array.from(fanchart.getElementsByClassName(legendId)).forEach(element => {
+        element.classList.add('highlight');
+      });
     });
   },
 
@@ -4699,7 +4691,13 @@ const FanchartApp = {
     tool = state.tool;
     sortMode = state.sortMode;
     showEvents = state.showEvents;
-    PlacesHighlighter.state.lockedPlace = state.lockedPlace;
+    AgeHighlighter.showAlive = state.showAlive;
+    if (tool === 'age') {
+      AgeHighlighter.lockedId = $('age-legend').querySelector(`#${CSS.escape(state.lock)}`)?.id || null;
+    } else {
+      PlacesHighlighter.state.lockedEvent = state.lockedEvent;
+      PlacesHighlighter.state.lockedPlace = state.lockedEvent ? null : state.lock;
+    }
     isCircularMode = state.isCircular;
     current_angle = state.angle;
     lineLayout = state.lineLayout;
@@ -4734,9 +4732,7 @@ const FanchartApp = {
     this.initializeEvents();
     this.initializeAngleEvents();
     ColorManager.initializeColorEvents();
-    if ($('age-legend')) {
-      AgeHighlighter.initialize();
-    }
+    AgeHighlighter.initialize();
 
     // RENDU ET FINALISATION
     this.renderFanchart();
@@ -5431,7 +5427,7 @@ reRenderWithCurrentGenerations: function() {
   // Accorde la légende des âges et le panneau des lieux aux personnes affichées
   refreshTools: function() {
     if (document.body.classList.contains('age')) {
-      AgeHighlighter.analyzeAndHideEmptyCategories();
+      AgeHighlighter.refresh();
     }
     if (document.querySelector('.places-panel')) {
       PlacesInterface.generatePlacesList();
@@ -5639,9 +5635,7 @@ reRenderWithCurrentGenerations: function() {
       const ageButton = $("b-age");
       if (ageButton) ageButton.classList.add("active");
 
-      if ($('age-legend')) {
-        AgeHighlighter.analyzeAndHideEmptyCategories();
-      }
+      AgeHighlighter.refresh();
     } else if (tool === "place") {
       // Mode place activé explicitement dans l'URL
       document.body.className = "place";
