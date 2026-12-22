@@ -220,7 +220,7 @@ let render_src conf base p s =
   let always_show_link =
     conf.wizard || (conf.friend && Driver.get_access p = SemiPublic)
   in
-  Notes.wiki_of_source conf base ~always_show_link p s
+  (Notes.wiki_of_source conf base ~always_show_link p s :> string)
 
 let conflicting base ip sp =
   match Driver.person_of_key base sp.first_name sp.surname sp.occ with

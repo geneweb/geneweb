@@ -343,8 +343,8 @@
         %foreach;img_in_carrousel;
           <div class="d-flex mt-1">
             <a role="button" href="#" id="source_%img_cnt;"
-              onclick='editImageNote(%img_cnt;, "%carrousel_img_raw;"); return false;'
-              data-source="%carrousel_img_src;" data-note="%carrousel_img_note;"
+              onclick="editImageNote(%img_cnt;); return false;"
+              data-name="%carrousel_img_raw;" data-source="%carrousel_img_src;" data-note="%carrousel_img_note;"
               data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="left"
               title="<strong><i class='fas fa-images fa-xs me-1'></i>[*see] %if;carrousel_doc;[document/documents]0%else;[image/images]0%end;</strong><br>
                 <span class='small'>%carrousel_img_raw;</span>
@@ -480,8 +480,9 @@ function hideCancelBtn() {
 }
 
 // ── Édition de note/source sur image existante ────────────────────────────
-const editImageNote = (cnt, name) => {
+const editImageNote = (cnt) => {
   const anchor    = $(`source_${cnt}`);
+  const name      = anchor ? anchor.dataset.name   : '';
   const noteData  = anchor ? anchor.dataset.note   : '';
   const srcData   = anchor ? anchor.dataset.source : '';
 

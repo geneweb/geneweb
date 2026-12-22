@@ -1248,6 +1248,7 @@ let wiki_of_source conf base ~always_show_link p s =
     ]
   in
   Util.string_with_macros conf env (Wiki.syntax_links conf wi s)
+  |> Util.safe_html
 
 let fold_linked_pages conf base db key type_filter transform =
   let record_it pg =
