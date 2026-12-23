@@ -300,6 +300,15 @@ are kept (typographic information). Messages to users avoid internal
 jargon (executable names, format magics); technical detail goes to
 the log, except the command to run when an index is missing.
 
+## Communes of France
+
+`hd/etc/data/communes-fr.tsv` is written by `gwcog`, never by hand; its header
+describes the columns. To update it, once a year when INSEE publishes the
+COG (end of February): extract `cog_ensemble_<year>_csv.zip` in a
+directory, add `019HexaSmal.csv` (La Poste), then run
+`dune exec gwcog -- <directory> -o hd/etc/data/communes-fr.tsv` and read the
+diff. `lib/geo/frenchDivisions.ml` is the source of the departments.
+
 ## Calendar / Date System
 
 Major source of bugs. Core rule: **`Dgreg(dmy, cal)` stores `dmy`

@@ -22,6 +22,7 @@
 *.opam text eol=lf
 *.opam.template text eol=lf
 *.sh text eol=lf
+*.tsv text eol=lf
 *.txt text eol=lf
 *.1 text eol=lf
 

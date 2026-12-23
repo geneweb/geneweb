@@ -464,10 +464,10 @@ let fix_dept () =
     Geneweb.FrCommunes.of_lines
       [
         "D\t50\tManche";
-        "Saint-Pair-sur-Mer";
-        "Granville";
+        "50532\tSaint-Pair-sur-Mer";
+        "50218\tGranville";
         "D\t46\tLot";
-        "Le Bourg";
+        "46034\tLe Bourg";
       ]
   in
   let okc s expected =
@@ -511,7 +511,8 @@ let fix_dept_info () =
   (check (option string))
     "a commune kept" (Some "[Le Bourg] - Saint-Pair (Manche)")
     (PlaceFix.dept_info_last
-       ~communes:(Geneweb.FrCommunes.of_lines [ "D\t46\tLot"; "Le Bourg" ])
+       ~communes:
+         (Geneweb.FrCommunes.of_lines [ "D\t46\tLot"; "46034\tLe Bourg" ])
        "Saint-Pair, Manche, Le Bourg");
   (* the last term is no information on the place *)
   no "Saint-Pair, Manche, France";
@@ -654,10 +655,11 @@ let fix_address () =
     Geneweb.FrCommunes.of_lines
       [
         "D\t50\tManche";
-        "Granville";
-        "Saint-Pair-sur-Mer";
+        "R\t50\tNormandie\t2016";
+        "50218\tGranville";
+        "50532\tSaint-Pair-sur-Mer";
         "D\t46\tLot";
-        "Le Bourg";
+        "46034\tLe Bourg";
       ]
   in
   let okc s expected =
@@ -679,14 +681,14 @@ let fix_address () =
     Geneweb.FrCommunes.of_lines
       [
         "D\t50\tManche";
-        "Granville";
-        "Saint-Pair-sur-Mer";
+        "50218\tGranville";
+        "50532\tSaint-Pair-sur-Mer";
         "D\t46\tLot";
-        "Le Bourg";
+        "46034\tLe Bourg";
         "D\t11\tAude";
-        "Montr\xC3\xA9al";
+        "11254\tMontr\xC3\xA9al";
         "D\t32\tGers";
-        "Montr\xC3\xA9al";
+        "32290\tMontr\xC3\xA9al";
       ]
   in
   let okb s expected =
@@ -807,21 +809,24 @@ let fix_commune () =
   let r =
     Geneweb.FrCommunes.of_lines
       [
-        "R\tNormandie";
         "D\t50\tManche";
-        "Granville";
-        "Saint-Pair-sur-Mer";
-        "Br\xC3\xA9hal";
+        "50218\tGranville";
+        "50532\tSaint-Pair-sur-Mer";
+        "50076\tBr\xC3\xA9hal";
         "D\t35\tIlle-et-Vilaine";
-        "Saint-Malo";
+        "35288\tSaint-Malo";
+        "35213\tParam\xC3\xA9\t35400\t\t1967-10-30\t35288";
+        "D\t69\tRh\xC3\xB4ne";
+        "69383\tLyon 3e\t69003\t\t\t\tM";
         "D\t75\tParis";
-        "Paris";
+        "75056\tParis";
+        "75116\tParis 16e\t75016;75116\t\t\t\tM";
         "D\t56\tMorbihan";
-        "Bern\xC3\xA9";
+        "56014\tBern\xC3\xA9";
         "D\t11\tAude";
-        "Montr\xC3\xA9al";
+        "11254\tMontr\xC3\xA9al";
         "D\t32\tGers";
-        "Montr\xC3\xA9al";
+        "32290\tMontr\xC3\xA9al";
       ]
   in
   let ok s expected =
@@ -851,11 +856,69 @@ let fix_commune () =
   no "Granville, Normandie";
   no "Granville, France";
   no "Granville, Manche, Saint-Pair-sur-Mer";
+  (* a former commune is a town, but the suburb of the one holding it *)
+  ok "Param\xC3\xA9" "Param\xC3\xA9 (Ille-et-Vilaine)";
+  (check (option string))
+    "former commune, commune"
+    (Some "[Param\xC3\xA9] - Saint-Malo (Ille-et-Vilaine)")
+    (PlaceFix.address ~communes:r "Param\xC3\xA9, Saint-Malo");
+  (* the municipal districts *)
+  ok "lyon 3E" "Lyon 3e (Rh\xC3\xB4ne)";
+  no "Paris 16e";
   (* a department, ambiguous or unknown *)
   no "Paris";
   no "Montr\xC3\xA9al";
   no "Londres";
   no "(Granville)";
+  ()
+
+(* the lines of etc/data/communes-fr.tsv *)
+let fr_communes () =
+  let r =
+    Geneweb.FrCommunes.of_lines
+      [
+        "# a comment";
+        "D\t25\tDoubs";
+        "D\t39\tJura";
+        "D\t74\tHaute-Savoie";
+        "D\t75\tParis\t1968";
+        "D\t75\tSeine\t1795\t1967";
+        "D\t84\tVaucluse\t1793";
+        "D\t35\tIlle-et-Vilaine";
+        "D\t92\tHauts-de-Seine\t1968";
+        "35213\tParam\xC3\xA9\t35400\t\t1967-10-30\t35288";
+        "39012\tAntorpe\t25410\t\t1974-06-01\t25527\tA";
+        "39032\tAvignon\t39200\t\t1972-06-02";
+        "39032\tAvignon-l\xC3\xA8s-Saint-Claude\t39200\t1972-06-02";
+        "74011\tAnnecy-le-Vieux\t74940\t\t2017-01-01\t74010\tD";
+        "75056\tParis";
+        "75101\tParis 1er\t75001\t\t\t\tM";
+        "75050\tNanterre\t92000\t\t1968-01-01\t92050";
+        "84007\tAvignon\t84000;84140";
+        "92050\tNanterre\t92000\t1968-01-01";
+        "99138\tMonaco\t98000";
+      ]
+  in
+  let find ?former name expected =
+    (check (list (pair string string)))
+      name expected
+      (List.map
+         (fun (c : Geneweb.FrCommunes.commune) -> (c.dept_code, c.dept))
+         (Geneweb.FrCommunes.find_communes ?former r name))
+  in
+  find "Avignon" [ ("84", "Vaucluse") ];
+  find ~former:true "Avignon" [ ("84", "Vaucluse") ];
+  find "avignon les saint claude" [ ("39", "Jura") ];
+  find "Annecy-le-Vieux" [ ("74", "Haute-Savoie") ];
+  (* in the department of the commune holding it *)
+  find "Antorpe" [ ("25", "Doubs") ];
+  find "Paris" [ ("75", "Paris") ];
+  find "Paris 1er" [ ("75", "Paris") ];
+  find "Monaco" [];
+  (* only a former commune, in the department of the one holding it *)
+  find "Nanterre" [ ("92", "Hauts-de-Seine") ];
+  find "Param\xC3\xA9" [];
+  find ~former:true "Param\xC3\xA9" [ ("35", "Ille-et-Vilaine") ];
   ()
 
 let search_key () =
@@ -1029,6 +1092,7 @@ let v =
         test_case "PlaceFix saint" `Quick fix_saint;
         test_case "PlaceFix words" `Quick fix_words;
         test_case "PlaceFix commune" `Quick fix_commune;
+        test_case "FrCommunes of_lines" `Quick fr_communes;
         test_case "PlaceFix filters" `Quick fix_filters;
         test_case "PlaceFix term" `Quick fix_term;
         test_case "PlaceFix spacing" `Quick fix_spacing;

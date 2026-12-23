@@ -1290,7 +1290,9 @@ unused entries and the keys missing from the lexicon.
 The `gwcog` tool writes the reference table of the communes of France from
 the files that INSEE (Code officiel géographique) and La Poste publish:
 every name since 1943 with its INSEE code, its postcodes, its dates and the
-commune holding it today.
+commune holding it today. The bulk corrections of places read it: they now
+know the former communes (`Paramé`, `Cherbourg`) and the districts of Lyon,
+Marseille and Paris (`Lyon 3e`).
 
 `make test` and the CI now request the pages of gwd, their notes and their
 images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace
