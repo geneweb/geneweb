@@ -804,13 +804,13 @@ let make_immut_record_access ~read_only ic ic_acc shift array_pos len name
   let (tab : _ data_array option ref) = ref None in
   let cleared = ref false in
   let im_get i =
-    match !tab with
-    | Some (ReadWrite x) -> x.(i)
-    | Some (ReadOnly x) -> (Gw_ancient.follow x).(i)
-    | None -> (
-        if i < 0 || i >= len then
-          failwith ("access " ^ name ^ " out of bounds; i = " ^ string_of_int i)
-        else
+    if i < 0 || i >= len then
+      failwith ("access " ^ name ^ " out of bounds; i = " ^ string_of_int i)
+    else
+      match !tab with
+      | Some (ReadWrite x) -> x.(i)
+      | Some (ReadOnly x) -> (Gw_ancient.follow x).(i)
+      | None -> (
           match ic_acc with
           | Some ic_acc ->
               seek_in ic_acc (shift + (Iovalue.sizeof_long * i));
