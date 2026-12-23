@@ -1,0 +1,5 @@
+(executable
+ (package geneweb)
+ (name gwcog)
+ (public_name gwcog)
+ (libraries cmdliner geneweb.geo geneweb.util))
