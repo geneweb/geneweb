@@ -11,7 +11,9 @@
  * Server protocol (JSON-RPC 2.0, positional params):
  *   info   ()                      → [[index_name, count], ...]
  *   lookup (index, query, size)    → [string, ...]   (flat, may contain duplicates)
- * Index names are the dictionary file basenames, e.g. "roglo_fnames".
+ * Index names are the dictionary file basenames, e.g. "roglo_fnames". An entry
+ * may be followed by a tab and the number of its records in the base (places):
+ * the most used come first, and this number is shown at their end.
  *
  * Results are split client-side into three columns:
  *   prefix   : the entry starts with the query
@@ -66,7 +68,7 @@
     indexMap: {},
     // Datalist id → adapter of the fields using it (see above)
     adapters: {},
-    // Local mode, instead of the RPC server: index name → Promise of string[]
+    // Local mode, instead of the RPC server: index name → Promise of its lines
     load: null,
     inputSelector: 'input[list], textarea[list]',
     minChars: 2,
@@ -145,6 +147,12 @@
     }
     map.push(text.length);
     return { folded, map };
+  }
+
+  /** The entry of a line of an index, and the number of its records if any. */
+  function entryOf(line) {
+    const [value, records] = line.split('\t');
+    return { value, records: +records || 0 };
   }
 
   /** Deduplicate a flat result list and split it into COLUMNS. */
@@ -341,10 +349,10 @@
   // ==========================================================================
 
   class LocalClient {
-    /** load(index) resolves to the entries of that index. */
+    /** load(index) resolves to the lines of that index. */
     constructor(load) {
       this.load = load;
-      this.lists = new Map();   // index → Promise of [{ value, folded }]
+      this.lists = new Map();   // index → Promise of [{ line, folded, records }]
       this.onclose = null;
     }
 
@@ -357,15 +365,18 @@
     async lookup(index, query, size) {
       if (!this.lists.has(index)) {
         this.lists.set(index, Promise.resolve(this.load(index))
-          .then(values => values.map(value => ({ value, folded: fold(value) }))));
+          .then(lines => lines.map(line => {
+            const { value, records } = entryOf(line);
+            return { line, folded: fold(value), records };
+          }).sort((a, b) => b.records - a.records)));
       }
       const q = fold(query);
       const words = wordsOf(q);
       if (!words.length) return [];
       const prefix = [], internal = [];
       for (const e of await this.lists.get(index)) {
-        if (e.folded.startsWith(q)) { if (prefix.length < size) prefix.push(e.value); }
-        else if (internal.length < size && hasWords(e.folded, words)) internal.push(e.value);
+        if (e.folded.startsWith(q)) { if (prefix.length < size) prefix.push(e.line); }
+        else if (internal.length < size && hasWords(e.folded, words)) internal.push(e.line);
       }
       return prefix.concat(internal);
     }
@@ -570,6 +581,8 @@
     }
 
     _render(columns, query) {
+      const { records } = this.field;
+      const lang = document.documentElement.lang || undefined;
       let total = 0;
       columns.forEach((values, ci) => {
         const c = this.cols[ci];
@@ -581,6 +594,7 @@
           return;
         }
         const frag = document.createDocumentFragment();
+        const counted = values.some(v => records.get(v));
         values.forEach((v, ri) => {
           const li = el('li', 'gw-ac-item');
           li.id = 'gw-ac-opt-' + ci + '-' + ri;
@@ -592,6 +606,7 @@
           const name = el('span', 'gw-ac-name');
           name.append(highlight(v, query));
           li.append(name);
+          if (counted) li.append(el('span', 'gw-ac-records', records.get(v)?.toLocaleString(lang)));
           frag.append(li);
         });
         c.list.replaceChildren(frag);
@@ -632,6 +647,7 @@
       this.datalistId = input.getAttribute('list');
       this.adapter = mgr.opts.adapters[this.datalistId] || {};
       this.cols = COLUMNS.map(() => []);
+      this.records = new Map();   // number of records, by value, 0 if unknown
       this.query = '';
       this.seq = 0;
       this.timer = null;
@@ -680,9 +696,9 @@
     async search(query) {
       const seq = ++this.seq;
       const context = this._context();
-      let values;
+      let lines;
       try {
-        values = await this.mgr.lookup(this.indexName, context ? `${query} ${context}`.trim() : query);
+        lines = await this.mgr.lookup(this.indexName, context ? `${query} ${context}`.trim() : query);
       } catch (err) {
         if (seq === this.seq && this.mgr.state !== 'unavailable') {
           console.warn('[GW-AC] search failed for', this.indexName, '-', err.message);
@@ -692,7 +708,8 @@
       // Ignore replies to an older query, or for text that has changed since
       if (seq !== this.seq || this._term() !== query) return;
 
-      this.cols = classify(values, query);
+      this.records = new Map(lines.map(entryOf).map(e => [e.value, e.records]));
+      this.cols = classify([...this.records.keys()], query);
       this.query = query;
       const dd = this.mgr.dropdown;
       if (!dd) return;

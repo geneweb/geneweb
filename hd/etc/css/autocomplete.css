@@ -141,6 +141,18 @@
   color: var(--gw-ac-match);
 }
 
+/* Number of the records of an entry */
+.gw-ac-records {
+  flex-shrink: 0;
+  min-width: 3.5em;
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: normal;
+  text-align: end;
+}
+
 /* Placeholder for an empty column */
 .gw-ac-empty {
   padding: 12px 10px;

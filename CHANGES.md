@@ -946,6 +946,9 @@ The changes that may need a new setting are listed in
   missing without the RPC server, and listed as approximate with it.
   Without it, the entries holding the words typed in another order or
   apart (`granville port`) are listed too: they were counted but hidden.
+- The places of the base are suggested with the number of their records, the
+  most used first. Run `cache_files -pl` again to write these numbers, and
+  restart the RPC server.
 - A click in a field already filled lists its suggestions.
 - The suggestions opening under a still mouse no longer select the entry
   below it, which Tab then wrote in the field; Tab only takes an entry

@@ -34,20 +34,22 @@ let index_from_gzip path =
         split (line :: acc) (eol + 1)
   in
   (* Searches in the index return entries in their insertion order, so the
-     entries are inserted by decreasing relevance: entries with fewer words
-     first, then in alphabetical order of their normal form. A truncated
-     answer thus keeps the most relevant entries. *)
+     entries are inserted by decreasing relevance: the most used first when
+     their number of records is known, then entries with fewer words, then in
+     alphabetical order of their normal form. A truncated answer thus keeps
+     the most relevant entries. *)
   let ranked =
     split [] 0
     |> List.sort_uniq String.compare
     |> List.rev_map (fun line ->
-        let words = Analyze.preprocess line in
-        ((List.length words, Analyze.normalize line, line), words))
+        let text, records = Service.Search.entry line in
+        let words = Analyze.preprocess text in
+        ((-records, List.length words, Analyze.normalize text, line), words))
     |> Array.of_list
   in
   Array.sort (fun (k1, _) (k2, _) -> compare k1 k2) ranked;
   Array.to_seq ranked
-  |> Seq.flat_map (fun ((_, _, line), words) ->
+  |> Seq.flat_map (fun ((_, _, _, line), words) ->
       Seq.map (fun w -> (w.Analyze.content, line)) (List.to_seq words))
   |> Index.of_seq
 

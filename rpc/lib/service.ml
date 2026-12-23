@@ -73,6 +73,14 @@ module Index = Geneweb_search.Index.Default
 module Analyze = Geneweb_search.Analyze
 
 module Search = struct
+  let entry line =
+    match String.index_opt line '\t' with
+    | None -> (line, 0)
+    | Some i ->
+        let records = String.sub line (i + 1) (String.length line - i - 1) in
+        ( String.sub line 0 i,
+          Option.value ~default:0 (int_of_string_opt records) )
+
   let info indexes =
     decl "info"
       Desc.Syntax.(ret (list (tup2 string int)))
@@ -135,7 +143,7 @@ module Search = struct
             let toks e =
               List.map
                 (fun Analyze.{ content; _ } -> content)
-                (Analyze.preprocess e)
+                (Analyze.preprocess (fst (entry e)))
             in
             let exact e =
               let t = toks e in
