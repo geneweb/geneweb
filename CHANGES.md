@@ -1292,7 +1292,8 @@ the files that INSEE (Code officiel géographique) and La Poste publish:
 every name since 1943 with its INSEE code, its postcodes, its dates and the
 commune holding it today. The bulk corrections of places read it: they now
 know the former communes (`Paramé`, `Cherbourg`) and the districts of Lyon,
-Marseille and Paris (`Lyon 3e`).
+Marseille and Paris (`Lyon 3e`), and write these as in the table (`Paris XVI`,
+`Paris (16ème)`, `Paris 75016`: `Paris 16e`).
 
 `make test` and the CI now request the pages of gwd, their notes and their
 images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace

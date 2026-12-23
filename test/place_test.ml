@@ -865,6 +865,20 @@ let fix_commune () =
   (* the municipal districts *)
   ok "lyon 3E" "Lyon 3e (Rh\xC3\xB4ne)";
   no "Paris 16e";
+  ok "Paris 16\xC3\xA8me" "Paris 16e";
+  ok "Paris XVI" "Paris 16e";
+  ok "Paris (16e)" "Paris 16e";
+  ok "16e arr. de Paris" "Paris 16e";
+  ok "Paris, 16e arrondissement, France" "Paris 16e, France";
+  ok "Paris 75016" "Paris 16e";
+  ok "[Auteuil] - paris 16 (Paris)" "[Auteuil] - Paris 16e";
+  ok "rue de Passy, Paris 16" "rue de Passy, Paris 16e";
+  ok "Lyon III" "Lyon 3e (Rh\xC3\xB4ne)";
+  ok "Lyon 3\xC3\xA8me, Rh\xC3\xB4ne" "Lyon 3e, Rh\xC3\xB4ne";
+  no "16, Paris";
+  no "Paris (16)";
+  no "Paris, 75016";
+  no "Paris 21e";
   (* a department, ambiguous or unknown *)
   no "Paris";
   no "Montr\xC3\xA9al";

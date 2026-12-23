@@ -26832,14 +26832,14 @@ en: writes to the base
 fr: écritures dans la base
 
     xxx, town → xxx, town (department)
-de: xxx, Ort → xxx, Ort (Departement)
-en: xxx, town → xxx, town (department)
-es: xxx, ciudad → xxx, ciudad (departamento)
-fr: xxx, commune → xxx, commune (département)
-it: xxx, città → xxx, città (dipartimento)
-nl: xxx, plaats → xxx, plaats (departement)
-pt: xxx, cidade → xxx, cidade (departamento)
-sv: xxx, ort → xxx, ort (departement)
+de: xxx, Ort → xxx, Ort (Departement); Paris XVI → Paris 16e
+en: xxx, town → xxx, town (department); Paris XVI → Paris 16e
+es: xxx, ciudad → xxx, ciudad (departamento); Paris XVI → Paris 16e
+fr: xxx, commune → xxx, commune (département) ; Paris XVI → Paris 16e
+it: xxx, città → xxx, città (dipartimento); Paris XVI → Paris 16e
+nl: xxx, plaats → xxx, plaats (departement); Paris XVI → Paris 16e
+pt: xxx, cidade → xxx, cidade (departamento); Paris XVI → Paris 16e
+sv: xxx, ort → xxx, ort (departement); Paris XVI → Paris 16e
 
     Y/N
 af: J/N
