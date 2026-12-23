@@ -205,8 +205,7 @@
       %end;
     </div>
     %if;wizard;
-    <form id="book-edit" class="card shadow-lg p-1" method="post" action="%action;"
-      data-error="[*error]" hidden>
+    <form id="book-edit" method="post" action="%action;" data-error="[*error]" hidden>
       %hidden;
       <input type="hidden" name="m" value="MOD_DATA_OK">
       <input type="hidden" name="data" value="%escape.e.data;">
@@ -217,40 +216,44 @@
         <input type="hidden" name="from" value="%escape.range_from;">
         <input type="hidden" name="to" value="%escape.range_to;">
       %end;
-      <div class="book-row">
-        <a class="btn btn-primary text-nowrap" id="book-persons" target="_blank" rel="noopener"
-          href="%prefix;m=L&data=%escape.e.data;&parents=on"
-          data-one="[*linked persons %s:::{n}]0" data-many="[*linked persons %s:::{n}]1"></a>
+      <div class="book-box">
         %if;(e.data="src" or e.data="occu" or e.data="place")
           <textarea class="form-control" id="nx_input" name="nx_input" rows="1"
             maxlength="1000" aria-label="[*modify]" required></textarea>
         %else;
-          <input type="text" class="form-control p-1" id="nx_input" name="nx_input"
+          <input type="text" class="form-control" id="nx_input" name="nx_input"
             maxlength="200" aria-label="[*modify]" required>
         %end;
-        <button type="button" class="btn btn-outline-primary" id="book-ref" aria-expanded="false"
-          title="[*book reference sources]0" aria-label="[*book reference sources]0"><i class="fa fa-globe"></i></button>
-        <button type="submit" class="btn btn-primary" title="[*validate/delete]0">OK</button>
-        <button type="button" class="btn-close" title="[*close]" aria-label="[*close]"></button>
-        <div class="book-extra" hidden>
-          <div class="book-input-text text-body-secondary"></div>
+        <div class="book-lower">
+          <div class="book-extra small" hidden>
+            <div class="book-input-text text-body-secondary"></div>
+            %if;(e.data="fn" or e.data="sn")
+              <div class="form-check mt-1">
+                <input class="form-check-input" type="checkbox" id="book-alias"
+                  name="%if;(e.data="fn")first_name%else;surname%end;_aliases" value="yes">
+                <label class="form-check-label" for="book-alias">%if;(e.data="fn")[*add the previous name as a first name alias]%else;[*add the previous name as a surname alias]%end;</label>
+              </div>
+            %end;
+            <div><i class="fa fa-hat-wizard fa-xs text-danger me-1"></i>[*help modify data]</div>
+          </div>
+          <div class="book-warn alert alert-warning py-1 px-2 mt-1 mb-0" role="alert" hidden></div>
           %if;(e.data="fn" or e.data="sn")
-            <div class="form-check mt-1">
-              <input class="form-check-input" type="checkbox" id="book-alias"
-                name="%if;(e.data="fn")first_name%else;surname%end;_aliases" value="yes">
-              <label class="form-check-label" for="book-alias">%if;(e.data="fn")[*add the previous name as a first name alias]%else;[*add the previous name as a surname alias]%end;</label>
-            </div>
+            <div class="book-quest alert alert-info py-1 px-2 mt-1 mb-0" hidden>%nn;
+              %if;(e.data="fn")[*book half unknown]0%else;[*book half unknown]1%end;</div>
+            <div class="book-blank alert alert-warning py-1 px-2 mt-1 mb-0" hidden>[*book blank name]</div>
           %end;
-          <div class="small"><i class="fa fa-hat-wizard fa-xs text-danger me-1"></i>[*help modify data]</div>
         </div>
-        <div class="book-warn alert alert-warning py-1 px-2 mt-1 mb-0" role="alert" hidden></div>
-        %if;(e.data="fn" or e.data="sn")
-          <div class="book-quest alert alert-info py-1 px-2 mt-1 mb-0" hidden>%nn;
-            %if;(e.data="fn")[*book half unknown]0%else;[*book half unknown]1%end;</div>
-          <div class="book-blank alert alert-warning py-1 px-2 mt-1 mb-0" hidden>[*book blank name]</div>
-        %end;
       </div>
-      <div class="book-ref card shadow-lg small px-3 py-2" aria-live="polite" hidden
+      <div class="book-buttons">
+        <button type="button" class="btn btn-sm btn-outline-primary" id="book-ref" aria-expanded="false"
+          title="[*book reference sources]0" aria-label="[*book reference sources]0"><i class="fa fa-globe"></i></button>
+        <a class="btn btn-sm btn-outline-primary" id="book-persons" target="_blank" rel="noopener"
+          href="%prefix;m=L&data=%escape.e.data;&parents=on"
+          data-one="[*linked persons %s:::{n}]0" data-many="[*linked persons %s:::{n}]1"></a>
+        <button type="submit" class="btn btn-sm btn-primary" title="[*validate/delete]0">OK</button>
+        <button type="button" class="btn-close" title="[*close]" aria-label="[*close]"></button>
+      </div>
+      <div class="book-ref card shadow small px-3 py-2" aria-live="polite" hidden
         data-cities="[*book reference sources]1" data-places="[*book reference sources]2"
         data-none="[*book reference sources]3" data-same="[*book reference sources]4"
         data-near="[*book reference sources]5" data-use="[*book reference sources]6"%nn;
