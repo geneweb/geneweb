@@ -132,10 +132,12 @@ val compare_after_particle : Re.re -> string -> string -> int
     particles. *)
 
 val rm : string -> unit
-(** [rm fname] Remove [fname]. If [fname] does not exists, do nothing. *)
+(** [rm fname] Remove [fname]. If [fname] does not exists, do nothing. On
+    Windows, tried again for a second while another program holds the file. *)
 
 val mv : string -> string -> unit
-(** [mv src dst] Move [src] to [dst]. If [src] does not exists, do nothing. *)
+(** [mv src dst] Move [src] to [dst]. If [src] does not exists, do nothing.
+    Tried again as {!rm}. *)
 
 val string_of_int_sep : string -> int -> string
 (** [string_of_int_sep "," 1000000] is ["1,000,000"] *)

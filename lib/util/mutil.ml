@@ -53,8 +53,23 @@ end
 
 let verbose = ref true
 let particles_file = ref ""
-let rm fname = if Sys.file_exists fname then Sys.remove fname
-let mv src dst = if Sys.file_exists src then Sys.rename src dst
+
+(* Windows refuses to rename or remove a file that another program, often the
+   antivirus, still holds just after it was written *)
+let retry_on_windows f =
+  let rec loop tries =
+    try f ()
+    with Sys_error _ when Sys.win32 && tries > 0 ->
+      Unix.sleepf 0.05;
+      loop (tries - 1)
+  in
+  loop 20
+
+let rm fname =
+  if Sys.file_exists fname then retry_on_windows (fun () -> Sys.remove fname)
+
+let mv src dst =
+  if Sys.file_exists src then retry_on_windows (fun () -> Sys.rename src dst)
 
 let list_iter_first f = function
   | [] -> ()
