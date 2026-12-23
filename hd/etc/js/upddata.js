@@ -259,6 +259,7 @@
     },
     update(a, data) {
       const li = a.closest('li');
+      const after = this.follower(li);
       const ul = li.parentElement;
       const head = li.previousElementSibling;
       const other = document.getElementById('k' + data.key);
@@ -281,6 +282,9 @@
         else a.dataset.v = data.after;
         (a.nextElementSibling ?? a).textContent = data.entry;
       }
+      if (this.form.elements.data.value === 'place') {
+        [li, this.follower(li), after].forEach(e => e?.isConnected && this.layout(e));
+      }
       if (head?.classList.contains('book-head')
         && !head.nextElementSibling?.querySelector('a[data-entry]')) {
         head.remove();
@@ -292,6 +296,32 @@
       if (!document.querySelector('#main-content a[data-entry]')) {
         location.href = data.url;
       }
+    },
+    follower(li, side = 'next') {
+      let e = li[side + 'ElementSibling'];
+      while (e?.classList.contains('book-head')) e = e[side + 'ElementSibling'];
+      return e;
+    },
+    // a place as the server writes it: its subplace under it, or under the
+    // entry before of the same place
+    layout(li) {
+      const split = li => {
+        const v = li?.querySelector('a[data-entry]')?.dataset.entry ?? '';
+        const m = /^\[([^\]]*)\] *[-–—] *(?=\S)/.exec(v);
+        return m ? [v.slice(m[0].length), m[1]] : [v, ''];
+      };
+      const span = (cls, text) => {
+        const e = document.createElement('span');
+        e.className = cls;
+        e.textContent = text;
+        return e;
+      };
+      const [place, sub] = split(li);
+      const under = sub && split(this.follower(li, 'previous'))[0] === place;
+      const text = sub && span('d-inline-block ms-4', sub);
+      li.querySelector('a[data-entry]').replaceChildren(...(!sub ? [place]
+        : under ? [span('visually-hidden', place + ' ('), ' ', text, ' ', span('visually-hidden', ')')]
+          : [place, document.createElement('br'), text]));
     },
     insert(li, { ini, prev, head }) {
       const ul = document.getElementById('_' + ini)?.nextElementSibling;

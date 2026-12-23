@@ -953,8 +953,9 @@ The changes that may need a new setting are listed in
 - The suggestions opening under a still mouse no longer select the entry
   below it, which Tab then wrote in the field; Tab only takes an entry
   selected with the arrows.
-- Books: the entries no longer have the tooltip "modify", which covered their
-  counts.
+- Books: a place corrected keeps its subplace shown under it, without its
+  brackets, before the page is read again; the entries no longer have the
+  tooltip "modify", which covered their counts.
 - The base variable `child_surname=father_mother` gives a child created in
   the family form the first surname of its father followed by the first
   surname of its mother (Spanish usage), instead of the surname of the
