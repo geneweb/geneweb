@@ -173,12 +173,11 @@
             <li class="px-2%if;(e.data="src") position-relative%end;" id="k%entry_key;">
               <div class="d-flex align-items-baseline gap-1">
                 <div class="flex-grow-1">
-                  <a class="btn-link%if;(e.data!="src") d-block%else; stretched-link%end;%if;(entry_blank and (e.data="fn" or e.data="sn")) fw-bold%end;"
+                  <a class="btn-link %if;(e.data!="src")d-block%else;position-absolute top-0 start-0 w-100 h-100%end;%if;(entry_blank and (e.data="fn" or e.data="sn")) fw-bold%end;"
+                     %if;(e.data="src")aria-label="%escape.printable.entry_value;"%end;
                      %if;wizard;role="button"
-                       %if;(e.data!="src")title="[*modify]" data-bs-toggle="tooltip"%else;aria-label="[*modify]"%end;
                        href="%prefix;m=MOD_DATA&data=%escape.e.data;&key=%entry_key;&s=%encode.current_s;%rv;%if;(range_from!="")&from=%encode.range_from;&to=%encode.range_to;%end;"
                      %else;
-                       %if;(e.data="src")aria-label="%escape.printable.entry_value;"%end;
                        href="%prefix;m=L&data=%escape.e.data;&key=%entry_key;&parents=on"
                      %end;
                      data-entry="%escape.printable.entry_value;" data-n="%entry_records;"%nn;
