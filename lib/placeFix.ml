@@ -611,7 +611,156 @@ let address ?communes s =
   | Some r -> Some r
   | None -> Option.bind communes (fun r -> before_commune r s)
 
-let commune_dept r s =
+(* ---- the districts of Paris, Lyon and Marseille ---- *)
+
+let numbers =
+  [
+    "i";
+    "ii";
+    "iii";
+    "iv";
+    "v";
+    "vi";
+    "vii";
+    "viii";
+    "ix";
+    "x";
+    "xi";
+    "xii";
+    "xiii";
+    "xiv";
+    "xv";
+    "xvi";
+    "xvii";
+    "xviii";
+    "xix";
+    "xx";
+  ]
+  |> List.mapi (fun i roman ->
+      [ (string_of_int (i + 1), i + 1); (roman, i + 1) ])
+  |> List.concat
+
+(* in this order: "xieme" is 11 *)
+let endings = [ "e"; "er"; "eme"; "ieme" ]
+
+(* 16 for "16", "16eme", "xvi" and "xvie" *)
+let number_of_word w =
+  let cut suffix =
+    if String.ends_with ~suffix w then
+      let len = String.length w - String.length suffix in
+      List.assoc_opt (String.sub w 0 len) numbers
+    else None
+  in
+  match List.assoc_opt w numbers with
+  | Some n -> Some n
+  | None -> List.find_map cut endings
+
+(* 16 for the postcodes and the INSEE code of a district: 75016, 75116 *)
+let number_of_code city w =
+  let starts =
+    match city with
+    | "paris" -> [ "750"; "751" ]
+    | "lyon" -> [ "6900"; "6938" ]
+    | _ -> [ "130"; "132" ]
+  in
+  if
+    String.length w = 5
+    && List.exists (fun prefix -> String.starts_with ~prefix w) starts
+  then
+    Option.map
+      (fun n -> if city = "lyon" then n mod 10 else n)
+      (int_of_string_opt (String.sub w 3 2))
+  else None
+
+(* The district told by [s]: "Paris XVI", "16eme arr. de Paris", "Paris 75016".
+   A number alone, which may be the one of a house or of a department, counts
+   only after the city and in the same term ([apart]: the city and its district
+   are two terms), but for the 13 of Marseille. *)
+let district r ~apart s =
+  let is_mark w =
+    List.mem w endings || String.starts_with ~prefix:"arr" w || w = "ardt"
+  in
+  let marks, words =
+    String.split_on_char ' ' (filter_key s)
+    |> List.map (fun w -> String.concat "" (String.split_on_char '.' w))
+    |> List.filter (fun w -> w <> "" && w <> "de")
+    |> List.partition is_mark
+  in
+  let ordinal w =
+    marks <> []
+    || match w.[String.length w - 1] with '0' .. '9' -> false | _ -> true
+  in
+  let read ~after city w =
+    match number_of_word w with
+    | Some n
+      when ordinal w || (after && (not apart) && (city, n) <> ("marseille", 13))
+      ->
+        Some (city, n)
+    | Some _ -> None
+    | None ->
+        if apart then None
+        else Option.map (fun n -> (city, n)) (number_of_code city w)
+  in
+  let is_city w = List.mem w [ "paris"; "lyon"; "marseille" ] in
+  let told =
+    match words with
+    | [ city; w ] when is_city city -> read ~after:true city w
+    | [ w; city ] when is_city city -> read ~after:false city w
+    | _ -> None
+  in
+  Option.bind told (fun (city, n) ->
+      let ending = if n = 1 then "er" else "e" in
+      match
+        FrCommunes.find_communes r (Printf.sprintf "%s %d%s" city n ending)
+      with
+      | [ c ] -> Some c
+      | _ -> None)
+
+(* [s] with its first district written as in [r], and what follows kept:
+   "Paris (16eme), France" gives "Paris 16e, France" *)
+let write_district r s =
+  let len = String.length s in
+  let rec term_end i =
+    if i < len && not (String.contains ",()" s.[i]) then term_end (i + 1) else i
+  in
+  let told ~apart i j = district r ~apart (String.sub s i (j - i)) in
+  let rec from i =
+    if i >= len then None
+    else
+      let j = term_end i in
+      match told ~apart:false i j with
+      | Some c -> Some (i, c, j)
+      | None when j >= len || s.[j] = ')' -> from (j + 1)
+      | None -> (
+          let k = term_end (j + 1) in
+          match told ~apart:true i k with
+          | Some c when s.[j] = '(' && k < len && s.[k] = ')' ->
+              Some (i, c, k + 1)
+          | Some c -> Some (i, c, k)
+          | None -> from (j + 1))
+  in
+  if s = "" || s.[0] = '(' then None
+  else
+    Option.map
+      (fun (i, (c : FrCommunes.commune), j) ->
+        let before = String.trim (String.sub s 0 i) in
+        let after = String.trim (String.sub s j (len - j)) in
+        let sep =
+          if before = "" || String.ends_with ~suffix:"(" before then "" else " "
+        in
+        let dept = "(" ^ c.dept ^ ")" in
+        let after =
+          if tells_dept c.name c.dept then if after = dept then "" else after
+          else if after = "" then dept
+          else after
+        in
+        let after =
+          if String.starts_with ~prefix:"(" after then " " ^ after else after
+        in
+        before ^ sep ^ c.name ^ after)
+      (from 0)
+
+let town_dept r s =
   let s' = String.trim s in
   if s' = "" || s'.[0] = '(' then None
   else
@@ -652,6 +801,14 @@ let commune_dept r s =
             else Printf.sprintf "%s%s, %s (%s)" prefix head town' d
           in
           if r = s then None else Some r
+
+let commune_dept r s =
+  let sub, rest = Place.split_suburb (String.trim s) in
+  let rest = String.trim rest in
+  match write_district r rest with
+  | Some town when town <> rest ->
+      Some (if sub = "" then town else "[" ^ sub ^ "] - " ^ town)
+  | Some _ | None -> town_dept r s
 
 (* ---- foreign countries ---- *)
 
