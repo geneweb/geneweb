@@ -56,6 +56,7 @@
   window.AC_ADAPTERS = Object.assign(window.AC_ADAPTERS || {}, {
     datalist_places: {
       below,
+      autocomplete: 'off',
       term: input => input.value.slice(placeStart(input.value)),
       pick: (input, value) => {
         input.value = input.value.slice(0, placeStart(input.value)) + value;
@@ -63,6 +64,7 @@
     },
     datalist_subplaces: {
       below,
+      autocomplete: 'off',
       context: input => {
         const place = placeOf(input);
         return place ? place.value.slice(placeStart(place.value)) : '';
