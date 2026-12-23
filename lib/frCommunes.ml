@@ -1,71 +1,69 @@
-type commune = { name : string; dept_code : string; dept : string }
-
-type t = {
-  communes : commune list;
-  by_key : (string, commune list) Hashtbl.t;
-  depts : (string, string * string) Hashtbl.t;
-      (** exact name, cluster key of the name and code -> (code, name) *)
-  official : (string, unit) Hashtbl.t;  (** exact spellings *)
+type commune = {
+  name : string;
+  dept_code : string;
+  dept : string;
+  former : bool;
 }
+
+(* cluster key of the name -> communes *)
+type t = (string, commune list) Hashtbl.t
 
 let key = PlaceTerms.cluster_key
 let trim = PlaceTerms.clean_term
 
-let create communes depts regions =
-  let by_key = Hashtbl.create 65536 in
-  let official = Hashtbl.create 65536 in
-  Hashtbl.replace official "France" ();
-  List.iter
-    (fun c ->
-      let k = key c.name in
-      Hashtbl.replace by_key k
-        (c :: Option.value ~default:[] (Hashtbl.find_opt by_key k));
-      Hashtbl.replace official c.name ())
-    communes;
-  let dh = Hashtbl.create 256 in
-  List.iter
-    (fun (code, name) ->
-      Hashtbl.replace dh (key name) (code, name);
-      Hashtbl.replace dh name (code, name);
-      Hashtbl.replace dh code (code, name);
-      Hashtbl.replace official name ())
-    depts;
-  List.iter (fun name -> Hashtbl.replace official name ()) regions;
-  { communes; by_key; depts = dh; official }
-
-let empty = create [] [] []
-let is_empty r = r.communes = [] && Hashtbl.length r.depts = 0
-
 let compare_commune c1 c2 =
   match String.compare c1.dept_code c2.dept_code with
-  | 0 -> String.compare c1.name c2.name
+  | 0 -> (
+      match String.compare c1.name c2.name with
+      | 0 -> Bool.compare c1.former c2.former
+      | x -> x)
   | x -> x
 
+(* the start of the code of a commune telling its department *)
+let dept_code code =
+  let n = if String.compare code "97" >= 0 then 3 else 2 in
+  if String.length code < n then code else String.sub code 0 n
+
+(* the code telling the department of a commune, and whether it is a former
+   one, from the fields after its postcodes: since, until, current, kind *)
+let status code fields =
+  match fields with
+  | [] | [ _ ] | _ :: "" :: _ -> (code, false)
+  | [ _; _ ] -> (code, true)
+  | _ :: _ :: current :: kind -> (
+      let code =
+        match String.split_on_char ';' current with
+        | [] | "" :: _ -> code
+        | current :: _ -> current
+      in
+      (code, match kind with ("D" | "A") :: _ -> false | [] | _ :: _ -> true))
+
 let of_lines lines =
-  let rec loop dept communes depts regions lines =
-    match lines with
-    | [] -> (communes, depts, regions)
-    | line :: lines -> (
-        let line = String.trim line in
-        if line = "" || line.[0] = '#' then
-          loop dept communes depts regions lines
-        else
-          match List.map trim (String.split_on_char '\t' line) with
-          | [ "R"; name ] -> loop dept communes depts (name :: regions) lines
-          | [ "D"; code; name ] ->
-              let d = (code, name) in
-              loop (Some d) communes (d :: depts) regions lines
-          | [ name ] -> (
-              match dept with
-              | Some (dept_code, dept_name) ->
-                  loop dept
-                    ({ name; dept_code; dept = dept_name } :: communes)
-                    depts regions lines
-              | None -> loop dept communes depts regions lines)
-          | _ -> loop dept communes depts regions lines)
-  in
-  let communes, depts, regions = loop None [] [] [] lines in
-  create (List.sort_uniq compare_commune communes) depts regions
+  let depts = Hashtbl.create 256 in
+  let communes = Hashtbl.create 65536 in
+  List.iter
+    (fun line ->
+      match String.split_on_char '\t' (String.trim line) with
+      | [ "D"; code; name ] | [ "D"; code; name; _ ] ->
+          Hashtbl.replace depts code name
+      | ("D" | "R") :: _ -> ()
+      | code :: name :: fields when code <> "" && code.[0] <> '#' -> (
+          let fields = match fields with [] -> [] | _ :: fields -> fields in
+          let code, former = status code fields in
+          let dept_code = dept_code code in
+          match Hashtbl.find_opt depts dept_code with
+          | None -> ()
+          | Some dept ->
+              let k = key name in
+              Hashtbl.replace communes k
+                ({ name; dept_code; dept; former }
+                :: Option.value ~default:[] (Hashtbl.find_opt communes k)))
+      | [] | _ :: _ -> ())
+    lines;
+  Hashtbl.filter_map_inplace
+    (fun _ l -> Some (List.sort_uniq compare_commune l))
+    communes;
+  communes
 
 let load file =
   Secure.with_open_in_text file (fun ic ->
@@ -76,26 +74,12 @@ let load file =
       in
       of_lines (loop []))
 
-let communes r = r.communes
-
-let find_communes r term =
+let find_communes ?(former = false) r term =
   let term = trim term in
-  match Hashtbl.find_opt r.by_key (key term) with
-  | None -> []
-  | Some l -> (
-      let l = List.sort compare_commune l in
-      match List.filter (fun c -> c.name = term) l with
-      | [] -> l
-      | exact -> exact)
-
-let department r term =
-  let term = trim term in
-  match Hashtbl.find_opt r.depts term with
-  | Some d -> Some d
-  | None ->
-      (* the exact spelling of another name is not a variant: "Loiré" is a
-         commune, not the department "Loire" *)
-      if Hashtbl.mem r.official term then None
-      else Hashtbl.find_opt r.depts (key term)
-
-let to_string c = c.name ^ " (" ^ c.dept ^ ")"
+  let l = Option.value ~default:[] (Hashtbl.find_opt r (key term)) in
+  let l =
+    match List.filter (fun c -> not c.former) l with
+    | [] when former -> l
+    | today -> today
+  in
+  match List.filter (fun c -> c.name = term) l with [] -> l | exact -> exact

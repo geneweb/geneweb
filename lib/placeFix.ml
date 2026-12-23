@@ -494,7 +494,7 @@ let words s =
 
 (* ---- communes ---- *)
 
-let communes_file = Filename.concat "etc" "communes-fr.tsv"
+let communes_file = Filename.(concat (concat "etc" "data") "communes-fr.tsv")
 
 let load_communes () =
   match Mutil.search_asset_opt communes_file with
@@ -522,27 +522,37 @@ let official r t d =
       (List.filter_map
          (fun (c : FrCommunes.commune) ->
            if PlaceTerms.cluster_key c.dept = key then Some c.name else None)
-         (FrCommunes.find_communes r t))
+         (FrCommunes.find_communes ~former:true r t))
   with
   | [ name ] -> name
   | _ -> t
 
 (* the communes named [t], its accents included ("Berne" is not "Berné"),
    its case, dashes and spaces ignored ("Corny sur Moselle" is
-   "Corny-sur-Moselle"): without department, an accent is no slip *)
+   "Corny-sur-Moselle"): without department, an accent is no slip. A former
+   commune is a town of its own (Paramé), but not a term to look for next to
+   another town: "Paramé, Saint-Malo" is "[Paramé] - Saint-Malo" *)
 let only_department r t =
   let key x = Name.abbrev (exact_key x) in
   let k = key t in
   match
     List.filter
       (fun (c : FrCommunes.commune) -> key c.name = k)
-      (FrCommunes.find_communes r t)
+      (FrCommunes.find_communes ~former:true r t)
   with
   | [] -> None
   | c :: l ->
       if List.for_all (fun (c' : FrCommunes.commune) -> c'.dept = c.dept) l then
         Some c.dept
       else None
+
+(* the department [d] says nothing more on [town]: "Paris (Paris)",
+   "Paris 16e (Paris)" *)
+let tells_dept town d =
+  let town = PlaceTerms.cluster_key town and key = PlaceTerms.cluster_key d in
+  town = key
+  || List.mem d D.not_departments
+     && String.starts_with ~prefix:(key ^ " ") town
 
 (* Whatever precedes the first term that is a commune of France goes into the
    suburb, when that commune is not ambiguous:
@@ -587,7 +597,7 @@ let before_commune r s =
         | Some (before, town) when suburb before && not (precise town) -> (
             match only_department r town with
             | Some d
-              when PlaceTerms.cluster_key d <> PlaceTerms.cluster_key town
+              when (not (tells_dept town d))
                    && not
                         (List.exists (fun t -> commune_in (Some r) t d) before)
               ->
@@ -631,10 +641,7 @@ let commune_dept r s =
     else
       match only_department r town with
       | None -> None
-      (* a town named as its department, Paris: "Paris (Paris)" says
-         nothing more *)
-      | Some d when PlaceTerms.cluster_key d = PlaceTerms.cluster_key town ->
-          None
+      | Some d when tells_dept town d -> None
       | Some d ->
           (* the town spelled as in the reference *)
           let town' = official r town d in

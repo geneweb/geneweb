@@ -168,16 +168,16 @@ val words : string -> string option
     is changed. *)
 
 val load_communes : unit -> FrCommunes.t option
-(** The communes of France of [etc/communes-fr.tsv] (Code officiel géographique
-    de l'INSEE), found in the assets; [None] when the file is missing or cannot
-    be read. *)
+(** The communes of France of [etc/data/communes-fr.tsv] (Code officiel
+    géographique de l'INSEE), found in the assets; [None] when the file is
+    missing or cannot be read. *)
 
 val commune_dept : FrCommunes.t -> string -> string option
 (** [commune_dept r s] adds the department to a place of [s] ending with a town
     without department, when the town is unambiguous: the communes of [r] with
     its name (case and hyphens ignored, "St" read "Saint", but the accents
-    counted: ["Berne"] is not ["Berné"], ["brehal"] not ["Bréhal"]) are all in
-    one department.
+    counted: ["Berne"] is not ["Berné"], ["brehal"] not ["Bréhal"]), those of
+    today or else the former ones (["Paramé"]), are all in one department.
     - ["ville"], ["xxx, ville"] become ["ville (D)"], ["xxx, ville (D)"];
     - ["xxx (ville)"] becomes ["xxx, ville (D)"];
     - a suburb ["[x] - "] is kept;
@@ -186,8 +186,9 @@ val commune_dept : FrCommunes.t -> string -> string option
 
     [None] when a term already tells the department, a region or the country
     (["Granville, Manche"], ["Granville (50)"], ["Granville, Normandie"],
-    ["Granville, France"]), when the town is a department too ("Paris"), or is
-    unknown or ambiguous ("Montréal": Aude, Gers...). *)
+    ["Granville, France"]), when the town is a department too ("Paris", and its
+    districts: "Paris 16e"), or is unknown or ambiguous ("Montréal": Aude,
+    Gers...). *)
 
 val ends_abroad : string -> bool
 (** [ends_abroad s]: the last term of [s], after its last comma or in its final
