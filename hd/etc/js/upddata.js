@@ -138,7 +138,6 @@
       this.hideRef();
       this.field.value = value || this.original;
       this.changed();
-      bootstrap.Tooltip.getInstance(a)?.hide();
       li.scrollIntoView({ block: 'nearest' });
       this.place(li.querySelector('.book-src') ?? a);
       const at = !value && pos !== null && pos !== undefined
@@ -393,7 +392,6 @@
     init() {
       try {
         this.keyboardNavigation();
-        this.stableTooltips();
         this.removeLoadingOverlay();
         this.autoSelectLink();
         this.helpPopover();
@@ -449,22 +447,6 @@
           && (event.altKey || !inputTags.has(event.target.tagName.toLowerCase()))) {
           event.preventDefault();
           action();
-        }
-      });
-    },
-
-    stableTooltips() {
-      document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
-        if (!bootstrap.Tooltip.getInstance(el)) {
-          new bootstrap.Tooltip(el, {
-            html: true,
-            allowList: {
-              ...bootstrap.Tooltip.Default.allowList,
-              span: [],
-              i: ['class'],
-              hr: []
-            }
-          });
         }
       });
     },
