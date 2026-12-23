@@ -16768,16 +16768,16 @@ en: click on %s to change the root individual
 es: haga clic en %s para cambiar el individuo raíz
 fr: cliquer sur %s pour changer l’individu racine
 
-    navigate/scroll/columns/select/close
-ca: navegar/desplaçar/columnes/seleccionar/tancar
-de: navigieren/blättern/Spalten/auswählen/schließen
-en: navigate/scroll/columns/select/close
-es: navegar/desplazar/columnas/seleccionar/cerrar
-fr: naviguer/défiler/colonnes/sélectionner/fermer
-it: navigare/scorrere/colonne/selezionare/chiudere
-nl: navigeren/bladeren/kolommen/selecteren/sluiten
-pt: navegar/percorrer/colunas/selecionar/fechar
-sv: navigera/bläddra/kolumner/välja/stänga
+    navigate/scroll/select/close
+ca: navegar/desplaçar/seleccionar/tancar
+de: navigieren/blättern/auswählen/schließen
+en: navigate/scroll/select/close
+es: navegar/desplazar/seleccionar/cerrar
+fr: naviguer/défiler/sélectionner/fermer
+it: navigare/scorrere/selezionare/chiudere
+nl: navigeren/bladeren/selecteren/sluiten
+pt: navegar/percorrer/selecionar/fechar
+sv: navigera/bläddra/välja/stänga
 
     navigation
 af: stap met
