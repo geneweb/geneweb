@@ -308,6 +308,8 @@ COG (end of February): extract `cog_ensemble_<year>_csv.zip` in a
 directory, add `019HexaSmal.csv` (La Poste), then run
 `dune exec gwcog -- <directory> -o hd/etc/data/communes-fr.tsv` and read the
 diff. `lib/geo/frenchDivisions.ml` is the source of the departments.
+`hd/etc/data/communes-fr-old.tsv` completes it before 1943, from Wikipedia:
+it is edited by hand, and only read by `communes_fr.js`.
 
 ## Calendar / Date System
 
