@@ -949,6 +949,28 @@ The changes that may need a new setting are listed in
 - The places of the base are suggested with the number of their records, the
   most used first. Run `cache_files -pl` again to write these numbers, and
   restart the RPC server.
+- The base variable `datalist_communes_fr=1` checks the places of the forms
+  against the communes of France: a place written as in the official list
+  turns green, a commune written otherwise (`St Malo`, `Paris XVI`, or
+  without its department) orange with its official name to choose below, and
+  any other place is left as it is. The year of the event counts: in 1980
+  `Paramé (Ille-et-Vilaine)` gives `Saint-Malo (Ille-et-Vilaine)`, and in 1900
+  `Nantes (Loire-Atlantique)` gives `Nantes (Loire-Inférieure)`. The communes
+  are suggested with a tick and their years along with the places of the
+  base, by name, INSEE code or postcode, those of the year first.
+  The names are `Commune (Department)`, in the format of the base with
+  `communes_fr_format=commune, department, region, France`, or the commune alone
+  when it has no homonym with `communes_fr_short=1`. No cache file nor RPC
+  server is needed. The communes are known since the Revolution, overseas in La
+  Réunion and Guyane only, with the former ones, those ceded in 1814 and 1815,
+  and the other departments that they were in: `Sarrebourg (Moselle)` gives
+  `Sarrebourg (Meurthe)` in 1850, and `Montbéliard (Doubs)` gives
+  `Montbéliard (Haut-Rhin)` in 1810. A commune re-established gives in the
+  meantime the one which held it: `Algrange (Moselle)` gives
+  `Angevillers (Moselle)` in 1820. A district of Paris made in 1860 gives before
+  the communes that it holds: `Paris 16e` gives `Auteuil (Seine)` and
+  `Passy (Seine)`. The suggestion selected tells the history of the commune in
+  the footer of the menu, on up to three lines.
 - A click in a field already filled lists its suggestions.
 - The suggestions opening under a still mouse no longer select the entry
   below it, which Tab then wrote in the field; Tab only takes an entry
@@ -1293,7 +1315,9 @@ every name since 1943 with its INSEE code, its postcodes, its dates and the
 commune holding it today. The bulk corrections of places read it: they now
 know the former communes (`Paramé`, `Cherbourg`) and the districts of Lyon,
 Marseille and Paris (`Lyon 3e`), and write these as in the table (`Paris XVI`,
-`Paris (16ème)`, `Paris 75016`: `Paris 16e`).
+`Paris (16ème)`, `Paris 75016`: `Paris 16e`). A second table, from the lists
+of former communes of Wikipedia in French (CC BY-SA), completes it before 1943
+in the forms, overseas for La Réunion and Guyane only.
 
 `make test` and the CI now request the pages of gwd, their notes and their
 images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace

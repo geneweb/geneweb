@@ -55,6 +55,24 @@
       <script src="%etc_prefix;js/dropzone-min.js?version=6.3.5"></script>
     %end;
   %end;
+  %( The communes of France, in the forms. %)
+  %define;communes_fr()
+    <script>
+    window.COMMUNES_FR = {
+      urls: %[
+        "%etc_prefix;data/communes-fr.tsv?hash=%apply;hash%with;%etc_prefix;data/communes-fr.tsv%end;",
+        "%etc_prefix;data/communes-fr-old.tsv?hash=%apply;hash%with;%etc_prefix;data/communes-fr-old.tsv%end;"
+      %],
+      format: "%b.communes_fr_format;",
+      short: %if;(b.communes_fr_short=1)true%else;false%end;,
+      official: "[*official name]",
+      colon: "[:]",
+      since: "[places: since %d:::0]",
+      until: "[places: until %d:::0]"
+    };
+    </script>
+    <script src="%etc_prefix;js/communes_fr.js?hash=%apply;hash%with;%etc_prefix;js/communes_fr.js%end;"></script>
+  %end;
   %( autocomplete.js serves the welcome page and form fields: from the RPC
      server with rpc_datalist=1 (self-configured by the data-* attributes),
      from the .gz files otherwise (initialised by populateDatalists' block). %)
@@ -79,6 +97,7 @@
     </script>
     %if;(upd_form=1)
       <script src="%etc_prefix;js/place_input.js?hash=%apply;hash%with;%etc_prefix;js/place_input.js%end;"></script>
+      %if;(b.datalist_communes_fr=1)%apply;communes_fr()%end;
       <script src="%etc_prefix;js/upd_form.js?hash=%apply;hash%with;%etc_prefix;js/upd_form.js%end;"></script>
     %end;
     <script src="%etc_prefix;js/autocomplete.js?hash=%apply;hash%with;%etc_prefix;js/autocomplete.js%end;"
@@ -656,7 +675,8 @@ document.addEventListener('DOMContentLoaded', moveWelcomeLangSelect);
   or (e.m="MOD_GALLERY" and (b.datalist_fnames=1 or b.datalist_snames=1))
   or (upd_form=1 and (b.datalist_fnames=1
     or b.datalist_snames=1 or b.datalist_occupations=1 or b.datalist_sources=1
-    or b.datalist_places=1 or b.datalist_aliases=1 or b.datalist_estates=1
+    or b.datalist_places=1 or b.datalist_communes_fr=1
+    or b.datalist_aliases=1 or b.datalist_estates=1
     or b.datalist_titles=1 or b.datalist_pub_names=1 or b.datalist_qualifiers=1)))
 <script>
 %if;(e.m="MOD_GALLERY")
@@ -681,13 +701,14 @@ const DatalistManager = {
 %end;
 %( Type → hash of its .gz file, which versions its URL as for the other
    assets: gwd lets browsers keep these files a year. gwd serves the file only
-   with this hash: list here the types that the reader of the page may have. %)
+   with this hash: list here the types that the reader of the page may have.
+   Null without file: the communes of France alone are suggested. %)
 %define;gz(xx)%if;(b.datalist_xx=1)xx: '%apply;hash%with;%base.name;/cache/%base.name;_xx.cache.gz%end;',%end;%end;
 const HASHES = {
   %apply;gz("snames")
   %apply;gz("fnames")
   %if;(upd_form=1)
-    %apply;gz("places")
+    %if;(b.datalist_places=1)%apply;gz("places")%elseif;(b.datalist_communes_fr=1)places: null,%end;
     %if;(b.datalist_places=1)subplaces: '%apply;hash%with;%base.name;/cache/%base.name;_subplaces.cache.gz%end;',%end;
     %apply;gz("occupations")
     %apply;gz("sources")
@@ -709,7 +730,9 @@ const DATALIST_DIR = `/${location.pathname.split('/')%[1%] || ''}/bases/etc/%bas
 const DATALIST_DIR = '%base.name;/cache/';
 %end;
 function fetchDatalist(index) {
-  return fetch(DATALIST_DIR + index + '.cache.gz?hash=' + HASHES%[index.replace('%base.name;_', '')%])
+  const hash = HASHES%[index.replace('%base.name;_', '')%];
+  if (hash === null) return Promise.resolve(%[%]);
+  return fetch(DATALIST_DIR + index + '.cache.gz?hash=' + hash)
     .then(r => {
       if (!r.ok) throw new Error(r.status);
       return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
