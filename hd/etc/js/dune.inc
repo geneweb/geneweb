@@ -181,6 +181,15 @@
 
 (rule
   (package geneweb)
+  (targets perso_keys.js.gz perso_keys.js.br)
+  (deps (:input perso_keys.js))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
   (targets person_picker.js.gz person_picker.js.br)
   (deps (:input person_picker.js))
   (action
