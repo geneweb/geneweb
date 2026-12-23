@@ -1893,6 +1893,7 @@ type misc_fname =
   | Other of string
   | Png of string
   | Svg of string
+  | Tsv of string
   | Woff2 of string
   | CacheGz of string
 
@@ -1911,6 +1912,7 @@ let content_misc conf len misc_fname encoding =
     | Other _ -> "text/plain"
     | Png _ -> "image/png"
     | Svg _ -> "application/font-svg"
+    | Tsv _ -> "text/tab-separated-values; charset=UTF-8"
     | Woff2 _ -> "application/font-woff2"
     | CacheGz _ -> "application/gzip"
   in
@@ -1951,6 +1953,7 @@ let print_misc_file conn conf misc_fname encoding =
   | Json fname
   | Otf fname
   | Svg fname
+  | Tsv fname
   | Eot fname
   | Woff2 fname
   | CacheGz fname -> (
@@ -2009,7 +2012,7 @@ let datalist_enabled fname =
 
 let misc_request conn conf request fname env =
   let is_compressible =
-    Filename.check_suffix fname ".js" || Filename.check_suffix fname ".css"
+    List.exists (Filename.check_suffix fname) [ ".js"; ".css"; ".tsv" ]
   in
   let actual_fname, encoding =
     if is_compressible then
@@ -2044,6 +2047,7 @@ let misc_request conn conf request fname env =
       else if Filename.check_suffix fname ".map" then Map actual_fname
       else if Filename.check_suffix fname ".otf" then Otf actual_fname
       else if Filename.check_suffix fname ".svg" then Svg actual_fname
+      else if Filename.check_suffix fname ".tsv" then Tsv actual_fname
       else if Filename.check_suffix fname ".eot" then Eot actual_fname
       else if Filename.check_suffix fname ".woff2" then Woff2 actual_fname
       else if Filename.check_suffix fname ".png" then Png actual_fname

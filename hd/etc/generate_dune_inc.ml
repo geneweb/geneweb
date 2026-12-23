@@ -21,7 +21,9 @@ let () =
   let files =
     Array.to_list @@ Sys.readdir Sys.argv.(1)
     |> List.filter (fun f ->
-        match Filename.extension f with ".css" | ".js" -> true | _ -> false)
+        match Filename.extension f with
+        | ".css" | ".js" | ".tsv" -> true
+        | _ -> false)
     |> List.sort String.compare
   in
   Format.printf "%a@." (Format.pp_print_list ~pp_sep:pp_newline pp_rule) files

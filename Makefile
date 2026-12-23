@@ -125,8 +125,9 @@ endif
 	rm $(DISTRIB_DIR)/gw/dune
 	rm $(DISTRIB_DIR)/gw/etc/js/dune
 	rm $(DISTRIB_DIR)/gw/etc/js/dune.inc
-	@printf "\n\033[1;1m└ Compressing JS/CSS assets\033[0m\n"
-	@for f in $(DISTRIB_DIR)/gw/etc/js/*.js $(DISTRIB_DIR)/gw/etc/css/*.css; do \
+	rm $(DISTRIB_DIR)/gw/etc/data/dune $(DISTRIB_DIR)/gw/etc/data/dune.inc
+	@printf "\n\033[1;1m└ Compressing JS/CSS/TSV assets\033[0m\n"
+	@for f in $(DISTRIB_DIR)/gw/etc/js/*.js $(DISTRIB_DIR)/gw/etc/css/*.css $(DISTRIB_DIR)/gw/etc/data/*.tsv; do \
 	  [ -f "$$f" ] || continue; \
 	  printf "gzip -9 -k %s\n" "$$f"; \
 	  gzip -9 -k -f "$$f"; \
