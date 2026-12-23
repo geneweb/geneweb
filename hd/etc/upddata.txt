@@ -171,9 +171,6 @@
           %foreach;value;
             %if;new_head;<li class="book-head">%escape.rev_head;</li>%end;
             <li class="px-2%if;(e.data="src") position-relative%end;" id="k%entry_key;">
-              %if;(is_modified and entry_blank and (e.data="fn" or e.data="sn"))
-                <div class="alert alert-warning mt-2">[*book blank name]</div>
-              %end;
               <div class="d-flex align-items-baseline gap-1">
                 <div class="flex-grow-1">
                   <a class="btn-link%if;(e.data!="src") d-block%else; stretched-link%end;%if;(entry_blank and (e.data="fn" or e.data="sn")) fw-bold%end;"

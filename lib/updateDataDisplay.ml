@@ -526,10 +526,6 @@ and eval_simple_var conf base env xx = function
   | _ -> raise Not_found
 
 and eval_simple_bool_var _conf _base env _xx = function
-  | "is_modified" -> (
-      match get_env "key" env with
-      | Vstring _ as x -> get_env "entry_key" env = x
-      | _ -> false)
   | "first" -> ( match get_env "first" env with Vbool x -> x | _ -> false)
   | "new_head" -> (
       match get_env "new_head" env with Vbool x -> x | _ -> false)
@@ -691,7 +687,6 @@ let print_foreach conf base print_ast _eval_expr =
       | _ -> ([], false)
     in
     let max = List.length list in
-    let k = Option.value ~default:"" (p_getenv conf.env "key") in
     let current_s = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
     (* the words of the prefix ended by a space or a punctuation, left out of
        the initials shown *)
@@ -768,7 +763,6 @@ let print_foreach conf base print_ast _eval_expr =
         let env =
           Templ.Env.(
             env |> add "cnt" (Vint i) |> add "max" (Vint max)
-            |> add "key" (Vstring k)
             |> add "entry_ini" (Vstring ini_k)
             |> add "entry_ini_display" (Vstring display_ini)
             |> add "script" (Vbool (Option.is_some script_info))
