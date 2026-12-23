@@ -2,7 +2,7 @@
 %define;attr(xx,yy)%if;(b.datalist_xx=1 or b.rpc_datalist=1) list="datalist_xx"%end; data-book="yy"%end;
 %let;datalist_fnames;%apply;attr("fnames","fn")%in;
 %let;datalist_snames;%apply;attr("snames","sn")%in;
-%let;datalist_places;%apply;attr("places","place")%in;
+%let;datalist_places;%if;(b.datalist_places=1 or b.rpc_datalist=1 or b.datalist_communes_fr=1) list="datalist_places"%end; data-book="place"%in;
 %let;datalist_subplaces;%if;(b.datalist_places=1 or b.rpc_datalist=1) list="datalist_subplaces"%end;%in;
 %let;datalist_occupations;%apply;attr("occupations","occu")%in;
 %let;datalist_sources;%apply;attr("sources","src")%in;

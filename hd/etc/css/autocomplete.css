@@ -172,6 +172,12 @@
   text-align: end;
 }
 .gw-ac-note + .gw-ac-records { margin-left: 0; }
+/* The tick of a valid field, small, before the cross of clearinput.js */
+.form-control.is-valid[data-clear-initialized] {
+  padding-right: 50px !important;
+  background-position: right 35px center;
+  background-size: .65em;
+}
 
 /* Placeholder for an empty column */
 .gw-ac-empty {

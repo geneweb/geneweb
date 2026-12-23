@@ -18759,6 +18759,21 @@ pt: oficial/oficial/oficiais
 sv: officer/officer/officerer
 tr: memur/memur/memurlar
 
+    official name
+ca: nom oficial
+co: nome ufficiale
+de: amtlicher Name
+en: official name
+es: nombre oficial
+fi: virallinen nimi
+fr: nom officiel
+it: nome ufficiale
+nl: officiële naam
+no: offisielt navn
+pl: nazwa urzędowa
+pt: nome oficial
+sv: officiellt namn
+
     old name
 co: vechju nome
 de: alter Name
