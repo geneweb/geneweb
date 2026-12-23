@@ -946,6 +946,10 @@ The changes that may need a new setting are listed in
   missing without the RPC server, and listed as approximate with it.
   Without it, the entries holding the words typed in another order or
   apart (`granville port`) are listed too: they were counted but hidden.
+- A click in a field already filled lists its suggestions.
+- The suggestions opening under a still mouse no longer select the entry
+  below it, which Tab then wrote in the field; Tab only takes an entry
+  selected with the arrows.
 - The base variable `child_surname=father_mother` gives a child created in
   the family form the first surname of its father followed by the first
   surname of its mother (Spanish usage), instead of the surname of the

@@ -425,9 +425,16 @@
         const item = e.target.closest('.gw-ac-item');
         if (item && this.field) this.field.select(item.dataset.value);
       };
-      this._onMouseOver = e => {
-        const item = e.target.closest('.gw-ac-item');
-        if (item) this._mark(+item.dataset.col, +item.dataset.row);
+      // Only a move of the mouse selects an entry, not the menu opening or
+      // scrolling under a still one, which some browsers tell as a move too
+      this._onMouseMove = e => {
+        const at = e.screenX + ',' + e.screenY;
+        const still = !this.pointer || this.pointer === at;
+        this.pointer = at;
+        const item = !still && e.target.closest('.gw-ac-item');
+        if (!item || item.classList.contains('gw-ac-selected')) return;
+        this._mark(+item.dataset.col, +item.dataset.row);
+        this.byKeyboard = false;
       };
       this._onViewport = e => {
         if (e && e.target instanceof Node && this.el.contains(e.target)) return;
@@ -435,7 +442,7 @@
       };
       this.el.addEventListener('mousedown', this._onMouseDown);
       this.el.addEventListener('click', this._onClick);
-      this.el.addEventListener('mouseover', this._onMouseOver);
+      this.el.addEventListener('mousemove', this._onMouseMove);
       window.addEventListener('scroll', this._onViewport, true);
       window.addEventListener('resize', this._onViewport);
     }
@@ -490,7 +497,9 @@
       } else {
         row = Math.max(0, Math.min(lens[col] - 1, row + dy));
       }
+      this.pointer = null;
       this._mark(col, row);
+      this.byKeyboard = true;
     }
 
     /** Rows visible in the tallest list, minus one kept for context. */
@@ -579,6 +588,7 @@
       });
       this.info.textContent = this.resultLabel(total);
       this.sel = { col: 0, row: -1 };
+      this.pointer = null;
     }
 
     _mark(col, row) {
@@ -633,6 +643,7 @@
       this._handlers = {
         input:   () => this._onInput(),
         focus:   () => this._onFocus(),
+        click:   () => this._onClick(),
         blur:    () => { if (mgr.dropdown && mgr.dropdown.isFor(this)) mgr.dropdown.hide(); },
         keydown: e => this._onKeyDown(e)
       };
@@ -739,6 +750,13 @@
       }
     }
 
+    /** A click in a filled field lists the entries, as a native datalist. */
+    _onClick() {
+      const dd = this.mgr.dropdown;
+      const q = this._term();
+      if (dd && !dd.isFor(this) && this._searchable(q)) this.search(q);
+    }
+
     _onKeyDown(e) {
       const dd = this.mgr.dropdown;
       if (!dd) return;
@@ -786,7 +804,8 @@
           break;
         }
         case 'Tab': {
-          const v = dd.selectedValue();
+          // leaving the field does not take the entry under the mouse
+          const v = dd.byKeyboard ? dd.selectedValue() : undefined;
           if (v !== undefined) this.select(v);   // focus still moves on
           else dd.hide();
           break;
