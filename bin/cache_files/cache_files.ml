@@ -249,8 +249,24 @@ let gen_cache bname fname collect_fn =
   | true, false -> gen_datalist_only bname fname collect_fn
   | false, false -> assert false
 
+(* The places with the number of their records, 0 without the index of the
+   base. *)
+let count_places base entries =
+  if indexed base then
+    List.filter_map
+      (fun (istr, n) ->
+        let s = Driver.sou base istr in
+        if suggested s then Some (s, n) else None)
+      (Driver.dict_entries_count base Dict.Place "")
+  else List.rev_map (fun (_, s) -> (s, 0)) entries
+
+let counted_lines places =
+  List.sort (fun (s1, _) (s2, _) -> String.compare s1 s2) places
+  |> List.map (fun (s, n) -> if n = 0 then s else Printf.sprintf "%s\t%d" s n)
+
 (* The place fields of the forms suggest the places without their subplace,
-   their subplace fields the places with one. *)
+   their subplace fields the places with one. Each is followed by a tab and the
+   number of its records, whatever their subplace for the former. *)
 let gen_places bname base =
   let collect = collect_checkdata_places base in
   let entries, duration =
@@ -261,12 +277,20 @@ let gen_places bname base =
   in
   if not (should_gen_datalist ()) then duration
   else
-    let places = List.map snd entries in
+    let places = count_places base entries in
     duration
     +. gen_datalist bname "places" (fun () ->
-        List.sort_uniq String.compare (List.rev_map Dict.without_suburb places))
+        let counts = Hashtbl.create 65536 in
+        List.iter
+          (fun (s, n) ->
+            let s = Dict.without_suburb s in
+            let known = Option.value ~default:0 (Hashtbl.find_opt counts s) in
+            Hashtbl.replace counts s (known + n))
+          places;
+        counted_lines (Hashtbl.fold (fun s n acc -> (s, n) :: acc) counts []))
     +. gen_datalist bname "subplaces" (fun () ->
-        List.filter (fun s -> Option.is_some (Dict.suburb s)) places)
+        counted_lines
+          (List.filter (fun (s, _) -> Option.is_some (Dict.suburb s)) places))
 
 (* Corpus of person/family/event notes searched by m=NOTES_SEARCH, written
    atomically so that a running gwd keeps reading the previous one meanwhile.

@@ -1,0 +1,7 @@
+encoding: utf-8
+gwplus
+
+fam Doe John 1800 #bp Nantes 1870 #dp _[port]_-_Nantes + Roe Jane 1802 #bp Nantes
+beg
+- h Jim 1830 #bp Angers
+end
