@@ -2486,8 +2486,9 @@ table hr.right {
    upddata.txt, upddata.js, updateDataDisplay.ml, placeRef.js, placeFix.js
    ========================================================================== */
 
+/* some entries above and below the one reached by the keyboard */
 #book {
-  scroll-padding-top: 4rem;
+  scroll-padding-block: 4rem 8rem;
 }
 
 /* a book on one column: its counts near its entries */
@@ -2505,6 +2506,7 @@ table hr.right {
   font-size: .875em;
   font-variant-numeric: tabular-nums;
   color: var(--bs-secondary-color);
+  white-space: nowrap;
 }
 
 /* a list of sources, every other line tinted */
@@ -2602,18 +2604,22 @@ table hr.right {
 }
 
 #main-content li:not(.book-head):hover,
-#main-content li:has(:focus-visible),
-#main-content li.book-current {
+#main-content li:has(:focus-visible) {
   background-color: var(--bs-primary-bg-subtle);
   outline: 2px solid var(--bs-primary);
   outline-offset: -2px;
   border-radius: var(--bs-border-radius);
 }
 
-/* after the rule above, of the same specificity when hovered */
-#main-content li.book-current,
-#main-content li.book-current:hover {
-  background-color: var(--bs-warning-bg-subtle);
+/* moved by the editor (upddata.js): from a translation to another one, the
+   list is not laid out again */
+#main-content :is(h3, li) {
+  translate: 0 0;
+}
+
+/* under the editor; visibility would lay all the list out again */
+.book-current {
+  opacity: 0;
 }
 
 .book-head {
@@ -2689,17 +2695,14 @@ table hr.right {
   outline-offset: -4px;
 }
 
-/* --- The edition of an entry: a grid of its fields, the references of
-   the entry below --- */
+/* --- The edition of an entry: a box over it, as wide, with its field and
+   the lines on it, and its buttons beside, over another column. In its column
+   only, the entries make room for it: those below go down, or those above go
+   up near the bottom of the window (upddata.js) --- */
 
 .book-input-text,
 #nx_input {
-  word-break: break-all;
-  overflow-wrap: break-word;
-}
-
-#nx_input {
-  resize: vertical;
+  overflow-wrap: anywhere;
 }
 
 #book-edit {
@@ -2707,38 +2710,82 @@ table hr.right {
   z-index: 1025;
 }
 
-#book-edit .book-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto auto;
-  column-gap: .5rem;
-  align-items: center;
-}
-
-#book-edit .book-extra {
-  display: contents;
-}
-
-#book-edit .book-extra > * {
-  grid-column: 2;
-}
-
-#book-edit .book-extra > :last-child,
-#book-edit .book-warn,
-#book-edit .book-quest,
-#book-edit .book-blank {
-  grid-column: 1 / -1;
-}
-
-#book-edit .book-input-text,
-#book-edit .form-check {
-  margin-inline-start: calc(.75rem + var(--bs-border-width));
-}
-
-#book-edit .book-ref {
+/* one shape: the shadow of the buttons is cut on the side of the box */
+.book-box,
+.book-buttons {
   position: absolute;
-  top: 100%;
+  padding: .25rem;
+  background-color: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0 0 1px var(--bs-border-color), 0 .25rem .75rem rgba(0, 0, 0, .3);
+}
+
+.book-box {
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+[data-side="before"] > .book-box {
+  border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0;
+}
+
+.book-up > .book-box {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+}
+
+/* set by clearinput.js for a higher field */
+#book-edit .clear-button-icon {
+  top: .5rem !important;
+}
+
+/* as high as its buttons */
+#nx_input {
+  min-height: 0;
+  padding: .15rem calc(.5rem - var(--bs-border-width));
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 1px var(--bs-primary);
+  resize: none;
+}
+
+.book-buttons {
+  top: 0;
+  left: 100%;
+  display: flex;
+  gap: .25rem;
+  align-items: center;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  clip-path: inset(-1rem -1rem -1rem 0);
+}
+
+/* seen from the field in the same order, that of Tab */
+[data-side="before"] > .book-buttons {
+  right: 100%;
+  left: auto;
+  flex-direction: row-reverse;
+  border-radius: var(--bs-border-radius) 0 0 var(--bs-border-radius);
+  clip-path: inset(-1rem 0 -1rem -1rem);
+}
+
+.book-buttons .btn {
+  min-width: 2.4rem;
+  padding-inline: .25rem;
+}
+
+.book-extra {
+  padding: .25rem .5rem;
+}
+
+.book-ref {
+  position: absolute;
   max-height: 65vh;
-  margin-top: .25rem;
+  margin-top: .5rem;
   overflow-y: auto;
 }
 

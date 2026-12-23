@@ -1,9 +1,15 @@
 /* global PlaceRef */
 (() => {
   const { notify, toast } = InplaceEdit;
+  // At once: the smooth scrolling of Bootstrap is stopped where it is by
+  // autosize, which puts the page back at each update of the field
+  const NEAREST = { block: 'nearest', behavior: 'instant' };
   const BookEdit = {
     a: null,
+    column: null,
+    shifts: new Map(),
     init() {
+      this.list = document.getElementById('main-content');
       const filter = document.getElementById('book-filter');
       this.prefix = filter?.value;
       filter?.addEventListener('input', () => this.filter(filter.value));
@@ -11,6 +17,9 @@
       if (!form) return;
       this.form = form;
       this.field = form.elements.nx_input;
+      this.box = form.querySelector('.book-box');
+      this.lower = form.querySelector('.book-lower');
+      this.buttons = form.querySelector('.book-buttons');
       this.text = form.querySelector('.book-input-text');
       this.persons = document.getElementById('book-persons');
       this.personsHref = this.persons.href;
@@ -25,7 +34,10 @@
         const v = ev.target.closest('[data-v]')?.dataset.v;
         if (v) this.insertText(v);
       });
-      addEventListener('resize', () => { if (this.a) this.fit(); });
+      addEventListener('resize', () => {
+        if (this.a) this.place();
+        else this.still();
+      });
       this.field.addEventListener('input', () => {
         this.changed();
         this.fit();
@@ -43,7 +55,7 @@
         ev.preventDefault();
         this.save();
       });
-      form.querySelector('.btn-close').addEventListener('click', () => this.close());
+      form.querySelector('.btn-close').addEventListener('click', () => this.leave());
       this.field.addEventListener('keydown', ev => {
         if (ev.key === 'Enter' && !ev.isComposing) {
           ev.preventDefault();
@@ -55,7 +67,7 @@
         if (ev.isComposing) return;
         if (ev.key === 'Escape') {
           ev.preventDefault();
-          this.close();
+          this.leave();
         } else if (ev.altKey && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
           ev.preventDefault();
           this.side(ev.key === 'ArrowLeft' ? -1 : 1);
@@ -117,12 +129,13 @@
       this.extra.hidden = this.unchanged();
       this.warn.hidden = true;
     },
+    entry: a => a.dataset.v ?? a.dataset.entry,
     open(a, value, pos) {
       this.a?.closest('li').classList.remove('book-current');
       this.a = a;
       const li = a.closest('li');
       li.classList.add('book-current');
-      this.original = a.dataset.v ?? a.dataset.entry;
+      this.original = this.entry(a);
       this.form.elements.key.value = li.id.slice(1);
       this.persons.href = `${this.personsHref}&key=${li.id.slice(1)}`;
       const n = a.dataset.n;
@@ -138,67 +151,119 @@
       this.hideRef();
       this.field.value = value || this.original;
       this.changed();
-      li.scrollIntoView({ block: 'nearest' });
-      this.place(li.querySelector('.book-src') ?? a);
+      // no scroll for an entry clicked
+      const clicked = pos !== undefined;
+      if (!clicked) li.scrollIntoView(NEAREST);
+      this.place(clicked);
       const at = !value && pos !== null && pos !== undefined
         && a.textContent.trim() === this.original ? pos : this.field.value.length;
       this.field.focus({ preventScroll: true });
       this.field.setSelectionRange(at, at);
     },
-    place(anchor) {
-      const { form, field } = this;
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      form.style.width = innerWidth - 2 * rem + 'px';
-      form.hidden = false;
-      this.min = Math.max(anchor.closest('li').offsetWidth
-        + form.offsetWidth - field.offsetWidth, innerWidth / 3);
-      const cs = getComputedStyle(field);
-      const fr = form.getBoundingClientRect();
-      const ir = field.getBoundingClientRect();
-      const ar = anchor.getBoundingClientRect();
-      this.left = ar.left - (ir.left - fr.left)
-        - parseFloat(cs.borderLeftWidth) - parseFloat(cs.paddingLeft);
-      const top = ar.top - (ir.top - fr.top)
-        - parseFloat(cs.borderTopWidth) - parseFloat(cs.paddingTop);
-      form.style.top = scrollY + top + 'px';
+    // over the entry; an entry clicked stays under the pointer, although its
+    // column closes on the one edited before
+    place(clicked) {
+      const li = this.a.closest('li');
+      const moved = e => this.shifts.get(e) ?? 0;
+      const box = li.getBoundingClientRect();
+      const text = (li.querySelector('.book-src') ?? this.a).getBoundingClientRect();
+      const before = this.column;
+      const base = clicked ? moved(li) : before?.left === box.left ? before.base : 0;
+      const all = [...this.list.querySelectorAll('h3, li')];
+      const at = all.indexOf(li);
+      const rest = step => {
+        const found = [];
+        for (let i = at + step, y = box.top - moved(li); all[i]; i += step) {
+          const r = all[i].getBoundingClientRect();
+          if (!r.height) continue;
+          const top = r.top - moved(all[i]);
+          if (step * (top - y) <= 0) break;
+          y = top;
+          found.push(all[i]);
+        }
+        return found;
+      };
+      const y = scrollY + base - moved(li);
+      this.column = { li, base, above: rest(-1), below: rest(1), left: box.left, right: box.right,
+        top: box.top + y, bottom: box.bottom + y, textLeft: text.left };
+      this.lines = 0;
       this.fit();
-      form.scrollIntoView({ block: 'nearest' });
     },
+    // the entries of the column above and below the one edited
+    shift(up, down) {
+      const { li, base, above, below } = this.column;
+      const next = new Map([...above.map(e => [e, base - up]), [li, base],
+        ...below.map(e => [e, base + down])]);
+      this.shifts.forEach((_, e) => { if (!next.has(e)) e.style.translate = ''; });
+      next.forEach((v, e) => {
+        if (v !== (this.shifts.get(e) ?? 0)) e.style.translate = v ? `0 ${v}px` : '';
+      });
+      this.shifts = next;
+    },
+    still() {
+      this.shifts.forEach((_, e) => { e.style.translate = ''; });
+      this.shifts.clear();
+      this.column = null;
+    },
+    // the field as wide as the entry, or as its text when it has one line; its
+    // buttons after it, else before it, else after a narrower field; its lines
+    // under it, or over it near the bottom of the window
     fit() {
-      const { form, field } = this;
+      const { form, field, box, lower, buttons, column } = this;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      form.hidden = false;
       const cs = getComputedStyle(field);
-      const ctx = (this.ctx ??= document.createElement('canvas').getContext('2d'));
-      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const need = Math.ceil(ctx.measureText(field.value).width) + 2
-        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
-        + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)
-        + form.offsetWidth - field.offsetWidth;
-      const w = Math.min(Math.max(this.min, need), innerWidth - 2 * rem);
-      form.style.width = w + 'px';
-      form.style.left = scrollX + Math.min(Math.max(this.left, rem), innerWidth - w - rem) + 'px';
+      const px = name => parseFloat(cs[name]);
+      const pad = parseFloat(getComputedStyle(box).paddingLeft);
+      const left = column.textLeft - px('borderLeftWidth') - px('paddingLeft') - pad;
+      let w = column.right + pad - left;
+      if (field.tagName !== 'TEXTAREA') {
+        const ctx = (this.ctx ??= document.createElement('canvas').getContext('2d'));
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        w = Math.max(w, Math.ceil(ctx.measureText(field.value).width) + 2 + px('paddingLeft')
+          + px('paddingRight') + px('borderLeftWidth') + px('borderRightWidth') + 2 * pad);
+      }
+      const end = document.documentElement.clientWidth - rem / 2;
+      const room = buttons.offsetWidth;
+      const before = end - left - w < room && left - rem / 2 >= room;
+      form.dataset.side = before ? 'before' : 'after';
+      form.style.width = Math.min(w, end - left - (before ? 0 : room)) + 'px';
+      form.style.left = scrollX + left + 'px';
       if (field.tagName === 'TEXTAREA' && typeof autosize === 'function') {
         autosize.update(field);
       }
+      // the room only grows, for the entries not to move at each letter
+      const lines = this.lines = Math.max(this.lines, lower.offsetHeight);
+      const gap = rem / 8;
+      const row = field.offsetHeight + 2 * pad;
+      const under = column.top + gap;
+      const over = column.bottom - gap - row;
+      const up = under + row + lines > scrollY + innerHeight && over - lines > scrollY;
+      form.classList.toggle('book-up', up);
+      form.style.top = (up ? over : under) + 'px';
+      form.style.height = row + 'px';
+      this.shift(up ? column.top - over + lines + gap : 0,
+        up ? 0 : Math.max(0, under + row + lines + gap - column.bottom));
       this.spread();
     },
-    // the reference sources under the field, as wide as the editor, across
-    // the width of the window when they hold more than a few lines
+    // the reference sources under the editor, across the window: their width
+    // does not change as they answer
     spread() {
       if (this.ref.hidden) return;
+      const { form, box, ref } = this;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const style = this.ref.style;
-      style.left = -this.form.clientLeft + 'px';
-      style.width = this.form.offsetWidth + 'px';
-      if (this.ref.scrollHeight <= 12 * rem) return;
-      const left = this.form.getBoundingClientRect().left + this.form.clientLeft;
-      style.left = rem - left + 'px';
-      style.width = document.documentElement.clientWidth - 2 * rem + 'px';
+      ref.style.top = (form.classList.contains('book-up') ? form : box).offsetHeight + 'px';
+      ref.style.left = rem - form.getBoundingClientRect().left + 'px';
+      ref.style.width = document.documentElement.clientWidth - 2 * rem + 'px';
     },
     hideRef() {
       this.ref.hidden = true;
       this.ref.replaceChildren();
       this.refButton.setAttribute('aria-expanded', 'false');
+    },
+    leave() {
+      const a = this.close();
+      if (a?.isConnected) a.focus({ preventScroll: true });
     },
     close() {
       const a = this.a;
@@ -206,7 +271,8 @@
       this.a = null;
       a.closest('li').classList.remove('book-current');
       this.form.hidden = true;
-      if (a.isConnected) a.focus();
+      this.shift(0, 0);
+      return a;
     },
     save() {
       const a = this.a;
@@ -236,6 +302,7 @@
             }
             this.warn.textContent = data.message;
             this.warn.hidden = false;
+            this.fit();
             return;
           }
           if (!data.success) {
@@ -249,7 +316,7 @@
           this.update(a, data);
           if (!here) return;
           if (next?.isConnected) this.open(next);
-          else this.close();
+          else this.leave();
         })
         .catch(err => {
           delete form.dataset.busy;
@@ -386,7 +453,7 @@
       this.ref.hidden = false;
       this.refButton.setAttribute('aria-expanded', 'true');
       this.spread();
-      if (first) this.ref.scrollIntoView({ block: 'nearest' });
+      if (first) this.ref.scrollIntoView(NEAREST);
     },
     insertText(v) {
       const f = this.field;
@@ -395,6 +462,8 @@
       f.focus();
     },
     filter(q) {
+      this.close();
+      this.still();
       const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
       const n = norm(q.trim());
       const base = norm(this.prefix ?? '');
@@ -408,7 +477,7 @@
             head.hidden = true;
             continue;
           }
-          li.hidden = n !== base && !norm(a.dataset.v ?? a.dataset.entry).includes(n);
+          li.hidden = n !== base && !norm(this.entry(a)).includes(n);
           if (li.hidden) continue;
           shown = true;
           if (head) head.hidden = false;
