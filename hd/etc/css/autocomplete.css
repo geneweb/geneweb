@@ -64,12 +64,12 @@
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
 }
 
-/* One equal column per column shown; minmax(0, …) lets long entries
-   ellipsize. Local mode has no approximate matches: two columns. */
+/* Columns as wide as their entries, which ellipsize in a narrow window
+   (minmax(0, …)). Local mode has no approximate matches: two columns. */
 .gw-ac-grid {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, auto);
 }
 .gw-ac-col { border-right: 1px solid var(--gw-ac-rule); }
 .gw-ac-col:last-child,
@@ -119,19 +119,21 @@
 }
 
 .gw-ac-item {
+  display: flex;
+  align-items: baseline;
   padding: 5px 10px;
   border-bottom: 1px solid var(--gw-ac-item-rule);
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   cursor: pointer;
+}
+.gw-ac-name {
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .gw-ac-item:last-child { border-bottom: none; }
 .gw-ac-item:hover { background: var(--gw-ac-hover); }
-.gw-ac-item.gw-ac-selected {
-  background: var(--gw-ac-selected);
-  font-weight: 600;
-}
+.gw-ac-item.gw-ac-selected { background: var(--gw-ac-selected); }
 
 /* Matched part of an entry */
 .gw-ac-match {
@@ -147,18 +149,21 @@
   font-size: .8125rem;
 }
 
+/* No wider than the columns: a zero width does not count in the menu's */
 .gw-ac-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  width: 0;
+  min-width: 100%;
   padding: 4px 10px;
   background: var(--gw-ac-footer-bg);
   border-top: 1px solid var(--gw-ac-rule);
   color: var(--gw-ac-muted);
   font-size: .75rem;
 }
-.gw-ac-hints { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gw-ac-hints { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .gw-ac-hint  { margin-right: 10px; }
 .gw-ac-info  { flex-shrink: 0; }
 

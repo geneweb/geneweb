@@ -68,11 +68,10 @@
         fuzzy: "[starts with/contains/approximate]2"
       },
       hints: {
-        navigate: "[navigate/scroll/columns/select/close]0",
-        page: "[navigate/scroll/columns/select/close]1",
-        columns: "[navigate/scroll/columns/select/close]2",
-        select: "[navigate/scroll/columns/select/close]3",
-        close: "[navigate/scroll/columns/select/close]4"
+        navigate: "[navigate/scroll/select/close]0",
+        page: "[navigate/scroll/select/close]1",
+        select: "[navigate/scroll/select/close]2",
+        close: "[navigate/scroll/select/close]3"
       },
       result: "[result/results]0",
       results: "[result/results]1"

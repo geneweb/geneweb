@@ -79,7 +79,7 @@
     // token keeps the browser's own popup away from the dropdown
     autocompleteToken: 'one-time-code',
     labels: { prefix: 'starts with', internal: 'contains', fuzzy: 'approximate' },
-    hints: { navigate: 'navigate', page: 'scroll', columns: 'columns', select: 'select', close: 'close' },
+    hints: { navigate: 'navigate', page: 'scroll', select: 'select', close: 'close' },
     result: 'result',
     results: 'results',
     onSelect: null,
@@ -404,7 +404,7 @@
       });
 
       const hints = el('span', 'gw-ac-hints');
-      [['↑↓', opts.hints.navigate], ['PgUp PgDn', opts.hints.page], ['←→', opts.hints.columns],
+      [['↑↓←→', opts.hints.navigate], ['PgUp PgDn', opts.hints.page],
        ['Enter', opts.hints.select], ['Esc', opts.hints.close]].forEach(([key, text]) => {
         const hint = el('span', 'gw-ac-hint');
         hint.append(el('kbd', null, key), ' ' + text);
@@ -476,6 +476,7 @@
     hide() {
       if (this.el.hidden) return;
       this.el.hidden = true;
+      this.width = 0;
       this._setExpanded(false);
       this.sel = { col: 0, row: -1 };
     }
@@ -530,9 +531,11 @@
       }
 
       const s = this.el.style;
-      const width = Math.min(Math.max(r.width, this.minWidth), vw - 2 * EDGE);
-      s.width = width + 'px';
-      s.left = Math.max(EDGE, Math.min(r.left, vw - width - EDGE)) + 'px';
+      // As wide as its entries, and no narrower while the text is typed
+      const max = vw - 2 * EDGE;
+      s.width = 'max-content';
+      s.maxWidth = max + 'px';
+      s.minWidth = Math.min(Math.max(r.width, this.minWidth, this.width || 0), max) + 'px';
 
       // Measure at the preferred size, then fit to the space available
       this.cols.forEach(c => { c.list.style.maxHeight = LIST_MAX + 'px'; });
@@ -553,6 +556,10 @@
         s.bottom = 'auto';
         s.top = b.bottom + 'px';
       }
+
+      // Once the lists are capped: their scrollbars count in the width
+      const width = this.width = this.el.offsetWidth;
+      s.left = Math.max(EDGE, Math.min(r.left, vw - width - EDGE)) + 'px';
     }
 
     destroy() {
@@ -581,7 +588,10 @@
           li.dataset.value = v;
           li.dataset.col = ci;
           li.dataset.row = ri;
-          li.append(highlight(v, query));
+          li.title = v;
+          const name = el('span', 'gw-ac-name');
+          name.append(highlight(v, query));
+          li.append(name);
           frag.append(li);
         });
         c.list.replaceChildren(frag);
