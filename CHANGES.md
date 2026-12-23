@@ -971,6 +971,16 @@ The changes that may need a new setting are listed in
   the communes that it holds: `Paris 16e` gives `Auteuil (Seine)` and
   `Passy (Seine)`. The suggestion selected tells the history of the commune in
   the footer of the menu, on up to three lines.
+- With the same variable, the book of places circles the count of the entries
+  whose commune is written as in the official list. An entry opened tells the
+  names of its commune, and of its department, in the order of the years
+  (`Maizières –1847→ Maizières-lès-Metz`, `Loire-Inférieure –1957→
+  Loire-Atlantique`, `Moselle (Lothringen 1871–1918, 1940–1944)`), and its
+  codes, each on its line: a click on a name writes it where the caret is. The
+  official names of a commune written otherwise or misspelled in its
+  department (`Hannocurt, Moselle`), or for another place the entries of the
+  page more frequent and written about the same, are proposed: Tab reaches
+  them, and Shift+Enter takes the first one and validates.
 - A click in a field already filled lists its suggestions.
 - The suggestions opening under a still mouse no longer select the entry
   below it, which Tab then wrote in the field; Tab only takes an entry
@@ -1317,7 +1327,7 @@ know the former communes (`Paramé`, `Cherbourg`) and the districts of Lyon,
 Marseille and Paris (`Lyon 3e`), and write these as in the table (`Paris XVI`,
 `Paris (16ème)`, `Paris 75016`: `Paris 16e`). A second table, from the lists
 of former communes of Wikipedia in French (CC BY-SA), completes it before 1943
-in the forms, overseas for La Réunion and Guyane only.
+in the forms and in the book of places, overseas for La Réunion and Guyane only.
 
 `make test` and the CI now request the pages of gwd, their notes and their
 images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace

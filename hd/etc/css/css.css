@@ -2509,6 +2509,16 @@ table hr.right {
   white-space: nowrap;
 }
 
+/* the count of a commune written as in the official list */
+.book-valid .book-n,
+.book-official-n {
+  padding-inline: .4em;
+  margin-inline-end: -.4em;
+  background-color: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius-pill);
+  box-shadow: 0 0 0 1px var(--bs-success);
+}
+
 /* a list of sources, every other line tinted */
 .src-list-bg li:nth-child(even) {
   background-color: var(--gw-zebra-bg);
@@ -2778,8 +2788,14 @@ table hr.right {
   padding-inline: .25rem;
 }
 
+.book-official,
 .book-extra {
   padding: .25rem .5rem;
+}
+
+.book-lines {
+  padding-inline-end: 0;
+  font-size: .75rem;
 }
 
 .book-ref {

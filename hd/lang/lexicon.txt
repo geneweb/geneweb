@@ -4838,6 +4838,17 @@ ru: список предков
 sv: förteckning över förfäder
 tr: soy kitabı
 
+    book official help
+de: vorgeschlagene Namen/Umschalt/übernimmt den ersten vorgeschlagenen Namen und bestätigt/amtliche Referenz der französischen Gemeinden: Insee, COG
+en: names proposed/Shift/takes the first name proposed and validates/official reference of the communes of France: INSEE, COG
+es: nombres propuestos/Mayús/toma el primer nombre propuesto y valida/referencia oficial de los municipios franceses: Insee, COG
+fr: noms proposés/Maj/prend le premier nom proposé et valide/référence des communes françaises : Insee, COG
+it: nomi proposti/Maiusc/prende il primo nome proposto e conferma/riferimento ufficiale dei comuni francesi: Insee, COG
+nl: voorgestelde namen/Shift/neemt de eerste voorgestelde naam en bevestigt/officiële referentie van de Franse gemeenten: Insee, COG
+pl: proponowane nazwy/Shift/przyjmuje pierwszą proponowaną nazwę i zatwierdza/oficjalny wykaz gmin francuskich: Insee, COG
+pt: nomes propostos/Shift/usa o primeiro nome proposto e valida/referência oficial das comunas francesas: Insee, COG
+sv: föreslagna namn/Skift/tar det första föreslagna namnet och bekräftar/officiell referens för de franska kommunerna: Insee, COG
+
     book reference sources
 de: mit Referenzquellen abgleichen/Gemeinden/Weiler und Flurnamen/keine Übereinstimmung in den Referenzquellen/wie in der Eingabe/unterscheidet sich nur in Akzenten, Groß- und Kleinschreibung oder Satzzeichen/in die Eingabe einfügen
 en: compare with reference sources/municipalities/hamlets and named places/no match in the reference sources/same as the entry/differs only in accents, case or punctuation/insert in the entry
