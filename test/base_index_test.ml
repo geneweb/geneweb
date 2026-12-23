@@ -393,6 +393,29 @@ let shared () =
         (Driver.dict_version base = None);
       (check int) "not kept then" 3 (get base))
 
+(* gwd --cache-database keeps the arrays of the records in memory: the id of
+   a new person is out of their bounds. *)
+let new_person () =
+  let name = "base_index_new_person" in
+  let create base =
+    ignore
+      (Driver.insert_person_with_union_and_ascendants base
+         {
+           (Mutil.empty_person Driver.Istr.empty Driver.Istr.quest) with
+           first_name = Driver.insert_string base "Marie";
+           surname = Driver.insert_string base "Durand";
+           key_index = Driver.Iper.dummy;
+         }
+         Driver.no_ascend Driver.no_union);
+    Driver.commit_patches base
+  in
+  with_base name 40 (fun base ->
+      Driver.load_persons_array base;
+      create base);
+  Driver.with_database name (fun base ->
+      (check bool) "found by its key" true
+        (Driver.person_of_key base "Marie" "Durand" 0 <> None))
+
 let v =
   [
     ( "base-index",
@@ -400,6 +423,7 @@ let v =
         test_case "Index examples" `Quick examples;
         test_case "Index corrected by the patches" `Quick patched;
         test_case "Index shared by the readers" `Quick shared;
+        test_case "New person, arrays in memory" `Quick new_person;
         test_case "Index with blocks of 1" `Quick
           (index "base_index_default" BaseIndex.default_budget);
         test_case "Index with small blocks" `Quick (index "base_index_small" 40);
