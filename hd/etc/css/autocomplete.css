@@ -20,6 +20,7 @@
   --gw-ac-hover:    #e3f2fd;
   --gw-ac-selected: #bbdefb;
   --gw-ac-match:    #1565c0;
+  --gw-ac-mark:     #2e7d32;
   --gw-ac-bg:        #fff;
   --gw-ac-item-rule: #f0f0f0;
   --gw-ac-footer-bg: #fafafa;
@@ -50,6 +51,7 @@
   --gw-ac-hover:     #1c3550;
   --gw-ac-selected:  #24476e;
   --gw-ac-match:     #6ea8fe;
+  --gw-ac-mark:      #75b798;
   --gw-ac-bg:        #212529;
   --gw-ac-item-rule: #2b3035;
   --gw-ac-footer-bg: #1a1d20;
@@ -126,11 +128,14 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* The first column, where the entries come with their notes, is the last
+   one to cut them */
 .gw-ac-name {
   max-width: 20rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.gw-ac-col-prefix .gw-ac-name { max-width: 32rem; }
 .gw-ac-item:last-child { border-bottom: none; }
 .gw-ac-item:hover { background: var(--gw-ac-hover); }
 .gw-ac-item.gw-ac-selected { background: var(--gw-ac-selected); }
@@ -141,7 +146,21 @@
   color: var(--gw-ac-match);
 }
 
-/* Number of the records of an entry */
+/* Entry marked by the adapter of the field, its note, and its records */
+.gw-ac-marked::before {
+  content: '✓';
+  margin-right: 4px;
+  color: var(--gw-ac-mark);
+  font-weight: 700;
+}
+.gw-ac-note {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--gw-ac-muted);
+  font-size: .75rem;
+  font-weight: normal;
+}
 .gw-ac-records {
   flex-shrink: 0;
   min-width: 3.5em;
@@ -152,6 +171,7 @@
   font-weight: normal;
   text-align: end;
 }
+.gw-ac-note + .gw-ac-records { margin-left: 0; }
 
 /* Placeholder for an empty column */
 .gw-ac-empty {
@@ -163,10 +183,6 @@
 
 /* No wider than the columns: a zero width does not count in the menu's */
 .gw-ac-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
   width: 0;
   min-width: 100%;
   padding: 4px 10px;
@@ -177,7 +193,15 @@
 }
 .gw-ac-hints { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .gw-ac-hint  { margin-right: 10px; }
-.gw-ac-info  { flex-shrink: 0; }
+.gw-ac-keys  { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gw-ac-total { flex-shrink: 0; }
+.gw-ac-info {
+  /* its three lines, for the menu to keep its place from an entry to another */
+  min-height: 4.5em;
+  margin-bottom: 2px;
+  white-space: pre-line;
+  color: var(--gw-ac-text);
+}
 
 /* Overrides Bootstrap's dark <kbd> */
 .gw-ac-footer kbd {

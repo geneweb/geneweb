@@ -42,6 +42,15 @@
  *                       and with an empty term searches them alone
  *   below(input)        element the dropdown opens under (default: input)
  *   pick(input, value)  set the value chosen (default: replaces the value)
+ *   suggest(term, input)  entries { value, match, note } listed besides those
+ *                       of the index: match, when set, is the text sorting it
+ *                       in the columns, and note is shown after it
+ *   mark(value, input)  the value gets a tick, and comes first in its column
+ *   note(value)         text shown after an entry
+ *   detail(value)       text of a few lines shown in the footer for the entry
+ *                       selected
+ *   autocomplete        "off": the browser does not list the values typed
+ *                       before under the dropdown
  *
  * Fallback hook for when the server is unreachable or goes away:
  *
@@ -77,8 +86,8 @@
     connectTimeout: 1500,
     requestTimeout: 5000,
     maxReconnect: 1,
-    // "off" is ignored by browser address autofill; a valid non-address
-    // token keeps the browser's own popup away from the dropdown
+    // The address autofill of browsers ignores "off" but not this token; they
+    // still list the values typed before
     autocompleteToken: 'one-time-code',
     labels: { prefix: 'starts with', internal: 'contains', fuzzy: 'approximate' },
     hints: { navigate: 'navigate', page: 'scroll', select: 'select', close: 'close' },
@@ -155,16 +164,20 @@
     return { value, records: +records || 0 };
   }
 
-  /** Deduplicate a flat result list and split it into COLUMNS. */
-  function classify(values, query) {
+  /**
+   * Deduplicate a flat result list and split it into COLUMNS, the entries of
+   * the adapter answering the query by another text (match) before the values
+   * marked, and these before the others.
+   */
+  function classify(values, query, marked = () => false, extra = new Map()) {
     const q = fold(query);
+    const rank = new Map([...values, ...extra.keys()].filter(v => typeof v === 'string')
+      .map(v => [v, extra.get(v)?.match ? 0 : marked(v) ? 1 : 2]));
+    values = [...rank.keys()].sort((a, b) => rank.get(a) - rank.get(b));
     const words = wordsOf(q);
     const cols = COLUMNS.map(() => []);
-    const seen = new Set();
     for (const v of values) {
-      if (typeof v !== 'string' || seen.has(v)) continue;
-      seen.add(v);
-      const f = fold(v);
+      const f = fold(extra.get(v)?.match || v);
       cols[COLUMNS.findIndex(c => c.test(f, q, words))].push(v);
     }
     return cols;
@@ -421,9 +434,13 @@
         hint.append(el('kbd', null, key), ' ' + text);
         hints.append(hint);
       });
-      this.info = el('span', 'gw-ac-info');
+      // The details of the entry selected, on a line of their own
+      this.info = el('div', 'gw-ac-info');
+      this.total = el('span', 'gw-ac-total');
+      const keys = el('div', 'gw-ac-keys');
+      keys.append(hints, this.total);
       const footer = el('div', 'gw-ac-footer');
-      footer.append(hints, this.info);
+      footer.append(this.info, keys);
 
       this.el.append(grid, footer);
       document.body.append(this.el);
@@ -581,7 +598,7 @@
     }
 
     _render(columns, query) {
-      const { records } = this.field;
+      const { adapter, extra, records } = this.field;
       const lang = document.documentElement.lang || undefined;
       let total = 0;
       columns.forEach((values, ci) => {
@@ -602,16 +619,21 @@
           li.dataset.value = v;
           li.dataset.col = ci;
           li.dataset.row = ri;
+          li.classList.toggle('gw-ac-marked', this.field.marked(v));
           li.title = v;
           const name = el('span', 'gw-ac-name');
           name.append(highlight(v, query));
           li.append(name);
+          const note = [extra.get(v)?.note, adapter.note?.(v)].filter(Boolean).join(' · ');
+          if (note) li.append(el('span', 'gw-ac-note', note));
           if (counted) li.append(el('span', 'gw-ac-records', records.get(v)?.toLocaleString(lang)));
           frag.append(li);
         });
         c.list.replaceChildren(frag);
       });
-      this.info.textContent = this.resultLabel(total);
+      this.total.textContent = this.resultLabel(total);
+      this.info.hidden = !adapter.detail;
+      this.info.textContent = '';
       this.sel = { col: 0, row: -1 };
       this.pointer = null;
     }
@@ -624,7 +646,9 @@
       if (!li || !li.classList.contains('gw-ac-item')) return;
       li.classList.add('gw-ac-selected');
       if (li.scrollIntoView) li.scrollIntoView({ block: 'nearest' });
-      if (this.field) this.field.input.setAttribute('aria-activedescendant', li.id);
+      if (!this.field) return;
+      this.field.input.setAttribute('aria-activedescendant', li.id);
+      this.info.textContent = this.field.adapter.detail?.(li.dataset.value) ?? '';
     }
 
     _setExpanded(open) {
@@ -647,6 +671,7 @@
       this.datalistId = input.getAttribute('list');
       this.adapter = mgr.opts.adapters[this.datalistId] || {};
       this.cols = COLUMNS.map(() => []);
+      this.extra = new Map();     // entries of the adapter, by value
       this.records = new Map();   // number of records, by value, 0 if unknown
       this.query = '';
       this.seq = 0;
@@ -660,7 +685,7 @@
       // Disable the native datalist (restored by destroy)
       input.removeAttribute('list');
       if (this.datalistId) input.dataset.gwAcList = this.datalistId;
-      input.setAttribute('autocomplete', mgr.opts.autocompleteToken);
+      input.setAttribute('autocomplete', this.adapter.autocomplete || mgr.opts.autocompleteToken);
       input.setAttribute('role', 'combobox');
       input.setAttribute('aria-autocomplete', 'list');
       input.setAttribute('aria-expanded', 'false');
@@ -678,6 +703,11 @@
 
     hasResults() {
       return this.cols.some(c => c.length > 0);
+    }
+
+    /** The adapter gives a tick to a value. */
+    marked(value) {
+      return !!this.adapter.mark?.(value, this.input);
     }
 
     /** The text searched: the value, or the part of it the adapter names. */
@@ -708,8 +738,9 @@
       // Ignore replies to an older query, or for text that has changed since
       if (seq !== this.seq || this._term() !== query) return;
 
+      this.extra = new Map((this.adapter.suggest?.(query, this.input) || []).map(e => [e.value, e]));
       this.records = new Map(lines.map(entryOf).map(e => [e.value, e.records]));
-      this.cols = classify([...this.records.keys()], query);
+      this.cols = classify([...this.records.keys()], query, v => this.marked(v), this.extra);
       this.query = query;
       const dd = this.mgr.dropdown;
       if (!dd) return;
