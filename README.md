@@ -19,12 +19,15 @@
 > by an older version. See [CHANGES.md](CHANGES.md) for details.
 
 > [!WARNING]
-> **Is your GeneWeb server open to the Internet? Update it.** Versions
-> 7.0.0 and 7.1.0-beta2 let visitors read some text files of the server.
-> With a version built from `master` between 6 September and December 2026,
-> password files too: change the passwords after the update. The fixes are
-> in `master` and will be in the next release. A GeneWeb used only at home
-> is not concerned. See [CHANGES.md](CHANGES.md#security).
+> **Is your GeneWeb server open to the Internet? Update it.** All the
+> versions published before 7.1.0-beta3 are affected, also the ones you
+> downloaded long ago: behind a reverse proxy, a visitor can take over the
+> session of a wizard and, since 7.0.0, read some text files of the server.
+> The versions built from `master` before 23 December 2026 also gave the
+> dates of private persons (since 10 May) and the password files (since
+> 6 September): in this last case, change the passwords after the update.
+> The fixes are in `master` and will be in 7.1.0-beta3. A GeneWeb used only
+> at home is not concerned. See [CHANGES.md](CHANGES.md#security).
 
 ---
 

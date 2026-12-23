@@ -71,15 +71,24 @@
 > witnesses `#godp`, and `gwb2ged` as `ASSO` with `RELA GODP`.
 
 ## Security
-A review of `gwd` led to the fixes below. A server open to the Internet
-should be updated. The changes that may need a new setting are listed in
+A review of `gwd` led to the fixes below. Every version published before
+7.1.0-beta3 is affected: a server open to the Internet must be updated.
+The changes that may need a new setting are listed in
 [Breaking changes](#breaking-changes).
 
 - A visitor could read files of the server through the parameters of a
-  page: text files with 7.0.0 and 7.1.0-beta2, and any file with an
+  page: text files with 7.0.0 to 7.1.0-beta2, and any file with an
   extension, password files included, with a version built from `master`
   since 6 September 2026. If such a version was open to visitors, change
   the passwords, delete `cnt/gwd_secret_salt.txt` and restart `gwd`.
+- A visitor could take over the session of a wizard or a friend, since 4.07
+  (2002) at least: its token could be computed from the time of the login,
+  and behind a reverse proxy the address of the client did not protect it.
+  The tokens are now drawn from the secure generator of the system.
+- A visitor could read the birth and death dates of private persons in the
+  source of the cousins page (`m=C`), with a version built from `master`
+  since 10 May 2026. They are now sent only to the readers allowed to see
+  them.
 - `gwd` opens files only in the directories of the bases, of its assets
   and of its plugins. The compiled lexicons are in `cnt` rather than in
   the temporary directory.
@@ -89,7 +98,6 @@ should be updated. The changes that may need a new setting are listed in
   deleting this file lifts the refusals. The loopback address is not
   limited.
 - An update sent to `gwd` from a page of another site is refused.
-- The session tokens are drawn from the secure generator of the system.
 - The passwords and the secret salt no longer appear in the log nor in
   the configuration page, where `bulk_corrections` and `superwizard` are
   also hidden from non-wizards. An older log may hold passwords.
@@ -100,8 +108,6 @@ should be updated. The changes that may need a new setting are listed in
   `hide_private_names` and their former revisions could be obtained by a
   visitor in some cases. The images kept under the key of a person who is
   no longer in the base are refused to visitors.
-- The page of the cousins (`m=C`) holds the birth and death dates of a
-  person only for the readers allowed to see them.
 - The content of a gallery with a `RESTRICT` header was sent to anyone by
   `m=GALLERY&ajax=on`.
 - The cache files of the names, places, sources or occupations
