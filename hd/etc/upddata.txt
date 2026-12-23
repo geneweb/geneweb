@@ -78,6 +78,12 @@
                 <li class="mt-1"><kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> [book keyboard help]1</li>
                 <li class="mt-1"><kbd>[book keyboard keys]0</kbd> [book keyboard help]2</li>
                 <li class="mt-1"><kbd>[book keyboard keys]1</kbd> [book keyboard help]3</li>
+                %if;(e.data="place" and b.datalist_communes_fr=1)
+                <li class="mt-1"><kbd>Tab</kbd> [book official help]0</li>
+                <li class="mt-1"><kbd>[book official help]1</kbd> + <kbd>[book keyboard keys]0</kbd> [book official help]2</li>
+                <li class="mt-1"><span class="book-official-n">12</span> [book official help]3 <span class="book-cog"></span>,
+                  <a href="https://fr.wikipedia.org/wiki/Listes_des_anciennes_communes_de_France" target="_blank" rel="noopener">Wikipedia</a> (…–1943)</li>
+                %end;
               </ul>
             </template>
           %end;
@@ -225,6 +231,9 @@
             maxlength="200" aria-label="[*modify]" required>
         %end;
         <div class="book-lower">
+          %if;(e.data="place" and b.datalist_communes_fr=1)
+            <div class="book-official" hidden></div>
+          %end;
           <div class="book-extra small" hidden>
             <div class="book-input-text text-body-secondary"></div>
             %if;(e.data="fn" or e.data="sn")

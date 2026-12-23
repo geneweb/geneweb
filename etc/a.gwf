@@ -390,8 +390,9 @@
 #
 # Communes of France in the place fields of the same forms, with or without
 # the options above: the communes since 1943 are suggested by name, INSEE code
-# or postcode, and a place written as in the official list turns green. No
-# cache file is needed.
+# or postcode, and a place written as in the official list turns green. In the
+# book of places, the counts of these are circled and the official name of the
+# others is proposed. No cache file is needed.
 #datalist_communes_fr=1
 #
 # How these names are written in the base: a text where the words commune and

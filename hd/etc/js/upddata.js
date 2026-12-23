@@ -1,4 +1,4 @@
-/* global PlaceRef */
+/* global PlaceRef, CommunesFr */
 (() => {
   const { notify, toast } = InplaceEdit;
   // At once: the smooth scrolling of Bootstrap is stopped where it is by
@@ -13,6 +13,18 @@
       const filter = document.getElementById('book-filter');
       this.prefix = filter?.value;
       filter?.addEventListener('input', () => this.filter(filter.value));
+      if (window.CommunesFr && this.entries().length) {
+        CommunesFr.load().then(() => {
+          this.entries().forEach(a => this.mark(a));
+          if (this.a && this.official) {
+            this.propose();
+            this.fit();
+          }
+          const cog = document.getElementById('book-help')?.nextElementSibling
+            .content.querySelector('.book-cog');
+          if (cog) cog.textContent = CommunesFr.edition();
+        });
+      }
       const form = document.getElementById('book-edit');
       if (!form) return;
       this.form = form;
@@ -27,6 +39,7 @@
       this.warn = form.querySelector('.book-warn');
       this.quest = form.querySelector('.book-quest');
       this.blank = form.querySelector('.book-blank');
+      this.official = form.querySelector('.book-official');
       this.ref = form.querySelector('.book-ref');
       this.refButton = document.getElementById('book-ref');
       this.refButton.addEventListener('click', () => this.lookup());
@@ -59,8 +72,20 @@
       this.field.addEventListener('keydown', ev => {
         if (ev.key === 'Enter' && !ev.isComposing) {
           ev.preventDefault();
+          const first = ev.shiftKey && this.official?.querySelector('button');
+          if (first) this.field.value = first.dataset.name;
           this.save();
         }
+      });
+      this.official?.addEventListener('click', ev => {
+        const v = ev.target.closest('[data-v]')?.dataset.v;
+        if (v) return this.insertText(v);
+        const name = ev.target.closest('button')?.dataset.name;
+        if (!name) return;
+        this.field.value = name;
+        this.field.dispatchEvent(new Event('input'));
+        if (ev.shiftKey) this.save();
+        else this.field.focus();
       });
       // anywhere in the editor: the reference sources, its links and buttons
       form.addEventListener('keydown', ev => {
@@ -128,8 +153,62 @@
     changed() {
       this.extra.hidden = this.unchanged();
       this.warn.hidden = true;
+      if (this.official) this.propose();
+    },
+    // what the official list tells of a commune written as in it, or its
+    // official names; for another place, the entries of the page more
+    // frequent and written about the same
+    propose() {
+      const value = this.field.value.trim();
+      const lines = CommunesFr.lines(value);
+      const near = lines ? [] : CommunesFr.near(value);
+      const n = +this.a.dataset.n;
+      const others = lines || near.length ? [] : this.entries()
+        .filter(a => +a.dataset.n > n && a !== this.a && this.entry(a) !== value
+          && CommunesFr.alike(value, this.entry(a)))
+        .map(a => ({ value: this.entry(a), note: a.dataset.n }))
+        .sort((x, y) => y.note - x.note).slice(0, 4);
+      this.field.classList.toggle('bg-success-subtle', !!lines);
+      this.field.classList.toggle('bg-warning-subtle', near.length > 0);
+      this.official.hidden = !lines && !near.length && !others.length;
+      this.official.classList.toggle('book-lines', !!lines);
+      this.official.replaceChildren(...(lines || []).map(parts => {
+        const div = document.createElement('div');
+        // a name goes in the field where the caret is, as the references
+        div.append(...parts.map((t, i) => {
+          if (!(i % 2)) return t;
+          const span = document.createElement('span');
+          span.className = 'book-pick';
+          span.dataset.v = t;
+          span.title = this.ref.dataset.use;
+          span.append(t);
+          return span;
+        }));
+        return div;
+      }), ...[...near, ...others].map(e => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-link btn-sm p-0 me-3 text-start';
+        b.dataset.name = e.value;
+        b.title = e.title ?? '';
+        b.append((near.includes(e) ? '✓ ' : '') + e.value);
+        if (e.note) {
+          const note = document.createElement('span');
+          note.className = 'ms-1 small text-body-secondary';
+          note.textContent = e.note;
+          b.append(note);
+        }
+        return b;
+      }));
     },
     entry: a => a.dataset.v ?? a.dataset.entry,
+    // the count of an entry tells whether its commune is written as in the
+    // official list
+    mark(a) {
+      const detail = CommunesFr.detail(this.entry(a));
+      a.closest('li').classList.toggle('book-valid', detail !== null);
+      a.closest('li').querySelector('.book-n').title = detail ?? '';
+    },
     open(a, value, pos) {
       this.a?.closest('li').classList.remove('book-current');
       this.a = a;
@@ -348,6 +427,7 @@
         if (data.after === data.entry) delete a.dataset.v;
         else a.dataset.v = data.after;
         (a.nextElementSibling ?? a).textContent = data.entry;
+        if (this.official) this.mark(a);
       }
       if (this.form.elements.data.value === 'place') {
         [li, this.follower(li), after].forEach(e => e?.isConnected && this.layout(e));
@@ -557,7 +637,7 @@
         html: true,
         trigger: 'focus',
         placement: 'bottom',
-        content: btn.nextElementSibling.innerHTML,
+        content: () => btn.nextElementSibling.innerHTML,
         allowList: { ...bootstrap.Tooltip.Default.allowList, kbd: [] },
         popperConfig: config => ({
           ...config,

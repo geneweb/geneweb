@@ -55,7 +55,7 @@
       <script src="%etc_prefix;js/dropzone-min.js?version=6.3.5"></script>
     %end;
   %end;
-  %( The communes of France, in the forms. %)
+  %( The communes of France, in the forms and in the book of places. %)
   %define;communes_fr()
     <script>
     window.COMMUNES_FR = {
@@ -72,6 +72,10 @@
     };
     </script>
     <script src="%etc_prefix;js/communes_fr.js?hash=%apply;hash%with;%etc_prefix;js/communes_fr.js%end;"></script>
+  %end;
+  %if;(e.m="MOD_DATA" and e.data="place" and b.datalist_communes_fr=1)
+    <script src="%etc_prefix;js/autocomplete.js?hash=%apply;hash%with;%etc_prefix;js/autocomplete.js%end;"></script>
+    %apply;communes_fr()
   %end;
   %( autocomplete.js serves the welcome page and form fields: from the RPC
      server with rpc_datalist=1 (self-configured by the data-* attributes),
