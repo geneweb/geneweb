@@ -1287,6 +1287,11 @@ the placeholders of the translations with the English ones), `gwlex missing`
 lists the translations to complete for some languages and `gwlex orphans` the
 unused entries and the keys missing from the lexicon.
 
+The `gwcog` tool writes the reference table of the communes of France from
+the files that INSEE (Code officiel géographique) and La Poste publish:
+every name since 1943 with its INSEE code, its postcodes, its dates and the
+commune holding it today.
+
 `make test` and the CI now request the pages of gwd, their notes and their
 images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace
 the scripts `test/run_gw_test.sh` and `test/gwu_test.sh` and their archive of
