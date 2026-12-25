@@ -63,6 +63,29 @@ What sets GeneWeb apart:
 > [!WARNING]
 > **Export backups of your databases in `.gw` format before installing a new version!**
 
+### Download
+
+**[Download the latest release](https://github.com/geneweb/geneweb/releases/latest)**
+for Linux, macOS, or Windows.
+
+With Docker, copy the example [docker-compose.yml](docker/docker-compose.yml).
+
+### First steps
+
+- **Windows**: run the installer. It starts GeneWeb and opens it in your
+  browser; the Start menu then has its shortcuts.
+- **macOS**: open the `.dmg` file, double-click `GeneWeb_install.command`, then
+  start GeneWeb from the Applications.
+- **Linux**: extract the archive, then run `./gwd.sh` and, to create or import
+  a base, `./gwsetup.sh`.
+
+Your genealogy is at [localhost:2317](http://localhost:2317), and `gwsetup`,
+which creates, imports and exports the bases, at
+[localhost:2316](http://localhost:2316).
+
+The files are not signed, so Windows and macOS may warn at the first start.
+An archive without installer is also available for each system.
+
 <details>
 <summary><strong>Building from source</strong></summary>
 
@@ -74,38 +97,6 @@ You need [OCaml](https://ocaml.org) 4.14.4+ and
 opam install . --deps-only
 make distrib
 ```
-
-</details>
-
-### Download
-
-**[Download the latest release](https://github.com/geneweb/geneweb/releases/latest)**
-for Linux, macOS, or Windows.
-
-With Docker, copy the example [docker-compose.yml](docker/docker-compose.yml).
-
-### First steps
-
-1. **Extract** the downloaded archive to a folder of your choice
-2. **Launch** the application:
-   - Linux: run `./gwd.sh` in a terminal
-   - macOS: double-click `geneweb.command`
-   - Windows: double-click `START.htm`
-3. **Open** your browser at [http://localhost:2317](http://localhost:2317)
-
-You're ready for your genealogical journey.
-
-<details>
-<summary><strong>macOS security note</strong></summary>
-
-macOS may block applications from unidentified developers. To authorize GeneWeb:
-
-1. Right-click on `gwd` and `gwsetup` in the `gw` folder
-2. Select "Open" from the context menu
-3. Click "Open" in the security dialog
-
-This only needs to be done once. After that, `geneweb.command` will work
-normally.
 
 </details>
 
