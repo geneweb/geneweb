@@ -1,26 +1,47 @@
 name: Geneweb Release
 
+# A tag v* builds the binaries and publishes the release, its text being
+# .github/release-notes.md. Run by hand on a branch, it only builds them: they
+# are the artifacts of the run.
 on:
   push:
     tags:
       - v*
   workflow_dispatch:
-    inputs:
-      prerelease:
-        description: 'Pre-release'
-        required: false
-        type: boolean
-        default: true
-      tag_name:
-        description: 'Tag name'
-        required: true
-        type: string
 
 env:
   OPAMYES: true
 
 jobs:
-  release:
+  check:
+    # The tag of a release is also pushed to a2line/geneweb, for the Docker image
+    # and the documentation: no second release there, only the tests
+    if: >-
+      github.repository_owner == 'geneweb' || contains(github.ref_name, '-test')
+      || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # v7.1.0-beta3 is 7.1.0~beta3 in version.txt and CHANGES.md
+      - name: Compare the version of the files with the tag
+        if: github.ref_type == 'tag' && !contains(github.ref_name, '-test')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(tr - '~' <<< "$tag")
+          status=0
+          expect () {
+            grep -qxF "$2" "$1" && return
+            echo "::error file=$1::line not found in $1: $2"
+            status=1
+          }
+          expect lib/version.txt "let ver = \"$version\""
+          expect CHANGES.md "# GeneWeb version $version"
+          expect docker/docker-compose.yml "    image: ghcr.io/a2line/geneweb:$tag"
+          exit $status
+
+  build:
+    needs: check
     strategy:
       fail-fast: false
       matrix:
@@ -107,16 +128,11 @@ jobs:
           echo "✅ All non-system DLLs are bundled"
 
       - name: Determine version
-        id: version
         shell: bash
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            VERSION="${{ inputs.tag_name }}"
-          else
-            VERSION="${{ github.ref_name }}"
-          fi
-          VERSION="${VERSION#v}"
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          VERSION="${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+          VERSION="${VERSION:-$(git describe --tags --always)}"
+          echo "VERSION=${VERSION#v}" >> "$GITHUB_ENV"
 
       - name: Create macOS bundle and DMG
         if: runner.os == 'macOS'
@@ -126,28 +142,19 @@ jobs:
           bash etc/Mac/create_dmg.sh
 
           ARCH_SUFFIX="${{ matrix.platform == 'macos-arm64' && 'arm64' || 'intel' }}"
-          DMG_NAME="geneweb-${{ steps.version.outputs.version }}-macos-${ARCH_SUFFIX}.dmg"
-          mv GeneWeb-*.dmg "$DMG_NAME"
-          echo "DMG_NAME=${DMG_NAME}" >> "$GITHUB_ENV"
+          mv GeneWeb-*.dmg "geneweb-${VERSION}-macos-${ARCH_SUFFIX}.dmg"
 
       - name: Create release archive
         shell: bash
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          VERSIONED_ARCHIVE="geneweb-${VERSION}-${{ matrix.platform }}.zip"
-
           cd distribution
-          7z a -tzip -mx=9 -mfb=258 -mpass=15 "../${VERSIONED_ARCHIVE}" *
-          cd ..
-
-          echo "VERSIONED_ARCHIVE=${VERSIONED_ARCHIVE}" >> $GITHUB_ENV
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
+          7z a -tzip -mx=9 -mfb=258 -mpass=15 "../geneweb-${VERSION}-${{ matrix.platform }}.zip" *
 
       - name: Create Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $VERSION = "${{ steps.version.outputs.version }}"
+          $VERSION = $env:VERSION
 
           # InnoSetup is preinstalled on GitHub-hosted Windows runners
           $ISCC = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
@@ -164,41 +171,52 @@ jobs:
           $INSTALLER_NAME = "geneweb-${VERSION}-windows-setup.exe"
           if (Test-Path $INSTALLER_NAME) {
             Write-Host "✅ Installer created: $INSTALLER_NAME"
-            echo "INSTALLER_NAME=$INSTALLER_NAME" >> $env:GITHUB_ENV
           } else {
             Write-Host "❌ Installer not found!"
             exit 1
           }
 
-      - name: Upload release assets
-        uses: softprops/action-gh-release@v3
+      - name: Upload the binaries
+        uses: actions/upload-artifact@v7
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}
-          files: |
-            ${{ env.VERSIONED_ARCHIVE }}
-            ${{ env.DMG_NAME }}
-            ${{ env.INSTALLER_NAME }}
-          fail_on_unmatched_files: false
-          prerelease: ${{ (github.event_name == 'workflow_dispatch' && inputs.prerelease) || contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') || contains(github.ref_name, 'dev') }}
-          draft: false
-          name: "GeneWeb ${{ env.VERSION }}"
-          body: |
-            ${{ contains(env.VERSION, 'alpha') && '⚠️ **Alpha release** - Not for production use' || '' }}
-            ${{ contains(env.VERSION, 'beta') && '⚠️ **Beta release** - Testing recommended' || '' }}
-            ${{ contains(env.VERSION, 'rc') && '✅ **Release candidate** - Production ready pending final validation' || '' }}
+          name: release-${{ matrix.platform }}
+          path: geneweb-${{ env.VERSION }}-*
+          if-no-files-found: error
+          compression-level: 0
 
-            ### Download
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
 
-            | Platform | ZIP Archive | Installer |
-            |----------|-------------|-----------|
-            | 🐧 Linux | [geneweb-${{ env.VERSION }}-linux.zip](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-linux.zip) | - |
-            | 🍎 macOS (Apple Silicon) | [geneweb-${{ env.VERSION }}-macos-arm64.zip](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-macos-arm64.zip) | [geneweb-${{ env.VERSION }}-macos-arm64.dmg](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-macos-arm64.dmg) |
-            | 🍎 macOS (Intel) | [geneweb-${{ env.VERSION }}-macos-intel.zip](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-macos-intel.zip) | [geneweb-${{ env.VERSION }}-macos-intel.dmg](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-macos-intel.dmg) |
-            | 🪟 Windows | [geneweb-${{ env.VERSION }}-windows.zip](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-windows.zip) | [geneweb-${{ env.VERSION }}-windows-setup.exe](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}/geneweb-${{ env.VERSION }}-windows-setup.exe) |
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
 
-            ### Prerequisites (Unix ZIP archives only)
+      - name: Fill in the release notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          sed -e "s|@VERSION@|$VERSION|g" -e "s|@TAG@|$GITHUB_REF_NAME|g" \
+              -e "s|@URL@|$URL|g" .github/release-notes.md > notes.md
+          # every file the notes link to must have been built
+          grep -o "$URL/[^)]*" notes.md | sed 's|.*/||' | sort > linked
+          ls dist | sort > built
+          diff linked built
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
-            **Linux:** `sudo apt-get install libgmp10`
-            **macOS**, use [Homebrew](https://brew.sh/): `brew install gmp`
-
-            For more information, see the [documentation](https://geneweb.tuxfamily.org/wiki/GeneWeb).
+      # Until 7.1.0, its betas and rc are the version to install: they get the
+      # "Latest" label, which GitHub refuses to a pre-release
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: GeneWeb ${{ env.VERSION }}
+          body_path: notes.md
+          files: dist/*
+          fail_on_unmatched_files: true
+          prerelease: ${{ contains(github.ref_name, '-test') || (contains(github.ref_name, '-') && !startsWith(github.ref_name, 'v7.1.0-')) }}

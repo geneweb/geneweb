@@ -35,7 +35,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 
 ; Output settings
 OutputDir=.
-OutputBaseFilename=GeneWeb-{#MyVersion}-windows-setup
+OutputBaseFilename=geneweb-{#MyVersion}-windows-setup
 
 ; Compression
 Compression=lzma2/ultra64

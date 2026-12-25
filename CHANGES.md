@@ -1496,6 +1496,9 @@ images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace
 the scripts `test/run_gw_test.sh` and `test/gwu_test.sh` and their archive of
 images, which are removed.
 
+The release is published by one job once the binaries of all the systems are
+built, with the text of `.github/release-notes.md`.
+
 `configure` is removed: `make` or `opam` are enough. The compression of the
 scripts needs `brotli`. The binaries for Windows and macOS now come with an
 installer, and the PCRE2 library, missing on Windows (#2467), is no longer
