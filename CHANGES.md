@@ -70,1244 +70,1403 @@
 > that older files are still read; `gwu` writes the moved godparents as
 > witnesses `#godp`, and `gwb2ged` as `ASSO` with `RELA GODP`.
 
+The changes since 7.1.0-beta2 are grouped by subject. Those that may need an
+action are in [Base variables](#base-variables) and
+[Breaking changes](#breaking-changes).
+
 ## Security
+
 A review of `gwd` led to the fixes below. Every version published before
 7.1.0-beta3 is affected: a server open to the Internet must be updated.
 The changes that may need a new setting are listed in
 [Breaking changes](#breaking-changes).
 
-- A visitor could read files of the server through the parameters of a
-  page: text files with all the releases since 4.00 (2001) except 4.10, and
-  any file with an extension, password files included, with a version built
-  from `master` since 6 September 2026. If such a version was open to
-  visitors, change the passwords, delete `cnt/gwd_secret_salt.txt` and
-  restart `gwd`.
-- A visitor could take over the session of a wizard or a friend, since 3.08
-  at least: its token could be computed from the time of the login,
-  and behind a reverse proxy the address of the client did not protect it.
-  The tokens are now drawn from the secure generator of the system.
+### Flaws fixed
+
+- A visitor could read files of the server through the parameters of a page:
+  text files with all the releases since 4.00 (2001) except 4.10, and any file
+  with an extension, password files included, with a version built from `master`
+  since 6 September 2026. If such a version was open to visitors, change the
+  passwords, delete `cnt/gwd_secret_salt.txt` and restart `gwd`.
+- A visitor could take over the session of a wizard or a friend, since 3.08 at
+  least: its token could be computed from the time of the login, and behind a
+  reverse proxy the address of the client did not protect it. The tokens are now
+  drawn from the secure generator of the system.
 - A visitor could read the birth and death dates of private persons in the
-  source of the cousins page (`m=C`), with a version built from `master`
-  since 10 May 2026. They are now sent only to the readers allowed to see
-  them.
-- `gwd` opens files only in the directories of the bases, of its assets
-  and of its plugins. The compiled lexicons are in `cnt` rather than in
-  the temporary directory.
-- After 10 failed logins from an address (or an IPv6 /64 network) within
-  15 minutes, its logins are refused until the oldest failure is 15
-  minutes old. The failures are logged, and kept in `cnt/login_failures`:
-  deleting this file lifts the refusals. The loopback address is not
-  limited.
-- An update sent to `gwd` from a page of another site is refused.
-- The passwords and the secret salt no longer appear in the log nor in
-  the configuration page, where `bulk_corrections` and `superwizard` are
-  also hidden from non-wizards. An older log may hold passwords.
-- `actlog`, `gwd_private.txt` and `trace_auth.txt` are readable only by
-  the account of `gwd`. The commands run by `gwd` no longer receive the
-  secret salt.
+  source of the cousins page (`m=C`), with a version built from `master` since
+  10 May 2026. They are now sent only to the readers allowed to see them.
 - The images and captions of private persons, their names with
-  `hide_private_names` and their former revisions could be obtained by a
-  visitor in some cases. The images kept under the key of a person who is
-  no longer in the base are refused to visitors.
+  `hide_private_names` and their former revisions could be obtained by a visitor
+  in some cases. `m=IM`, `m=DOC` and `m=IM_C` now refuse to a visitor the files
+  of a person that he may not see, as those under `private/`, and the images
+  kept under the key of a person who is no longer in the base.
 - The content of a gallery with a `RESTRICT` header was sent to anyone by
   `m=GALLERY&ajax=on`.
+- The name of a note refuses a `.` or `..` component: `m=NOTES&f=..:x` read, and
+  `m=MOD_NOTES_OK` saved, a `.txt` file outside the notes directory.
+- The `all_titles` and `extra_title` URL parameters are removed: they let any
+  visitor bypass `allowed_titles_file` and `denied_titles_file`, including for
+  the "if titles" access.
+- Scripts can no longer be stored in a note, a source, a name, a gallery, a
+  message of the forum, the URL of an image or an image sent to the carrousel,
+  nor sent through the parameters of a page. The names of the files of the
+  carrousel no longer accept a path.
+- With OpenID Connect and `--digest-password`, a base without password no longer
+  gives everybody the rights of a wizard.
+- With `--digest-password`, a captured request can no longer be replayed for
+  ever, nor for another page.
+
+### Protections added
+
+- `gwd` opens files only in the directories of the bases, of its assets and of
+  its plugins. The compiled lexicons are in `cnt` rather than in the temporary
+  directory.
+- After 10 failed logins from an address (or an IPv6 /64 network) within 15
+  minutes, its logins are refused until the oldest failure is 15 minutes old.
+  The failures are logged, and kept in `cnt/login_failures`: deleting this file
+  lifts the refusals. The loopback address is not limited.
+- An update sent to `gwd` from a page of another site is refused.
+- The passwords, the secret salt and the OpenID Connect client secret no longer
+  appear in the log nor in the configuration page (`m=H&v=conf`), where
+  `oidc_client_secret_file`, `bulk_corrections` and `superwizard` are also
+  hidden from non-wizards. An older log may hold passwords.
+- `actlog`, `gwd_private.txt` and `trace_auth.txt` are readable only by the
+  account of `gwd`. The commands run by `gwd` no longer receive the secret salt.
 - The cache files of the names, places, sources or occupations
   (`datalist_xxx=1`) are sent only with the hash found in the pages.
-- With OpenID Connect and `--digest-password`, a base without password no
-  longer gives everybody the rights of a wizard.
-- With `--digest-password`, a captured request can no longer be replayed
-  for ever, nor for another page.
 - In CGI mode, the form digests use a secret salt, kept in
   `cnt/gwd_secret_salt.txt` as in server mode.
-- Scripts can no longer be stored in a note, a source, a name, a gallery,
-  a message of the forum, the URL of an image or an image sent to the
-  carrousel, nor sent through the parameters of a page. The names of the
-  files of the carrousel no longer accept a path.
-- The headers of a request are limited to 256 KiB and, on Unix, to 10
-  seconds; a form without file is limited to 32 MiB, and a message to the
-  RPC server to 64 KiB.
-- Pages are sent with `X-Content-Type-Options` and `Referrer-Policy`, and
-  the ones of wizards with `X-Frame-Options: SAMEORIGIN`.
-- An unexpected error in a page is answered with an error 500 instead of
-  ending the worker, or `gwd` itself with `--n-workers 0`.
+- The headers of a request are limited to 256 KiB and, on Unix, to 10 seconds; a
+  form without file is limited to 32 MiB, and a message to the RPC server to 64
+  KiB.
+- Pages are sent with `X-Content-Type-Options` and `Referrer-Policy`, and the
+  ones of wizards with `X-Frame-Options: SAMEORIGIN`.
+- An unexpected error in a page is answered with an error 500 instead of ending
+  the worker, or `gwd` itself with `--n-workers 0`.
+- A `notif` parameter supplied in the URL is ignored.
 
-## Gwd
-- `max_anc_level`, `max_desc_level`, `max_anc_tree` and `max_desc_tree`
-  bound the generations every tool shows, also when `v=` asks more (the
-  tables, lists and trees of the descendants read the descendants beyond
-  `max_desc_level`): 7 generations of ancestors and 5 of descendants
-  when unset, instead of 12 and 12 or 16, the trees at most these
-  limits. The menus open the tools on few generations, at most the ones
-  of the person; the limits are documented in `a.gwf`.
-- The search (`m=S`) finds again a person by first name and estate, as
-  GeneWeb 6 did: "jehan de vezins" lists, in a section of their own, the
-  Jehan who are lords of Vezins or sons of a lord of Vezins, whether the
-  place of the title is entered with its particle ("de Vezins") or
-  without it. The title that made each one found is shown in brackets
-  after the name, the father's one prefixed ("[father: lord of Vezins]").
-- The person form refuses a witness who is the person edited, or a
-  related person (godparent, adoptive or foster parent…) who is the
-  person, and the family form a witness who is one of the spouses, with
-  an explicit message asking to correct the entry: such self-references
-  left godparents gwc and gwfixbase -godparents could not move to the
-  baptism.
-- The form of a person whose death is not known opens on the type of
-  death "-", with or without birth date: when it is sent, the status is
-  recorded from the dates, as GeneWeb 6 did: alive up to `max_living_age`
-  years (new base variable, 80 by default), dead beyond 125 years, else
-  "don't know". A person created in a form (child, parent, witness…) gets
-  the same status. Without a birth date telling it, the person is also
-  dead when the family proves it born more than 125 years ago: marriages,
-  children, deaths of the spouses and parents, ages of the parents. A
-  date "after", "or" or "between" counts by its latest year, "about" with
-  a margin of 10 years, and dates that contradict each other prove
-  nothing. The status recorded is "died" without date, no longer "of
-  course dead", which is replaced too when the death is proven and
-  remains a type to choose otherwise. The other types chosen are kept.
-- Correcting in its form the birth or baptism date that proved a person
-  dead (1890 entered for 1990) records it as alive when the new date
-  makes it at most `max_living_age` years old, unless its death has a
-  date, a place, a note, a source or witnesses.
-- In the person form, the person picker greys the person edited, marked
-  by an asterisk, which cannot be picked as its own witness or related
-  person.
-- In the languages with declensions (German, Russian, Polish, Czech...),
-  the titles of the family birthdays and of a few other pages no longer
-  show the raw marks `@(@(d)...)` around the name.
-- The history of changes (`m=HIST_DIFF`) and the summary shown after an
-  edit tell the change of vital status (alive, dead, "don't know"...) and
-  of reason of death, which they left out. The revisions already recorded
-  hold it.
+## Base variables
+
+The variables of a base are in its `.gwf` file, to edit with a text editor:
+`gwd` reads it again at each request. The model `etc/a.gwf`, installed as
+`gw/a.gwf`, explains most of them.
+
+### New variables
+
+| Variable | When unset | Effect |
+|---|---|---|
+| **Display** | | |
+| `collation` | language of the base | language whose alphabet orders the lists and dictionaries |
+| `underline_hyperlink` | `yes` | `no`: links without underline |
+| `reduce_place` | no | `yes`: on the person page, a place already given is cut to its first term |
+| `show_documents` | no | `yes`: grid of the images and documents on the person page |
+| `documents_width` | `150` | width in pixels of the thumbnails of this grid |
+| `show_occ` | no | `yes`: occurrence number after the first name in the lists of the search and of the namesakes |
+| `evt_symbol_birth`, `_baptism`, `_marriage`, `_death`, `_burial` | `o` `~` `&` `+` `x` | marks of the events in the list of the persons of a place |
+| `hide_connections` | no | `yes`: no number of connected users at the foot of the pages |
+| **Forms** | | |
+| `child_surname` | surname of the father | `father_mother`: first surname of the father, then of the mother |
+| `occu_in_homonyms` | no | `yes`, or a number of characters: occupations on the page of a name conflict |
+| `max_living_age` | `80` | age up to which a person without death is recorded as alive |
+| `datalist_communes_fr` | no | `1`: communes of France suggested and checked in the places |
+| `communes_fr_format` | `commune (department)` | how these communes are written in the base |
+| `communes_fr_short` | no | `1`: no department after a commune without homonym |
+| `auto_size_adjust` | `off` | `on`: an image over `max_images_size` is reduced without asking |
+| `max_documents_size` | `100000000` | largest document sent by a wizard, in bytes |
+| **Visibility** | | |
+| `private_months_death` | `private_years_death` | months after the death or burial from which a person is visible |
+| **Places and dictionaries** | | |
+| `show_french_place_subdivisions` | no | `yes`: panel of the regions and departments of France in `m=PLACES` |
+| `places_page_size`, `terms_page_size` | `100` | rows of a page of `m=PLACES`, and of the spellings to group |
+| `bulk_corrections` | every wizard | wizards allowed to use the bulk corrections of places |
+| `book_bulk_confirm` | `150` | a change of an entry used by more records asks to be confirmed |
+| **Statistics** | | |
+| `stats_year_min` | from the data | first year of the charts by decade |
+| `weekly_stats_info` | | free text in the chart of the growth of the base |
+| `stats_period` | no | minutes between two records of the load of the server |
+| **Checks, notes and ancestors** | | |
+| `anomalies_recent_months` | `6` | the report shows the persons modified in the last months |
+| `anomalies_hidden` | order, sex, duplicates, witnesses… | kinds of anomalies shown apart |
+| `anomalies_responsible` | `last_signer` | `first_signer`: wizard to whom an anomaly is attributed |
+| `notes_search_max_results` | `500` | results of the notes search |
+| `blason_notes_dir` | `Blasons` | folder of the notes corrected when a portrait is turned into a coat of arms |
+| `max_junctions` | `500` | junctions detailed by the page of the implexes |
+| **Server** | | |
+| `oidc_*` | | login by OpenID Connect, not on Windows: 14 variables explained in `a.gwf` |
+| `rpc_debug` | no | `yes`: autocompletion traced in the console of the browser |
+| `sort_bvar_entries` | `yes` | `no`: configuration page in the order of the `.gwf` file |
+
+`event_tooltips=no` (no tooltip with the notes and sources of the events, on the
+person page), `alt_serv_base`, `alt_serv_adr`, `alt_serv_title` (button to
+another base) and `roglo=yes` (parts of the templates reserved to Roglo)
+existed, and are now explained in `a.gwf`.
+
+### Changed variables
+
+- `max_anc_level`, `max_desc_level`, `max_anc_tree` and `max_desc_tree` bound
+  the generations every tool shows, also when `v=` asks more (the tables, lists
+  and trees of the descendants read the descendants beyond `max_desc_level`): 7
+  generations of ancestors and 5 of descendants when unset, instead of 12 and 12
+  or 16, the trees at most these limits. The menus open the tools on few
+  generations, at most the ones of the person; the limits are documented in
+  `a.gwf`.
+- `book_max_results` (500) is the number of entries from which a book shows an
+  index of its next characters, no longer a limit of its results.
+- `max_images_size` is 20 000 000 bytes when unset; there was no limit.
+- `cache_cousins_ttl` (0) is the number of hours during which the cache of the
+  cousins is still used after a change of the base. The cache is rebuilt only
+  then, no longer each hour.
+- `max_nb_update` only bounds the changes of the spellings to group, 5000
+  records at a time.
+- `rpc_server_url` takes a host, `host:port`, a path of the same server
+  (`/search`) or a full address (`wss://…`).
+
+### Removed variables
+
+- `short_place_threshold`, `public_name_as_fn` and the completion of the templm
+  forms (`datalist_fn`, `datalist_sn`, `datalist_occu`, `datalist_place`,
+  `datalist_src`, `datalist_book`).
+
+## Reading a genealogy
+
+### Person page
+
+- The time line is reworked. Its events are sentences, with their place, their
+  notes and the age of the person, a date of another calendar being followed by
+  the Gregorian one; the events that the person witnessed are told in full. One
+  menu chooses what it shows: marriages of the spouses and children, events of
+  the parents and siblings, events without date, and each role held as a
+  witness, as a priest or a mayor is a witness of hundreds of events. What it
+  tells is hidden in the other modules of the page, unless this menu shows it
+  there too.
+- For the wizards, a magic wand turns fields of the page into inputs: names,
+  occupation, places, sources and aliases of the person, place and sources of
+  the marriage. A field is saved alone, without opening the form (`m=UPD`).
+- The module "documents" shows the images and documents of the person in a grid:
+  `show_documents=yes` for the default layout of the page, or the letter `d` of
+  `p_mod`.
+- The texts that a note linking a person adds to the person page (header tags of
+  the note) are marked: hovering one highlights it and names the note in a
+  tooltip, and its link opens the note at the person, also highlighted. They are
+  placed with the data they complete: `HEAD` follows the nobility titles after a
+  comma, `OCCU` the occupations, and each `NOTE` is an item of a list after the
+  individual notes, a leading `<li>` of the text being no longer needed. The new
+  tag `SUBHEAD` adds a line under the titles, for memberships or distinctions
+  that are not nobility titles.
+- The titles of a same place are written together ("Prinzessin and Landgräfin
+  von Hessen").
+- The notes on a marriage are told apart from the notes on the family. An age
+  computed from an incomplete date is marked as approximate.
+- The siblings are marked as in templm: the colour of a line tells the sex, its
+  form whether there are unions and children. A grandparent is told as paternal
+  or maternal, and a Sosa ancestor with its side of the family; in the text, it
+  is double underlined in gold instead of preceded by an icon.
+- The links to a person carry its key (first name.occurrence surname) as
+  tooltip, unless its name is hidden.
+- The "permanent link" button of every page copies an address giving the persons
+  by their key, which a rebuild of the base does not break: the one of the user,
+  and those of the friends and visitors.
+- The arrows browsing the Sosa ancestors, in the menu bar, and the random person
+  (`rnd=1`) keep the tool in use: tree, cousins, fanchart… The random person is
+  chosen by the server, among the persons visible to the user.
+- The button to another base (`alt_serv_base`) opens it at the same person,
+  found by its key (#3144).
+- Keys of the person page, as in templm, without modifier and outside the
+  fields, by physical key whatever the layout (named on azerty, then bépo): 1 to
+  0, of the top row or the numeric keypad, go to the siblings, the ancestors of
+  Sosa 2 to 7, the children, the ancestors and the spouses, the same key going
+  on to the next one; A (B) or P (J) modifies the person, Q (A) adds a family, S
+  (U) or F (E), G (,), H (C) modify the families, L (R) adds parents, D (I)
+  shows the last diff, I (D) the image, R (O) the relationship and Y (^) the
+  tree.
+- The wiki link of a person is copied again from the menu bar, including over
+  plain HTTP.
+
+### Trees and tables
+
+- The trees and the relationship graphs are drawn with continuous lines and put
+  the spouses beside each other. The coat of arms stands for a missing portrait.
+  The adopted children are shown in the trees and tables of the descendants,
+  linked by a dashed line in the trees.
+- The lines of the fathers (`m=A&t=A`) and of the mothers (`m=A&t=C`) can show
+  the other parent of each generation.
+- Descendant table: continuous d'Aboville numbers across unions, consistent rows
+  with collapsed implexes or without family column, generation names in every
+  language. Ancestor table: consistent rows with the children column alone.
+
+### Fanchart
+
+- The fanchart (`m=A&t=FC`) draws ten generations, on the bases whose
+  `max_anc_level` allows them: the tenth one was drawn nowhere.
+- Opened at 220°, it shows under its central person one spouse and up to five of
+  their children, with arrows to the other ones. They are used as the ancestors
+  are: tooltip, recentering, places, ages and counts. A line under each child
+  tells the sex by its color, and whether there is a union or descendants by its
+  form. A button hides this part (`family=off`).
+- The fanchart has a panel "easy printing": it tells, for the sizes from A4 to
+  A0, up to how many generations the names can be read, selects the smallest
+  sheet for the chart shown, changes the number of generations at once, and
+  prints or saves as PDF the whole chart alone on the sheet, whatever the view
+  on the screen, with a title, the date and the legend of the colors.
+- It keeps the highlight of a type of event, of an age range or of a marriage
+  length once clicked, as it does for a place, and keeps it in the URL. With the
+  tool of the ages, a star marks the living persons, unless the legend turns it
+  off (`alive=off`), and the persons dead before one year are no longer left
+  out.
+- The font menu of the fanchart offers the fonts installed on the device, among
+  the usual ones of the systems and the best known free ones, fits the names to
+  the font chosen, and keeps the choice in the browser.
+- The person picker opens the chart of any person, with the generations and
+  tools in use. The lines of the father and of the mother can both run in the
+  middle of the chart or along its edges. For the wizards, the empty cells of
+  the missing parents and children link to the form that adds them. Texts
+  remained in French in the other languages.
+
+### Ancestors, descendants and cousins
+
+- The menus of the ancestors (`m=A`) and of the descendants (`m=D`) give at
+  once, for each generation, the number of persons and the years of their lives,
+  also beyond 100 000 ancestors, where the page ran out of time. The one of the
+  ancestors counts the implexes too. The options that a display does not use are
+  greyed.
+- The cousins page (`m=C`) is rewritten: the degrees and generations are loaded
+  as they are asked and browsed without reloading the page. The cousins are
+  sorted by relationship, the siblings grouped, by age, by name or by date.
+- New page of the implexes of a person (`m=A&t=I`), linked from the person page:
+  the ancestors met by several lines, by generation, with their relationship
+  graph, and charts of the completeness of the ancestry. It details up to
+  `max_junctions` junctions (500 by default); beyond, only their number is
+  given.
+- The birthdays of the relatives (`m=C&t=AN`) and the anniversaries of the dead
+  ones (`m=C&t=AD`), now in the menu, take a limit of kinship degree (`d`). All
+  the ancestors of the last generation searched are listed with their
+  descendants, not only the first one: at two degrees, two grandparents were
+  missing.
+- The cache of the cousins no longer gives to a person the cousins of another
+  one, when their names differ only by a space ("Jean Claude", "Jeanclaude").
+
+### Relationships
+
+- The relationship page (`m=R`) names every relationship, down to the most
+  distant cousins, and gives its coefficient with an estimate of the DNA shared.
+  Its detailed display lists the paths, up to 100 from a common ancestor to each
+  person, with links to their graphs (#387).
+- The relationship matrix (`m=RM`) has a legend, the total of the links of each
+  person, and the number of common ancestors apart from the number of links, far
+  larger with implexes.
+- The persons of the relationship graph (`m=RLM`) are chosen in the person
+  picker and ordered by drag and drop. The buttons of these pages have a text.
+- The addresses of `m=RM`, `m=RLM` and `m=DAG` keep the persons given by their
+  key, instead of an index that a rebuild of the base changes.
+
+### Search and lists
+
+- The results of the search (`m=S`) come in sections, linked from the top of the
+  page: the exact ones, the persons found with the surname of their spouse, then
+  the other possibilities, fewer and closer to the names typed. A single result
+  opens the person under its own address, with a notification leading to the
+  other possibilities.
+- The search takes a surname first, `first name/surname/number`, any apostrophe,
+  and names of the same sound. It looks in the aliases and public names too. A
+  visitor no longer finds a hidden person by the first name.
+- The search by surname finds a compound surname by any of its components,
+  particles left out: "Vivier" finds "de Lagoutte du Vivier", "Gard" "Martin du
+  Gard", "Meer" "van der Meer", "La Tour" "de La Tour d'Auvergne". The particles
+  are those of the base (`particles.txt`). The base must be rebuilt by gwc for
+  its index (`names.inx`) to hold the components; its format is unchanged.
+- The search (`m=S`) finds again a person by first name and estate, as GeneWeb 6
+  did: "jehan de vezins" lists, in a section of their own, the Jehan who are
+  lords of Vezins or sons of a lord of Vezins, whether the place of the title is
+  entered with its particle ("de Vezins") or without it. The title that made
+  each one found is shown in brackets after the name, the father's one prefixed
+  ("[father: lord of Vezins]").
+- The advanced search takes the first name and surname of the spouse, and
+  compares the partial dates of the other calendars.
+- The page of a surname (`m=N`) can show several spellings together (`v1=`,
+  `v2=`…).
+- The lists and dictionaries follow the alphabetical order of Unicode, with the
+  alphabet of the language of the base (å after z in Swedish, ch after h in
+  Czech…), or of the one given by `collation`.
+- The list of the persons of a place, an occupation, a source… (`m=L`) no longer
+  runs out of time on tens of thousands of persons. It is sorted by name or by
+  date, and shows or hides the dates and the parents, without reloading the
+  page.
+- The titles lists (`m=TT`) show wizards every title, ignoring
+  `allowed_titles_file` and `denied_titles_file`, and show visitors only the
+  persons visible to them. Merged spellings are labeled with the most frequent
+  one, as stored.
+- Ctrl+click on the button of the search window opens the results in a new tab.
+
+### Places
+
+- The places and surnames (`m=PS`) become `m=PLACES`, "persons and surnames by
+  place", rewritten and linked from the welcome page. The places are shown by
+  levels, from the last term to the first (country, region, town…), with a path
+  to go back up. Each one gives the places under it and the number of persons
+  and families mentioning it. The terms are those of the book of places, "aaaa
+  (bbbb)" counting as two.
+- The search (`k`) looks in every term of the places, whatever the case, the
+  accents and the apostrophes; two buttons restrict it to the beginning of a
+  term or to whole words. The page opens empty, until a place is searched or
+  "all the places" asked.
+- A place unfolds the places under it and its suburbs in the page. Up to 2000
+  mentions, it also shows its surnames and its persons, and links to their list
+  (`m=L`), where the births, baptisms, marriages, deaths and burials are
+  filtered. From 2 persons, it links to the graph of their relationships
+  (`m=RLM`), up to a number of persons set in the form (`max_rlm_nbr` by
+  default, at most 100). The detailed display (`display=long`) lists the places
+  with their surnames.
+- The sorts, the pages of `places_page_size` rows, the levels and the places
+  unfolded change the list without reloading the page.
+- `show_french_place_subdivisions=yes` adds a panel of the regions and
+  departments of France, current and former, the departments outside today's
+  borders (Revolution, Empire, Algeria) and the annexed territories of Alsace
+  and Moselle included, with their names over time: each name searches its
+  places.
+- For the wizards, each level links to the book of places. On a base without
+  index, the page tells how to add it.
+
+### Statistics
+
+- New statistics page of the base (`m=STATS`), open to everybody: some twenty
+  charts of the births, marriages and deaths by period and by month, the ages at
+  marriage and at death, the names, occupations and places most used, the unions
+  and children, and the completeness of the data. A place opens the list of its
+  persons.
+- Its charts by decade start at `stats_year_min`, or else once the earlier
+  events reach one per thousand of all. A note under a chart tells how many
+  events are not shown.
+- It shows the growth of the base, with the progression over the last week and
+  month and the text of `weekly_stats_info`, from the file
+  `<base>.gwb/config/stats.txt`: one `date:count` per line (date `YYYY`,
+  `YYYY-MM` or `YYYY-MM-DD`, `#` for comments). Each computation of the
+  statistics adds the number of persons of the day. A development version kept
+  them in the variable `stats_growth`, from which the file is created.
+- The lists by date (`m=LB`, `LD`, `LM`, `OA`, `OE`) and the pyramids
+  (`m=POP_PYR`) are open to the visitors: the lists only show the persons and
+  families visible to them, the pyramids count the whole base. The latest unions
+  (`m=LM`) include the engagements, and `m=OE` lists the oldest engaged and
+  married couples still living. A partial date no longer disorders a list.
+- New pyramid of the ages at death (`m=POP_PYR&t=D`).
+
+### Notes
+
+- New search in the notes (`m=NOTES_SEARCH`, also reached by the former
+  `m=MISC_NOTES_SEARCH`): words together, "phrases", exclusions with `-`, jokers
+  `?` and, with word match, `*`, and a maximum distance between the words
+  (`near`). It searches the misc notes for everybody, except those under
+  `RESTRICT`, and the notes of the wizards, persons, families and events for the
+  friends and wizards. These need the index built by `cache_files -notes` (also
+  part of `-all`), to run again once the base is rebuilt or rewritten; the
+  changes made since in gwd are searched too. The apostrophes ' and ’ are equal
+  (#3051).
+- `[[image:photo.jpg/text/200px]]` shows an image in the text, with its
+  alternative text and its maximum width.
+- In the notes, sources and event notes of a person, `[[s:21]]` links to the
+  ancestor of Sosa number 21 of this person, shown by name, and `[[s:21/text]]`
+  shows `text` (#427).
+- A line `{{name}}` in a note includes the note page `name` there, for a banner
+  or a menu shared by several pages; an included page may include others (#467).
+- In a note, a block between the lines `<wizard>` and `</wizard>` is shown to
+  the wizards only, one between `<friend>` and `</friend>` to the friends and
+  wizards, with a colored left border. The notes search does not show them to
+  the others, nor the `<wizard>` blocks of the notes of persons and families to
+  anyone (#327).
+- A person link `[[fn/sn/oc/text]]` whose text is a number, such as a year,
+  shows this text instead of taking it for the occurrence.
+- The names of notes and galleries may contain accented letters and other UTF-8
+  characters (`[[[Séjour_à_Évian]]]`, `m=NOTES&f=Été`). A new gallery named with
+  accents used to fail with "the base has changed". Names are put in NFC, so
+  that a name typed or pasted in decomposed form names the same note, and beyond
+  ASCII only letters, marks and digits are accepted (no Unicode spaces,
+  invisible, control or bidi characters).
+- When a person is renamed, the links to it follow in all the notes, their texts
+  too when they hold its name as whole words, and the pages still holding the
+  former name are listed. The case of the name is kept, and the marker of the
+  family is written `#N` (the `&N` written by 7.1-beta2 is still read). A link
+  added or removed in a note is indexed when the note is saved. Run
+  `update_nldb` once after upgrading (#2961).
+- A URL of a note holding `p=fn&n=sn` (and `oc=`), whatever its mode (`m=IM_C`
+  for an image of the carrousel, `m=A`…), now counts as a link to that person,
+  like `[[fn/sn]]`: the note is a linked page of the person, and renaming the
+  person rewrites the URL. URLs to another site or another base are left alone.
+  The image paths of a gallery in the carrousel folder of the person follow its
+  renaming too. Run `update_nldb` once on existing bases to index them.
+- The header tag `MARIAGE=` of a note adds its text to the sources of a family.
+- Links inside `{...}` highlights are rendered as links; an unclosed `{` is
+  displayed as typed (#2961). A link to a page ends at the first `]]`: a `[`
+  before the link of a person swallowed the text that follows.
+- The notes can be edited in the full width of the page, and the toolbar inserts
+  the link of a person chosen in the person picker.
+
+### Images, documents and galleries
+
+- Carrousel page (`m=MEDIA` of a person): one zone receives the files dropped
+  from the desktop, pasted from the clipboard (Ctrl+V: screenshot, copied image
+  or files) or chosen with the file picker, several at once. They wait on a wall
+  where each one gets its destination (portrait, coat of arms or image of the
+  person) and its name, a name already taken being replaced, skipped or renamed,
+  then are sent together. It replaces the three file inputs of the page and uses
+  Dropzone 6.3.5. An image dragged from another tab fills the URL field.
+- Page of the images and albums of the base (`m=MEDIA` without person, button on
+  the welcome page for the wizards): the drop zone of the carrousel sends the
+  files to the images, or to the folder of the albums shown. A path at the top
+  of the list starts with the directory of the images or of the albums in the
+  layout of the base and opens the folders; a new folder is created there, and
+  an empty folder can be deleted. The files are listed with their size and
+  filtered in the browser; an image is only loaded on the hover of its icon, a
+  click on a name copies it, a new gallery starts with an image or a whole
+  folder, and a file is deleted to the saved files.
+- The documents (PDF, DOCX, ODT) of the directory of a person are listed with
+  its images: on the carrousel page, where they can be viewed, annotated,
+  deleted and restored like an image, and on the person page (image slider and
+  documents module), with a file icon and a link. The new `carrousel_doc`
+  variable of the `img_in_carrousel` loops tells a document from an image.
+- The JPEG and PNG images over `max_images_size` are reduced by the browser
+  before they are sent, on request or always with `auto_size_adjust=on`.
+- The galleries have pages of their own (`m=GALLERY`, `m=MOD_GALLERY`): several
+  images with a cover page, a general text, and an order changed by drag and
+  drop. The images come from the base, from a folder of the albums, from the
+  images of a person or from another site.
+- The images of a person follow a change of name made through a book, and a
+  merge gathers those of both persons (#1937).
+- The portrait of a person can be turned into its coat of arms; the notes of
+  `blason_notes_dir` that show it are corrected.
+- A file is stored byte for byte: two bytes were added at its end. The name,
+  note and source of an image keep their `+` and `%` characters.
+
+### Visibility of the persons
+
+- New base variable `private_months_death`: a dead person is visible that many
+  months after the date of her death or burial (`1`: a month after, `0`: the day
+  after, `-1`: as soon as it is entered). Without it, the delay is
+  `private_years_death` years, or `private_years` years without that one, as
+  before. A date known by its month or year only counts whole months or years.
+- A person without birth nor baptism date is visible when a relative proves that
+  she was born long enough ago: any date of a child, the death or burial of a
+  spouse or of a parent.
+- With `public_if_no_date`, a person without any date is no longer shown to the
+  visitors when it is recorded as alive, as in GeneWeb 6.
+- With `semi_public=yes`, a friend who has given consent, being semi-public
+  himself, finds in the searches and lists the persons who are not private, with
+  their names and sources. The menu of a person tells its visibility to the
+  friends too.
+
+### Appearance and languages
+
+- The pages of the default template move to Bootstrap 5.3, without jQuery, which
+  templm still uses. Their links are underlined, for readability, unless the
+  `.gwf` file has `underline_hyperlink=no`.
+- A dark theme is chosen in the menu of the modules and kept by the browser. For
+  the users with poor sight: contrasts of at least 4.5:1 for text, sizes in
+  `rem`, readable heading weights, focus always visible, reduced motion on
+  demand.
+- The welcome, home and person pages, the menu bar and the footer are accessible
+  with the keyboard and a screen reader: labelled fields, named icons, main
+  landmarks, working skip link.
+- The welcome page and the search window are laid out alike. The page listing
+  the bases is redesigned.
+- The messages of the server are shown as notifications.
+- In the languages with declensions (German, Russian, Polish, Czech...), the
+  titles of the family birthdays and of a few other pages no longer show the raw
+  marks `@(@(d)...)` around the name.
+- The partial dates of the French republican, Julian and Hebrew calendars are
+  well displayed, compared and used for the ages.
+- The German translation is nearly complete, and the Spanish one has more than
+  doubled.
+- The connected wizards and wizard notes pages include home.txt.
+
+## Entering data
+
+### Person and family forms
+
+- The events, witnesses, titles, relations, qualifiers, aliases and children are
+  added, moved and removed in the page, without reloading the form, from the
+  header of their section and from the buttons of each row. The rows are
+  numbered again when the form is sent; an empty title, relation, qualifier or
+  alias is ignored. An event is still removed by choosing "delete" in its
+  selector, and moves with its witnesses. The person form opens with an empty
+  event when it has none, and the surnames of the children show only when one
+  differs from the father's.
+- A witness, a child, a spouse or a related person takes one line: kind of
+  witness, first name, surname, number and sex, then the choice between a person
+  to create, whose fields open below, and a person of the base, whose label
+  opens the form in a new tab. The number field shows the sex letters until the
+  sex is known; as in templm, a letter typed there sets the sex.
+- The forms are denser with a mouse, and keep larger targets on a touch screen.
+  Each section collapses to a one-line summary of its values, those changed
+  since the form opened in bold, and the browser remembers the collapsed ones.
+  The navigation bar leads to a section and expands it. The line of other
+  actions (picture, merge, delete) is removed: they are in the menu bar.
+- The place fields of the person and family forms, and of the persons they
+  create, come with a subplace field: `Metz` and `paroisse Saint-Eucaire` are
+  recorded as `[paroisse Saint-Eucaire] - Metz`, also typed
+  `paroisse Saint-Eucaire|Metz` in the place field. A place typed with its
+  subplace (`[…] – …`) is kept as is, unless the subplace field replaces its
+  subplace. While it differs from the place field, the place recorded is shown
+  below them. The place field suggests the places without their subplace and
+  completes the place after a subplace; the subplace field suggests the
+  subplaces recorded with the place typed, or with any place when none is, and
+  fills an empty place.
+- The persons created in a form have the same fields everywhere: birth and death
+  date and place, occupation. Their "of course dead" and "public" boxes are
+  removed: enter as death year `+` for a person dead at an unknown date, `-` for
+  a living one, or for instance `>1750` for a witness of an event of 1750, and
+  as birth year `p` for a public person. Otherwise the status comes from the
+  dates (see [Vital status](#vital-status)). Both statuses stay on the person
+  form.
+- The family form can create the parents of each spouse with the family.
+- The date fields go on to the next one while typing, and keep the month when
+  the calendar changes. The year takes the precision prefixes `~`, `?`, `<` and
+  `>`, told by its tooltip.
+- `child_surname=father_mother` gives a child created in the family form the
+  first surname of its father followed by the first surname of its mother
+  (Spanish usage), instead of the surname of the father (#1156). The page
+  changing the names of the children has a field for the surname of all of them.
+- After a person or family form, the page shows what has changed, the words
+  removed and added being marked. A form submitted without any change is no
+  longer saved nor recorded in the history.
+- The page of a name conflict shows the dates typed and those of the persons of
+  the same name, with their occupations if `occu_in_homonyms` is set. The
+  persons are sorted by number, or by date on request (#2107).
+- The person form refuses a witness who is the person edited, or a related
+  person (godparent, adoptive or foster parent…) who is the person, and the
+  family form a witness who is one of the spouses, with an explicit message
+  asking to correct the entry: such self-references left godparents gwc and
+  gwfixbase -godparents could not move to the baptism.
+- The persons whose first name or surname, but not both, is `?` (`Jean ?`,
+  `? Dupont`) are never found by their key, so each mention of one of them in a
+  `.gw` file creates a new person (#800). The forms refuse such a name, or any
+  other without letter nor digit (`??`, `-`), for the person, new parents,
+  children, witnesses and related persons. The existing ones are counted by
+  `gwc`, found by the search by their other name, and listed in the books of
+  first names and surnames at the entry `?`: renaming it gives a name to all of
+  them at once, with the convention of the base (`Nn`…). An unknown person `? ?`
+  can no longer carry data: its form asks to name the person or to empty the
+  fields.
+- The menu bar has windows to reorder the families, the events and the titles of
+  a person, or the events of a family, by drag and drop or with arrow buttons.
+  They are offered when the dates leave the order open, and refuse an order that
+  the dates contradict. Birth, baptism, death, funeral, cremation and burial
+  keep this order; the other personal events may come before the birth or after
+  the burial, in the chronology too. In a family, a divorce, a separation or an
+  annulment without order stays after the events of the relation.
+- Keyboard shortcuts of the forms, by physical key whatever the layout (named
+  here on azerty, then bépo): Alt+Q (A) adds a child, Alt+J (T) goes to the
+  first name, Alt+S (U) to the place of the marriage or the birth, Alt+D (I) to
+  the place of the death, Alt+F (E) to the occupation, Alt+L (R) adds a witness
+  to the marriage or the birth, Alt+K (S) goes to the notes and Alt+M (N) to the
+  sources, as in templm. In the number field of a witness, a child or a related
+  person, D and E (I, P) go to the next and previous one, S and Z (U, É) move it
+  down and up. The access keys of the menu bar are disabled in the forms. A help
+  button at the end of the title of the forms opens, towards the page, keyboard
+  maps of these keys: an orthogonal grid of the left of the home row and the
+  keys above, the keys of the index fingers marked, each key showing its action
+  rather than a letter that depends on the layout.
+- The placeholder of a field that repeats its label is shown on focus only, and
+  the checkboxes have a contrasted border. Enter in a one-line note submits the
+  family form too. A death or burial event gets "died" or "buried" when a value
+  is typed in it, no longer when a field is only focused.
+
+### Persons already in the base
+
+- The person picker replaces the typing of the key of an existing person: in the
+  forms, the merge, the relationship, its graph, the galleries, the fanchart,
+  the notes, the search window and the welcome page. It finds a person by
+  `surname/first names year`, or `surname/first names/number year` for its
+  occurrence number, with any case and accents and without particle, or by a
+  wiki link pasted. The parents and spouses of each person found tell the
+  namesakes apart, and can be chosen too.
+- A key typed by hand is checked at once.
+- In the person form, the picker greys the person edited, marked by an asterisk,
+  which cannot be its own witness or related person.
+
+### Events and witnesses
+
+- Event witnesses carry a note, as on Geneanet. It is entered next to each
+  witness in the person and family forms and rendered like the other notes: wiki
+  syntax, allowed tags, and links indexed in the notes database.
+- New kind of witness: the notary (`#notr` in `.gw` files, `RELA Notary` in
+  GEDCOM).
+- New events: the private baptism (ondoiement) and the civil baptism of a
+  person, whose witnesses may be godparents, and the civil marriage of a family.
+  Undated or of the same date, the private baptism, the baptism and the civil
+  baptism follow the birth in this order. A civil marriage makes the couple
+  married, as a marriage does: the marriage date, place, note and source of the
+  family are taken from the first of them in the order of the events. Where the
+  baptism stands for a missing birth, without a baptism date nor place the
+  private baptism, else the civil baptism, gives it: tables and book of
+  ancestors, missing ancestors and events, graphs, advanced search and places.
+  The person page and the columns titled baptism keep the baptism alone.
+- New events of the remains of a person: the exhumation, the urn deposit
+  (columbarium, niche, urn sealed on a monument) and the scattering of ashes.
+  Undated or of the same date, they follow the death, the funeral, the cremation
+  and the burial in this order; an urn deposit or a scattering of ashes dated
+  before a cremation is reported as a misplaced event. They do not change the
+  burial of the person, taken from its first burial or cremation. A reburial, or
+  remains moved to an ossuary, is a second burial after the exhumation, its
+  place being the ossuary if so; an urn put in the ground or in a vault is a
+  burial, as in the glossary of the French ministry of Culture; the kind of a
+  funeral (civil, religious or other) goes to its note.
+- New event: the adoption of a person, with its date, place, note, source and
+  witnesses. It does not replace the adoptive parents relation, kept as it is.
+- A death reason (killed, murdered, executed, disappeared) chosen without a date
+  is kept.
+
+### Vital status
+
+- The form of a person whose death is not known opens on the type of death "-",
+  with or without birth date: when it is sent, the status is recorded from the
+  dates, as GeneWeb 6 did: alive up to `max_living_age` years (new base
+  variable, 80 by default), dead beyond 125 years, else "don't know". A person
+  created in a form (child, parent, witness…) gets the same status. Without a
+  birth date telling it, the person is also dead when the family proves it born
+  more than 125 years ago: marriages, children, deaths of the spouses and
+  parents, ages of the parents. A date "or" or "between" counts by its latest
+  year, "about" with a margin of 10 years; a date "after", or dates that
+  contradict each other, prove nothing. The status recorded is "died" without
+  date, no longer "of course dead", which is replaced too when the death is
+  proven and remains a type to choose otherwise. The other types chosen are
+  kept.
+- Correcting in its form the birth or baptism date that proved a person dead
+  (1890 entered for 1990) records it as alive when the new date makes it at most
+  `max_living_age` years old, unless its death has a date, a place, a note, a
+  source or witnesses.
 - New tool for the wizards, next to the birthdays in the menu of the
   relationships, "Vital status of the relatives" (`m=DEATH_STATUS`): the
-  relatives of a person up to a degree of kinship (`v`, 4 by default),
-  and their spouses, whose death is not known are listed in one form to
-  record them as alive, dead or certainly dead; a switch turns the
-  others alive. The menu leaves it out for a person born more than 125
-  years ago.
-- Family birthdays (`m=C&t=AN`, `t=AD`): all the ancestors of the last
-  generation searched are listed with their descendants, not only the
-  first one (at two degrees of kinship, two grandparents were missing).
-- With `public_if_no_date`, a person without any date is no longer shown
-  to the visitors when it is recorded as alive, as in GeneWeb 6.
-- New base variable `private_months_death`: a dead person is visible
-  that many months after the date of her death or burial (`1`: a month
-  after, `0`: the day after, `-1`: as soon as it is entered). Without
-  it, the delay is `private_years_death` years, or `private_years` years
-  without that one, as before. A date known by its month or year only
-  counts whole months or years.
-- The names of notes and galleries may contain accented letters and
-  other UTF-8 characters (`[[[Séjour_à_Évian]]]`, `m=NOTES&f=Été`).
-  A new gallery named with accents used to fail with "the base has
-  changed". Names are put in NFC, so that a name typed or pasted in
-  decomposed form names the same note, and beyond ASCII only letters,
-  marks and digits are accepted (no Unicode spaces, invisible, control
-  or bidi characters).
-- The name of a note refuses a `.` or `..` component: `m=NOTES&f=..:x`
-  read, and `m=MOD_NOTES_OK` saved, a `.txt` file outside the notes
-  directory.
-- Event witnesses carry a note, as on Geneanet. It is entered next to
-  each witness in the person and family forms and rendered like the
-  other notes: wiki syntax, allowed tags, and links indexed in the notes
-  database.
-- The texts that a note linking a person adds to the person page (header
-  tags of the note) are marked: hovering one highlights it and names the
-  note in a tooltip, and its link opens the note at the person, also
-  highlighted. They are placed with the data they complete: `HEAD`
-  follows the nobility titles after a comma, `OCCU` the occupations, and
-  each `NOTE` is an item of a list after the individual notes, a leading
-  `<li>` of the text being no longer needed. The new tag `SUBHEAD` adds
-  a line under the titles, for memberships or distinctions that are not
-  nobility titles.
-- Add OpenID Connect (SSO) login support, configured per base via the
-  `oidc_*` variables in the `.gwf` file (#2893)
-- Use the optional OpenID Connect claim named by `oidc_p_mod_claim` as
-  the default person page layout. An explicit `p_mod` takes precedence
-  and an empty `p_mod=` selects the base layout (#3286)
-- The books of first names, surnames, places, sources… (`m=MOD_DATA`)
-  read the index of the dictionaries: counting, grouping and listing the
-  entries starting with the typed letters, and finding the persons of an
-  entry to rename it, no longer read every person and family of the
-  base. A book of `book_max_results` entries or more (500 by default)
-  shows an index of its next characters, cut into pages of fewer
-  entries, each listed by one click.
-- In the books (`m=MOD_DATA`), the keys of the editor (up and down to the
-  previous or next entry, Alt+left and right across the columns, Escape to
-  close it) work from anywhere in it, the reference sources included. The
-  columns widen to the length of the entries, a book on one column takes
-  a third of the page, and Wikidata gives the other names of an item, its
-  aliases and its labels in the regional languages (German names of
-  Alsace-Moselle, Breton, Occitan...). Each reference source is shown as
-  soon as it answers.
-- templm no longer has its own books (`m=MOD_DATA`) and uses those of
-  the default templates. The completion of its person and family forms
-  from the books (`datalist_fn`, `datalist_sn`, `datalist_occu`,
-  `datalist_place`, `datalist_src`, `datalist_book`) is removed.
-- A change in a book is done at once, no longer by steps of
-  `max_nb_update` (5000) modifications. The editor of an entry shows
-  its number of records (persons and families), and a change of an
-  entry used by more than `book_bulk_confirm` records (150 by default)
-  asks to be validated again.
-- The persons whose first name or surname, but not both, is `?` (`Jean ?`,
-  `? Dupont`) are never found by their key, so each mention of one of them
-  in a `.gw` file creates a new person (#800). `gwc` counts them, the
-  search finds them by their other name, and the person and family forms
-  refuse a person, new parents, children, witnesses and related persons
-  included, one of whose names has no letter nor digit (`?`, `??`, `-`),
-  the unknown person `? ?` excepted, and stop it before sending: a person
-  so named is renamed to be saved. The books of first names and surnames
-  (`m=MOD_DATA`) list their entry `?`, its count and its persons (`m=L`)
-  leaving out the unknown persons `? ?`: renaming it gives a name to all
-  of them at once, with the convention of the base (`Nn`...). A name of a
-  book can no longer be renamed to `?`. The names without letter nor digit
-  are in bold in these books, their editor says why to rename them, and
-  the unknown persons (`m=UNKNOWN`) list the entry `?` among them as soon
-  as such a person bears it. An unknown person `? ?` can no longer carry
-  data: its form shows it, marks the filled fields and asks to name the
-  person or to empty them, and a new unknown parent or child given data in
-  a family form is refused.
-- chk_data (`m=CHK_DATA`), the place and source terms (`m=PLACE_TERMS`,
-  `m=SOURCE_TERMS`) and the unknown persons (`m=UNKNOWN`) read the index
-  of the dictionaries too: they no longer read every person and family
-  of the base, nor the binary caches of `cache_files`, and always show
-  the current data. The option of chk_data to read the database instead
-  of the caches is removed.
-- Spellings to group: the lists of `m=PLACE_TERMS` and `m=SOURCE_TERMS`
-  open empty and are computed once a beginning is typed ("starting
-  with") or all of them asked; they are sent by pages of
-  `terms_page_size` rows (100 by default, changed on the page). The
-  invisible characters, non-breaking spaces and spaces at both ends of
-  the spellings are shown as in chk_data, and a single spelling that has
-  some is listed, to clean it. On the preview of a change, the new
-  spelling and every line can be edited. A new place term may be
-  `town (county)`, `[suburb] - town` or `(county)`. New pages
-  `m=OCCU_TERMS` and `m=OCCU_TERMS_OK` group the spellings of the
-  occupations, each item of a comma-separated list on its own.
-- The lists of spellings to group (`m=PLACE_TERMS`, `m=SOURCE_TERMS`,
-  `m=OCCU_TERMS`) are kept by each gwd process and computed again only
-  when the base is modified or its index rewritten: the next pages of a
-  list, another "starting with" or another page size no longer read the
-  whole dictionary. The uses of the places are kept the same way for
-  the pages of a term, of a cluster and of the places to complete.
-- The book of places (`m=MOD_DATA&data=place`) can be sorted from the
-  last term of the places (country, county, town): toggle button on the
-  page (`o=r`). This order reads a new section of the index of the
-  dictionaries: on a base indexed by an earlier development version,
-  run `gwc -reindex <base>`; until then the book stays in alphabetic
-  order and says so.
-- The places and surnames (`m=PLACES`), the titles and estates (`m=TT`) and
-  the advanced search with AND (`m=AS_OK`, with a place or an
-  occupation and no name) read only the persons and families found in
-  the index for the requested places, titles or occupations, instead of
-  the whole base; `m=PLACES` no longer reads the base twice when the long
-  display falls back to the short one. The lists of first names and
-  surnames (`m=P`, `m=N`) count the bearers of a name without listing
-  them, when no access restriction applies.
-- The places and surnames (`m=PS`) become `m=PLACES`, titled "persons
-  and surnames by place", and their template `buttons_places.txt` becomes
-  `places.txt`; the welcome page links to them next to the book of places
-  ("explore the places").
-- The places and surnames (`m=PLACES`) are rewritten on the index of the
-  book of places: they are shown by levels (country, region, town...),
-  a level being given by `lv` (its terms, country first), with a
-  breadcrumb. Each level shows its places under it and their mentions
-  in the index (persons and families using them, whatever their
-  events), counted without reading anyone; a page of `places_page_size`
-  rows (100 by default, changed on the page; for wizards, all of them:
-  `n=all`). The search (`k`) looks in the terms of every place and shows
-  each place found down to the term found. The detailed display
-  (`display=long`) lists the places of a level with their surnames,
-  reading the persons of the places of its page only.
-- In `m=PLACES`, a place of up to 2000 mentions shows its surnames and its
-  persons, "(surnames/persons)" (at most 10000 mentions read on a
-  page): the surnames lead to their list for the place, each with the
-  list of its persons, the persons to `m=L`. A place unfolds the places
-  under it and its suburbs in place, indented; its arrow opens its
-  level. A place of 2 persons or more (less than `max_rlm_nbr`) links to
-  the graph of their relationships (`m=RLM`), as their list does.
-- The search of a place in `m=PLACES` can match the beginning of a term
-  ("starting with", `start=on`); it takes the
-  typographic apostrophes (’ ‘ ʼ) as the straight one, and the form shows the maximum number
-  of persons of the graph (`rlm`, at most 100; `max_rlm_nbr` of the base
-  by default, left out of the URL), which the user can change. The page
-  is titled "persons and surnames by place", and the place searched (`k`) ends
-  its links.
-- The header of `m=PLACES` is a toolbar: the search field with its button,
-  "all the places" and the sorts (the active one filled); below, the two
-  matching options ("starting with", "word match") as toggle buttons,
-  the maximum of the graph and the detailed display. The search looks in
-  every term of a place and folds the case and the accents: its options
-  `any` and `case` are removed.
-- The list of `m=PLACES` is built by `places.js` from the JSON of
-  `m=PLACES&json=list` (the rows of a level, the places found, the places
-  of the detailed display) and of `json=sn` (the surnames of the places
-  shown, posted by groups): the sorts, the pages, the detailed display,
-  the levels and the places unfolded change the page without reloading
-  it, from the places already fetched. A list of more than 10000 rows is
-  sent a page at a time, sorted by the server.
-- With `show_french_place_subdivisions=yes` in the `.gwf`, `m=PLACES` shows
-  on the right of the page a panel unfolding the French regions (those of
-  2016, then the 22 they merged) and their departments, current and
-  former, the overseas departments, and the former departments outside
-  today's borders (Revolution, Empire, Algeria), the annexed territories
-  of Alsace and Moselle (1871-1918, 1940-1944), with their names over
-  time, one under the other: each name searches its places (`k`), as the
-  magnifying glass of an unfolded region.
-- `m=PLACES` opens empty, without reading the index: the places are listed
-  once a place (`k`) or a level (`lv`, empty for the first one, the
-  countries: "all the places") is asked.
-- The events (birth, baptism, marriage, death, burial) are no longer
-  chosen in `m=PLACES` but in the list of the persons of a level
-  (`m=L&data=place&lv=...`), where each one toggles its filter.
-  `short_place_threshold`, the depth of the short display (`keep`) and
-  `max_rlm_nbr` in `m=PLACES` are removed.
-- The places are split into terms as in the book of places, a term
-  "aaaa (bbbb)" counting as two wherever it stands; the markers of the
-  events in `m=L` compare the places the same way.
-- The places of the statistics page open the list of their persons
-  (`m=L`), suburb included.
-- The list of persons (`m=L`) is prepared in OCaml, sorted by surname,
-  first name and occurrence with the collation of the books, and sent
-  whole as JSON to `list.js`, which sorts it by date and shows or hides
-  the dates and parents without reloading, keeping these choices in the
-  URL. A list of tens of thousands of persons no longer runs out of time:
-  the template read again, for each row, the parameters of the page where
-  the list was stored. The markers of the events of a level of
-  `m=PLACES` or of a place of the book come from their places themselves.
-- On a base without index (of an earlier format, or whose `base.inx` is
-  missing), `m=PLACES` tells wizards to add it.
-- For wizards, each level of `m=PLACES` links to the book of places, at the
-  entries starting with it, and each suburb (in italics, without its
-  brackets) to its entry.
-- The configuration page (`m=H&v=conf`) no longer displays the OIDC client
-  secret: `oidc_client_secret` is masked for every visitor (wizard
-  included) and `oidc_client_secret_file` for non-wizards.
-- Use `getaddrinfo` to retrieve addresses from the operating system (#2757)
-- The HTTP server binds `::` (all interfaces, IPv4+IPv6) explicitly by
-  default, restoring the pre-#2757 behavior on every platform. Hosts
-  without IPv6 support must pass `-i 0.0.0.0`.
-- The startup log lists every reachable URL when bound to a wildcard
-  address.
-- `--log '<stdout>'` is now rejected in CGI mode, including when the mode
-  is inferred from `QUERY_STRING` (#2948).
-- The history pages (`m=HIST` and `m=HIST_DIFF`) display update timestamps
-  in the browser's timezone with JavaScript; the history file format is
-  unchanged.
-- The history of changes (`history_d`) stores persons by key (first name,
-  surname, occurrence) rather than by index, in a new record format
-  `GnHd0003`: after a rebuild of the base (`gwu | gwc`), `m=HIST_DIFF`
-  still shows the right person, children, spouses and witnesses. Records
-  of the earlier formats are still read with their indexes, which
-  designate other persons on a base rebuilt since they were written.
-  `gwfixbase -history` rewrites them once in the new format, with the
-  persons their indexes designate in the current base, so that they
-  survive the next rebuilds: run it before the next one. An older gwd
-  cannot read `GnHd0003` records: do not share a `history_d` with it.
-- The random person link (`rnd=1`) is resolved server-side, among the
-  persons visible to the user, and honors `access_by_key`. On the A, C, D,
-  F, LINKED and R tools it keeps the current tool.
-- The charts by decade of the statistics page (`m=STATS`) start at the
-  year set by the new base parameter `stats_year_min`, or else once the
-  earlier events reach one per thousand of all, instead of the first
-  dated event. A note under the chart tells how many events before its
-  first decade are not shown, those before 500 included.
-- The statistics lists (`m=LB`, `LD`, `LM`, `OA`, `OE`) and the age pyramid
-  (`m=POP_PYR`) are open to visitors. The lists only show the persons and
-  families visible to them; the pyramid counts the whole base.
-- A refused or cancelled HTTP authentication and a failed password login
-  return to the welcome page with an error notification, replacing the
-  dedicated "access cancelled" page.
-- A `notif` parameter supplied in the URL is ignored.
-- Fix the wizard visibility toggle (`m=CHANGE_WIZ_VIS`) on Windows.
-- An edit of the root person (`default_sosa_ref`) that keeps its first
-  name, surname and number no longer rewrites the `.gwf` file, which
-  lost its comments.
-- In notes, renaming a person keeps the case of the name in the links
-  pointing to it, and writes the family marker as `#N` (the `&N` written
-  by 7.1-beta2 is still read). A link added or removed in any note is now
-  indexed when saved, not only when the note's owner is renamed. Run
-  `update_nldb` once after upgrading (#2961).
-- Links inside `{...}` highlights are rendered as links; an unclosed `{`
-  is displayed as typed (#2961).
-- The `robot` tool reads and writes the robot file with the same types as
-  gwd: `robot -status` no longer shows wrong request counts, and files it
-  writes are read correctly by gwd.
-- The robot summary is shown on one line in the information displayed at
-  server start, instead of being logged at the first request and every
-  four hours.
-- Without `--ban-threshold`, clients are tracked over the login timeout
-  instead of forever: the robot file no longer grows on every request, and
-  the footer only counts recently active users as connected (#3066).
-- `--trusted-proxy ADDR,...` lists the reverse proxies in front of gwd: for
-  the requests they relay, the client address is read from
-  `X-Forwarded-For`, so that logs, address restrictions and robot detection
-  apply to the visitor rather than to the proxy (#3067).
-- Requests on different bases no longer read and write the robot file at
-  the same time in reorg mode, which could reset the blacklist; the
-  `robot` tool takes the same lock when it writes the file.
-- The `robot` tool accepts `-bd <dir>` anywhere on its command line.
-- `robot -status` shows the base each monitored IP was last seen on (#3069).
-- New notes search (`m=NOTES_SEARCH`, also reached by the former
-  `m=MISC_NOTES_SEARCH`): AND-ed words, "phrases", `-` exclusions, `?`
-  and, with word match, `*` jokers. Misc notes are searched for everybody
-  (honouring `RESTRICT`); wizard, person, family and event notes for
-  friends and wizards. The latter need the index built by
-  `cache_files -notes` (also part of `-all`); changes made since are searched
-  directly, so it needs rebuilding only after the base is regenerated (gwc).
-  Base parameter `notes_search_max_results` (default 500).
-- The search by surname finds a compound surname by any of its components,
-  particles left out: "Vivier" finds "de Lagoutte du Vivier", "Gard"
-  "Martin du Gard", "Meer" "van der Meer", "La Tour" "de La Tour
-  d'Auvergne". The particles are those of the base (`particles.txt`).
-  The base must be rebuilt by gwc for its index (`names.inx`) to hold the
-  components; its format is unchanged.
-- Case-insensitive text searches (notes, history) treat the apostrophes
-  ' and ’ as equal (#3051).
-- The descendant counters of the templates (number_of_descendants,
-  max_desc_level…) no longer scan nor allocate per person of the base.
-- The `all_titles` and `extra_title` URL parameters are removed: they let
-  any visitor bypass `allowed_titles_file` and `denied_titles_file`,
-  including for the "if titles" access.
-- The titles lists (`m=TT`) show wizards every title, ignoring
-  `allowed_titles_file` and `denied_titles_file`, and show visitors only
-  the persons visible to them. Merged spellings are labeled with the most
-  frequent one, as stored.
+  relatives of a person up to a degree of kinship (`v`, 4 by default), and their
+  spouses, whose death is not known are listed in one form to record them as
+  alive, dead or certainly dead; a switch turns the others alive. The menu
+  leaves it out for a person born more than 125 years ago.
+
+### Autocompletion
+
+- One menu serves all the fields, whether its entries come from the RPC server
+  (`rpc_datalist=1`) or from the files of `cache_files` (`datalist_xxx=1`),
+  which also hold the places of all the events. `rpc_server` accepts a TLS
+  certificate (`--crt`, `--key`).
+- It finds an entry whatever the typography typed: `oeuilly` finds `Œuilly`,
+  `saint malo` finds `Saint-Malo`, and the straight and typographic apostrophes
+  are the same. The entries holding the words typed in another order or apart
+  (`granville port`) are listed too.
+- The places of the base are suggested with the number of their records, the
+  most used first. Run `cache_files -pl` again to write these numbers, and
+  restart the RPC server.
+- A click in a field already filled lists its suggestions, also in the
+  occupation and source fields, which had none once filled. Tab only takes an
+  entry selected with the arrows, no longer the one under a still mouse, and
+  Enter choosing an entry no longer submits the form.
+
+### Communes of France
+
+- `datalist_communes_fr=1` checks the places of the forms against the communes
+  of France. A place written as in the official list turns green; a commune
+  written otherwise (`St Malo`, `Paris XVI`, or without its department) turns
+  orange, with its official name to choose below; any other place is left as it
+  is. No cache file nor RPC server is needed.
+- The communes are suggested with a tick and their years along with the places
+  of the base, by name, INSEE code or postcode. The names are
+  `Commune (Department)`, in the format of the base with
+  `communes_fr_format=commune, department, region, France`, or the commune alone
+  when it has no homonym with `communes_fr_short=1`.
+- The year of the event counts: in 1980 `Paramé (Ille-et-Vilaine)` gives
+  `Saint-Malo (Ille-et-Vilaine)`, and in 1900 `Nantes (Loire-Atlantique)` gives
+  `Nantes (Loire-Inférieure)`. The communes are known since the Revolution,
+  overseas in La Réunion and Guyane only, with the former ones, those ceded in
+  1814 and 1815, and the other departments that they were in:
+  `Montbéliard (Doubs)` gives `Montbéliard (Haut-Rhin)` in 1810. A commune
+  re-established gives in the meantime the one which held it:
+  `Algrange (Moselle)` gives `Angevillers (Moselle)` in 1820. A district of
+  Paris made in 1860 gives before the communes that it holds: `Paris 16e` gives
+  `Auteuil (Seine)` and `Passy (Seine)`. The suggestion selected tells the
+  history of the commune in the footer of the menu.
+- With the same variable, the book of places circles the count of the entries
+  whose commune is written as in the official list. An entry opened tells the
+  names of its commune, and of its department, in the order of the years
+  (`Maizières –1847→ Maizières-lès-Metz`,
+  `Loire-Inférieure –1957→ Loire-Atlantique`,
+  `Moselle (Lothringen 1871–1918, 1940–1944)`), and its codes, each on its line:
+  a click on a name writes it where the caret is. The official names of a
+  commune written otherwise or misspelled in its department
+  (`Hannocurt, Moselle`), or for another place the entries of the page more
+  frequent and written about the same, are proposed: Tab reaches them, and
+  Shift+Enter takes the first one and validates.
+
+### Edits made at the same time
+
+- A person or family form whose record was saved by another form while it was
+  open is no longer refused with "the base has changed", which lost the entry.
+  The form is displayed again, the entry kept and merged field by field and
+  event by event with the changes saved meanwhile, which are listed above it. A
+  field changed on both sides shows the saved value, marked in red, with the
+  entry beside it and a button to restore it; the form can be saved again once
+  each difference is checked. A form creating a family is displayed again
+  likewise when another family was added meanwhile to the same person.
+- An open person or family form checks, when its tab is shown again and every
+  ten minutes, whether its record was saved meanwhile by another form. It then
+  offers to reload the form, or, once the entry is started, to add the changes
+  to it at once, as on saving.
+- The note forms (notes of the base, other notes and wizard notes) are no longer
+  refused either when the note was saved meanwhile, by another form or by the
+  renaming of a person that it links: the form is displayed again on the whole
+  note, the entry merged line by line with the text saved meanwhile, and the
+  lines changed on both sides are to be checked as in the person and family
+  forms, whose notes, comments and notes of events are merged line by line
+  likewise. A form opened on a section of a note is displayed again on the whole
+  note. The note forms of the base are watched like the person and family forms.
+- A person form is no longer refused with "the base has changed" when,
+  meanwhile, the form of another person added or removed it as a witness, a
+  godparent or a relation.
+- A person, family or note form posted again after it was saved (a double click,
+  the browser after an error of the proxy, a page offering to post it again) is
+  no longer applied twice, creating a family or a person twice: each form
+  carries a nonce, recorded in `base.nonces` next to `base.gwb` when its request
+  writes into the base, and the same form posted again with the same entry is
+  answered "already saved". The same form saved again with another entry is
+  handled by its digest, as before.
+- A request saved while the base is locked no longer waits for the lock without
+  limit, until the time limit of the request killed its worker ("Time out", the
+  entry lost) or the proxy gave up: it tries the lock for ten seconds, then
+  shows the page offering to post it again. A bulk task running for more than
+  ten seconds is reported at once, and its page offers to post the request again
+  instead of resubmitting it after fifteen seconds.
+- The forms opened before a restart of gwd are no longer refused with "the base
+  has changed": the secret salt of the form digests is kept in
+  `cnt/gwd_secret_salt.txt` of the bases directory, created at the first start,
+  instead of changing at each start. Deleting the file invalidates the open
+  forms and the OpenID Connect sessions.
+
+### History of changes
+
+- The history of changes (`history_d`) stores the persons by key (first name,
+  surname, occurrence) rather than by index, in a new record format `GnHd0003`:
+  after a rebuild of the base (`gwu | gwc`), `m=HIST_DIFF` still shows the right
+  person, children, spouses and witnesses. Records of the earlier formats are
+  still read with their indexes, which designate other persons on a base rebuilt
+  since. Run `gwfixbase -history -apply` once, before the next rebuild, to write
+  them in the new format. An older gwd cannot read `GnHd0003` records: do not
+  share a `history_d` with it.
+- `m=HIST` has its search and its filter by wizard on one page, and shows the
+  times in the timezone of the browser. A merge keeps the history of the person
+  kept, and a person given the key of a deleted one no longer inherits its
+  history.
+- The differences (`m=HIST_DIFF`) pair the events before and after a change by
+  their content rather than by their position: an inserted, removed or moved
+  event no longer shows as a change of every event after it. They also tell the
+  change of vital status and of reason of death. A new history file starts with
+  the state before the change.
+
+## Checking and correcting a base
+
+### Anomalies
+
 - Anomalies report for wizards (`m=ANOMA`, "Anomalies" button on the welcome
-  page): the warnings found by the base check, per kind, with their
-  messages in the reader's language, links to the persons and their edit
-  forms, extreme ages and the persons with several kinds of anomalies.
-  gwc and ged2gwb write it (`<base>.gwb/config/anomalies.jsonl`) during
-  the check they already run; the new `anoma` tool refreshes it for an
-  existing base. Base parameter `anomalies_hidden` lists the kinds shown
-  apart (default: the order, sex, duplicate and witness checks).
+  page): the warnings found by the base check, per kind, with their messages in
+  the reader's language, links to the persons and their edit forms, extreme ages
+  and the persons with several kinds of anomalies. gwc and ged2gwb write it
+  (`<base>.gwb/config/anomalies.jsonl`) during the check they already run; the
+  new `anoma` tool refreshes it for an existing base. Base parameter
+  `anomalies_hidden` lists the kinds shown apart (default: the order, sex,
+  duplicate and witness checks).
 - Each anomaly names the wizard most likely responsible for it: the last
-  `[[w:ident]]` signer in the sources of its persons (or family), else the
-  last wizard in the base history; base parameter
+  `[[w:ident]]` signer in the sources of its persons (or family), else the last
+  wizard in the base history; base parameter
   `anomalies_responsible=first_signer` takes the first one instead. The
   anomalies pages filter by wizard, with a "my anomalies" view.
-- Verified anomalies: a wizard marks an anomaly as verified (a real
-  marriage at 12, a real death at 104) in one click, and it leaves the
-  report; the verification covers that anomaly only, and can be
-  cancelled. Each wizard's verifications go to a file of their own and
-  count at once; `m=OK_FOLD` (or `anoma`) merges them into
-  `<base>.gwb/config/verified.jsonl`. `m=OK_FILE` lists the verified
-  anomalies with who verified them and when.
-- The update menu (`m=U`) is removed: the person page gives all its
-  actions.
-- The family inversion (`m=INV_FAM`) and the family order page
-  (`m=CHG_FAM_ORD`) are removed. When the union dates leave the order of
-  the families of a person open, the family menu of the menubar offers a
-  "Reorder families" window: the families are moved by drag and drop or
-  with arrow buttons, and the new order is saved without leaving the
-  page. An order that contradicts the union dates is refused.
-- The event order pages (`m=CHG_EVT_IND_ORD` and `m=CHG_EVT_FAM_ORD`)
-  are removed. The person and family menus of the menubar offer a
-  "Reorder events" window, like the "Reorder families" one, when the
-  order of the events is left open: an event without date, or dates too
-  close to tell apart. Birth, baptism, death, funeral, cremation and
-  burial keep this order; the other personal events may now come before
-  the birth or after the burial, in the chronology too. In a family, a
-  divorce, a separation or an annulment that the dates leave unordered
-  stays after the events of the relation.
-- A person or family form whose record was saved by another form while
-  it was open is no longer refused with "the base has changed", which
-  lost the entry. The form is displayed again, the entry kept and merged
-  field by field and event by event with the changes saved meanwhile,
-  which are listed above it. A field changed on both sides shows the
-  saved value, marked in red, with the entry beside it and a button to
-  restore it; the form can be saved again once each difference is
-  checked. A form creating a family is displayed again likewise when
-  another family was added meanwhile to the same person.
-- An open person or family form checks, when its tab is shown again and
-  every ten minutes, whether its record was saved meanwhile by another
-  form. It then offers to reload the form, or, once the entry is
-  started, to add the changes to it at once, as on saving.
-- The note forms (notes of the base, other notes and wizard notes) are
-  no longer refused either when the note was saved meanwhile, by
-  another form or by the renaming of a person that it links: the form is
-  displayed again on the whole note, the entry merged line by line with
-  the text saved meanwhile, and the lines changed on both sides are to
-  be checked as in the person and family forms, whose notes, comments
-  and notes of events are merged line by line likewise. A form opened on a
-  section of a note is displayed again on the whole note. The note
-  forms of the base are watched like the person and family forms.
-- A request saved while the base is locked no longer waits for the lock
-  without limit, until the time limit of the request killed its worker
-  ("Time out", the entry lost) or the proxy gave up: it tries the lock
-  for ten seconds, then shows the page offering to post it again. A bulk
-  task taking the lock meanwhile is reported at once, the marker being
-  read at each try, and the page of a bulk task offers to post the
-  request again instead of resubmitting it after fifteen seconds.
-- A person, family or note form posted again after it was saved (a
-  double click, the browser after an error of the proxy, a page offering
-  to post it again) is no longer applied twice, creating a family or a
-  person twice: each form carries a nonce, recorded in `base.nonces`
-  next to `base.gwb` when its request writes into the base, and the same
-  form posted again with the same entry is answered "already saved". The
-  same form saved again with another entry is handled by its digest, as
-  before.
-- A person form is no longer refused with "the base has changed" when,
-  meanwhile, the form of another person added or removed it as a
-  witness, a godparent or a relation.
-- The forms opened before a restart of gwd are no longer refused with
-  "the base has changed": the secret salt of the form digests is kept
-  in `cnt/gwd_secret_salt.txt` of the bases directory, created at the
-  first start, instead of changing at each start. OpenID Connect
-  sessions now survive a restart too. Deleting the file invalidates
-  the open forms and the sessions.
-- On Windows, the secret salt and the OpenID Connect state, nonce and
-  tokens are drawn from the secure random generator of the system
-  (BCryptGenRandom). The salt was a 30-bit number seeded by the clock,
-  and OpenID Connect could not log in.
-- The history of changes (`m=HIST_DIFF`) and the summary shown after
-  saving a form pair the events before and after a change by their
-  content rather than by their position: an inserted, removed or moved
-  event no longer shows as a change of every event after it.
-- The statistics page (`m=STATS`) shows the growth of the base from
-  the file `<base>.gwb/config/stats.txt`, one `date:count` per line
-  (date `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, `#` for comments). Each
-  computation of the statistics records there the number of persons of
-  the day, and the progression over the last week and month is shown
-  at the center of the chart. The file is created from the former
-  milestones `stats_growth=…` of the `.gwf` file, when they exist.
-- The periodic statistics (`stats_period`) record the countries of the
-  connected users when an IP-to-country file is installed as
-  `etc/ip_country.csv` in the bases directory (DB-IP "IP to Country
-  Lite", uncompressed): only the counts by country are kept, in
-  `<base>_countries.txt`. `m=GWD_STATS` charts their mean over the
-  period.
-- The files named by `forum_exclude_file` and `moderator_file` are read
-  from the configuration directory of the base, like the password
-  files: the bases directory, or `<base>.gwb/config` for a reorg base.
-  They were looked for in a `<file>.gwb` directory.
-- The files of the server shared by all the bases, `actlog` (login
-  tokens), `gwd.lck` and `gwd_private.txt`, are always in `cnt` of the
-  bases directory, next to `STOP_SERVER` and `gwd_secret_salt.txt`. For
-  a base of the reorg layout they were in `<base>.gwb/config/cnt`: its
-  wizards and friends logged in by token log in again once.
-- Touching `cnt/gwd.reload` in the bases directory makes every worker
-  reload the lexicon, `lang/` overrides included, on its next request,
-  without restarting gwd nor reloading the bases cached in memory.
-- A URL of a note holding `p=fn&n=sn` (and `oc=`), whatever its mode
-  (`m=IM_C` for an image of the carrousel, `m=A`…), now counts as a link
-  to that person, like `[[fn/sn]]`: the note is a linked page of the
-  person, and renaming the person rewrites the URL. URLs to another site
-  or another base are left alone. The image paths of a gallery in the
-  carrousel folder of the person follow its renaming too. Run
-  `update_nldb` once on existing bases to index them.
-- In the notes, sources and event notes of a person, `[[s:21]]` links to
-  the ancestor of Sosa number 21 of this person, shown by name, and
-  `[[s:21/text]]` shows `text` (#427).
-- A person link `[[fn/sn/oc/text]]` whose text is a number, such as a
-  year, shows this text instead of taking it for the occurrence.
-- A line `{{name}}` in a note includes the note page `name` there, for a
-  banner or a menu shared by several pages; an included page may include
-  others (#467).
-- In a note, a block between the lines `<wizard>` and `</wizard>` is
-  shown to the wizards only, one between `<friend>` and `</friend>` to the
-  friends and wizards, with a colored left border. The notes search does
-  not show them to the others, nor the `<wizard>` blocks of the notes of
-  persons and families to anyone (#327).
-- New option `--max-request-size` (in bytes, 128 MiB by default): a
-  request whose content is larger is answered `413 Payload Too Large`
-  without being read. A request of any size was read into memory until
-  now.
-- A file sent by a form is stored byte for byte: two bytes were added at
-  its end. The text fields of such a form (name, note and source of an
-  image) keep their `+` and `%` characters.
-- The images, albums and person directories are listed by one module
-  (`MediaDir`) for the gallery editor (`m=LIST_IMAGES`,
-  `m=FOLDER_IMAGES`, album and image lists): the `saved/` directories
-  of replaced files are no longer offered as albums or subfolders.
-- New requests for wizards, answering in JSON: `m=MEDIA_SEND_OK` stores
-  a file as the portrait, the coat of arms or an image of a person, in
-  the images directory of the base or in an album (subdirectories of any
-  depth); `m=MEDIA_LIST` lists the files, with their size, and the
-  subdirectories of such a place; `m=MEDIA_MKDIR_OK` creates an album;
-  `m=MEDIA_DEL_OK` deletes an image or a document of the base, or an
-  empty album. Besides JPEG, PNG and GIF images, PDF, DOCX, ODT and TXT
-  documents are accepted where they make sense. A file is limited to
-  `max_images_size` (20 000 000 bytes by default) for an image and to
-  the new variable `max_documents_size` (100 000 000 bytes by default)
-  for a document. A name already taken is refused unless a replacement
-  is asked. A replaced or deleted file moves to `saved/`: in the
-  directory of a person and in the images directory, and at the root of
-  the albums under the path of its album (`albums/saved/a/b/` for
-  `albums/a/b/`).
-- New events: the private baptism (ondoiement) and the civil baptism of
-  a person, the civil marriage of a family. Undated or of the same date,
-  the private baptism, the baptism and the civil baptism follow the
-  birth in this order. A civil marriage makes the couple married, as a
-  marriage does: the marriage date, place, note and source of the family
-  are taken from the first of them in the order of the events. Where
-  the baptism stands for a missing birth, without a baptism date nor
-  place the private baptism, else the civil baptism, gives it: tables of
-  ancestors, book of ancestors, missing ancestors and events, relation
-  and update graphs, advanced search on the baptism, and the baptism
-  filter and tags of the places (`m=PLACES`); the template variables
-  `any_baptism_date`, `any_baptism_place`, `has_any_baptism_date`,
-  `has_any_baptism_place`, `slash_any_baptism_date` and
-  `any_baptism_place_norm` of a person give these values. The person
-  page and the columns titled baptism keep the baptism alone.
-- New events of the remains of a person: the exhumation, the urn deposit
-  (columbarium, niche, urn sealed on a monument) and the scattering of
-  ashes. Undated or of the same date, they follow the death, the
-  funeral, the cremation and the burial in this order; an urn deposit
-  or a scattering of ashes dated before a cremation, and a private
-  baptism dated after a baptism, are reported as misplaced events, while
-  two burials, or an exhumation and a burial, are not in any order. They
-  do not change the burial of the person, taken from its first burial or
-  cremation. A reburial, or remains moved to an
-  ossuary, is a second burial after the exhumation, its place being the
-  ossuary if so; an urn put in the ground or in a vault is a burial, as
-  in the glossary of the French ministry of Culture; the kind of a
-  funeral (civil, religious or other) goes to its note.
-- New event: the adoption of a person, with its date, place, note,
-  source and witnesses. It does not replace the adoptive parents
-  relation, kept as it is.
-- Templates: the loop `%foreach;adopted_child;` of a family gives the
-  children adopted by its couple, or by one of them when the adoption
-  names a single parent having no other family; the loop
-  `%foreach;sole_adopted_child;` of a person gives the children adopted
-  by this person alone, having no family or several
-  (`nb_sole_adopted_children`). Both are numbered after all the children
-  of the person. `nb_adopted_children` counts those of a family,
-  `%child.is_adopted;` tells an adopted child and `has_adopted_children`
-  a person having some.
-- `m=IM`, `m=DOC` and `m=IM_C` refuse a file of the directory of a
-  person to a visitor who may not see that person, as they do for a
-  file under `private/`. Wizards and friends keep full access.
-- `m=IM` and `m=DOC` also serve `.docx`, `.odt` and `.txt` files, as
-  downloads, and `m=FOLDER_IMAGES` accepts a subfolder of an album
-  (`folder=a/b`).
-- The actions of the carrousel (send, delete, restore an image) accept
-  the person by its key (`p`, `n`, `oc`) as well as by its index.
+- The report first shows the anomalies of the persons modified in the last
+  `anomalies_recent_months` months (6), all of them being one click away. A bulk
+  change does not make its author responsible for the anomalies of the persons
+  changed.
+- Verified anomalies: a wizard marks an anomaly as verified (a real marriage at
+  12, a real death at 104) in one click, and it leaves the report; the
+  verification covers that anomaly only, and can be cancelled. Each wizard's
+  verifications go to a file of their own and count at once; `m=OK_FOLD` (or
+  `anoma`) merges them into `<base>.gwb/config/verified.jsonl`. `m=OK_FILE`
+  lists the verified anomalies with who verified them and when.
+
+### Dictionaries
+
+- The books of first names, surnames, places, sources… (`m=MOD_DATA`) read the
+  index of the dictionaries, no longer every person and family of the base. A
+  book of `book_max_results` entries or more (500 by default) shows an index of
+  its next characters, cut into pages of fewer entries, each listed by one
+  click.
+- An entry is edited in the page: the editor opens over it, up and down go to
+  the previous and next entries, Alt+left and right to the other columns, Escape
+  closes it. A change is done at once, no longer by steps of 5000 modifications.
+  The editor shows its number of records (persons and families), and a change of
+  an entry used by more than `book_bulk_confirm` records (150 by default) asks
+  to be validated again.
+- The editor compares an entry with reference sources, queried by the browser on
+  demand: for the places, the topographic dictionary of France (DicoTopo) and
+  its old forms, the communes and named places of the IGN, and Wikidata;
+  Wikidata alone for the other books, with the other names of an item and its
+  labels in the regional languages. A click writes a name in the entry.
+- The book of places can be sorted from the last term of the places (country,
+  county, town): toggle button on the page (`o=r`). On a base indexed by an
+  earlier development version, run `gwc -reindex <base>`.
+- A place corrected keeps its subplace shown under it, before the page is read
+  again.
+- The friends read the books, without changing them.
+
+### Spellings to group and bulk corrections
+
+- New pages for the wizards group the spellings of a same place
+  (`m=PLACE_TERMS`), source (`m=SOURCE_TERMS`: wizards and sources of the
+  signatures) or occupation (`m=OCCU_TERMS`, each item of a comma-separated list
+  on its own), to replace them by one of them. They read the index of the
+  dictionaries, and always show the current data. A list is computed once a
+  beginning is typed or all of them asked, and sent by pages of
+  `terms_page_size` rows (100 by default). The invisible characters and spaces
+  are shown, and a single spelling that has some is listed too.
+- On the preview of a change, the new spelling and every line can be edited. A
+  new place term may be `town (county)`, `[suburb] - town` or `(county)`.
+- Bulk corrections of places, in the pages of the place terms:
+  `terms, Department` written `terms (Department)`; what precedes a commune, an
+  address or a parish moved to the subplace (`12 rue X, Caen (Calvados)`:
+  `[12, rue X] - Caen (Calvados)`); the number of a department replaced by its
+  name; `St` and `Ste` by `Saint-` and `Sainte-`; common words of the subplaces
+  (`[Eglise …]`: `[église …]`); the department added to a commune of France; a
+  term replaced everywhere. They know the former communes and the districts of
+  Paris, Lyon and Marseille (`Paris XVI`, `Paris 75016`: `Paris 16e`). Each one
+  shows its changes before they are made. `bulk_corrections` names the wizards
+  allowed.
+
+### Typing errors, unknown and isolated persons
+
+- chk_data (`m=CHK_DATA`), reserved to the wizards, finds more errors: text read
+  in a wrong encoding, HTML entities, unexpected characters in names, mixed
+  alphabets, French ordinals, special spaces and invisible characters. The
+  capitalization follows the particles of the base, word by word. It reads the
+  index of the dictionaries, no longer the binary caches of `cache_files`.
+- New page of the unknown persons (`m=UNKNOWN`), "? ?" or "NN", deleted together
+  once checked, and of the isolated persons (`m=ISOLATED`), without parents nor
+  family, with those linked only by a relation or as witnesses (#2603). The
+  welcome page offers both to the wizards.
+
+## Server
+
+### Command line and files
+
+- The options of the command line are written `--option`, listed with the
+  environment variables by `gwd --help`; the former ones are still accepted.
+- The files of the server shared by all the bases, `actlog` (login tokens),
+  `gwd.lck` and `gwd_private.txt`, are always in `cnt` of the bases directory,
+  next to `STOP_SERVER` and `gwd_secret_salt.txt`. For a base of the reorg
+  layout they were in `<base>.gwb/config/cnt`: its wizards and friends logged in
+  by token log in again once.
+- The files named by `forum_exclude_file` and `moderator_file` are read from the
+  configuration directory of the base, like the password files: the bases
+  directory, or `<base>.gwb/config` for a reorg base. They were looked for in a
+  `<file>.gwb` directory.
+- Touching `cnt/gwd.reload` in the bases directory makes every worker reload the
+  lexicon, `lang/` overrides included, on its next request, without restarting
+  gwd nor reloading the bases cached in memory.
+- An edit of the root person (`default_sosa_ref`) that keeps its first name,
+  surname and number no longer rewrites the `.gwf` file, which lost its
+  comments.
+- The pages of the names, titles and places, and the advanced search, read only
+  the persons and families found in the index of the dictionaries, instead of
+  the whole base.
+- The person page, the menus and the counters of descendants no longer scan or
+  allocate data for every person of the base.
+
+### Login
+
+- Login by OpenID Connect (SSO), configured per base by the `oidc_*` variables
+  of the `.gwf` file (#2893); gwd refuses it on Windows. The session lasts as
+  long as the user is active, up to `oidc_session_timeout` seconds of inactivity
+  (`--login-timeout` by default) and `oidc_session_max_age` seconds in all if
+  set. It survives a restart of gwd.
+- The optional OpenID Connect claim named by `oidc_p_mod_claim` gives the
+  default layout of the person page of a user. An explicit `p_mod` takes
+  precedence, and an empty `p_mod=` selects the layout of the base (#3286).
+- On Windows, the secret salt is drawn from the secure random generator of the
+  system: it was a 30-bit number seeded by the clock.
+- A page reserved to the wizards, asked without being connected, offers to log
+  in, then opens the page asked, instead of an English error text. A refused or
+  cancelled authentication returns to the welcome page with a notification.
+- A wizard can hide from the others again on Windows (`m=CHANGE_WIZ_VIS`).
+
+### Network
+
+- `--trusted-proxy ADDR,...` lists the reverse proxies in front of gwd: for the
+  requests they relay, the client address is read from `X-Forwarded-For`, so
+  that logs, address restrictions and robot detection apply to the visitor
+  rather than to the proxy (#3067).
+- The HTTP server binds `::` (all interfaces, IPv4+IPv6) explicitly by default,
+  restoring the pre-#2757 behavior on every platform. Hosts without IPv6 support
+  must pass `-i 0.0.0.0`.
+- The startup log lists every reachable URL when bound to a wildcard address.
+- The addresses are obtained from the system by `getaddrinfo` (#2757).
+- New option `--max-request-size` (in bytes, 128 MiB by default): a request
+  whose content is larger is answered `413 Payload Too Large` without being
+  read. A request of any size was read into memory until now.
+- Behind an HTTPS proxy, the addresses built by the server start with `https`
+  (#1015). The scripts and styles are also served in Brotli.
+
+### Log, robots and statistics
+
+- The log gives the time of each request, and is opened again on `SIGHUP`, for
+  `logrotate` (#2294).
+- `--log '<stdout>'` is now rejected in CGI mode, including when the mode is
+  inferred from `QUERY_STRING` (#2948).
+- `stats_period=<minutes>` records the load of the server: connections, requests
+  and their duration, updates and the time they wait for the lock. The wizards
+  see its charts in `m=GWD_STATS`. When an IP-to-country file is installed as
+  `etc/ip_country.csv` in the bases directory (DB-IP "IP to Country Lite",
+  uncompressed), the countries of the connected users are counted too, and only
+  counted.
+- Without `--ban-threshold`, clients are tracked over the login timeout instead
+  of forever: the robot file no longer grows on every request, and the footer
+  only counts recently active users as connected (#3066).
+- The robot summary is shown on one line at the start of the server.
+  `robot -status` shows the base each monitored address was last seen on
+  (#3069).
+- The `robot` tool reads and writes the robot file with the types and the lock
+  of gwd: it could show wrong counts, and the blacklist could be reset in reorg
+  mode. It accepts `-bd <dir>` anywhere on its command line.
 
 ## Gwsetup
-- Bind `127.0.0.1` instead of resolving `localhost`, which selects the
-  IPv6 loopback only on Windows.
-- The `gwu` page offers the full `.gw` format (`-old_evt_dup`), readable
-  by GeneWeb before 7.1 and by Geneanet.
-- Remove the `.gwf` parameters editor: it only handled the variables of
-  its form and blanked the others on "Apply". Edit the `.gwf` file with a
-  text editor (#2916).
-- Command result pages show the path of the log file and wrap long lines.
-  Progress bars are no longer written when the output is redirected to a
-  file (#2916).
-- `geneweb.sh` writes `gwd.log` next to `gwsetup.log` in `bases/`, so both
-  are rotated at startup (#3033).
-- `-only <file>` no longer aborts gwsetup at startup; it is deprecated
-  and ignored (#3033).
-- `comm.log` is written next to `gwsetup.log` in the launch directory
-  instead of the shared temporary directory (#3033).
-- New page to run `anoma` on an existing base; the page after a base
-  creation links to its anomalies report.
-- Renaming a base of the reorg layout no longer fails on its counter
-  files, now renamed in `<new name>.gwb/config/cnt`.
-- `gwfixbase -children-order`, also offered on the gwfixbase page and by
-  the fixbase plugin, puts the dated children of every family in birth
-  order (birth date, else baptism date), moving few of them; undated
-  children keep their place relative to the others. Not part of the
-  default set of fixes (#3196).
-- `gwfixbase` only reports its fixes unless `-apply` is given (`-index`
-  implies it); the gwsetup page still applies them unless its dry run
-  box is checked. Each fix names the changed fields or texts. The
-  marriage and divorce fix keeps the no sex check of a relation, leaves
-  a family without marriage event unchanged and no longer patches a
-  family whose data is the same; the burial is no longer set from a
-  burial event without date nor place, which is reported instead;
-  `-invalid-utf8` is faster.
-- `gwfixbase -persons-not-dead` reports, without fixing them, the persons
-  not dead having a death event without date, a burial, a cremation, an
-  exhumation, an urn deposit or a scattering of ashes.
-- `gwfixbase -unidecode-keys` moves a base built before the corrections of
-  the Unidecode table (2026-11) to the new keys: a person whose new key is
-  held by another one gets the first free occurrence number, and the links
-  of the notes to it are rewritten; the portraits, blasons, carrousels and
-  history files are renamed after the new keys, and the notes links
-  database is rebuilt.
-  To be run once, before `update_nldb`; not part of the default set of
-  fixes. When two persons of a `.gw` get the same key with the new
-  folding only, `gwc` builds the base again with the former folding,
-  then migrates it the same way. A person of a `.gw` defined with the
-  key of another one, for any other reason, no longer stops `gwc`: it
-  gets the first free occurrence number, with a warning, and is listed
-  with a link to the other one in the note `gwfixbase`, as are the
-  persons renumbered by `gwfixbase -person-key`. `-person-key` no longer
-  renumbers a person whose key is shared only with the new folding, and
-  reports it instead.
-- `gwfixbase -godparents` moves the godparent relations to godparent
-  witnesses of the baptism, as `gwc` does (see the warning above); not
-  part of the default set of fixes.
-- `gwfixbase -infer-death` sets dead, at an unknown date, the persons
-  alive, "of course dead" or of unknown status that their family proves
-  born more than 125 years ago, besides those that `gwc` finds from
-  their own dates: from the marriages, the descendants, the deaths of
-  the spouses and parents, and the births of the ascendants (a mother of
-  at most 60 years, a father of at most 100). Dates contradicting each
-  other prove nothing. Only the number of persons is shown, by former
-  status; not included in the default set, and worth running after
-  `gwc`, which leaves it fewer persons to write.
-- With `-apply`, `gwfixbase` (and `gwc` after a migration) appends to the
-  note `gwfixbase` a dated section listing with links the renumbered
-  persons and the cases to verify (burials, deaths, keys, links, files
-  and godparent relations left unchanged).
-- The base cleanup no longer runs `update_nldb` after `gwc`.
 
-## Gwc, gwu and GEDCOM
-- `gwu` no longer repeats in the `pevt` and `fevt` blocks the main events
-  already written on the person and `fam` lines (birth, baptism, death,
-  burial or cremation; main union event and its witnesses): they are
-  written there only for what these lines cannot hold (witnesses, notes),
-  or as a bare tag when another event of the same kind follows. The `.gw`
-  file is about half the size and opens with `gwplus 2`, which an older
-  `gwc` refuses instead of losing the dates of these events. `gwc` reads
-  both forms; `gwu -old_evt_dup` writes the former, full one.
-- A person entered as alive without birth date stays alive when the base
-  is rebuilt: `gwu` marks it `nd` (not dead), at the place of the death
-  (`- f Léa 0 nd`), in the `gwplus 2` files only, and `gwc` reads it. It
-  was written as a person of unknown status and came back as such.
-- `gwc`: the death of a person marked `od`, `mj` or `0` having other
-  events is now in their event list; main events without any data are no
-  longer kept.
-- `gwc` sets dead at an unknown date (`0`) the persons without death
-  whose birth, else baptism, is more than 125 years ago. They were alive
-  whatever their age with a birth date, unknown (`?`) or "of course
-  dead" (`od`): a person born in 1700 without recorded death was alive.
-  A date "after", "or" or "between" counts by its latest year, "about"
-  with a margin of 10 years. Only their number is logged (`Deaths`
-  line). The export by `gwu` writes `0` on their line, and that by
-  `gwb2ged` `1 DEAT Y`.
-- In a `.gw` file, a witness line (`wit`) may be followed by `wnote`
-  lines holding the witness note, one line of text each. `gwu` writes
-  them, or with `-old_gw` writes the note as a plain text paragraph that
-  older `gwc` accept.
-- `gwb2ged` exports the witness note as a `NOTE` of the witness `ASSO`,
-  and `ged2gwb` reads it back.
-- `gwu` and `gwb2ged`: new option `-w`, which also exports the witnesses
-  of the personal and family events of the selected persons (with `-a`,
-  `-d`, `-sn`, `-parentship`…). Only one level is followed: the events of
-  these witnesses do not bring in further witnesses. `-c` applies to
-  them too. In `gwu`, a witness whose families are not exported is now
-  defined (dates, places, notes, events) on its `wit` line, instead of
-  being written by its key alone; the notes and events of a witness first
-  met in a `pevt` block are no longer lost.
-- `gwc` writes the index of the dictionaries of the base (first names,
-  surnames, places, sources…) in `base.inx` and `base.dat`: the entries
-  of each dictionary in sorted order, with the persons and families
-  using them. gwd corrects it by the changes made since, and searches
-  first names and surnames in it: `fnames.*` and `snames.*` are no
-  longer written. `-index-budget <KiB>` sets the size of the landmarks
-  of each dictionary, kept in memory to search it (1024 KiB by default:
-  on a large base, a larger size reads fewer strings per search).
-  `gwc -reindex <base>` rebuilds this index alone, without importing the
-  base again, and upgrades a base of format `GnWb0025`.
-- `cache_files` takes the strings of the datalists from this index
-  instead of reading every person and family.
+- `gwsetup` is redesigned: one menu, a list of the bases with their size, their
+  last change and the operation running on each, and most options of the tools
+  that it runs. The operations run in the background, with their progress and a
+  button to stop them, so that a long one no longer times the browser out. A
+  cleanup which is stopped or fails puts the original base back.
+- `gwsetup` and the tools use the same default folder of bases as `gwd`, which
+  `-bd` changes; only `gwgc` takes the path of a base. On Windows it is in the
+  documents of the user, which an update of GeneWeb does not touch.
+- Started without `-lang`, `gwsetup` asks for the language. On Windows it no
+  longer waits for the Enter key in its console.
+- The editor of the `.gwf` parameters is removed: it only handled the variables
+  of its form and blanked the others on "Apply". Edit the `.gwf` file with a
+  text editor (#2916).
+- New page to run `anoma` on an existing base; the page after a base creation
+  links to its anomalies report.
+- The `gwu` page offers the full `.gw` format (`-old_evt_dup`), readable by
+  GeneWeb before 7.1 and by Geneanet.
+- The base cleanup no longer runs `update_nldb` after `gwc`.
+- Command result pages show the path of the log file and wrap long lines.
+  Progress bars are no longer written when the output is redirected to a file
+  (#2916).
+- `gwsetup` listens on `127.0.0.1` instead of resolving `localhost`, which
+  selects the IPv6 loopback only on Windows.
+- Renaming a base of the reorg layout no longer fails on its counter files, now
+  renamed in `<new name>.gwb/config/cnt`.
+- `gwd.log` and `comm.log` are written next to `gwsetup.log`: the first by
+  `geneweb.sh`, so that both are rotated at startup, the second instead of the
+  shared temporary directory (#3033).
+- `-only <file>` no longer aborts gwsetup at startup; it is deprecated and
+  ignored (#3033).
+
+## Tools and exchange formats
+
+### Bases and indexes
+
+- An error in the `.gw` file no longer makes `gwc` delete the folder of the base
+  that it replaces (`<base>.gwb`), with its notes, its history and, in the reorg
+  layout, its images and its configuration. A child given to two couples, or a
+  person written with two spellings, stops it before anything is written; the
+  errors found later by the check of the base are listed, and the new base is
+  saved with them. A person defined with the key of another one is no longer an
+  error: it gets the first free occurrence number, with a warning, and the note
+  `gwfixbase` lists it with a link to the other one.
+- A base may hold 4 GiB instead of 2; `gwc` warns when it comes near this size,
+  and stops beyond.
+- `gwc` writes the index of the dictionaries of the base (first names, surnames,
+  places, sources…) in `base.inx` and `base.dat`: the entries of each dictionary
+  in sorted order, with the persons and families using them. gwd corrects it by
+  the changes made since, and searches first names and surnames in it:
+  `fnames.*` and `snames.*` are no longer written. `-index-budget <KiB>` sets
+  the size of the landmarks of each dictionary, kept in memory to search it
+  (1024 KiB by default: on a large base, a larger size reads fewer strings per
+  search). `gwc -reindex <base>` rebuilds this index alone, without importing
+  the base again, and upgrades a base of format `GnWb0025`.
+- `gwc -f` replaces the misc notes (`notes_d`) and the wizard notes (`wiznotes`)
+  of the base by those of the `.gw` file, even when it has none: the misc notes
+  of the replaced base were kept when the `.gw` file had none, its wizard notes
+  always unless the `.gw` file had a note of the same wizard. `ged2gwb -f` drops
+  them too, a GEDCOM file having none. Exported with `gwu -nn` or `-nnn`, a base
+  loses them once rebuilt: export it without these options to keep its notes.
+  When `gwc` fails after writing the base (error found by the check), it still
+  rebuilds the notes links, which stayed those of the replaced base.
+- `gwc` and `ged2gwb` build the notes links database (`notes_links`) and the
+  linked pages cache (`cache_linked_pages`) once the base is written:
+  `update_nldb` no longer has to be run after them. `update_nldb` rebuilds them
+  on an existing base with the same code, which now also scans the witness notes
+  and indexes the same fields as gwd when a person or a family is saved; a misc
+  note whose file name is not a valid note name is skipped with a warning. Its
+  `-debug` option is removed.
+- `update_nldb` locks the base, as gwd does to save a note: a note saved while
+  it ran could be lost. It prints its step and its duration as `gwc`; the
+  scanned pages are listed with `-v` only, `-prog` shows a progress bar, `-q`
+  and `-nolock` are as in `gwc`.
+- `cache_files` takes the strings of the datalists from the index of the
+  dictionaries instead of reading every person and family.
 - `cache_files -pl` writes the places without their subplace
-  (`[subplace] - place` gives `place`) in `<base>_places.cache.gz`, and
-  the places with a subplace in `<base>_subplaces.cache.gz`, for the
-  subplace fields of the forms: rerun it, and restart `rpc_server`.
-- `gwc` moves the godparent relations to godparent witnesses of the
-  baptism in a new step, `Godparents` (see the warning above).
-- The new events are written `#ondo` (private baptism), `#cbap` (civil
-  baptism) and `#cmar` (civil marriage) in `.gw` files; an older `gwc`,
-  and Geneanet, read them as custom events of these names. `gwb2ged`
-  exports them as `EVEN` with the `TYPE` `Private baptism`, `Civil
-  baptism` and `Civil marriage`, which `ged2gwb` reads back. A base
-  holding them cannot be read by a GeneWeb built without them.
-- The events of the remains are written `#exhu` (exhumation), `#urnd`
-  (urn deposit) and `#scat` (scattering of ashes) in `.gw` files, and
-  exported by `gwb2ged` as `EVEN` with the `TYPE` `Exhumation`, `Urn
-  deposit` and `Scattering of ashes`, read back by `ged2gwb`; as for the
-  previous ones, an older `gwc` and Geneanet read them as custom events.
-- The adoption event is written `#adop` in `.gw` files, as Geneanet does.
-  `gwb2ged` exports it as an `ADOP` event, which `ged2gwb` reads back, as
-  well as an `EVEN` with the `TYPE` `Adoption`; an `ADOP` holding only a
-  `FAMC` still gives the adoptive parents relation alone.
-- `gwb2ged` exports the parent relations of a person again (lost since
-  GeneWeb 7): an adoption or a foster parents relation links the person
-  to the family of the couple with a `FAMC` of `PEDI` `adopted` or
-  `foster`, the family listing the person as `CHIL`; without such a
-  family (single parent, or couple without a family), a family is written
-  for the relation alone, marked by `_GW_RELATION`. Each adoption is a
-  single `ADOP` record: the adoption event, paired in order with the
-  adoption relations, and its `FAMC` with `ADOP` `BOTH`, `HUSB` or
-  `WIFE`. A recognition and a candidate parent are exported as `ASSO`
-  with the `RELA` `Recognizing father`, `Recognizing mother`, `Candidate
-  father` and `Candidate mother`. The sources of a relation are exported
-  as `SOUR` of its `FAMC` or `ASSO`.
-- `ged2gwb` reads these relations back: a `FAMC` of `PEDI` `adopted` or
-  `foster` gives an adoption or foster parents relation with the spouses
-  of the family (restricted by the `ADOP` of an `ADOP.FAMC` to the same
-  family), and its `SOUR` the source of the relation; the parents of the
-  person are its first `FAMC` of another `PEDI` (`birth` or none), no
-  longer its first `FAMC`. An `ADOP.FAMC` without such a `FAMC` still
-  gives an adoption relation, as written by GeneWeb 6 and other
-  software. The person is no longer a child of the family of a relation,
-  and a family marked `_GW_RELATION` is not created. The `ASSO` of
-  `RELA` `Recognizing father`, `Recognizing mother`, `Candidate father`
-  and `Candidate mother` give the recognition and the candidate parents,
-  and the `SOUR` of an `ASSO` the source of the relation, godparents
-  included.
-- `gwc` and `ged2gwb` build the notes links database (`notes_links`) and
-  the linked pages cache (`cache_linked_pages`) once the base is written:
-  `update_nldb` no longer has to be run after them. `update_nldb` rebuilds
-  them on an existing base with the same code, which now also scans the
-  witness notes and indexes the same fields as gwd when a person or a
-  family is saved; a misc note whose file name is not a valid note name
-  is skipped with a warning. Its `-debug` option is removed.
-- `gwc -rgpd <dir>` works: the option was ignored, the access rights being
-  set from the `friend_passwd_file` as without it. A person with a file
-  `first_name.occ.surname.pdf` in this directory (`+` for a space:
-  `jean+pierre.0.de+la+tour.pdf`) is SemiPublic, a SemiPublic person
-  without one gets the default access (`IfTitles`), a Public or Private
-  person stays so. The directory is read once; `gwc` stops if it cannot
-  be read.
-- `update_nldb` locks the base, as gwd does to save a note: a note saved
-  while it ran could be lost. It prints its step and its duration as
-  `gwc`; the scanned pages are listed with `-v` only, `-prog` shows a
-  progress bar, `-q` and `-nolock` are as in `gwc`.
-- `gwc -f` replaces the misc notes (`notes_d`) and the wizard notes
-  (`wiznotes`) of the base by those of the `.gw` file, even when it has
-  none: the misc notes of the replaced base were kept when the `.gw` file
-  had none, its wizard notes always unless the `.gw` file had a note of
-  the same wizard. `ged2gwb -f` drops them too, a GEDCOM file having none.
-  Exported with `gwu -nn` or `-nnn`, a base loses them once rebuilt: export
-  it without these options to keep its notes. When `gwc` fails after
-  writing the base (error found by the check), it still rebuilds the notes
-  links, which stayed those of the replaced base.
-- `consang` and `gwc -cg` rewrite the base without rebuilding its indexes
-  (`names.*`, `strings.inx`, `base.inx`, `base.dat`), which hold no
-  consanguinity: `gwc -cg` no longer writes them twice. The same holds for
-  the renumbering of the keys by `gwc`, unless it rewrites links of notes.
+  (`[subplace] - place` gives `place`) in `<base>_places.cache.gz`, and the
+  places with a subplace in `<base>_subplaces.cache.gz`, for the subplace fields
+  of the forms: rerun it, and restart `rpc_server`.
+- `cache_files` no longer suggests `?`, the name of the unknown persons, in the
+  datalists of first names and surnames.
 - The file `synchro_patches`, rewritten in full at each save, is no longer
   written: the notes index of `m=NOTES_SEARCH` reads the persons and families
   modified since its build from `patches`. Run `cache_files -notes` again after
   `gwc`, `gwgc` or `gwfixbase -apply`, which rewrite the base and say so when
   the base has an index. `consang` does not write the base: it keeps the index
   and may run before or after.
-- When keys are equal only with the current folding of the names, `gwc`
-  links again with the former folding without saving nor checking the
-  base of the first pass, which it rebuilt in full before.
-- `cache_files` no longer suggests `?`, the name of the unknown persons, in
-  the datalists of first names and surnames.
-- `consang` and `gwc -cg` compute the consanguinity in one pass over the
-  persons, the ancestors of each before it, instead of a pass per
-  generation. `gwc -cg -prog` shows the progress of this step. `consang`
-  prints its step, the highest consanguinity found and its duration as
-  `gwc`, with a progress bar (`-q`: none, `-qq`: only the errors);
-  interrupted (Ctrl-C), it keeps what is done and says so: run it again
-  without `-scratch` to go on. Without `-scratch`, it now also computes
-  again the descendants of a person whose parents were changed in gwd:
-  they kept a consanguinity computed with the former ancestors.
-  `gwfixbase -families-children` sets to unknown the consanguinity of a
-  child to which it adds its missing parents, so that `consang` computes
-  it again with its descendants.
-- `consang` and `gwc -cg` compute the relationship of the parents on flat
-  arrays, without allocation per ancestor visited: the same results, 5 to
-  20 times faster (more on deep pedigrees), with less memory.
-- `max_junctions` (default 500) bounds the junctions detailed by the page
-  of the implexes (m=A&t=I): beyond it, only their number is given, the
-  implexes are still listed by generation.
-- `consang` keeps the inbreeding coefficients unrounded in `consang.dat`,
-  an index of the base dated by its last run, with the number of implexes
-  of each ancestry, and no longer rewrites the base: the coefficients are
-  read from this index, from the base only for a person it has not got
-  yet. An edit changing the parents of persons marks them in the journal
-  `consang.todo`: gwd computes their coefficient again on demand, their
-  descendants keep the value of the last run, whose date the person page
-  shows. `consang -changed N` computes only when the ancestry of N persons
-  at least changed since its last run, for a scheduled task.
-  `consang -counts` also counts the distinct ancestors and descendants of
-  every person with the generations of their longest lines, shown on the
-  person page with the date of the count; gwd counts the ancestors of a
-  person on demand when the index has none. It prints the ten persons with
-  the most ancestors and with the most descendants, one per lineage, the
-  longest line of the base, and how many persons have at least 1, 10,
-  100… ancestors and descendants.
+- `gwc -rgpd <dir>` works: the option was ignored, the access rights being set
+  from the `friend_passwd_file` as without it. A person with a file
+  `first_name.occ.surname.pdf` in this directory (`+` for a space:
+  `jean+pierre.0.de+la+tour.pdf`) is SemiPublic, a SemiPublic person without one
+  gets the default access (`IfTitles`), a Public or Private person stays so. The
+  directory is read once; `gwc` stops if it cannot be read.
+- `gwc` moves the godparent relations to godparent witnesses of the baptism in a
+  step of its own (see the warning above).
+
+### Files `.gw`
+
+- `gwu` no longer repeats in the `pevt` and `fevt` blocks the main events
+  already written on the person and `fam` lines (birth, baptism, death, burial
+  or cremation; main union event and its witnesses): they are written there only
+  for what these lines cannot hold (witnesses, notes), or as a bare tag when
+  another event of the same kind follows. The `.gw` file is about half the size
+  and opens with `gwplus 2`, which an older `gwc` refuses instead of losing the
+  dates of these events. `gwc` reads both forms; `gwu -old_evt_dup` writes the
+  former, full one.
+- A person entered as alive without birth date stays alive when the base is
+  rebuilt: `gwu` marks it `nd` (not dead), at the place of the death
+  (`- f Léa 0 nd`), in the `gwplus 2` files only, and `gwc` reads it. It was
+  written as a person of unknown status and came back as such.
+- `gwc`: the death of a person marked `od`, `mj` or `0` having other events is
+  now in their event list; main events without any data are no longer kept.
+- `gwc` sets dead at an unknown date (`0`) the persons without death whose
+  birth, else baptism, is more than 125 years ago. They were alive whatever
+  their age with a birth date, unknown (`?`) or "of course dead" (`od`): a
+  person born in 1700 without recorded death was alive. A date "or" or "between"
+  counts by its latest year, "about" with a margin of 10 years, and a date
+  "after" proves nothing. Only their number is logged (`Deaths` line). The
+  export by `gwu` writes `0` on their line, and that by `gwb2ged` `1 DEAT Y`.
+- In a `.gw` file, a witness line (`wit`) may be followed by `wnote` lines
+  holding the witness note, one line of text each. `gwu` writes them, or with
+  `-old_gw` writes the note as a plain text paragraph that older `gwc` accept.
+- The new events are written `#ondo` (private baptism), `#cbap` (civil baptism),
+  `#cmar` (civil marriage), `#exhu` (exhumation), `#urnd` (urn deposit), `#scat`
+  (scattering of ashes) and, as Geneanet does, `#adop` (adoption). An older
+  `gwc` reads them as custom events of these names, as Geneanet does, which
+  knows the adoption. A base holding them cannot be read by a GeneWeb built
+  without them.
+- `gwu` writes the sex of the persons as `m` and `f` everywhere (`gwc` still
+  reads `h`, #441), keeps the one of the couples of the same sex, and exports
+  the notes linked with an anchor (#140).
+- `gwc` and `ged2gwb` skip the byte order mark of a UTF-8 file, and refuse a
+  UTF-16 or UTF-32 file, `ged2gwb` giving the command which converts it (#637,
+  #2580).
+
+### GEDCOM
+
+- The new events are exported as `EVEN` with the `TYPE` `Private baptism`,
+  `Civil baptism`, `Civil marriage`, `Exhumation`, `Urn deposit` or
+  `Scattering of ashes`, which `ged2gwb` reads back.
+- The adoption event is exported as an `ADOP` event, which `ged2gwb` reads back,
+  as well as an `EVEN` with the `TYPE` `Adoption`; an `ADOP` holding only a
+  `FAMC` still gives the adoptive parents relation alone.
+- `gwb2ged` exports the parent relations of a person again (lost since GeneWeb
+  7): an adoption or a foster parents relation links the person to the family of
+  the couple with a `FAMC` of `PEDI` `adopted` or `foster`, the family listing
+  the person as `CHIL`; without such a family (single parent, or couple without
+  a family), a family is written for the relation alone, marked by
+  `_GW_RELATION`. Each adoption is a single `ADOP` record: the adoption event,
+  paired in order with the adoption relations, and its `FAMC` with `ADOP`
+  `BOTH`, `HUSB` or `WIFE`. A recognition and a candidate parent are exported as
+  `ASSO` with the `RELA` `Recognizing father`, `Recognizing mother`,
+  `Candidate father` and `Candidate mother`. The sources of a relation are
+  exported as `SOUR` of its `FAMC` or `ASSO`.
+- `ged2gwb` reads these relations back: a `FAMC` of `PEDI` `adopted` or `foster`
+  gives an adoption or foster parents relation with the spouses of the family
+  (restricted by the `ADOP` of an `ADOP.FAMC` to the same family), and its
+  `SOUR` the source of the relation; the parents of the person are its first
+  `FAMC` of another `PEDI` (`birth` or none), no longer its first `FAMC`. An
+  `ADOP.FAMC` without such a `FAMC` still gives an adoption relation, as written
+  by GeneWeb 6 and other software. The person is no longer a child of the family
+  of a relation, and a family marked `_GW_RELATION` is not created. The `ASSO`
+  of `RELA` `Recognizing father`, `Recognizing mother`, `Candidate father` and
+  `Candidate mother` give the recognition and the candidate parents, and the
+  `SOUR` of an `ASSO` the source of the relation, godparents included.
+- `gwb2ged` exports the witness note as a `NOTE` of the witness `ASSO`, and
+  `ged2gwb` reads it back.
+- `ged2gwb` replaces the reference of a source by its title and text (#157), and
+  reads the dates before Christ (`B.C.` or `BCE`, #1791) and the PACS without
+  date (#620).
+- `ged2gwb` reads an impossible day of a date (`29 FEB 1965`, `31 APR 1900`) as
+  the following days of the next month (`1 MAR 1965`, `1 MAY 1900`), in the
+  calendar of the date, and logs a warning with the original text; a date it
+  cannot convert (month 13 of the Gregorian calendar, year 0) is kept as text.
+- `gwb2ged` in ANSEL writes the letters of Central Europe, which were lost
+  (#2029). It writes all the first name aliases (#849), and the dates before
+  Christ: `BCE` in UTF-8, `B.C.` in the other charsets.
+- `ged2gwb` keeps the spaces of the notes: an indented line lost its
+  indentation, and a note cut before a space came back with one line more. The
+  decorations and the LDS endowments exported by `gwb2ged` come back as such.
+
+### Exporting a part of a base
+
+- `gwu` and `gwb2ged`: new option `-w`, which also exports the witnesses of the
+  personal and family events of the selected persons (with `-a`, `-d`, `-sn`,
+  `-parentship`…). Only one level is followed: the events of these witnesses do
+  not bring in further witnesses. `-c` applies to them too. In `gwu`, a witness
+  whose families are not exported is now defined (dates, places, notes, events)
+  on its `wit` line, instead of being written by its key alone; the notes and
+  events of a witness first met in a `pevt` block are no longer lost.
+- `-a` and `-d` can be used together, `-aws` adds the siblings of the persons
+  exported, and `-parentship` exports the persons who link two others by the
+  shortest path.
 - `gwu` exports the isolated persons (no parents, family nor relation) by
   default, as the export of gwd does: `-no_isolated` leaves them out,
   `-isolated` is kept for compatibility.
-- `ged2gwb` reads an impossible day of a date (`29 FEB 1965`, `31 APR
-  1900`) as the following days of the next month (`1 MAR 1965`, `1 MAY
-  1900`), in the calendar of the date, and logs a warning with the
-  original text; a date it cannot convert (month 13 of the Gregorian
-  calendar, year 0) is kept as text.
 
-## Templates
-- The autocompletion serves the occupation and source fields of the person
-  and family forms once filled too: shown as a `<textarea>` when they have
-  a value, they had no suggestions, a native datalist serving only an
-  `<input>`. Enter choosing a suggestion in such a field no longer submits
-  the form.
-- The autocompletion finds an entry whatever the typography typed:
-  `oeuilly` finds `Œuilly`, `saint malo` finds `Saint-Malo`, and the
-  straight and typographic apostrophes are the same. These entries were
-  missing without the RPC server, and listed as approximate with it.
-  Without it, the entries holding the words typed in another order or
-  apart (`granville port`) are listed too: they were counted but hidden.
-- The places of the base are suggested with the number of their records, the
-  most used first. Run `cache_files -pl` again to write these numbers, and
-  restart the RPC server.
-- The base variable `datalist_communes_fr=1` checks the places of the forms
-  against the communes of France: a place written as in the official list
-  turns green, a commune written otherwise (`St Malo`, `Paris XVI`, or
-  without its department) orange with its official name to choose below, and
-  any other place is left as it is. The year of the event counts: in 1980
-  `Paramé (Ille-et-Vilaine)` gives `Saint-Malo (Ille-et-Vilaine)`, and in 1900
-  `Nantes (Loire-Atlantique)` gives `Nantes (Loire-Inférieure)`. The communes
-  are suggested with a tick and their years along with the places of the
-  base, by name, INSEE code or postcode, those of the year first.
-  The names are `Commune (Department)`, in the format of the base with
-  `communes_fr_format=commune, department, region, France`, or the commune alone
-  when it has no homonym with `communes_fr_short=1`. No cache file nor RPC
-  server is needed. The communes are known since the Revolution, overseas in La
-  Réunion and Guyane only, with the former ones, those ceded in 1814 and 1815,
-  and the other departments that they were in: `Sarrebourg (Moselle)` gives
-  `Sarrebourg (Meurthe)` in 1850, and `Montbéliard (Doubs)` gives
-  `Montbéliard (Haut-Rhin)` in 1810. A commune re-established gives in the
-  meantime the one which held it: `Algrange (Moselle)` gives
-  `Angevillers (Moselle)` in 1820. A district of Paris made in 1860 gives before
-  the communes that it holds: `Paris 16e` gives `Auteuil (Seine)` and
-  `Passy (Seine)`. The suggestion selected tells the history of the commune in
-  the footer of the menu, on up to three lines.
-- With the same variable, the book of places circles the count of the entries
-  whose commune is written as in the official list. An entry opened tells the
-  names of its commune, and of its department, in the order of the years
-  (`Maizières –1847→ Maizières-lès-Metz`, `Loire-Inférieure –1957→
-  Loire-Atlantique`, `Moselle (Lothringen 1871–1918, 1940–1944)`), and its
-  codes, each on its line: a click on a name writes it where the caret is. The
-  official names of a commune written otherwise or misspelled in its
-  department (`Hannocurt, Moselle`), or for another place the entries of the
-  page more frequent and written about the same, are proposed: Tab reaches
-  them, and Shift+Enter takes the first one and validates.
-- A click in a field already filled lists its suggestions.
-- The suggestions opening under a still mouse no longer select the entry
-  below it, which Tab then wrote in the field; Tab only takes an entry
-  selected with the arrows.
-- Books: a place corrected keeps its subplace shown under it, without its
-  brackets, before the page is read again; the entries no longer have the
-  tooltip "modify", which covered their counts.
-- The base variable `child_surname=father_mother` gives a child created in
-  the family form the first surname of its father followed by the first
-  surname of its mother (Spanish usage), instead of the surname of the
-  father (#1156).
-- The menu of the descendants (m=D) walks them once instead of twice and
-  shows, like the menu of the ancestors, for each generation the years of
-  the lives of its descendants, their number and their total, up to the
-  generation or for it only. The maximum number of generations set by the
-  base is shown when the descendants go further.
-- Keys of the person page, as in templm, without modifier and outside
-  the fields, by physical key whatever the layout (named on azerty, then
-  bépo): 1 to 0, of the top row or the numeric keypad, go to the
-  siblings, the ancestors of Sosa 2 to 7, the children, the ancestors
-  and the spouses, the same key going on to the next one; A (B) or P (J) modifies the person, Q (A) adds a family, S
-  (U) or F (E), G (,), H (C) modify the families, L (R) adds parents, D
-  (I) shows the last diff, I (D) the image, R (O) the relationship and
-  Y (^) the tree.
-- A template included at the top level of a macro body (`%include;` in a
-  `%define;`) is printed as elsewhere, no longer evaluated as an
-  expression failing on its `%if;` and other statements.
-- Accessibility pass on the welcome, home, menubar, copyr and person
-  pages: labelled fields, named icon-only controls, no positive tabindex,
-  main landmarks, working skip link.
-- The connected wizards and wizard notes pages include home.txt.
-- Copying the wiki link of a person from the menubar works again,
-  including over plain HTTP.
-- Remove the back links built from the HTTP Referer.
-- New `is_upd_ind` and `is_upd_fam` template variables, true on the
-  person and family update forms.
-- The family and person forms create a parent, child, witness or related
-  person with the same fields (upd_utils.txt): birth and death date and
-  place, occupation and a "public" box.
-- The "of course dead" and "public" boxes of the persons created from
-  the forms are removed: enter `+` as death year for a dead person
-  without date, or for instance `>1750` for a witness of an event of
-  1750 (a birth or baptism date more than 125 years old still makes the
-  person of course dead), and `p` as birth year for a public person.
-  Both statuses stay on the person form.
-- Descendant table: continuous d'Aboville numbers across unions,
-  consistent rows with collapsed implexes or without family column,
-  generation names in every language. Ancestor table: consistent rows
-  with the children column alone.
+### gwfixbase
+
+- `gwfixbase` only reports its fixes unless `-apply` is given (`-index` implies
+  it); its page in gwsetup has a dry run box, now checked by default. Each fix
+  names the changed fields or texts. The marriage and divorce fix keeps the no
+  sex check of a relation, leaves a family without marriage event unchanged and
+  no longer patches a family whose data is the same; the burial is no longer set
+  from a burial event without date nor place, which is reported instead;
+  `-invalid-utf8` is faster.
+- With `-apply`, `gwfixbase` (and `gwc` after a migration) appends to the note
+  `gwfixbase` a dated section listing with links the renumbered persons and the
+  cases to verify (burials, deaths, keys, links, files and godparent relations
+  left unchanged).
+- `gwfixbase` no longer replaces the marriage by a former annulled one (#1900),
+  removes a child listed twice in a family (`-families-children`), and restores
+  the deleted parents of a family (`-families-spouses`).
+- `-unidecode-keys` moves a base built before the corrections of the Unidecode
+  table to the new keys (see the warning above), as `gwc` does when it rebuilds
+  a base: a person whose new key is held by another one gets the first free
+  occurrence number, the links of the notes are rewritten, and the portraits,
+  coats of arms, carrousels and history files renamed. To be run once, before
+  `update_nldb`; not part of the default set of fixes. `-person-key` no longer
+  renumbers a person whose key is shared only with the new folding, and reports
+  it instead.
+- `gwfixbase -godparents` moves the godparent relations to godparent witnesses
+  of the baptism, as `gwc` does (see the warning above); not part of the default
+  set of fixes.
+- `gwfixbase -infer-death` sets dead, at an unknown date, the persons alive, "of
+  course dead" or of unknown status that their family proves born more than 125
+  years ago, besides those that `gwc` finds from their own dates: from the
+  marriages, the descendants, the deaths of the spouses and parents, and the
+  births of the ascendants (a mother of at most 60 years, a father of at most
+  100). Dates contradicting each other prove nothing. Only the number of persons
+  is shown, by former status; not included in the default set, and worth running
+  after `gwc`, which leaves it fewer persons to write.
+- `gwfixbase -persons-not-dead` reports, without fixing them, the persons not
+  dead having a death event without date, a burial, a cremation, an exhumation,
+  an urn deposit or a scattering of ashes.
+- `gwfixbase -children-order`, also offered by gwsetup, puts the dated children
+  of every family in birth order (birth date, else baptism date), moving few of
+  them; undated children keep their place relative to the others. Not part of
+  the default set of fixes (#3196).
+
+### consang
+
+- `consang` and `gwc -cg` compute the consanguinity in one pass over the
+  persons, the ancestors of each before it, on flat arrays: the same results, 5
+  to 20 times faster (more on deep pedigrees), with less memory. `consang` shows
+  its progress (`-q`: none, `-qq`: only the errors), as `gwc -cg -prog`.
+  Interrupted by Ctrl-C, it keeps what is done: run it again without `-scratch`
+  to go on.
+- The coefficients are written, unrounded, in an index of the base,
+  `consang.dat`, with the number of implexes of each ancestry and the date of
+  the run, which the person page shows; the base itself is no longer rewritten.
+  After an edit changing the parents of a person, gwd computes its coefficient
+  again on demand; its descendants keep the value of the last run, and are
+  computed again by the next one, with or without `-scratch`: they kept until
+  now the one of their former ancestors. The same holds for a child to which
+  `gwfixbase -families-children` adds its missing parents.
+- `consang -changed N` computes only when the ancestry of N persons at least
+  changed since its last run, for a scheduled task.
+- `consang -counts` also counts the distinct ancestors and descendants of every
+  person with the generations of their longest lines, shown on the person page
+  with the date of the count; gwd counts the ancestors of a person on demand
+  when the index has none. It prints the ten persons with the most ancestors and
+  with the most descendants, one per lineage, the longest line of the base, and
+  how many persons have at least 1, 10, 100… ancestors and descendants.
+
+### Other tools
+
+- New tool `gwroundtrip`: checks, on a copy of a base, that an export by `gwu`
+  rebuilt by `gwc` loses nothing.
+
+## Writing templates
+
+- The templates shared by all the bases can be put in `etc/` of the bases
+  directory, or in its folder named after a template (`etc/templx/`).
+- The loop `%foreach;adopted_child;` of a family gives the children
+  adopted by its couple, or by one of them when the adoption names a single
+  parent having no other family; the loop `%foreach;sole_adopted_child;` of a
+  person gives the children adopted by this person alone, having no family or
+  several (`nb_sole_adopted_children`). Both are numbered after all the children
+  of the person. `nb_adopted_children` counts those of a family,
+  `%child.is_adopted;` tells an adopted child and `has_adopted_children` a
+  person having some.
+- `any_baptism_date`, `any_baptism_place`, `has_any_baptism_date`,
+  `has_any_baptism_place`, `slash_any_baptism_date` and `any_baptism_place_norm`
+  give the baptism of a person, else its private baptism, else its civil
+  baptism.
 - New `has_free_family_order`, `has_free_event_order` and
-  `family.has_free_event_order` template variables, true when the
-  menubar offers to reorder the families, the events of the person or
-  those of a family; new `pevent` and `fevent` loops over the events in
-  their stored order, with `event_key`. The `has_secondary_pevents`,
-  `nb_pevents` and `family.nb_fevents` variables of the person page are
-  removed.
-- The links to a person carry its key (first name.occurrence surname)
-  as tooltip, unless its name is hidden: new `is_name_visible` person
-  variable, true when `%xx;` shows the name.
+  `family.has_free_event_order` template variables, true when the menubar offers
+  to reorder the families, the events of the person or those of a family; new
+  `pevent` and `fevent` loops over the events in their stored order, with
+  `event_key`. The `has_secondary_pevents`, `nb_pevents` and `family.nb_fevents`
+  variables of the person page are removed.
 - The person display macros of perso_utils.txt are rebuilt on a single
-  `person(xx, options)` macro, the options being letters (sex icon,
-  Sosa, link coloured by sex, dates, title…), with shortcuts:
-  `person_name`, `person_name_dates`, `person_name_dates_icon`,
-  `person_name_dates_plain`, `person_firstname_dates`,
-  `person_tree_box`, `person_summary` (with option `h` for the former
-  `display_horizontal`), `person_summary_list`, `person_sex_icon`,
-  `person_sosa_icon`; list bullets `li_asc`, `li_asc_both`, `li_desc`;
-  siblings `sibling_item*`, `half_siblings_list`; `children_list` and
-  `grandparent_families`. The bullet of a related person or a witness
-  in the relations module now depends on its own children, and the
-  bullet of a grandchild in the grandparents module no longer always
-  shows children. The horizontal ancestor tree no longer prints
-  `%apply;ext_link?` in its links.
-- Carrousel page (`m=MEDIA` of a person): one zone receives the files
-  dropped from the desktop, pasted from the clipboard (Ctrl+V:
-  screenshot, copied image or files) or chosen with the file picker,
-  several at once. They wait on a wall where each one gets its
-  destination (portrait, coat of arms or image of the person) and its
-  name, a name already taken being replaced, skipped or renamed, then
-  are sent together. It replaces the three file inputs of the page and
-  uses Dropzone 6.3.5. An image dragged from another tab fills the URL
-  field.
-- Page of the images and albums of the base (`m=MEDIA` without person,
-  button on the welcome page for the wizards): the drop zone of the
-  carrousel sends the files to the images, or to the folder of the
-  albums shown. A path at the top of the list starts with the directory
-  of the images or of the albums in the layout of the base and opens the
-  folders; a new folder is created there, and an empty folder can be
-  deleted. The files are listed with their size and filtered in the
-  browser; an image is only loaded on the hover of its icon, a click on
-  a name copies it, a new gallery starts with an image or a whole
-  folder, and a file is deleted to the saved files.
-- The documents (PDF, DOCX, ODT) of the directory of a person are listed
-  with its images: on the carrousel page, where they can be viewed,
-  annotated, deleted and restored like an image, and on the person page
-  (image slider and documents module), with a file icon and a link. The
-  new `carrousel_doc` variable of the `img_in_carrousel` loops tells a
-  document from an image.
-- The place fields of the person and family forms, and of the persons
-  they create, come with a subplace field: `Metz` and `paroisse
-  Saint-Eucaire` are recorded as `[paroisse Saint-Eucaire] - Metz`, also
-  typed `paroisse Saint-Eucaire|Metz` in the place field. A place typed
-  with its subplace (`[…] – …`) is kept as is, unless the subplace field
-  replaces its subplace. While it differs from the place field, the
-  place recorded is shown below them. The place field suggests the
-  places without their subplace and completes the place after a
-  subplace; the subplace field suggests the subplaces recorded with the
-  place typed, or with any place when none is, and fills an empty place.
-- The witnesses of the events of the person and family forms are added,
-  moved up and removed in place, without reloading the form: a button at
-  the end of the source line of an event adds one at the head of its
-  witnesses, the buttons of a witness add one after it, move it up or
-  remove it, and the witnesses are renumbered in page order on submit
-  (`upd_form.js`).
-- The events of the person and family forms are added in place, from a
-  button of the header of their section, which counts them from 2, and
-  moved up or down with their witnesses from buttons after their
-  number; an event is still removed by choosing "delete" in its
-  selector. The person form opens with an empty event when it has none.
-  The events are renumbered in page order on submit, the birth,
-  baptism, death and burial ones of the person form included.
-- The titles and the relations of the person form are added and moved
-  in place in the same way, an emptied one being ignored; its
-  qualifiers and aliases are numbered and added from a button beside
-  each, an empty one being ignored.
-- The children of the family form are added at the end of their list
-  from the header of their section, moved up or down and removed in
-  place; their surnames show only when one differs from the father's, or
-  from a button of the header of their section.
-- The person and family forms keep Bootstrap's xl width on wider
-  screens, and are denser with a mouse (`pointer: fine`), keeping the
-  larger targets of touch screens. A rule separates the consecutive
-  events, witnesses, titles, relations and children only, and the
-  buttons of the rows lose their frame, keeping a visible hover and
-  focus. Each section collapses to a one-line summary of its values
-  from its whole header, the values changed since the form opened in
-  bold, the browser remembering the collapsed sections of each form;
-  the navigation bar, as wide as the form, expands the section it leads
-  to, the collapse button at its start, the submit button at its end,
-  replacing the submit buttons of the first sections. The person form
-  no longer sends the hidden legacy fields of the birth, baptism, death
-  and burial, always given by their events. The person form loses its
-  line of other actions (picture, merge, delete), in its menu bar; its
-  title leaves its first section, which collapses as "Person". The
-  submit button of both forms follows the notes, as high as the special
-  characters beside them, the sections "individual notes" and "family
-  notes" replacing "notes" and "comment". The family form lists the
-  children before the events, and its box keeping the family source as
-  the default source gets a label and a tooltip.
-- A witness takes one line instead of four, as a child: the line of a
-  person shared by the witnesses, children, spouses, their parents and
-  related persons. After its label, or the number, down and up buttons
-  and the sex and number of a witness or a child, this line has the
-  kind of a witness, the first name and surname of equal widths, the
-  number of a fixed sex (spouse, parent, related person) or the delete
-  button of a witness or a child, and the link or create selector
-  ending every line; the button adding a witness after another ends its
-  note. The label of a person of the base (him, her, father, mother,
-  witness or child number) is a link to its modification, opened in a
-  new tab; the father and the mother of a relation are labeled "him"
-  and "her", with a colored border. A child or a witness to create gets
-  its fields under its line, a child under a rule, the tab going from
-  the names of a witness or a child just added to them.
-- The number field shows the sex letters until the sex is known, then 0.
-  As in templm, a sex letter typed in the number field sets the sex
-  selector before it and goes on to the first name, the selector colored
-  after the sex, a tooltip on hover explaining it; the person picker
-  fills the number, 0 included, and the sex, and links the person, the
-  fields of a person to create hidden. The person form groups its sex
-  and number the same way, the sex radios removed.
-- The dates of birth and death of a person to create show the expected
-  digits (`JJ/MM/AAAA`) instead of unit labels, kept for screen readers,
-  so that the place and subplace get more room; the tooltip of the year
-  lists its precision prefixes (`~`, `?`, `<`, `>`), and a four-digit
-  year goes on to the place.
-- The placeholder of a field repeating its visible label is shown only
-  on focus, floating, and the fields added in place get theirs too.
-- The checkboxes and radio buttons get a contrasted border, and the
-  tooltips align their text at the start.
-- The scripts of the forms leave the markup (inline handlers) and
-  upd_js.txt for upd_form.js, so that they also apply to the rows added
-  in place; Enter in a one-line note submits the family form too, its
-  rows renumbered. A death or burial event gets "died" or "buried" when
-  a value is typed in it, no longer when a field is only focused.
-- Keyboard shortcuts of the forms, by physical key whatever the layout
-  (named here on azerty, then bépo): Alt+Q (A) adds a child, Alt+J (T)
-  goes to the first name, Alt+S (U) to the place of the marriage or the
-  birth, Alt+D (I) to the place of the death, Alt+F (E) to the
-  occupation, Alt+L (R) adds a witness to the marriage or the birth,
-  Alt+K (S) goes to the notes and Alt+M (N) to the sources, as in
-  templm. In the number field of a witness, a child or a related person,
-  D and E (I, P) go to the next and previous one, S and Z (U, É) move it
-  down and up. The access keys of the menu bar are disabled in the
-  forms. A help button at the end of the title of the forms opens,
-  towards the page, keyboard maps of these keys: an orthogonal grid of
-  the left of the home row and the keys above, the keys of the index
-  fingers marked, each key showing its action rather than a letter that
-  depends on the layout.
-- The person form offers the private baptism and the civil baptism,
-  whose witnesses may be godparents, with the same button; the family
-  form offers the civil marriage.
-- The person form offers the exhumation, the urn deposit and the
-  scattering of ashes.
-- The style sheet of the default template (`css.css`) is revised: its
-  rules without use are removed, the broken ones fixed, the custom copies
-  of Bootstrap utilities replaced by them; it is ordered by tool, each
-  section headed by its templates and modes, and commented. Its colors
-  are variables (`--bs-*`, `--gw-*`) that follow the dark theme of
-  Bootstrap 5.3, chosen with a toggle of the menu of the modules and
-  kept by the browser. For the users with poor sight: contrasts of at
-  least 4.5:1 for text, sizes in `rem`, readable heading weights, focus
-  always visible, reduced motion on demand, links wrapping as the text
-  around them. In the text of the person page, a Sosa ancestor is
-  double underlined in gold instead of preceded by the green icon;
-  in the unions with photos, only when no person shown below implies it.
-- The fanchart (`m=A&t=FC`) opened at 220° shows, under its central
-  person, one spouse and up to five of their children, with arrows to the
-  other spouses and children. They are used as the ancestors are: tooltip,
-  recentering, places, ages and their counts. A line under each child
-  tells the sex by its color, and whether there is a union or descendants
-  by its form, as in the siblings of the person page. A button hides this
-  part (`family=off`), for the counts of the ancestors alone or to print.
-  For the wizards, the empty cells of the missing parents and children
-  show on hover a link to the form that adds them.
-- The fanchart keeps the highlight of a type of event, of an age range or
-  of a marriage length once clicked, as it does for a place, and keeps it
-  in the URL. With the tool of the ages, a star marks the living persons,
-  as the legend turns on or off (`alive=off`), and the persons dead before
-  one year are no longer left out.
-- The fanchart draws ten generations, on the bases whose `max_anc_level`
-  allows them: the tenth one was drawn nowhere.
-- The fanchart has a panel "easy printing": it tells, for the sizes from
-  A4 to A0, up to how many generations the names can be read, selects the
-  smallest sheet for the chart shown, changes the number of generations at
-  once, and prints or saves as PDF the whole chart alone on the sheet,
-  whatever the view on the screen, with a title, the date and the legend
-  of the colors.
-- The font menu of the fanchart offers the fonts installed on the device,
-  among the usual ones of the systems and the best known free ones, fits
-  the names to the font chosen, and keeps the choice in the browser.
-- The fanchart opens the person picker, to go to the chart of any person
-  of the base with the generations and the tools in use.
+  `person(xx, options)` macro, the options being letters (sex icon, Sosa, link
+  coloured by sex, dates, title…), with shortcuts: `person_name`,
+  `person_name_dates`, `person_name_dates_icon`, `person_name_dates_plain`,
+  `person_firstname_dates`, `person_tree_box`, `person_summary` (with option `h`
+  for the former `display_horizontal`), `person_summary_list`,
+  `person_sex_icon`, `person_sosa_icon`; list bullets `li_asc`, `li_asc_both`,
+  `li_desc`; siblings `sibling_item*`, `half_siblings_list`; `children_list` and
+  `grandparent_families`. The bullet of a related person or a witness in the
+  relations module now depends on its own children, and the bullet of a
+  grandchild in the grandparents module no longer always shows children. The
+  horizontal ancestor tree no longer prints `%apply;ext_link?` in its links.
+- New variables: `is_name_visible`, true when `%xx;` shows the name of the
+  person, `is_upd_ind` and `is_upd_fam`, true on the person and family forms.
+- The style sheet of the default template (`css.css`) is ordered by tool, each
+  section headed by its templates and modes, and commented. Its rules without
+  use are removed, and its colors are variables (`--bs-*`, `--gw-*`) that follow
+  the dark theme of Bootstrap 5.3.
+- A template included at the top level of a macro body (`%include;` in a
+  `%define;`) is printed as elsewhere, no longer evaluated as an expression
+  failing on its `%if;` and other statements.
+- Requests for the scripts of the wizards, answering in JSON: `m=MEDIA_SEND_OK`
+  stores a file as the portrait, the coat of arms or an image of a person, in
+  the images directory of the base or in an album (subdirectories of any depth);
+  `m=MEDIA_LIST` lists the files, with their size, and the subdirectories of
+  such a place; `m=MEDIA_MKDIR_OK` creates an album; `m=MEDIA_DEL_OK` deletes an
+  image or a document of the base, or an empty album. A name already taken is
+  refused unless a replacement is asked. A replaced or deleted file moves to
+  `saved/`: in the directory of a person and in the images directory, and at the
+  root of the albums under the path of its album (`albums/saved/a/b/` for
+  `albums/a/b/`). A person is given by its key (`p`, `n`, `oc`) or its index.
+- `m=IM` and `m=DOC` also serve `.docx`, `.odt` and `.txt` files, as downloads,
+  and `m=FOLDER_IMAGES` accepts a subfolder of an album (`folder=a/b`). The
+  `saved/` directories are no longer offered as albums.
 
 ## Deprecated features
+
 - The former names of the person display macros of perso_utils.txt
   (`short_display_person`, `very_short_display_person`, `image_MF`,
   `display_sosa`, `li_SD`, `li_SDC`, `long_display_person`,
-  `display_horizontal`, `display_vertical`…) are kept as aliases of the
-  new ones for the templates of a base, and will be removed.
-- Inferring the CGI mode of `gwd` from the `QUERY_STRING` environment
-  variable is deprecated (#2936). Use the `--cgi` option. Note that a CGI
-  binary invoked directly by the web server receives no command line
-  arguments, so `--cgi` requires a wrapper script; this has to be settled
-  before the inference is actually removed.
-- The `--min-disp-req` option of `gwd` has no effect and is deprecated (#3066).
-- The `--no-reverse-host` option of `gwd` has no effect: the names of the
-  clients are never looked up.
+  `display_horizontal`, `display_vertical`…) are kept as aliases of the new ones
+  for the templates of a base, and will be removed.
+- Inferring the CGI mode of `gwd` from the `QUERY_STRING` environment variable
+  is deprecated (#2936). Use the `--cgi` option. Note that a CGI binary invoked
+  directly by the web server receives no command line arguments, so `--cgi`
+  requires a wrapper script; this has to be settled before the inference is
+  actually removed.
+- The options of `gwd` without two dashes, or with another name (`-p`,
+  `-wizard`, `-only`…), are still accepted, with a warning giving the new one.
+- The options `--min-disp-req` (#3066), `--no-reverse-host`, `--no-fork`,
+  `--max-clients`, `--browser-lang` and `--setup-link` of `gwd` have no effect.
+  `--images-dir` is replaced by `--images-prefix`.
 - The binary caches of `cache_files` (`-binary`, files
-  `<base>.gwb/caches/*.bin`) are no longer read by gwd and can be
-  deleted: `cache_files` writes only the datalists by default, and
-  `-binary` is deprecated.
+  `<base>.gwb/caches/*.bin`) are no longer read by gwd and can be deleted:
+  `cache_files` writes only the datalists by default, and `-binary` is
+  deprecated.
 - `m=SND_IMAGE_C` is renamed `m=MEDIA` and redirects to it.
+- The multi-parents feature is deprecated (#2726).
 
 ## Breaking changes
-- `gwd` knows its clients by their address only: `--allowed-address` and
-  the `.xcl` file must hold addresses, not host names.
+
+### Server
+
+- `gwd` knows its clients by their address only: `--allowed-address` and the
+  `.xcl` file must hold addresses, not host names.
 - Behind a reverse proxy which does not connect from the loopback address,
-  `--trusted-proxy` is needed: otherwise the failed logins of all the
-  users count for the address of the proxy, and block everybody.
+  `--trusted-proxy` is needed: otherwise the failed logins of all the users
+  count for the address of the proxy, and block everybody.
 - `manitou` and `supervisor` are ignored when the wizards share a password
   without user name (`wizard_passwd=password`): use
   `wizard_passwd=user:password` or a password file.
-- A portrait given by an absolute path must be in the directory of the
-  bases or of the assets.
-- In CGI mode, `cnt` must be writable by the account of the web server. A
-  CGI and a server using the same `cnt` must run under the same account.
-- The pages of a wizard, and all those of a base without wizard password,
-  are not displayed in a frame of another site.
+- A portrait given by an absolute path must be in the directory of the bases or
+  of the assets.
+- In CGI mode, `cnt` must be writable by the account of the web server. A CGI
+  and a server using the same `cnt` must run under the same account.
+- The pages of a wizard, and all those of a base without wizard password, are
+  not displayed in a frame of another site.
 - The `suicide` parameter, which banned the client, is removed.
-- The `fixbase`, `xhtml` and `no_index` plugins are removed. `gwfixbase`
-  runs all the checks of the base, with more options than the `m=FIXBASE`
-  page had; a URL without index is given by the permalink of every page
-  (`opt=no_index` is ignored); the XHTML output (`xhtml=on`) had no use.
-- Deprecate the multi-parents feature (#2726)
-- The `gwd.arg` is ignored and a warning is printed if there is such a
-  file (#2594).
-- The `LC_TYPE` environment variable is no longer used to modify the
-  default language of `gwd`. Use `LANG` for the same effect (#2594).
-- The `-unsafe` and `-force` options of the plugin subsystem are noop.
-  Use `--plugins u:...`, `--plugins f:...`, `--plugins uf:...` for the same
-  effect (#2594).
-- The `referer` and `has_referer` template variables are removed. The
-  `%w` and `%W` macros of base source files print nothing.
-- The tools take the name of a base, with or without its `.gwb` suffix,
-  made of the letters a-z and A-Z, the digits 0-9 and `-`, and refuse
-  any other: they no longer take a path (`gwu`, `cache_files` and
-  `anoma` ignored its directory), `gwdiff` compares two bases of the
-  bases directory (`-bd`), and `gwc` no longer creates a base whose
-  name, given by `-o` or taken from its input file, has other
-  characters.
-- `gwd` serves only a base whose name is made of these characters, like
-  the names that `gwc`, `ged2gwb` and `gwsetup` accept: a base with
-  another name (accented letters, `_`, `.`) must be renamed to be
-  served, and `--cache-database` refuses it.
-- `m=SND_IMAGE`, the page that sent a portrait alone, is removed, with
-  its links in the templm templates: the portrait, the coat of arms and
-  the images of a person are managed in `m=MEDIA`.
-- The `gwxjg` plugin, which gave the data of a base to Jingoo templates,
-  is removed with the `jingoo` dependency: no template used it.
+- The `gwd.arg` is ignored and a warning is printed if there is such a file
+  (#2594).
+- The `LC_CTYPE` environment variable is no longer used to modify the default
+  language of `gwd`. Use `LANG` for the same effect (#2594).
+- The `-unsafe` and `-force` options of the plugin subsystem are noop. Use
+  `--plugins u:...`, `--plugins f:...`, `--plugins uf:...` for the same effect
+  (#2594).
+
+### Bases and tools
+
+- The name of a base, with or without its `.gwb` suffix, is made of the letters
+  a-z and A-Z, the digits 0-9 and `-`. A base with another name (accented
+  letters, `_`, `.`) must be renamed to be served, and `--cache-database`
+  refuses it. The tools, except `gwgc`, no longer take a path: `-bd` gives the
+  bases directory, where `gwdiff` finds the two bases that it compares.
+- `gwu` and `gwb2ged`: the surname is given by `-sn`, no longer `-s`. `gwdiff`:
+  the person of each base is given by `-pnoc_a` and `-pnoc_b`, no longer `-1`
+  and `-2`. The options `-ngrams` of `gwc`, `-checkdata` of `cache_files`,
+  `-debug` of `update_nldb`, `-gwd_p` and `-server` of `connex` are removed.
+- The `fixbase`, `xhtml` and `no_index` plugins are removed. `gwfixbase` runs
+  all the checks of the base, with more options than the `m=FIXBASE` page had; a
+  URL without index is given by the permalink of every page (`opt=no_index` is
+  ignored); the XHTML output (`xhtml=on`) had no use.
+- The `gwxjg` plugin, which gave the data of a base to Jingoo templates, is
+  removed with the `jingoo` dependency: no template used it.
+
+### Pages
+
+- `m=SND_IMAGE`, the page that sent a portrait alone, is removed, with its links
+  in the templm templates: the portrait, the coat of arms and the images of a
+  person are managed in `m=MEDIA`.
+- `m=PS` is replaced by `m=PLACES`, and `m=HIST_SEARCH` by `m=HIST` with `s=`.
+  The update menu (`m=U`), the inversion of the families (`m=INV_FAM`) and the
+  order pages (`m=CHG_FAM_ORD`, `m=CHG_EVT_IND_ORD`, `m=CHG_EVT_FAM_ORD`) are
+  removed: the person page and the menu bar give their actions. The back links
+  built from the address of the previous page are removed.
+- templm no longer has its own books (`m=MOD_DATA`) and uses those of the
+  default templates. The completion of its forms from the books is removed.
+
+### Templates
+
+- The templates of a base written for Bootstrap 4 or using jQuery must be
+  updated: the default template no longer loads jQuery nor Select2, replaced by
+  Tom Select, and the Bootstrap 4 classes and attributes (`ml-`, `float-left`,
+  `data-toggle`…) have no effect. jQuery is still installed
+  (`js/jquery.min.js`), for templm.
+- `p_mod`: the letter `d` is now the module "documents" and the three columns
+  move to `t`; `w`, `x` and `y` are for the modules of the base
+  (`w_mod_perso.txt`…).
 - The template variables `max_anc_level`, `static_max_anc_level`,
-  `max_desc_level`, `static_max_desc_level`, `sosa_ref_max_anc_level`
-  and `max_cous_level` are removed: they mixed the generations of the
-  person with the limits of the base. `anc_v_max` and `desc_v_max` are
-  the generations of the person up to the limits, `anc_limit`,
-  `desc_limit`, `anc_tree_limit`, `desc_tree_limit` and `cousins_limit`
-  the limits of the base with their defaults, `counted_anc_generations`
-  and `counted_desc_generations` the generations counted by
-  `consang -counts`.
-- The templates and `gwd` no longer print the classes that no style
-  sheet nor script used (`edate`, `fam-notes`, `marriage_perso`,
-  `person-entry`, `search_name`, `ind-notes`…), and `css.css` loses the
-  rules of the old welcome and person pages (`#trl`, `#title`, `#acces`,
-  `#search`, `#misc`, `#tools`, `#navigation`, `.bg1` to `.bg6`…): the
-  style sheet of a base (`css_prop`) using them must be updated.
+  `max_desc_level`, `static_max_desc_level`, `sosa_ref_max_anc_level` and
+  `max_cous_level` are removed: they mixed the generations of the person with
+  the limits of the base. `anc_v_max` and `desc_v_max` are the generations of
+  the person up to the limits, `anc_limit`, `desc_limit`, `anc_tree_limit`,
+  `desc_tree_limit` and `cousins_limit` the limits of the base with their
+  defaults, `counted_anc_generations` and `counted_desc_generations` the
+  generations counted by `consang -counts`.
+- The templates and `gwd` no longer print the classes that no style sheet nor
+  script used (`edate`, `fam-notes`, `marriage_perso`, `person-entry`,
+  `search_name`, `ind-notes`…), and `css.css` loses the rules of the old welcome
+  and person pages (`#trl`, `#title`, `#acces`, `#search`, `#misc`, `#tools`,
+  `#navigation`, `.bg1` to `.bg6`…): the style sheet of a base (`css_prop`)
+  using them must be updated.
+- The `referer` and `has_referer` template variables are removed. The `%w` and
+  `%W` macros of base source files print nothing.
 
 ## Build system
+
 The camlp5 dependency has been removed. The GEDCOM date grammar and the stream
 parsers of `ged2gwb`, its last remaining users, have been rewritten in plain
 OCaml (#2927).
@@ -1334,6 +1493,13 @@ in the forms and in the book of places, overseas for La Réunion and Guyane only
 images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace
 the scripts `test/run_gw_test.sh` and `test/gwu_test.sh` and their archive of
 images, which are removed.
+
+`configure` is removed: `make` or `opam` are enough. The compression of the
+scripts needs `brotli`. The binaries for Windows and macOS now come with an
+installer, and the PCRE2 library, missing on Windows (#2467), is no longer
+used.
+
+Building needs Dune 3.11 and OCaml 4.14.4 or later, instead of 3.6 and 4.10.
 
 # GeneWeb version 7.1.0~beta2
 After 20 months of development, this release represents a major evolution of

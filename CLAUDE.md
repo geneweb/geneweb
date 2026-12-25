@@ -406,6 +406,8 @@ date-based information.
 
 English, imperative, prefixed by the component (`search: …`),
 the fix first, then the rationale. A deprecated option or a
-user-visible change goes into `CHANGES.md`; never edit the entries of
-past releases. Correct a series in progress by amending the commits
-concerned, each staying buildable, rather than adding fix-up commits.
+user-visible change goes into `CHANGES.md`, under the subject it
+concerns, a new base variable also into its table and into
+`etc/a.gwf`; never edit the entries of past releases. Correct a series
+in progress by amending the commits concerned, each staying buildable,
+rather than adding fix-up commits.
