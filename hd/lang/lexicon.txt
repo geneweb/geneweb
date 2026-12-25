@@ -13399,6 +13399,21 @@ de: Bilderordner
 en: images folder
 fr: dossier des images
 
+    images of the person
+ca: imatges de la persona
+da: personens billeder
+de: Bilder der Person
+en: images of the person
+es: imágenes de la persona
+fr: images de la personne
+it: immagini della persona
+nl: afbeeldingen van de persoon
+no: personens bilder
+pl: obrazy osoby
+pt: imagens da pessoa
+ru: изображения персоны
+sv: personens bilder
+
     immigration
 co: immigrazione
 de: Immigration
@@ -16359,36 +16374,6 @@ de: den Abschnitt %d bearbeiten
 en: modify the section %d
 es: modificar la sección %d
 fr: modifier la section %d
-
-    modify picture
-af: wysig prent
-bg: да се променят изображение
-br: kemmañ skeudenn
-ca: modificar imatge
-co: mudificà a fiura
-cs: změnit :a: obrázek
-da: ændre billede
-de: Bild ändern
-en: update picture
-eo: modifi :a: bildo:a:+n
-es: modificar imagen
-et: muuda :g: pilt
-fi: muokkaa kuva
-fr: modifier portrait
-he: תמונה לשנות
-is: breyta mynd
-it: modificare immagine
-lv: izmainīt attēli
-nl: wijzigen beeld
-no: endre bilde
-oc: modificar l’imatge
-pl: zaktualizuj :a: ilustracja:a:-ę
-pt: modificar imagem
-ro: modifica imagine
-ru: изменить :a: картинку
-sl: spremeni slika
-sv: ändra bild
-tr: resmi güncelle
 
     modify source
 co: mudificà a fonte

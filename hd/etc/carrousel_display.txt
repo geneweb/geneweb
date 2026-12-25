@@ -1,26 +1,20 @@
-%( a carousel of all the images in carrousel shown in a basic Bootstrap 5 modal %)
+%( a carousel of all the images in carrousel shown in a Bootstrap 5 modal;
+   the lazy images are only loaded once their slide is shown %)
 <!-- begin carrousel_display.txt -->
 <div class="modal fade" id="carousel_modal" tabindex="-1" aria-labelledby="carousel_modal_label" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-xl modal-fullscreen-md-down">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="carousel_modal_label">
-          %if;wizard;
-          <a href="%prefix;m=MEDIA&%access;"
-            title="[*add]/[delete] [image/images]1 (%if;has_portrait;1 [portrait]%end;/%carrousel_img_nbr; %if;(carrousel_img_nbr>1)[image/images]1%else;[image/images]0%end;)">
-          %end;
-            %if;has_portrait;<i class="fas fa-image-portrait ms-1 me-2" aria-hidden="true"></i>%end;
-            %if;has_blason;<i class="fa fa-shield-halved ms-1 me-2" aria-hidden="true"></i>%end;
-            %if;(carrousel_img_nbr>0)%carrousel_img_nbr;<i class="far fa-image fa-fw ms-1" aria-hidden="true"></i>%end;
-            %if;(public_name!="")%public_name;%else;%first_name;%end; %surname;
-          %if;wizard;
-          </a>
-          %end;
+          %if;has_portrait;<i class="fas fa-image-portrait me-2" aria-hidden="true"></i>%end;
+          %if;has_blason;<i class="fa fa-shield-halved me-2" aria-hidden="true"></i>%end;
+          %if;(carrousel_img_nbr>0)%carrousel_img_nbr;<i class="far fa-image fa-fw ms-1 me-2" aria-hidden="true"></i>%end;
+          %if;(public_name!="")%public_name;%else;%first_name;%end; %surname;
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="[*close]"></button>
       </div>
       <div class="modal-body p-0">
-        <div id="carousel_gw" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+        <div id="carousel_gw" class="carousel slide">
           <div class="carousel-inner">
             %reset_count;
             %( portrait_url and blason_url give the url itself for an url image,
@@ -28,14 +22,14 @@
             %if;has_portrait;
               <div class="carousel-item active" data-caption="[*portrait]">
                 <a href="%portrait_url;" target="_blank" rel="noopener">
-                  <img class="img-fluid d-block mx-auto" src="%portrait_url;" alt="[*portrait]">
+                  <img class="img-fluid d-block mx-auto" src="%portrait_url;" loading="lazy" alt="[*portrait]">
                 </a>
               </div>
             %end;
             %if;has_blason;
               <div class="carousel-item%if;(not has_portrait) active%end;" data-caption="[*blason/blasons]0%if;(not has_blason_self) — %blason_owner;%end;">
                 <a href="%blason_url;" target="_blank" rel="noopener">
-                  <img class="img-fluid d-block mx-auto" src="%blason_url;" alt="[*blason/blasons]0">
+                  <img class="img-fluid d-block mx-auto" src="%blason_url;" loading="lazy" alt="[*blason/blasons]0">
                 </a>
               </div>
             %end;
@@ -51,27 +45,27 @@
                     </a>
                   %elseif;("http" in url_in_env)
                     <a href="%url_in_env;" target="_blank" rel="noopener">
-                      <img class="img-fluid d-block mx-auto" src="%url_in_env;" alt="%count; slide">
+                      <img class="img-fluid d-block mx-auto" src="%url_in_env;" loading="lazy" alt="%carrousel_img_raw;">
                     </a>
                   %else;
                     <a href="%prefix;m=IM_C&i=%index;&s=%carrousel_img;" target="_blank" rel="noopener">
-                      <img class="img-fluid d-block mx-auto" src="%prefix;m=IM_C&i=%index;&s=%carrousel_img;" alt="%count; slide">
+                      <img class="img-fluid d-block mx-auto" src="%prefix;m=IM_C&i=%index;&s=%carrousel_img;" loading="lazy" alt="%carrousel_img_raw;">
                     </a>
                   %end;
                 </div>
               %end;
             %end;
           </div>
-          <button class="carousel-control-prev" type="button" data-bs-target="#carousel_gw" data-bs-slide="prev"
-            style="background: rgba(0,0,0,.4); width: 3rem;">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">[*previous]</span>
-          </button>
-          <button class="carousel-control-next" type="button" data-bs-target="#carousel_gw" data-bs-slide="next"
-            style="background: rgba(0,0,0,.3); width: 2.5rem;">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">[*next]</span>
-          </button>
+          %if;(carrousel_img_nbr>1 or (has_portrait and has_blason) or (carrousel_img_nbr=1 and (has_portrait or has_blason)))
+            <button class="carousel-control-prev" type="button" data-bs-target="#carousel_gw" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">[*previous]</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carousel_gw" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">[*next]</span>
+            </button>
+          %end;
         </div>
       </div>
       <div class="modal-footer py-1 justify-content-start">

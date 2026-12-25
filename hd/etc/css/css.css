@@ -1158,6 +1158,20 @@ span.image_small_size {
   font-size: 3rem;
 }
 
+/* carrousel_display.txt */
+#carousel_gw .carousel-item {
+  min-height: 25vh;
+}
+
+#carousel_gw .carousel-item img {
+  max-height: 75vh;
+}
+
+#carousel_gw :is(.carousel-control-prev, .carousel-control-next) {
+  width: 3rem;
+  background: rgba(0, 0, 0, .4);
+}
+
 /* --- Tree modules --- */
 
 /* modules/arbre_famille */
