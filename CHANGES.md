@@ -164,6 +164,7 @@ The variables of a base are in its `.gwf` file, to edit with a text editor:
 | `show_occ` | no | `yes`: occurrence number after the first name in the lists of the search and of the namesakes |
 | `evt_symbol_birth`, `_baptism`, `_marriage`, `_death`, `_burial` | `o` `~` `&` `+` `x` | marks of the events in the list of the persons of a place |
 | `hide_connections` | no | `yes`: no number of connected users at the foot of the pages |
+| `contact_url` | | page or `mailto:` address shown when the base cannot be opened |
 | **Forms** | | |
 | `child_surname` | surname of the father | `father_mother`: first surname of the father, then of the mother |
 | `occu_in_homonyms` | no | `yes`, or a number of characters: occupations on the page of a name conflict |
@@ -565,7 +566,8 @@ existed, and are now explained in `a.gwf`.
   with the keyboard and a screen reader: labelled fields, named icons, main
   landmarks, working skip link.
 - The welcome page and the search window are laid out alike. The page listing
-  the bases is redesigned.
+  the bases is redesigned, and shows the address of `contact_url` when the base
+  asked for cannot be opened.
 - The messages of the server are shown as notifications.
 - In the languages with declensions (German, Russian, Polish, Czech...), the
   titles of the family birthdays and of a few other pages no longer show the raw

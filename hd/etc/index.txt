@@ -22,6 +22,9 @@
       <h2 id="bases-title" class="h4 mt-5">[*available genealogies]</h2>
       <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">%bases_list_links;</div>
     </nav>
+    %if;(b.contact_url!="")
+      <p class="mt-4"><a href="%b.contact_url;">[*contact the base manager]</a></p>
+    %end;
 
     <nav aria-labelledby="lang-title">
       <h2 id="lang-title" class="h4 mt-5">[*select lang]</h2>

@@ -6748,6 +6748,39 @@ it: consanguineità calcolata il %s
 nl: bloedverwantschap berekend op %s
 pt: consanguinidade calculada em %s
 
+    contact the base manager
+af: kontak die beheerder van hierdie databasis
+ar: الاتصال بالمسؤول عن هذه القاعدة
+bg: свържете се с отговорника за тази база
+ca: contacta amb el responsable d’aquesta base
+cs: kontaktovat správce této databáze
+da: kontakt den ansvarlige for denne database
+de: die für diese Datenbank verantwortliche Person kontaktieren
+en: contact the person in charge of this database
+eo: kontakti la respondeculon de ĉi tiu datumbazo
+es: contactar con el responsable de esta base
+et: võta ühendust selle andmebaasi haldajaga
+fi: ota yhteyttä tämän tietokannan ylläpitäjään
+fr: contacter le responsable de cette base
+he: יצירת קשר עם האחראי על מאגר זה
+is: hafa samband við umsjónarmann þessa gagnagrunns
+it: contattare il responsabile di questa base
+lt: susisiekti su šios duomenų bazės administratoriumi
+lv: sazināties ar šīs datubāzes pārzini
+nl: contact opnemen met de beheerder van deze database
+no: kontakt den ansvarlige for denne databasen
+oc: contactar lo responsable d’aquesta basa
+pl: skontaktuj się z administratorem tej bazy
+pt: contactar o responsável por esta base
+pt-br: entrar em contato com o responsável por esta base
+ro: contactați responsabilul acestei baze
+ru: связаться с ответственным за эту базу
+sk: kontaktovať správcu tejto databázy
+sl: obrnite se na skrbnika te zbirke
+sv: kontakta den ansvarige för denna databas
+tr: bu veritabanının sorumlusuyla iletişime geçin
+zh: 联系此数据库的负责人
+
     containing the word
 de: mit dem Wort
 en: containing the word

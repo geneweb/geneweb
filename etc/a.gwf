@@ -45,6 +45,11 @@
 # Can contain HTML tags.
 #motd=
 
+# Address to contact the person in charge of the base: a page, or
+# mailto:name@example.org (which the spam robots may collect). It is shown
+# when the base cannot be opened: being rebuilt, or written by another version.
+#contact_url=
+
 # Specify the number of years for the visibility of personal informations
 # in normal access (except for wizards, friends and public persons).
 # If dates of person whose age < this value, then informations not displayed.
