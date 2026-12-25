@@ -40,6 +40,9 @@ env:
 
 jobs:
   build:
+    # The image of a tag is published by a2line/geneweb: the package of
+    # geneweb/geneweb is private
+    if: github.repository_owner != 'geneweb' || github.ref_type != 'tag'
     strategy:
       fail-fast: false
       matrix:

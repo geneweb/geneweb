@@ -16,6 +16,8 @@ permissions:
 
 jobs:
   build-and-deploy:
+    # Published by a2line/geneweb: the deployments of geneweb/geneweb fail
+    if: github.repository_owner != 'geneweb'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

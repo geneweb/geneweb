@@ -141,7 +141,7 @@ to a private HTTPS address, and back up the bases.
 
 - **[User documentation](https://geneweb.tuxfamily.org/wiki/GeneWeb)** —
   Getting started guides, tutorials, and reference
-- **[API reference](http://geneweb.github.io/geneweb/)** —
+- **[API reference](https://a2line.github.io/geneweb/)** —
   Generated documentation for developers
 - **[Architecture overview](https://geneweb.github.io/)** —
   Technical introduction (by [OCamlPro](https://ocamlpro.com/))
