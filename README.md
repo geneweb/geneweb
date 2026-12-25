@@ -157,6 +157,7 @@ to a private HTTPS address, and back up the bases.
 
 Found a bug or have a feature request?
 [Open an issue](https://github.com/geneweb/geneweb/issues) on GitHub.
+For a security flaw, see [SECURITY.md](SECURITY.md) instead.
 
 ---
 

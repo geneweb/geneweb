@@ -5,7 +5,7 @@
 (name geneweb)
 (license GPL-2.0-only)
 (authors "Daniel de Rauglaudre")
-(maintainers "Elie Canonici-Merle <elie.canonicimerle@geneanet.org>")
+(maintainers "GeneWeb maintainers <geneweb-maintainers@googlegroups.com>")
 (source (github geneweb/geneweb))
 (homepage "https://geneweb.org")
 (documentation "https://geneweb.tuxfamily.org/wiki/GeneWeb")
