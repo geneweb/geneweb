@@ -35,6 +35,7 @@
   ipaddr,
   geneweb-compat,
   geneweb-http,
+  gitMinimal,
 }:
 
 buildDunePackage {
@@ -47,6 +48,8 @@ buildDunePackage {
     brotli
     crunch
   ];
+
+  nativeCheckInputs = [ gitMinimal ];
 
   buildInputs = [
     alcotest

@@ -1,0 +1,3 @@
+(cram
+ (package geneweb)
+ (deps ../../lib/generate_version.sh))
