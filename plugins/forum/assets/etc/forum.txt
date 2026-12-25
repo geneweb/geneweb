@@ -277,11 +277,8 @@
 %query_time;
 <script>
   //  Make table row clickable
-  $(document).ready(function(){
-    $(".clickable-row").click(function() {
-      window.location = $(this).data("href");
-    });
-  });
+  document.querySelectorAll('.clickable-row').forEach(row =>
+    row.addEventListener('click', () => { location.href = row.dataset.href; }));
 </script>
 </body>
 </html>
