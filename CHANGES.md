@@ -77,12 +77,13 @@ The changes that may need a new setting are listed in
 [Breaking changes](#breaking-changes).
 
 - A visitor could read files of the server through the parameters of a
-  page: text files with 7.0.0 to 7.1.0-beta2, and any file with an
-  extension, password files included, with a version built from `master`
-  since 6 September 2026. If such a version was open to visitors, change
-  the passwords, delete `cnt/gwd_secret_salt.txt` and restart `gwd`.
-- A visitor could take over the session of a wizard or a friend, since 4.07
-  (2002) at least: its token could be computed from the time of the login,
+  page: text files with all the releases since 4.00 (2001) except 4.10, and
+  any file with an extension, password files included, with a version built
+  from `master` since 6 September 2026. If such a version was open to
+  visitors, change the passwords, delete `cnt/gwd_secret_salt.txt` and
+  restart `gwd`.
+- A visitor could take over the session of a wizard or a friend, since 3.08
+  at least: its token could be computed from the time of the login,
   and behind a reverse proxy the address of the client did not protect it.
   The tokens are now drawn from the secure generator of the system.
 - A visitor could read the birth and death dates of private persons in the

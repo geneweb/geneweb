@@ -21,8 +21,8 @@
 > [!WARNING]
 > **Is your GeneWeb server open to the Internet? Update it.** All the
 > versions published before 7.1.0-beta3 are affected, also the ones you
-> downloaded long ago: behind a reverse proxy, a visitor can take over the
-> session of a wizard and, since 7.0.0, read some text files of the server.
+> downloaded long ago: a visitor can read some text files of the server and,
+> behind a reverse proxy, take over the session of a wizard.
 > The versions built from `master` before 23 December 2026 also gave the
 > dates of private persons (since 10 May) and the password files (since
 > 6 September): in this last case, change the passwords after the update.
