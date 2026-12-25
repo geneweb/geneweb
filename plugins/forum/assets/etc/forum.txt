@@ -45,7 +45,7 @@
 
 %let;head;
 %if;(e.p="")
-<div class="text-align_center mb-2"><i>
+<div class="text-center mb-2"><i>
   %apply;forum_head(lang)
   %if;(b.forum_message!="")
     <div class="text-%b.forum_message_color; mt-4 mb-4">%b.forum_message;</div>
@@ -55,32 +55,32 @@
 %in;
 
 %if;(e.m!="FORUM" or e.p!="")
-  <h1 class="ml-sm-2"> <a href="%prefix;m=FORUM" accesskey="F">[*database forum]</a></h1>
+  <h1 class="ms-sm-2"> <a href="%prefix;m=FORUM" accesskey="F">[*database forum]</a></h1>
   %head;
 %else;
-  <h1 class="ml-sm-2">[*database forum]</h1>
+  <h1 class="ms-sm-2">[*database forum]</h1>
   %head;
   %if;can_post;
-    <a href="%apply;url_set%with;m%and;FORUM_ADD%end;" class="btn btn-primary ml-auto">
+    <a href="%apply;url_set%with;m%and;FORUM_ADD%end;" class="btn btn-primary">
       [*add::message/previous message/previous messages/next message]0</a>
   %end;
 %end;
 
 %define;search_form(xx)
-  <form class="form-inline ml-sm-4 mt-2" method="get" action="%action;">
+  <form class="d-flex flex-wrap align-items-center ms-sm-4 mt-2" method="get" action="%action;">
     %hidden;
     <input type="hidden" name="m" value="FORUM_SEARCH">
     %if;(xx=0)
       <input type="hidden" name="p" value="%pos;">
     %end;
-    <label class="sr-only" for="fs">%e.s.ns;</label>
-    <input class="form-control col-5" id="fs" name="s" placeholder="[*search/case sensitive]0">
-    <div class="custom-control custom-checkbox ml-2">
-      <input class="custom-control-input" type="checkbox" id="cs" name="c" value="on"
+    <label class="visually-hidden" for="fs">%e.s.ns;</label>
+    <input class="form-control w-50" id="fs" name="s" placeholder="[*search/case sensitive]0">
+    <div class="form-check ms-2">
+      <input class="form-check-input" type="checkbox" id="cs" name="c" value="on"
         %if;(xx=0 and e.c="on") checked%end;>
-       <label class="custom-control-label" for="cs">[*search/case sensitive]1</label>
+       <label class="form-check-label" for="cs">[*search/case sensitive]1</label>
     </div>
-    <button type="submit" class="btn btn-primary ml-3">[*search/case sensitive]0</button>
+    <button type="submit" class="btn btn-primary ms-3">[*search/case sensitive]0</button>
   </form>
 %end;
 %define;message()
@@ -131,44 +131,51 @@
     <form method="POST" action="%action;">
       %hidden;
       <input type="hidden" name="m" value="FORUM_ADD_OK">
-      <div class="form-group row mb-1">
+      <div class="row mb-1">
         <label for="ident" class="col-sm-2 col-form-label">[*ident/email/subject]0</label>
-        <input id="ident" tabindex="1" class="form-control col-3" name="Ident"%sp;
-          value="%if;(user.name="")%user.ident;%else;%user.name;%end;" required>
+        <div class="col-sm-3">
+          <input id="ident" tabindex="1" class="form-control" name="Ident"%sp;
+            value="%if;(user.name="")%user.ident;%else;%user.name;%end;" required>
+        </div>
       </div>
-      <div class="form-group row mb-3">
+      <div class="row mb-3">
         <label for="email" class="col-sm-2 col-form-label">[*ident/email/subject]1 ([optional])</label>
-        <input id="email" tabindex="2" class="form-control col-3" name="Email"
-        %if;(e.m="FORUM_ADD_OK" and message.email!="") value="%message.email;"%end;>
+        <div class="col-sm-3">
+          <input id="email" tabindex="2" class="form-control" name="Email"
+          %if;(e.m="FORUM_ADD_OK" and message.email!="") value="%message.email;"%end;>
+        </div>
       </div>
-      <div class="form-group row mb-1">
+      <div class="row mb-1">
         <label for="subject" class="col-sm-2 col-form-label">[*ident/email/subject]2 ([optional])</label>
-        <input id="subject" tabindex="3" class="form-control col-6" name="Subject"
-        %if;(e.m="FORUM_ADD_OK" and message.subject!="") value="%message.subject;"%end;>
+        <div class="col-sm-6">
+          <input id="subject" tabindex="3" class="form-control" name="Subject"
+          %if;(e.m="FORUM_ADD_OK" and message.subject!="") value="%message.subject;"%end;>
+        </div>
       </div>
-      <div class="form-group row">
+      <div class="row mb-3">
         <label for="message" class="col-sm-2 col-form-label">%nn;
           [*message/previous message/previous messages/next message]0</label>
-        <div class="d-inline-flex col-9 px-0">
-          <textarea id="message" tabindex="4" class="form-control col-8 py-2 insert-character-target" name="Text" required>%nn;
+        <div class="d-inline-flex col-9">
+          <textarea id="message" tabindex="4" class="form-control py-2 insert-character-target" name="Text" required>%nn;
             %if;(e.m="FORUM_ADD_OK")%message.text;%end;
           </textarea>
-          <div class="col-4 px-0 ml-3">
+          <div class="col-4 px-0 ms-3">
             %include;characters
           </div>
          </div>
        </div>
        <div class="row">
-         <div class="col-2"></div>
+         <div class="offset-sm-2 col-sm-9">
          <button tabindex="5" type="submit" name="visu" class="btn btn-primary">[*visualize/show/hide/summary]0</button>
          %if;(e.m="FORUM_ADD_OK")
            %if;(wizard or friend)
-             <button tabindex="6" type="submit" name="publ_acc" class="btn btn-primary ml-2">[*public]0</button>
-             <button tabindex="7" type="submit" name="priv_acc" class="btn btn-primary ml-2">[*private]0</button>
+             <button tabindex="6" type="submit" name="publ_acc" class="btn btn-primary ms-2">[*public]0</button>
+             <button tabindex="7" type="submit" name="priv_acc" class="btn btn-primary ms-2">[*private]0</button>
            %else;
-             <button tabindex="6" type="submit" class="btn btn-primary ml-2">[*validate/delete]0</button>
+             <button tabindex="6" type="submit" class="btn btn-primary ms-2">[*validate/delete]0</button>
            %end;
          %end;
+         </div>
        </div>
        %if;is_moderated_forum;
          <span>([this forum is moderated])</span>
@@ -245,7 +252,7 @@
       %if;(message.prev_date!="" and message.date.month!=message.prev_date.month)
         <tr><td colspan="4"></td></tr>
       %end;
-      <thead class="thead-light mt-3">
+      <thead class="table-light">
         <tr align="%left;"><th></th><th colspan="3" class="border-top-0"><b>%message.date;</b></th></tr>
       </thead>
     %end;
@@ -265,7 +272,7 @@
   %end;
   </table>
   %if;(pos!="")
-    <a class="btn btn-primary ml-sm-4 mb-2" href="%prefix&m=FORUM&len=%len;&to=%pos;">%nn;
+    <a class="btn btn-primary ms-sm-4 mb-2" href="%prefix&m=FORUM&len=%len;&to=%pos;">%nn;
       [*message/previous message/previous messages/next message]2</a>
   %end;
   %apply;search_form(1)
