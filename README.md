@@ -82,6 +82,8 @@ make distrib
 **[Download the latest release](https://github.com/geneweb/geneweb/releases/latest)**
 for Linux, macOS, or Windows.
 
+With Docker, copy the example [docker-compose.yml](docker/docker-compose.yml).
+
 ### First steps
 
 1. **Extract** the downloaded archive to a folder of your choice

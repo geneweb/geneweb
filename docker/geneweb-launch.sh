@@ -1,11 +1,16 @@
 #!/bin/bash
 GENEWEB_HOME="/usr/local/share/geneweb"
+GW=${GENEWEB_HOME}/share/dist/gw
 GENEWEB_BASE_PATH=${GENEWEB_HOME}/share/data
 GENEWEB_DB=${GENEWEB_DB:=database}
 GENEWEB_DB_PATH=${GENEWEB_BASE_PATH}/${GENEWEB_DB}
 GENEWEB_ADMIN=${GENEWEB_ADMIN:=admin}
 GENEWEB_ADMIN_PASS=${GENEWEB_ADMIN_PASS:=$(openssl rand -hex 32)}
 GENEWEB_LANG=${GENEWEB_LANG:=en}
+# gwsetup has no password: 0.0.0.0 opens it to the ports published by Docker
+GWSETUP_INTERFACE=${GWSETUP_INTERFACE:=127.0.0.1}
+# More options for gwd, such as --trusted-proxy 172.20.0.2
+GWD_ARGS=${GWD_ARGS:=}
 
 gwlaunch_log() {
 	echo "$(date +%Y-%m-%d_%H:%M:%S) geneweb-launch: $1"
@@ -23,19 +28,40 @@ set_db_config() {
 }
 
 init() {
-	# Create default database if it doesn't exist
-	if [ ! -f ${GENEWEB_DB_PATH}.gwf ] || [ ! -d ${GENEWEB_DB_PATH}.gwb ]; then
-		gwlaunch_log "Database ${GENEWEB_DB} not found, creating empty database..."
-		cd ${GENEWEB_HOME}/share/data || exit 1
-		${GENEWEB_HOME}/share/dist/gw/gwc -f -o ${GENEWEB_DB} > comm.log 2>&1
-		cp ${GENEWEB_HOME}/share/dist/gw/a.gwf ${GENEWEB_DB_PATH}.gwf
-		set_db_config "wizard_passwd_file" "wizard_passwd"
-		echo "${GENEWEB_ADMIN}:${GENEWEB_ADMIN_PASS}" >> ${GENEWEB_HOME}/share/data/wizard_passwd
-		gwlaunch_log "Configured access control."
-		gwlaunch_log "-- ADMIN USERNAME: ${GENEWEB_ADMIN}"
-		gwlaunch_log "-- ADMIN PASSWORD: ${GENEWEB_ADMIN_PASS}"
+	cd ${GENEWEB_BASE_PATH} || exit 1
+
+	# Never replace an existing base: import or create only a missing one
+	if [ ! -d ${GENEWEB_DB_PATH}.gwb ]; then
+		if [ -f ${GENEWEB_DB}.gw ]; then
+			gwlaunch_log "Database ${GENEWEB_DB} not found, importing ${GENEWEB_DB}.gw..."
+			${GW}/gwc -bd ${GENEWEB_BASE_PATH} -cg -o ${GENEWEB_DB} ${GENEWEB_DB}.gw > comm.log 2>&1 \
+			&& mv ${GENEWEB_DB}.gw ${GENEWEB_DB}.gw.imported
+		elif [ -f ${GENEWEB_DB}.ged ]; then
+			gwlaunch_log "Database ${GENEWEB_DB} not found, importing ${GENEWEB_DB}.ged..."
+			${GW}/ged2gwb -bd ${GENEWEB_BASE_PATH} -o ${GENEWEB_DB} ${GENEWEB_DB}.ged > comm.log 2>&1 \
+			&& ${GW}/consang -bd ${GENEWEB_BASE_PATH} ${GENEWEB_DB} >> comm.log 2>&1 \
+			&& mv ${GENEWEB_DB}.ged ${GENEWEB_DB}.ged.imported
+		else
+			gwlaunch_log "Database ${GENEWEB_DB} not found, creating empty database..."
+			${GW}/gwc -bd ${GENEWEB_BASE_PATH} -o ${GENEWEB_DB} > comm.log 2>&1
+		fi || {
+			gwlaunch_log "-- Failed. Is ${GENEWEB_BASE_PATH} writable by the user $(id -u)?"
+			cat comm.log
+			exit 1
+		}
 	else
 		gwlaunch_log "Database ${GENEWEB_DB} exists."
+	fi
+
+	if [ ! -f ${GENEWEB_DB_PATH}.gwf ]; then
+		cp ${GW}/a.gwf ${GENEWEB_DB_PATH}.gwf
+		set_db_config "wizard_passwd_file" "wizard_passwd"
+		if [ ! -f wizard_passwd ]; then
+			echo "${GENEWEB_ADMIN}:${GENEWEB_ADMIN_PASS}" > wizard_passwd
+			gwlaunch_log "-- ADMIN USERNAME: ${GENEWEB_ADMIN}"
+			gwlaunch_log "-- ADMIN PASSWORD: ${GENEWEB_ADMIN_PASS}"
+		fi
+		gwlaunch_log "Configured access control."
 	fi
 
 	gwlaunch_log "Configuring settings for database ${GENEWEB_DB}"...
@@ -46,13 +72,13 @@ init() {
 
 start() {
 	cd ${GENEWEB_HOME}/share/data || exit 1
-	echo "${GWSETUP_IP}" > ${GENEWEB_HOME}/share/dist/gw/etc/gwsetup_only
 
 	gwlaunch_log "Starting gwsetup."
-	${GENEWEB_HOME}/share/dist/gw/gwsetup \
+	${GW}/gwsetup \
 	-daemon \
-	-gd ${GENEWEB_HOME}/share/dist/gw \
-	-only etc/gwsetup_only \
+	-gd ${GW} \
+	-bd ${GENEWEB_BASE_PATH} \
+	-i ${GWSETUP_INTERFACE} \
 	>>${GENEWEB_HOME}/log/gwsetup.log 2>&1
 	gwlaunch_log "-- Started gwsetup!"
 
@@ -64,16 +90,16 @@ start() {
 	fi
 
 	gwlaunch_log "Starting gwd."
-	${GENEWEB_HOME}/share/dist/gw/gwd \
+	${GW}/gwd \
 	--daemon \
 	--load-all-plugins \
 	--trace-failed-password \
 	--default-lang ${GENEWEB_LANG} \
 	--bd ${GENEWEB_BASE_PATH} \
-	--gw-prefix ${GENEWEB_HOME}/share/dist/gw \
+	--gw-prefix ${GW} \
 	--cache-database ${GENEWEB_DB} \
 	--log ${GENEWEB_HOME}/log/gwd.log \
-	$AUTH_ARG 2>&1
+	$AUTH_ARG $GWD_ARGS 2>&1
 	gwlaunch_log "-- Started gwd!"
 
 	gwlaunch_log "Launch complete! -------------------------------------------------------"

@@ -45,7 +45,6 @@ FROM debian:13-slim AS container
 
 ENV GENEWEB_HOME=/usr/local/share/geneweb
 ENV GENEWEB_DATA_PATH=${GENEWEB_HOME}/share/data
-ENV GWSETUP_IP=172.17.0.1
 
 # Install runtime tools and add Geneweb user
 # Ignore the apt warning here as apt-get does not allow wildcarding versions
@@ -61,8 +60,7 @@ RUN apt-get update -q \
 WORKDIR ${GENEWEB_HOME}
 
 # Create directory structure and configure
-RUN mkdir -p bin etc log share/data share/dist \
-  && echo "${GWSETUP_IP}" >> etc/gwsetup_only
+RUN mkdir -p bin etc log share/data share/dist
 
 # Copy application files
 COPY --from=builder /home/opam/geneweb/distribution share/dist

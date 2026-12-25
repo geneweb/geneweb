@@ -1,0 +1,37 @@
+# GeneWeb with Docker Compose: an example for the users, which nothing runs by
+# itself. Copy this file in a directory of yours, then there:
+#   mkdir data && sudo chown 1000:1000 data
+#   docker compose up -d
+#   docker compose logs     (the password of the wizard, at the first start)
+# then open http://localhost:2317/database
+#
+# To import a genealogy at the first start, put it in data/ before, as
+# database.gw or database.ged.
+#
+# To move to a version with another format of base, first export the base:
+#   docker compose exec geneweb sh -c 'cd share/data &&
+#     ../dist/gw/gwu -bd . database -o database.gw'
+# then set the new version below, rename data/database.gwb and start again: the
+# base is rebuilt from database.gw.
+services:
+  geneweb:
+    image: ghcr.io/a2line/geneweb:7.1.0-beta3
+    restart: unless-stopped
+    ports:
+      - "2317:2317"
+      # gwsetup, the administration, has no password: keep it on this machine
+      - "127.0.0.1:2316:2316"
+    volumes:
+      - ./data:/usr/local/share/geneweb/share/data
+    environment:
+      GWSETUP_INTERFACE: 0.0.0.0
+      GENEWEB_LANG: en
+      # Used only at the first start; without password, a random one is written
+      # in the log
+      # GENEWEB_ADMIN: admin
+      # GENEWEB_ADMIN_PASS: changeme
+      # Name of the base, "database" by default
+      # GENEWEB_DB: smith
+      # More options for gwd. Behind a reverse proxy, give the address of its
+      # container, or ten failed logins block everybody for 15 minutes
+      # GWD_ARGS: --trusted-proxy 172.20.0.2
