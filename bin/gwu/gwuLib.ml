@@ -259,6 +259,7 @@ type gen = {
   mutable ext_files : (string * string list ref) list;
   notes_alias : (string * string) list;
   mutable pevents_pl_p : Driver.person list;
+  mutable rel_pl_p : Driver.person list;
   old_evt_dup : bool;
       (** the main events are repeated in the pevt and fevt blocks, as before *)
 }
@@ -597,7 +598,8 @@ let print_witness opts base gen p =
     | "" ->
         if put_events_in_notes base p then gen.notes_pl_p <- p :: gen.notes_pl_p
     | _ -> gen.notes_pl_p <- p :: gen.notes_pl_p);
-    if Driver.get_pevents p <> [] then gen.pevents_pl_p <- p :: gen.pevents_pl_p)
+    if Driver.get_pevents p <> [] then gen.pevents_pl_p <- p :: gen.pevents_pl_p;
+    if Driver.get_rparents p <> [] then gen.rel_pl_p <- p :: gen.rel_pl_p)
 
 let print_witness_note opts base wnote =
   if opts.no_notes <> `nnn then
@@ -1618,10 +1620,23 @@ let print_isolated_relations opts base gen p =
         let if_def = Collection.Marker.get gen.mark_rel (Driver.get_iper p) in
         if Driver.get_rparents p <> [] && gen.per_sel (Driver.get_iper p) then (
           print_relations_for_person opts base gen def_p if_def p;
-          List.iter (print_notes_for_person opts base gen) !def_p);
+          List.iter (print_notes_for_person opts base gen) !def_p;
+          if not !old_gw then
+            List.iter (print_pevents_for_person opts base gen) !def_p);
         loop (pl @ List.map (fun p -> (p, false)) !def_p)
   in
   loop pl
+
+let rec print_late_relations opts base gen =
+  match gen.rel_pl_p with
+  | [] -> ()
+  | pl ->
+      let nb_notes = List.length gen.notes_pl_p in
+      let nb_pevents = List.length gen.pevents_pl_p in
+      gen.rel_pl_p <- [];
+      List.iter (print_isolated_relations opts base gen) (List.rev pl);
+      print_late_witnesses opts base gen nb_notes nb_pevents;
+      print_late_relations opts base gen
 
 let rec merge_families ifaml1f ifaml2f =
   match (ifaml1f, ifaml2f) with
@@ -1945,6 +1960,7 @@ let gwu ?(old_evt_dup = false) opts isolated base bpath out_dir src_oc_ht
       ext_files = [];
       notes_alias = notes_aliases bpath;
       pevents_pl_p = [];
+      rel_pl_p = [];
       old_evt_dup;
     }
   in
@@ -1998,7 +2014,8 @@ let gwu ?(old_evt_dup = false) opts isolated base bpath out_dir src_oc_ht
           print_relations opts base gen ml;
           let nb_pevents = List.length gen.pevents_pl_p in
           if not !old_gw then print_pevents opts base gen ml;
-          print_late_witnesses opts base gen nb_notes nb_pevents))
+          print_late_witnesses opts base gen nb_notes nb_pevents;
+          print_late_relations opts base gen))
     (Geneweb_db.Driver.ifams ~select:gen.fam_sel base);
   (* Ajout des personnes isolée à l'export. On leur ajoute des    *)
   (* parents pour pouvoir utiliser les autres fonctions normales. *)
@@ -2046,11 +2063,16 @@ let gwu ?(old_evt_dup = false) opts isolated base bpath out_dir src_oc_ht
                 in
                 let f, _ooc, c = opts.oc in
                 let opts = { opts with oc = (f, oc, c) } in
+                gen.notes_pl_p <- [];
+                gen.pevents_pl_p <- [];
                 Printf.ksprintf oc "\n";
                 print_empty_family opts base gen p;
                 print_notes_for_person opts base gen p;
                 Collection.Marker.set gen.mark i true;
-                print_isolated_relations opts base gen p)
+                print_isolated_relations opts base gen p;
+                if not !old_gw then print_pevents_for_person opts base gen p;
+                print_late_witnesses opts base gen 0 0;
+                print_late_relations opts base gen)
       (Geneweb_db.Driver.ipers base);
   if !Mutil.verbose then ProgrBar.finish ();
   if opts.no_notes = `none then (

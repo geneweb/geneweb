@@ -187,3 +187,59 @@ whether it is dead (Jean); the former form has no such mark.
   $ grep -c " nd" alive4.gw
   0
   [1]
+
+A witness with neither parents nor family keeps its note, its events and its
+relations, and so do the persons these bring in (Leon, Marc); a person linked
+to nobody keeps its events (Louis).
+
+  $ cat > witness.gw <<EOF
+  > gwplus 2
+  > 
+  > fam Durand Paul 1900 1970 + Leroy Marie 1950
+  > 
+  > pevt Durand Paul
+  > #deat
+  > wit m: Petit Leon 1910 1980
+  > end pevt
+  > 
+  > notes Petit Leon
+  > beg
+  > Died at 12:30
+  > end notes
+  > 
+  > pevt Petit Leon
+  > #deat
+  > wit m: Blanc Jean 1920 1990
+  > end pevt
+  > 
+  > rel Petit Leon
+  > beg
+  > - reco fath: Roux Marc 1880 1950
+  > end
+  > 
+  > pevt Roux Marc
+  > #deat
+  > wit m: Blanc Jean
+  > end pevt
+  > 
+  > fam ? ?.0 + #noment ? ?.0
+  > beg
+  > - m Louis Noir 1930 1999
+  > end
+  > 
+  > pevt Noir Louis
+  > #cens 1946
+  > wit m: Blanc Jean
+  > end pevt
+  > EOF
+  $ kept () {
+  >   grep -oE '^(notes|pevt|rel|wit m:|- reco fath:) [A-Z][a-z]+ [A-Z][a-z]+|^Died at [0-9:]+' $1 |
+  >   LC_ALL=C sort
+  > }
+  $ gwc -bd . -o b7 witness.gw > /dev/null 2>&1
+  $ gwu -bd . b7 -o witness2.gw
+  $ kept witness.gw > in.txt
+  $ kept witness2.gw | diff in.txt -
+  $ gwc -bd . -o b8 witness2.gw > /dev/null 2>&1
+  $ gwu -bd . b8 -o witness3.gw
+  $ kept witness3.gw | diff in.txt -
