@@ -237,6 +237,12 @@
 # month, e.g. a long-term average.
 #weekly_stats_info=9 260 par semaine en moyenne entre 2005 et 2026
 
+# Record the load of the server every stats_period minutes: connected users,
+# requests, their duration and the updates, charted for the wizards by
+# m=GWD_STATS, from the files <base>_stats.txt and <base>_writes_YYYY-MM.txt
+# of the directory cnt. By default nothing is recorded.
+#stats_period=60
+
 # Reduce place on person pages: collapse repeated comma-separated places
 # ("Town, County, State, Country"). The first occurrence is shown in full;
 # later identical places are reduced to their first comma-segment,
@@ -532,6 +538,10 @@
 #   n : truncate to n characters with ellipsis
 #occu_in_homonyms=5
 
+# Show the occurrence number after the first name ("Jean.2 Dupont") in the
+# results of the search and in the lists of persons having the same name.
+#show_occ=yes
+
 # The display on perso pages will be governed by a vector defining
 # a selection of modules and the order in which they are displayed.
 #
@@ -590,6 +600,15 @@
 #   chk_data_max_results=1500    # Limit to 1 500 entries
 #   chk_data_max_results=        # No limit (may cause timeout on large bases)
 #chk_data_max_results=500
+
+# The report of the anomalies (m=ANOMA) first shows those of the persons
+# modified in the last months. Default: 6.
+#anomalies_recent_months=6
+
+# Kinds of anomalies that the report shows apart, under "other checks",
+# separated by commas: the name of a kind is in the address of its page
+# (m=ANOMA&k=UndefinedSex). Left empty, none is shown apart.
+#anomalies_hidden=ChangedOrderOfChildren,ChangedOrderOfFamilyEvents,ChangedOrderOfMarriages,ChangedOrderOfPersonEvents,ChildrenNotInOrder,DistantChildren,FEventOrder,PEventOrder,PossibleDuplicateFam,PossibleDuplicateFamHomonymous,PWitnessEventAfterDeath,PWitnessEventBeforeBirth,TitleDatesError,UndefinedSex
 
 # Maximum number of records modified at a single time by the spellings to
 # group (m=PLACE_TERMS, m=SOURCE_TERMS, m=OCCU_TERMS): applying the same
@@ -902,9 +921,9 @@
 # access then comes from OIDC, or from an explicitly configured wizard/friend
 # password. Plain visitor access is unchanged.
 #
-# Runtime requirements: OIDC is available only on UNIX (it draws its randomness
-# from /dev/urandom), and gwd shells out to the "curl" binary for the discovery
-# and token HTTP calls, so curl must be installed and on gwd's PATH.
+# Runtime requirements: gwd refuses OIDC on Windows, and shells out to the
+# "curl" binary for the discovery and token HTTP calls, so curl must be
+# installed and on gwd's PATH.
 
 # Provider issuer URL. Must be https (see above). Its discovery document is
 # fetched from "<oidc_provider_url>/.well-known/openid-configuration". Leaving
