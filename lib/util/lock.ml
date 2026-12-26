@@ -16,8 +16,12 @@ let chmod_noerr fl perm = try Unix.chmod fl perm with _ -> ()
 let acquire_lock ~wait lock_file =
   let fd = Unix.openfile lock_file Unix.[ O_RDWR; O_CREAT ] 0o666 in
   chmod_noerr lock_file 0o666;
-  if wait then Unix.lockf fd Unix.F_LOCK 0 else Unix.lockf fd Unix.F_TLOCK 0;
-  fd
+  match Unix.lockf fd (if wait then Unix.F_LOCK else Unix.F_TLOCK) 0 with
+  | () -> fd
+  | exception exn ->
+      let bt = Printexc.get_raw_backtrace () in
+      close_noerr fd;
+      Printexc.raise_with_backtrace exn bt
 
 let release_lock_noerr fd = try Unix.lockf fd Unix.F_ULOCK 0 with _ -> ()
 
