@@ -83,13 +83,17 @@ let reconstitute_somebody removed_string conf var =
    relation parent), read from the fields emitted by the create_data macro
    of upd_utils.txt: [var]b_* and [var]d_* (dates, optional) and
    [var]_occu; "p" as birth year makes the person public. Missing fields
-   are taken as empty. *)
+   are taken as empty; a year which is not one is a text date. *)
 let reconstitute_create_info conf var =
   let opt k = Option.value ~default:"" (p_getenv conf.env (var ^ k)) in
   let date kind =
     match p_getenv conf.env (var ^ kind ^ "_yyyy") with
     | None -> None
-    | Some _ -> Update.reconstitute_date conf (var ^ kind)
+    | Some y -> (
+        match Update.reconstitute_date conf (var ^ kind) with
+        | None when String.length y > 1 && Name.lower y <> "" ->
+            Some (Adef.Dtext (only_printable y))
+        | d -> d)
   in
   let death =
     match opt "d_yyyy" with
@@ -165,7 +169,9 @@ let add_precision s p =
   | Before -> "&lt;" ^ s
   | After -> "&gt;" ^ s
   | About -> "/" ^ s ^ "/"
-  | Sure | OrYear _ | YearInt _ -> s
+  | OrYear d -> s ^ "/" ^ string_of_int d.year2
+  | YearInt d -> s ^ ".." ^ string_of_int d.year2
+  | Sure -> s
 
 (* TODO : rewrite, looks bad *)
 let eval_date_var od s =
@@ -298,7 +304,7 @@ let eval_create c = function
               add_precision (string_of_int dmy.year) dmy.prec
           | Some (Dgreg ({ year = y; prec = p; _ }, _)) ->
               add_precision (string_of_int y) p
-          | Some _ -> ""
+          | Some (Dtext s) -> (Util.escape_html s :> string)
           | None -> if ci.ci_public then "p" else "")
       | _ -> "")
   | "death_day" -> (
@@ -346,6 +352,8 @@ let eval_create c = function
               { ci_death_date = Some (Dgreg ({ year = y; prec = p; _ }, _)); _ }
           ) ->
           add_precision (string_of_int y) p
+      | Update.Create (_, Some { ci_death_date = Some (Dtext s); _ }) ->
+          (Util.escape_html s :> string)
       | Update.Create (_, Some { ci_death = death; ci_death_date = None; _ })
         -> (
           match death with DeadDontKnowWhen -> "+" | NotDead -> "-" | _ -> "")

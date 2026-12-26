@@ -394,8 +394,8 @@
     }
   }
 
-  // A full day or month goes on to the next date field, a four-digit year
-  // ending a date of a person to create (small_date) to its place; a Tab
+  // A full day or month goes on to the next date field, but not a year, which
+  // a precision or a second year may follow (1900/, 1900..1902); a Tab
   // right after such a move is ignored, so that dates typed with Tab land in
   // the right fields, and Backspace in an empty field goes back.
   let dateAutoFocus = null;
@@ -412,10 +412,9 @@
   function dateNext(ev) {
     const el = ev.target;
     if (!ev.inputType?.startsWith('insert') || !DATE_FIELD.test(el.name)) return;
-    const next = el.maxLength === 2 && el.value.length === 2 ? dateSibling(el, 1)
-      : /_yyyy$/.test(el.name) && /^\d{4}$/.test(el.value) && !dateSibling(el, 1)
-        ? el.form?.elements.namedItem(el.name.replace(DATE_FIELD, '$1_pl')) : null;
-    if (!next?.focus) return;
+    if (el.maxLength !== 2 || el.value.length !== 2) return;
+    const next = dateSibling(el, 1);
+    if (!next) return;
     next.focus();
     next.select?.();
     dateAutoFocus = next;

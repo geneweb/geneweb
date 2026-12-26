@@ -33,6 +33,7 @@ let () =
          Stats_growth_test.v;
          Surname_index_test.v;
          Templ_test.v;
+         Typed_year_test.v;
          Update_conflict_test.v;
          Update_order_test.v;
          Unidecode_test.v;

@@ -235,9 +235,13 @@ val reconstitute_date : config -> string -> Adef.date option
 (** [reconstitute_date conf var] builds the date typed in the form fields
     prefixed by [var] (year, month, day, precision, calendar); a French
     republican month forces the French calendar, and a complete date is stored
-    in Gregorian. Without a year, returns the text date of the [var_text] field
-    when not empty, and [None] otherwise. Reports an invalid date with
-    {!bad_date}. *)
+    in Gregorian. The year may be typed with its precision, which prevails over
+    the precision field: [/1900/], [//1900], [~1900], [1900 + 2] or [1900 - 2]
+    (computed) for about, [?1900] or [.1900] for possibly, [/1900] or [<1900]
+    for before, [1900/] or [>1900] for after, [1900/1902] for or, [1900.1902] or
+    [1900..1902] for between. Without a year, returns the text date of the
+    [var_text] field when not empty, and [None] otherwise. Reports an invalid
+    date with {!bad_date}, as a second year before the first one. *)
 
 val print_someone :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit

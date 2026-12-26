@@ -1165,22 +1165,57 @@ let reconstitute_date_dmy2 conf var =
       | None -> { day2 = 0; month2 = 0; year2 = y; delta2 = 0 })
   | None -> raise @@ ModErr (UERR_missing_field (Adef.safe "oryear"))
 
-let reconstitute_date_dmy conf var =
-  let prec, y =
-    let y = get var "yyyy" conf.env in
-    let prec = p_getenv conf.env (var ^ "_prec") in
-    let len = String.length y in
-    if len > 1 then
-      match (y.[0], y.[len - 1]) with
-      | '?', _ -> (Some "maybe", String.sub y 1 (len - 1))
-      | '~', _ -> (Some "about", String.sub y 1 (len - 1))
-      | '/', '/' -> (Some "about", String.sub y 1 (len - 2))
-      | '<', _ | '/', _ -> (Some "before", String.sub y 1 (len - 1))
-      | '>', _ -> (Some "after", String.sub y 1 (len - 1))
-      | _, '/' -> (Some "after", String.sub y 0 (len - 1))
-      | _ -> (prec, y)
-    else (prec, y)
+let compound_year conf s =
+  let len = String.length s in
+  let rec digits k =
+    if k < len && s.[k] >= '0' && s.[k] <= '9' then digits (k + 1) else k
   in
+  let k = digits (if s <> "" && s.[0] = '-' then 1 else 0) in
+  let rest n = int_of_field (String.sub s (k + n) (len - k - n)) in
+  let either y n prec =
+    rest n
+    |> Option.map (fun year2 ->
+        let prec = prec { Adef.day2 = 0; month2 = 0; year2; delta2 = 0 } in
+        if year2 < y then
+          bad_date conf { Adef.day = 0; month = 0; year = y; prec; delta = 0 }
+        else (Some prec, y))
+  in
+  if k = len then None
+  else
+    Option.bind
+      (int_of_field (String.sub s 0 k))
+      (fun y ->
+        match s.[k] with
+        | ('+' | '-') when len - k <= 4 ->
+            Option.map (fun n -> (Some Adef.About, y + n)) (rest 0)
+        | '/' -> either y 1 (fun d -> Adef.OrYear d)
+        | '.' ->
+            let n = if k + 1 < len && s.[k + 1] = '.' then 2 else 1 in
+            either y n (fun d -> Adef.YearInt d)
+        | _ -> None)
+
+let typed_year conf s =
+  let s = String.concat "" (String.split_on_char ' ' s) in
+  let len = String.length s in
+  let mark i = String.contains "?.~<>/" s.[i] in
+  let rec head i = if i < len && mark i then head (i + 1) else i in
+  let rec tail j = if j > 0 && mark (j - 1) then tail (j - 1) else j in
+  let i = head 0 in
+  let j = max i (tail len) in
+  let core = String.sub s i (j - i) in
+  let year prec = Option.map (fun y -> (prec, y)) (int_of_field core) in
+  match (String.sub s 0 i, String.sub s j (len - j)) with
+  | "", "" -> (
+      match int_of_field core with
+      | Some y -> Some (None, y)
+      | None -> compound_year conf core)
+  | ("?" | "." | ".."), "" | "", ("?" | "." | "..") -> year (Some Adef.Maybe)
+  | ("~" | "//"), "" | "/", "/" | "", "//" -> year (Some Adef.About)
+  | ("<" | "/"), "" -> year (Some Adef.Before)
+  | ">", "" | "", "/" -> year (Some Adef.After)
+  | _ -> None
+
+let reconstitute_date_dmy conf var =
   let force_f_cal, m =
     let m = get var "mm" conf.env in
     match String.uppercase_ascii m with
@@ -1200,27 +1235,28 @@ let reconstitute_date_dmy conf var =
     | _ -> (false, int_of_field m)
   in
   let d =
-    match int_of_field y with
-    | Some y -> (
+    match typed_year conf (get var "yyyy" conf.env) with
+    | Some (typed_prec, y) -> (
         let prec =
-          match prec with
-          | Some "about" -> Adef.About
-          | Some "maybe" -> Maybe
-          | Some "before" -> Before
-          | Some "after" -> After
-          | Some "oryear" -> (
+          match (typed_prec, p_getenv conf.env (var ^ "_prec")) with
+          | Some prec, _ -> prec
+          | None, Some "about" -> Adef.About
+          | None, Some "maybe" -> Maybe
+          | None, Some "before" -> Before
+          | None, Some "after" -> After
+          | None, Some "oryear" -> (
               match get_number var "oryear" conf.env with
               | Some _ ->
                   let dmy2 = reconstitute_date_dmy2 conf var in
                   OrYear dmy2
               | None -> Sure)
-          | Some "yearint" -> (
+          | None, Some "yearint" -> (
               match get_number var "oryear" conf.env with
               | Some _ ->
                   let dmy2 = reconstitute_date_dmy2 conf var in
                   YearInt dmy2
               | None -> Sure)
-          | Some _ | None -> Sure
+          | None, (Some _ | None) -> Sure
         in
         match m with
         | Some m -> (
