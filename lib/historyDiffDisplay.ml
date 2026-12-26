@@ -918,7 +918,7 @@ let print_foreach conf base print_ast _eval_expr =
           | [] -> ()
           | gr :: l ->
               let env =
-                Templ.Env.empty
+                env
                 |> Templ.Env.add "line" (Vint i)
                 |> Templ.Env.add "date"
                      (Vstring (entry_date gr : Adef.safe_string :> string))
@@ -928,9 +928,9 @@ let print_foreach conf base print_ast _eval_expr =
                      (Vstring (entry_wizard gr : Adef.safe_string :> string))
               in
               List.iter (print_ast env xx) al;
-              loop (i + 1) l
+              loop (i - 1) l
         in
-        loop 0 history
+        loop (List.length history) history
     | _ -> ()
   in
   print_foreach
@@ -979,6 +979,27 @@ let print_change conf base changed =
         "updhist_change"
   | None -> ()
 
+(* The revisions are numbered from 1, the oldest, so that a new one leaves the
+   links to the others valid. A link with [new] below [old] counts back from the
+   last one, as new=0&old=1; [old] and [new] are rewritten in the environment,
+   hence in the permalink. *)
+let compared_revisions conf len =
+  match (p_getint conf.env "old", p_getint conf.env "new") with
+  | Some o, Some n ->
+      let number i = max 1 (min len (if n < o then len - i else i)) in
+      let o = number o and n = number n in
+      let encoded i = Adef.encoded (string_of_int i) in
+      let env =
+        List.map
+          (function
+            | "old", _ -> ("old", encoded o)
+            | "new", _ -> ("new", encoded n)
+            | kv -> kv)
+          conf.env
+      in
+      ({ conf with env }, len - o, len - n)
+  | _ -> (conf, 0, 0)
+
 let print conf base =
   match p_getenv conf.env "t" with
   | Some ("SUM" | "DIFF") -> (
@@ -987,18 +1008,7 @@ let print conf base =
       | [] -> Hutil.incorrect_request conf ~comment:"bad f parameter"
       | history ->
           let len = List.length history in
-          let before, after =
-            match (p_getint conf.env "old", p_getint conf.env "new") with
-            | Some o, Some n ->
-                let o =
-                  if o < 0 then 0 else if o > len - 1 then len - 1 else o
-                in
-                let n =
-                  if n < 0 then 0 else if n > len - 1 then len - 1 else n
-                in
-                (o, n)
-            | _ -> (0, 0)
-          in
+          let conf, before, after = compared_revisions conf len in
           let before = record_of_entry base history (List.nth history before) in
           let after = record_of_entry base history (List.nth history after) in
           (* the most recent record has the present key of the person: an older

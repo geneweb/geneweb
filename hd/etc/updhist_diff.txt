@@ -21,11 +21,11 @@ function updateRadios(changed) {
   if (!newEl || !oldEl) return;
   const newVal = parseInt(newEl.value, 10);
   const oldVal = parseInt(oldEl.value, 10);
-  if (changed === 'new' && newVal >= oldVal) {
-    const target = document.querySelector(`input[name=old][value="${newVal + 1}"]`);
+  if (changed === 'new' && newVal <= oldVal) {
+    const target = document.querySelector(`input[name=old][value="${newVal - 1}"]`);
     if (target) target.checked = true;
-  } else if (changed === 'old' && oldVal <= newVal) {
-    const target = document.querySelector(`input[name=new][value="${oldVal - 1}"]`);
+  } else if (changed === 'old' && oldVal >= newVal) {
+    const target = document.querySelector(`input[name=new][value="${oldVal + 1}"]`);
     if (target) target.checked = true;
   }
 }
@@ -62,8 +62,8 @@ function updateRadios(changed) {
         <tr>
           <td>
             <div>
-              <input type="radio" class="form-check-input" name="old" value="%line;" onclick="updateRadios('old')" %if;(line = 0)style="visibility: hidden"%elseif;(line = 1)checked%end;%/>
-              <input type="radio" class="form-check-input ms-2" name="new" value="%line;" onclick="updateRadios('new')" %if;(line = 0)checked%elseif;(line = history_len - 1)style="visibility: hidden"%end;%/>
+              <input type="radio" class="form-check-input" name="old" value="%line;" onclick="updateRadios('old')" %if;(line = history_len)style="visibility: hidden"%elseif;(line = history_len - 1)checked%end;%/>
+              <input type="radio" class="form-check-input ms-2" name="new" value="%line;" onclick="updateRadios('new')" %if;(line = history_len)checked%elseif;(line = 1)style="visibility: hidden"%end;%/>
             </div>
           </td>
           <td><span class="gw-hist-time" data-epoch="%date_epoch;">%apply;transl_date%with;%date;%end;</span></td>
@@ -76,10 +76,14 @@ function updateRadios(changed) {
 %end;
 %define;print_diff()
   <div class="text-center">
-    <a %if;(evar.old=history_len-1)class="invisible"%end; href="%prefix;m=%evar.m;&t=%evar.t;&f=%evar.f;&new=%evar.old;&old=%expr(evar.old+1)" title="[*previous/next diff]0"><i class="fa fa-arrow-left me-1"></i>[previous/next diff]0</a> |
-    <a href="%prefix;m=%evar.m;&t=SUM&f=%evar.f;">%if;(evar.old-evar.new>1)%expr(evar.old-evar.new-1) [intermediate revisions not shown]%else;[revision history]%end;</a>
-    | %if;(evar.new!=0)<a href="%prefix;m=%evar.m;&t=%evar.t;&f=%evar.f;&new=%expr(evar.new-1)&old=%evar.new;" title="[*previous/next diff]1">[previous/next diff]1<i class="fa fa-arrow-right ms-1"></i></a>%elseif;(evar.new=0)[last diff]%end;
+    <a %if;(evar.old=1)class="invisible"%end; href="%prefix;m=%evar.m;&t=%evar.t;&f=%evar.f;&new=%evar.old;&old=%expr(evar.old-1)" title="[*previous/next diff]0"><i class="fa fa-arrow-left me-1"></i>[previous/next diff]0</a> |
+    <a href="%prefix;m=%evar.m;&t=SUM&f=%evar.f;">%if;(evar.new-evar.old>1)%expr(evar.new-evar.old-1) [intermediate revisions not shown]%else;[revision history]%end;</a>
+    | %if;(evar.new<history_len)<a href="%prefix;m=%evar.m;&t=%evar.t;&f=%evar.f;&new=%expr(evar.new+1)&old=%evar.new;" title="[*previous/next diff]1">[previous/next diff]1<i class="fa fa-arrow-right ms-1"></i></a>%else;[last diff]%end;
   </div>
+  <script>
+    history.replaceState(null, '', location.search
+      .replace(/\bnew=\d+/, 'new=%evar.new;').replace(/\bold=\d+/, 'old=%evar.old;') + location.hash);
+  </script>
 %end;
 %if;(evar.t = "SUM")
   %apply;print_summary()

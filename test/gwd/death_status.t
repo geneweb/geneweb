@@ -77,6 +77,17 @@ The revision of Lea tells the change.
   unknown</span>
   alive</span>
 
+The revisions are numbered from the oldest: new=0&old=1, counted back from the
+last one, is turned into their numbers, which give the same page.
+
+  $ grep -Eo "'(new|old)=[0-9]+'" diff.html
+  'new=2'
+  'old=1'
+  $ ./gwd-cgi.sh "b=family&m=HIST_DIFF&t=DIFF&f=lea.0.martin&new=2&old=1" > diff.html
+  $ grep -A 1 'Vital status</dt>' diff.html | grep -Eo '(unknown|alive)</span>'
+  unknown</span>
+  alive</span>
+
 Her two revisions are listed. Max, never modified, has none: the request is
 refused.
 
