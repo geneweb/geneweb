@@ -365,7 +365,7 @@
 %end;
 
 %( Buttons ending the source line of an event, just above its witnesses:
-   one adds a witness at their end, the other a godfather and a godmother,
+   one adds a witness at their head, the other a godfather and a godmother,
    shown on a baptism (evt_name), and by upd_form.js on a private or civil
    baptism. %)
 %define;witness_add(evt_name)

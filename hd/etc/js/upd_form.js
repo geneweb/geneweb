@@ -5,10 +5,10 @@
  * rows [data-<kind>] (their number) and the buttons [data-<kind>-add],
  * [data-<kind>-up], [data-<kind>-down] and [data-<kind>-del] of the row_*
  * macros (upd_utils.txt). An add button inserts after its row, else at the
- * end of the list of its event or section. A new row is cloned from
- * <template id="tpl_<kind>">, its fields renamed after its number. On submit,
- * the rows are renumbered in page order, from the base the server reads them
- * from up to the first missing number.
+ * end of the list of its event or section, at its head for a witness. A new
+ * row is cloned from <template id="tpl_<kind>">, its fields renamed after its
+ * number. On submit, the rows are renumbered in page order, from the base the
+ * server reads them from up to the first missing number.
  *
  * Sections (card_header) collapse to a one-line summary, remembered per form
  * in the browser. Fields: number and sex of a person (sex_occ), link or
@@ -69,9 +69,11 @@
   const byToken = (v, list, n) => v.replace(TOKEN, n);
 
   const KINDS = {
-    // Witnesses of event <list number>: fields e0_witn0* in the template.
+    // Witnesses of event <list number>: fields e0_witn0* in the template;
+    // the button of the event, above its witnesses, adds at their head.
     witness: {
       list: 'witnesses',
+      head: true,
       listKey: list => list.dataset.witnesses,
       rename: (v, list, n) =>
         v.replace(/e0_witn0(?!\d)/g, `e${list.dataset.witnesses}_witn${n}`),
@@ -192,6 +194,7 @@
     reveal(list);
     const at = btn.closest(`[data-${kind}]`);
     if (at) at.after(row);
+    else if (k.head) list.prepend(row);
     else list.append(row);
     relabel(list, kind);
     k.added?.(list, row);
@@ -224,11 +227,11 @@
       ? row.querySelector(`[data-${kind}-${action === 'up' ? 'down' : 'up'}]`) : btn)?.focus();
   }
 
-  /** Adds a godfather and a godmother at the end of a baptism's witnesses,
+  /** Adds a godfather then a godmother at the head of a baptism's witnesses,
    * their witness kind locked to godp and their sex set, the focus on the
    * godfather. */
   function godparents(btn) {
-    ['M', 'F'].forEach(sex => {
+    ['F', 'M'].forEach(sex => {
       const row = add('witness', btn, sex === 'M');
       if (!row) return;
       row.querySelectorAll('select[name$="_kind"] option:not([value="godp"])')
