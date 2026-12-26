@@ -320,7 +320,7 @@
   %if;("prefx"!="1" and is_adopted)<abbr class="font-monospace" title="[*adoptive son/adoptive daughter/adoptive child]2">prefx</abbr>%nn;
   %elseif;("prefx"!="")<span class="font-monospace">prefx</span>%end;
   %apply;person_sex_icon("self")
-  %apply;link%with;%access;%and;%first_name; %surname;%end;%nn;
+  %apply;link%with;%access;%and;%self;%end;%nn;
   %if;(title!=""), %title;%end;
   %dates;
   %foreach;family;
@@ -331,7 +331,7 @@
       <small>&%if;(nb_families>1)%apply;letter(family_cnt)%end; %if;(marriage_date.year!="")%marriage_date.year;%end;</small>%nn;
       %if;(wizard and not cancel_links)</a>%end;
       %sp;%apply;person_sex_icon("spouse")
-      %apply;link%with;%spouse.access;%and;%spouse.first_name; %spouse.surname;%end;
+      %apply;link%with;%spouse.access;%and;%spouse;%end;
       %if;(spouse.title!=""), %spouse.title;%end;
       %spouse.dates;
     </span>
