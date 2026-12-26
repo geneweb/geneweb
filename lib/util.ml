@@ -1013,19 +1013,19 @@ let gen_person_text ?(escape = true) ?(html = true) ?(sn = true)
     ?(p_first_name = Driver.p_first_name) ?(p_surname = Driver.p_surname) conf
     base p =
   let esc = if escape then esc else Adef.safe in
+  let qualifier nn =
+    let nn = esc (Driver.sou base nn) in
+    if html then " <em>" ^<^ nn ^>^ "</em>" else " " ^<^ nn
+  in
   if is_hidden p then restricted_txt
   else if GWPARAM.p_auth_sp conf base p then
     let beg =
       match
         (Driver.sou base (Driver.get_public_name p), Driver.get_qualifiers p)
       with
-      | "", nn :: _ ->
-          esc (p_first_name base p)
-          ^^^ (if html then " <em>" else " ")
-          ^<^ esc (Driver.sou base nn)
-          ^>^ if html then "</em>" else ""
+      | "", nn :: _ -> esc (p_first_name base p) ^^^ qualifier nn
       | "", [] -> esc (p_first_name base p)
-      | n, nn :: _ -> esc n ^^^ " <em>" ^<^ esc (Driver.sou base nn) ^>^ "</em>"
+      | n, nn :: _ -> esc n ^^^ qualifier nn
       | n, [] -> esc n
     in
     if sn then
