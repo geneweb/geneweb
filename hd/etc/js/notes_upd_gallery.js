@@ -40,6 +40,25 @@ const get = Utils.get;
 const esc = v => String(get(v) ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const isScriptUrl = u => Object.assign(document.createElement('a'), { href: u }).protocol === 'javascript:';
 
+// Shows the frame of a loaded image, reduced to fit in the window. Only the
+// frame is scaled: the areas, the canvases and the selection it holds keep the
+// pixels of the image in full size.
+function fitFrame(img) {
+    const frame = document.getElementById('frame');
+    if (!frame) return;
+    const width = img.width, height = img.height;
+    const scale = Math.min(1, 0.95 * document.documentElement.clientWidth / width,
+        0.9 * window.innerHeight / height);
+    frame.style.display = '';
+    frame.style.width = width + 'px';
+    frame.style.height = height + 'px';
+    frame.style.setProperty('--scale', scale);
+    frame.style.marginBottom = (scale - 1) * height + 'px';
+    MAPHILIGHT_CONFIG.strokeWidth = 3 / scale;
+    const legendContainer = frame.closest('#div_img_legend');
+    if (legendContainer) legendContainer.style.width = Math.ceil(width * scale) + 'px';
+}
+
 // Creates new row in map table and adds corresponding area and legend elements
 function addNewArea(x1, y1, x2, y2) {
     if (!table) return;
@@ -114,9 +133,16 @@ const SelectionManager = {
         const selectionEl = document.getElementById('selection');
         if (!frame) return;
 
+        const frameScale = () => frame.getBoundingClientRect().width / frame.offsetWidth;
+        // The mouse in the pixels of the image, whatever the scale of the frame
+        const mouse = (event) => {
+            const pos = frame.getBoundingClientRect(), scale = frameScale();
+            return [event.clientX - pos.left, event.clientY - pos.top]
+                .map(v => Math.round(v / scale));
+        };
+
         frame.addEventListener('mousedown', (event) => {
-            this.x1 = Math.round(event.pageX);
-            this.y1 = Math.round(event.pageY);
+            [this.x1, this.y1] = mouse(event);
             this.x2 = this.x1;
             this.y2 = this.y1;
             this.selection = true;
@@ -124,8 +150,7 @@ const SelectionManager = {
 
         frame.addEventListener('mousemove', (event) => {
             if (this.selection) {
-                this.x2 = Math.round(event.pageX);
-                this.y2 = Math.round(event.pageY);
+                [this.x2, this.y2] = mouse(event);
 
                 const TOP    = Math.min(this.y1, this.y2);
                 const LEFT   = Math.min(this.x1, this.x2);
@@ -145,18 +170,20 @@ const SelectionManager = {
         });
 
         frame.addEventListener('mouseup', () => {
-            const pos = frame.getBoundingClientRect();
-            const l_x1 = Math.min(this.x1, this.x2) - (pos.left + window.scrollX);
-            const l_x2 = Math.max(this.x1, this.x2) - (pos.left + window.scrollX);
-            const l_y1 = Math.min(this.y1, this.y2) - (pos.top  + window.scrollY);
-            const l_y2 = Math.max(this.y1, this.y2) - (pos.top  + window.scrollY);
+            const l_x1 = Math.min(this.x1, this.x2);
+            const l_x2 = Math.max(this.x1, this.x2);
+            const l_y1 = Math.min(this.y1, this.y2);
+            const l_y2 = Math.max(this.y1, this.y2);
+            // 5 pixels of the screen at least, or it is a mere click
+            const min = 5 / frameScale();
+            const drawn = l_x2 - l_x1 > min && l_y2 - l_y1 > min;
 
             if (this.redrawMode) {
                 const redrawTarget = document.getElementById('redraw-target');
                 const rowId = redrawTarget?.dataset.currentRow;
                 document.getElementById(`area${rowId}_prev`)?.remove();
 
-                if (Math.abs(l_x2 - l_x1) > 5 && Math.abs(l_y2 - l_y1) > 5) {
+                if (drawn) {
                     const coords = `${l_x1},${l_y1},${l_x2},${l_y2}`;
                     const rowElement = document.getElementById(`row${rowId}`);
                     if (rowElement) {
@@ -192,7 +219,7 @@ const SelectionManager = {
                 if (redrawTarget) {
                     Object.keys(redrawTarget.dataset).forEach(k => delete redrawTarget.dataset[k]);
                 }
-            } else {
+            } else if (drawn) {
                 addNewArea(l_x1, l_y1, l_x2, l_y2);
             }
 
@@ -1199,16 +1226,8 @@ function initializePageContent(data, tableApi) {
         img.hidden = false;
         // Attach listener BEFORE setting src to catch cached-image synchronous load
         img.addEventListener('load', function onLoad() {
-            const width = img.width, height = img.height;
             requestAnimationFrame(() => {
-                const frame = document.getElementById('frame');
-                if (frame) {
-                    frame.style.display = '';
-                    frame.style.width = width + 'px';
-                    frame.style.height = height + 'px';
-                    const legendContainer = frame.closest('#div_img_legend');
-                    if (legendContainer) legendContainer.style.width = width + 'px';
-                }
+                fitFrame(img);
                 maphilight(img, MAPHILIGHT_CONFIG);
             });
         }, { once: true });
@@ -1554,7 +1573,7 @@ function resetButtonHandler() {
             const el = document.getElementById(id); if (el) el.value = '';
         });
         const frame = document.getElementById('frame');
-        if (frame) { frame.style.width = 'auto'; frame.style.height = 'auto'; }
+        if (frame) { frame.style.width = 'auto'; frame.style.height = 'auto'; frame.style.marginBottom = ''; }
         const img = document.getElementById('image');
         if (img) {
             img.setAttribute('src', '');
@@ -1646,15 +1665,8 @@ function loadAlbumImage(index) {
             imgEl.hidden = false;
             // Attach listener BEFORE setting src to catch cached-image synchronous load
             imgEl.addEventListener('load', function onLoad() {
-                const w = imgEl.width, h = imgEl.height;
                 requestAnimationFrame(() => {
-                    if (frameEl) {
-                        frameEl.style.display = '';
-                        frameEl.style.width = w + 'px';
-                        frameEl.style.height = h + 'px';
-                        const legendContainer = frameEl.closest('#div_img_legend');
-                        if (legendContainer) legendContainer.style.width = w + 'px';
-                    }
+                    fitFrame(imgEl);
                     maphilight(imgEl, MAPHILIGHT_CONFIG);
                 });
             }, { once: true });
@@ -2321,18 +2333,8 @@ const HandlerManager = {
             ? fname : GW.prefix + 'm=DOC&s=' + fname;
 
         imgEl.addEventListener('load', function onLoad() {
-            const frame = document.getElementById('frame');
-            const width  = imgEl.width;
-            const height = imgEl.height;
-
             requestAnimationFrame(() => {
-                if (frame) {
-                    frame.style.display = '';
-                    frame.style.width  = width  + 'px';
-                    frame.style.height = height + 'px';
-                    const legendContainer = frame.closest('#div_img_legend');
-                    if (legendContainer) legendContainer.style.width = width + 'px';
-                }
+                fitFrame(imgEl);
                 toggleTables(true);
                 updateAlbumNav();
                 maphilight(imgEl, MAPHILIGHT_CONFIG);

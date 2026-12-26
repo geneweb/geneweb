@@ -43,9 +43,13 @@ input[type=number] { width: 4.5em; }
 .w12 { min-width: 12em; }
 
 /* --- Image & selection --- */
+#frame {
+    position: relative; transform-origin: 0 0;
+    transform: scale(var(--scale, 1));
+}
 #image { cursor: crosshair; }
 #selection {
-    border: 2px solid white; background: #1B94E0;
+    border: calc(2px / var(--scale, 1)) solid white; background: #1B94E0;
     opacity: 0.4; display: none;
 }
 
