@@ -253,7 +253,19 @@ function displayImage(img) {
       rlmEl.style.display = hasMultiple ? '' : 'none';
   }
 
-  maphilight(imageEl, MAPHILIGHT_CONFIG);
+  // An image too wide is reduced to leave room for the legend, and its areas
+  // with it: their coordinates are those of the image in full size.
+  imageEl.onload = () => {
+    imageEl.removeAttribute('width');
+    const scale = 0.75 * document.documentElement.clientWidth / imageEl.naturalWidth;
+    if (scale < 1) {
+      imageEl.width = Math.round(imageEl.naturalWidth * scale);
+      $$$('area', map).forEach(area => {
+        area.coords = area.coords.split(',').map(c => Math.round(c * scale)).join();
+      });
+    }
+    maphilight(imageEl, MAPHILIGHT_CONFIG);
+  };
 }
 
 // --- Event delegation --------------------------------------------------
