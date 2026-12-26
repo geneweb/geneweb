@@ -2205,6 +2205,10 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       match get_env "event_witness_note" env with
       | Vstring s -> VVstring s
       | _ -> raise Not_found)
+  | [ (("event_witness_rank" | "event_witness_run") as s) ] -> (
+      match get_env s env with
+      | Vint n -> str_val (string_of_int n)
+      | _ -> raise Not_found)
   | "witness_kind" :: _ -> (
       match get_env "witness_kind" env with
       | Vstring s -> VVstring s
@@ -5222,8 +5226,21 @@ let print_foreach conf base print_ast eval_expr =
     if p_auth then
       match get_env "event" env with
       | Vevent (_, (_, _, _, _, _, witnesses, _)) ->
+          let same_kind i j =
+            let _, k1, _ = witnesses.(i) and _, k2, _ = witnesses.(j) in
+            k1 = k2
+          in
+          let rec run_start i =
+            if i > 0 && same_kind i (i - 1) then run_start (i - 1) else i
+          in
+          let rec run_end i =
+            if i + 1 < Array.length witnesses && same_kind i (i + 1) then
+              run_end (i + 1)
+            else i
+          in
           Array.iteri
             (fun i (ip, wk, wnote) ->
+              let start = run_start i in
               let p = pget conf base ip in
               let wk_s =
                 Util.string_of_witness_kind conf (Driver.get_sex p) wk
@@ -5241,6 +5258,8 @@ let print_foreach conf base print_ast eval_expr =
                   |> add "event_witness_note" (Vstring wnote)
                   |> add "witness_kind" (Vstring (wk_r :> string))
                   |> add "event_witness_kind" (Vstring (wk_s :> string))
+                  |> add "event_witness_rank" (Vint (i - start + 1))
+                  |> add "event_witness_run" (Vint (run_end i - start + 1))
                   |> add "first" (Vbool (i = 0)))
               in
               List.iter (print_ast env ep) al)
