@@ -32,6 +32,7 @@ type t = {
   digest_password : bool;
   allowed_tags_file : string option;
   allowed_addresses : string list;
+  allowed_hosts : string list;
   trusted_proxies : Ipaddr.t list;
   ban_threshold : (int * int) option;
   (* HTTP server *)
@@ -362,6 +363,19 @@ let allowed_addresses =
     & opt (list string) []
     & info [ "allowed-address" ] ~docs:security_section ~doc)
 
+let allowed_hosts =
+  let doc =
+    "Names under which a base without wizard password can be opened, besides \
+     the IP addresses and the names of the local network. Any other name is \
+     refused: a web site could make its own name point to this server, and use \
+     the base from the browser of a visitor. The other bases are not \
+     concerned."
+  in
+  C.Arg.(
+    value
+    & opt (list string) []
+    & info [ "allowed-host" ] ~docs:security_section ~docv:"NAME,..." ~doc)
+
 let trusted_proxies =
   let doc =
     "IPv4 or IPv6 addresses of the reverse proxies placed in front of the \
@@ -671,6 +685,7 @@ let t =
   and+ friend_password = friend_password
   and+ allowed_tags_file = allowed_tags_file
   and+ allowed_addresses = allowed_addresses
+  and+ allowed_hosts = allowed_hosts
   and+ trusted_proxies = trusted_proxies
   and+ ban_threshold = ban_threshold
   and+ _ : int = min_disp_req
@@ -713,6 +728,7 @@ let t =
     digest_password;
     allowed_tags_file;
     allowed_addresses;
+    allowed_hosts;
     trusted_proxies;
     ban_threshold;
     interface;

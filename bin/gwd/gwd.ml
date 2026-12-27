@@ -850,6 +850,15 @@ let basic_credentials request =
       | Ok s -> Ok s
       | Error (`Msg e) -> Error ("(invalid Basic credentials: " ^ e ^ ")"))
 
+(* Everybody is a wizard on such a base. *)
+let without_wizard_passwd base_env =
+  let is_empty key default =
+    Option.value ~default (List.assoc_opt key base_env) = ""
+  in
+  (not (Gwd_oidc.enabled base_env))
+  && is_empty "wizard_passwd" (Option.value ~default:"" !wizard_passwd)
+  && is_empty "wizard_passwd_file" ""
+
 let basic_authorization ~cgi from_addr request base_env passwd access_type utm
     bname command =
   let wizard_passwd =
@@ -879,9 +888,8 @@ let basic_authorization ~cgi from_addr request base_env passwd access_type utm
   let ok, wizard, friend, username =
     if (not cgi) && (passwd = "w" || passwd = "f") then
       if passwd = "w" then
-        if
-          (not oidc_configured) && wizard_passwd = "" && wizard_passwd_file = ""
-        then (true, true, friend_passwd = "", "")
+        if without_wizard_passwd base_env then
+          (true, true, friend_passwd = "", "")
         else
           match
             basic_match_auth wizard_passwd wizard_passwd_file uauth bname
@@ -899,9 +907,8 @@ let basic_authorization ~cgi from_addr request base_env passwd access_type utm
           | Some username -> (true, false, true, username)
           | None -> (false, false, false, "")
       else assert false
-    else if
-      (not oidc_configured) && wizard_passwd = "" && wizard_passwd_file = ""
-    then (true, true, friend_passwd = "", "")
+    else if without_wizard_passwd base_env then
+      (true, true, friend_passwd = "", "")
     else
       match basic_match_auth wizard_passwd wizard_passwd_file uauth bname with
       | Some username -> (true, true, false, username)
@@ -1072,7 +1079,7 @@ let digest_authorization ~cgi from_addr request base_env passwd utm bname
   in
   let command = if cgi then command else bname in
   let oidc_configured = Gwd_oidc.enabled base_env in
-  if (not oidc_configured) && wizard_passwd = "" && wizard_passwd_file = "" then
+  if without_wizard_passwd base_env then
     {
       ar_ok = true;
       ar_command = command;
@@ -1681,6 +1688,20 @@ let log_and_robot_check conf auth from request script_name contents =
   conf.n_connect <- Some (Robot.check tm from cnt sec conf);
   log conf from auth request script_name contents
 
+(* A base without wizard password relies on the network to keep strangers away.
+   A site gets round it by making its own name point to this server (DNS
+   rebinding): the browser of its visitor then takes the pages for those of the
+   site. The rule is on the base, not on the access obtained: "w=f" or
+   "asfriend=on" would escape it. A password is enough, as the browser sends it
+   only under the name where it was typed. In CGI mode, there is no host here:
+   the web server knows its names. *)
+let is_refused_host ~allowed_hosts conf host =
+  conf.auth_file = ""
+  && without_wizard_passwd conf.base_env
+  && (not (Header.is_local_host host || List.mem host allowed_hosts))
+  && conf.bname <> ""
+  && Sys.file_exists (GWPARAM.bpath conf.bname)
+
 let conf_and_connection =
   let slow_query_threshold =
     match Sys.getenv_opt "GWD_SLOW_QUERY_THRESHOLD" with
@@ -1696,6 +1717,7 @@ let conf_and_connection =
     ~cgi
     ~loaded_plugins
     ~secret_salt
+    ~allowed_hosts
     ~uploads
     from
     request
@@ -1751,6 +1773,9 @@ let conf_and_connection =
           else auth_err conf request conf.auth_file
         in
         let mode = Util.p_getenv conf.env "m" in
+        let host =
+          Header.hostname (Header.extract_param "host: " '\r' request)
+        in
         (if mode <> Some "IM" then
            let contents =
              if List.mem_assoc "log_pwd" env then Adef.encoded "..."
@@ -1785,6 +1810,8 @@ let conf_and_connection =
                     log_passwd_failed ar tm from request conf.bname);
                 unauth_server conn conf ar
               end
+          | _ when is_refused_host ~allowed_hosts conf host ->
+              Request.print_refused_host conf host
           | _ -> (
               enable_gzip ();
               (match oidc_renew with
@@ -2233,7 +2260,7 @@ let forwarded_client ~trusted_proxies request =
   |> Option.value ~default:Not_forwarded
 
 let connection ~predictable_mode ~cgi ~loaded_plugins ~secret_salt
-    ~trusted_proxies conn (addr, request) script_name contents0 =
+    ~allowed_hosts ~trusted_proxies conn (addr, request) script_name contents0 =
   let printer_conf = printer_conf conn in
   let from =
     match addr with
@@ -2274,7 +2301,8 @@ let connection ~predictable_mode ~cgi ~loaded_plugins ~secret_salt
               && not (misc_request conn printer_conf request script_name env)
             then
               conf_and_connection ~predictable_mode ~cgi ~loaded_plugins
-                ~secret_salt ~uploads from request script_name contents env conn
+                ~secret_salt ~allowed_hosts ~uploads from request script_name
+                contents env conn
           with Exit -> ())
 
 let null_reopen flags fd =
@@ -2394,8 +2422,8 @@ let display_infos () =
         (Secure.assets ()) (pp_item Fmt.string)
         ("robot", Robot.summary ()))
 
-let geneweb_server ~predictable_mode ~loaded_plugins ~trusted_proxies ?interface
-    ~port ~daemon () =
+let geneweb_server ~predictable_mode ~loaded_plugins ~allowed_hosts
+    ~trusted_proxies ?interface ~port ~daemon () =
   let secret_salt =
     match Unix.getenv "WSERVER" with
     | _ -> retrieve_secret_salt ()
@@ -2417,7 +2445,7 @@ let geneweb_server ~predictable_mode ~loaded_plugins ~trusted_proxies ?interface
     ~max_request_size:!max_request_size
     ~max_pending_requests:!max_pending_requests ~n_workers:!n_workers
     (connection ~predictable_mode ~cgi:false ~loaded_plugins ~secret_salt
-       ~trusted_proxies)
+       ~allowed_hosts ~trusted_proxies)
 
 let cgi_timeout conf tmout _ =
   Output.header conf "Content-type: text/html; charset=iso-8859-1";
@@ -2459,7 +2487,8 @@ let geneweb_cgi ~loaded_plugins ~secret_salt addr script_name contents =
   let request = add "referer" "HTTP_REFERER" request in
   let request = add "user-agent" "HTTP_USER_AGENT" request in
   (* FIXME: the CGI handler cannot require a valid HTTP client connection. *)
-  connection ~cgi:true ~loaded_plugins ~secret_salt ~trusted_proxies:[] conn
+  connection ~cgi:true ~loaded_plugins ~secret_salt ~allowed_hosts:[]
+    ~trusted_proxies:[] conn
     (Unix.ADDR_UNIX addr, request)
     script_name contents
 
@@ -2485,8 +2514,8 @@ let secret_options =
     "--friend-password";
   ]
 
-let main ~plugins ~trusted_proxies ?interface ~port ~daemon ~predictable_mode
-    ~cgi () =
+let main ~plugins ~allowed_hosts ~trusted_proxies ?interface ~port ~daemon
+    ~predictable_mode ~cgi () =
   let gwd_cmd =
     let rec process acc skip_next = function
       | [] -> acc
@@ -2582,8 +2611,8 @@ let main ~plugins ~trusted_proxies ?interface ~port ~daemon ~predictable_mode
     geneweb_cgi ~predictable_mode ~loaded_plugins ~secret_salt addr
       (Filename.basename script) query)
   else
-    geneweb_server ~predictable_mode ~loaded_plugins ~trusted_proxies ?interface
-      ~port ~daemon ()
+    geneweb_server ~predictable_mode ~loaded_plugins ~allowed_hosts
+      ~trusted_proxies ?interface ~port ~daemon ()
 
 let has_root_privileges () =
   if not Sys.unix then false
@@ -2753,6 +2782,7 @@ let () =
     exit 2);
   try
     main ~plugins:opts.plugins
+      ~allowed_hosts:(List.map Header.hostname opts.allowed_hosts)
       ~trusted_proxies:(List.map normalize_addr opts.trusted_proxies)
       ~interface:opts.interface ~port:opts.port ~daemon:opts.daemon
       ~predictable_mode:opts.predictable_mode ~cgi ()

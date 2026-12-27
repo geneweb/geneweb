@@ -18163,6 +18163,13 @@ sv: Den nya ordningen har sparats.
 tr: Yeni sıra kaydedildi.
 zh: 新顺序已保存。
 
+    NOTIF refused host %s
+de: Diese Datenbank hat kein Magier-Passwort. Sie öffnet sich nur mit <b>localhost</b>, mit der IP-Adresse des Computers oder mit seinem Namen im lokalen Netz, nicht unter <b>%s</b>: So könnte eine fremde Website sie über Ihren Browser lesen und ändern. Wenn dieser Name Ihnen gehört, geben Sie der Datenbank ein Passwort (<code>wizard_passwd</code> in ihrer .gwf-Datei) oder starten Sie den Server mit der Option <code>--allowed-host</code>, gefolgt von diesem Namen.
+en: This database has no wizard password. It opens only by <b>localhost</b>, by the IP address of the computer or by its name on the local network, and not under <b>%s</b>: a foreign site could thus read and modify it from your browser. If this name is yours, give the database a password (<code>wizard_passwd</code> in its .gwf file), or start the server with the option <code>--allowed-host</code> followed by this name.
+es: Esta base no tiene contraseña de mago. Solo se abre con <b>localhost</b>, con la dirección IP del ordenador o con su nombre en la red local, y no con el nombre <b>%s</b>: así, un sitio ajeno podría leerla y modificarla desde su navegador. Si este nombre es suyo, dé una contraseña a la base (<code>wizard_passwd</code> en su archivo .gwf) o inicie el servidor con la opción <code>--allowed-host</code> seguida de este nombre.
+fr: Cette base n’a pas de mot de passe de magicien. Elle ne s’ouvre que par <b>localhost</b>, par l’adresse IP de l’ordinateur ou par son nom sur le réseau local, et non sous le nom <b>%s</b> : un site étranger pourrait ainsi la lire et la modifier depuis votre navigateur. Si ce nom est le vôtre, donnez un mot de passe à la base (<code>wizard_passwd</code> dans son fichier .gwf) ou lancez le serveur avec l’option <code>--allowed-host</code> suivie de ce nom.
+it: Questa base non ha una password di mago. Si apre solo con <b>localhost</b>, con l’indirizzo IP del computer o con il suo nome nella rete locale, e non con il nome <b>%s</b>: un sito estraneo potrebbe così leggerla e modificarla dal vostro browser. Se questo nome è vostro, date una password alla base (<code>wizard_passwd</code> nel suo file .gwf) o avviate il server con l’opzione <code>--allowed-host</code> seguita da questo nome.
+
     NOTIF too many login failures
 af: Te veel mislukte aanmeldings. Vir die veiligheid van die databasis, probeer asseblief weer oor 15 minute.
 ar: محاولات تسجيل دخول فاشلة كثيرة. حفاظًا على أمان القاعدة، يرجى المحاولة مجددًا بعد 15 دقيقة.

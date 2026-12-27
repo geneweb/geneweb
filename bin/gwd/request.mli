@@ -20,6 +20,11 @@ val print_incompatible_base :
     {!Geneweb_db.Driver.Incompatible_format} error and shows the index page with
     a notification telling how to rebuild the base. *)
 
+val print_refused_host : Config.config -> string -> unit
+(** [print_refused_host conf host] logs that the base is not opened under the
+    name [host], and shows the index page with a notification telling how to
+    open it. *)
+
 val w_lock :
   onerror:(string option, 'a) handler ->
   ?onbulk:(string option, BulkStatus.t -> 'a) handler ->

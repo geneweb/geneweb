@@ -398,6 +398,21 @@ let print_incompatible_base conf (file, found, expected) =
   try Templ.output_simple conf Templ.Env.empty "index"
   with _ -> GWPARAM.output_error conf Code.Service_Unavailable
 
+let print_refused_host conf host =
+  Log.warn (fun k ->
+      k
+        "%s: opening refused under the name %S, the base having no wizard \
+         password (see --allowed-host)"
+        conf.bname host);
+  Notif.error
+    ~title:(Util.transl conf "NOTIF_TT access refused")
+    (Printf.sprintf
+       (Util.ftransl conf "NOTIF refused host %s")
+       (Util.escape_html host :> string));
+  let conf = Notif.inject_pending conf in
+  try Templ.output_simple conf Templ.Env.empty "index"
+  with _ -> GWPARAM.output_error conf Code.Forbidden
+
 (* A base of an earlier format is read-only. Wizards are told on the welcome
    page, where the warning is not repeated on each page. *)
 let warn_old_base_format conf base =
