@@ -26,3 +26,23 @@ be read:
   [1]
   $ gwd-cgi "m=H&v=secret&lang=." | grep '^secret'
   [1]
+
+A base offers the languages of its variable `languages` only: another one is
+ignored, whether asked by the URL or by the browser, whose next one is read.
+
+  $ echo "languages=fr, en" >> galichet.gwf
+  $ served () { grep -Eo "<html lang=\"[a-z-]+\"|offered = '[^']*'"; }
+  $ ./gwd-cgi.sh "b=galichet&lang=fr" | served
+  <html lang="fr"
+  offered = 'en,fr'
+  $ ./gwd-cgi.sh "b=galichet&lang=es" | served
+  <html lang="en"
+  offered = 'en,fr'
+  $ export HTTP_ACCEPT_LANGUAGE="es-ES,es;q=0.9,en;q=0.8"
+  $ ./gwd-cgi.sh "b=galichet" | served
+  <html lang="en"
+  offered = 'en,fr'
+  $ export HTTP_ACCEPT_LANGUAGE="es"
+  $ ./gwd-cgi.sh "b=galichet" | served
+  <html lang="fr"
+  offered = 'en,fr'

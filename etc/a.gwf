@@ -19,6 +19,11 @@
 # Default is "fr" for french.
 #default_lang=fr
 
+# Languages offered by the base, separated by commas: the others are neither
+# in the language menu nor served, whether asked by the URL (lang=) or by the
+# browser. The default language is always offered. Default is all of them.
+#languages=fr,en
+
 # Alphabetical order of the lists and dictionaries: the language whose
 # alphabet is followed (af, br, cs, cy, da, dsb, eo, es, et, fi, fo, hr, hsb,
 # hu, is, lt, lv, mt, no, pl, ro, sk, sl, sq, sv, tr, and bg, ru for Cyrillic

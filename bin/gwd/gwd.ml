@@ -665,7 +665,7 @@ let set_token utm from_addr bname acc user username =
   set_actlog list;
   x
 
-let http_preferred_language request =
+let http_preferred_language languages request =
   let v = Header.extract_param "accept-language: " '\n' request in
   if v = "" then ""
   else
@@ -678,14 +678,18 @@ let http_preferred_language request =
       in
       loop [] 0 0
     in
-    let list = List.map String.trim list in
+    let without_weight s =
+      match String.index_opt s ';' with
+      | Some i -> String.trim (String.sub s 0 i)
+      | None -> String.trim s
+    in
+    let list = List.map without_weight list in
     let rec loop = function
       | lang :: list ->
-          if List.mem lang Version.available_languages then lang
+          if List.mem lang languages then lang
           else if String.length lang = 5 then
             let blang = String.sub lang 0 2 in
-            if List.mem blang Version.available_languages then blang
-            else loop list
+            if List.mem blang languages then blang else loop list
           else loop list
       | [] -> ""
     in
@@ -1330,11 +1334,17 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
         | None -> (false, None, ATnone))
     | _ -> (false, None, access_type)
   in
+  let base_lang =
+    match List.assoc_opt "default_lang" base_env with
+    | Some x when x <> "" -> x
+    | _ -> !default_lang
+  in
+  let languages = Util.allowed_languages base_env base_lang in
   let lang, env = extract_assoc "lang" env in
   let env = List.filter (fun (k, _) -> k <> "notif") env in
   let lang =
     let lang = alias_lang lang in
-    if List.mem lang Version.available_languages then lang else ""
+    if List.mem lang languages then lang else ""
   in
   let from, env =
     let x, env = extract_assoc "opt" env in
@@ -1343,16 +1353,11 @@ let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
     | "" -> ("", env)
     | _ -> ("", ("opt", Mutil.encode x) :: env)
   in
-  let base_lang =
-    match List.assoc_opt "default_lang" base_env with
-    | Some x when x <> "" -> x
-    | _ -> !default_lang
-  in
   Collation.set_lang
     (match List.assoc_opt "collation" base_env with
     | Some x when x <> "" -> x
     | _ -> base_lang);
-  let browser_lang = http_preferred_language request in
+  let browser_lang = http_preferred_language languages request in
   let default_lang = if browser_lang = "" then base_lang else browser_lang in
   let vowels =
     match List.assoc_opt "vowels" base_env with
