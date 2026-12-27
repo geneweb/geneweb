@@ -28,6 +28,11 @@ val search_in_assets : string -> string
 (** Checks that the file in argument belong to one of the asserts dir (defined
     in the Secure module) *)
 
+val allowed_languages : (string * string) list -> string -> string list
+(** [allowed_languages base_env base_lang]: the languages offered by a base,
+    those of its variable [languages] and its default one; all the available
+    ones when the variable is not set or names none of them. *)
+
 val etc_file_name : Config.config -> string -> string
 
 val open_etc_file : Config.config -> string -> (in_channel * string) option

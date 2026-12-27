@@ -422,6 +422,8 @@ and eval_simple_variable conf = function
       | None -> "")
   | "base_lang" -> conf.base_lang
   | "default_lang" -> conf.default_lang
+  | "languages" ->
+      String.concat "," (Util.allowed_languages conf.base_env conf.base_lang)
   | "browser_lang" -> conf.browser_lang
   | "left" -> conf.left
   | "nl" -> "\n"

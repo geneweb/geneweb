@@ -797,6 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
       %if;(i>0),%end;'%l1;':`%apply;language_name(l1)`%nn;
     %end;
   };
+  const offered = '%languages;'.split(',');
   const def = '%default_lang;';
   const base = '%base_lang;';
   %( TODO file= is stripped to flush any image-upload param carried over a
@@ -810,7 +811,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return u.pathname + u.search + u.hash;
   };
   const frag = document.createDocumentFragment();
-  for (const l of Object.keys(names)) {
+  for (const l of Object.keys(names).filter(l => offered.includes(l))) {
     const cur = l === '%lang;';
     const a = document.createElement('a');
     a.className = 'dropdown-item' + (l === base ? ' bg-warning' : '')

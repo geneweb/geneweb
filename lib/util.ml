@@ -234,6 +234,19 @@ let search_in_path p s =
 
 let search_in_assets = search_in_path Secure.assets
 
+let allowed_languages base_env base_lang =
+  let all = Version.available_languages in
+  match List.assoc_opt "languages" base_env with
+  | None -> all
+  | Some s -> (
+      let l =
+        String.lowercase_ascii s |> String.split_on_char ','
+        |> List.map String.trim
+      in
+      match List.filter (fun lang -> List.mem lang l) all with
+      | [] -> all
+      | l -> List.filter (fun lang -> lang = base_lang || List.mem lang l) all)
+
 let hash_file file =
   try Some (Digest.to_hex (Digest.file file)) with Sys_error _ -> None
 
