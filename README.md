@@ -44,8 +44,7 @@
 > a page of any web site can act on your computer; a malicious one can also
 > reach a base without password.
 >
-> The fixes are in `master` and will be in 7.1.0-beta3. See
-> [CHANGES.md](CHANGES.md#security).
+> All this is fixed in 7.1.0-beta3. See [CHANGES.md](CHANGES.md#security).
 
 ---
 

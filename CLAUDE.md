@@ -8,7 +8,7 @@ GeneWeb repository.
 GeneWeb is an open-source genealogy web application written in OCaml,
 started in late 1997. It serves databases with millions of
 individuals (Roglo.eu: 11M+ records). Version 7.1 in preparation
-(7.1~beta2, December 2025). Supported platforms: Linux, macOS, Windows
+(7.1~beta3, December 2026). Supported platforms: Linux, macOS, Windows
 (Cygwin/mingw64; no `ADDR_UNIX` sockets and no gwd workers there).
 
 ## Build and Test
