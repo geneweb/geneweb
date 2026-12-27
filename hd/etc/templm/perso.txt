@@ -141,7 +141,7 @@
               %if;(version = l_version)
                 <a href="%l1;gwstp?v=main.htm;" title="Gwstp">Gwstp</a>
               %else;
-                <a href="%l1;gwsetup?v=main.htm;" title="Gwsetup">Gwsetup (need to be running)</a>
+                <a href="%l1;" title="Gwsetup">Gwsetup (need to be running)</a>
               %end;
               %if;has_parents;
                 <a href="%l_gwu;&a1=%first_name_key;&a2=%occ;&a3=%surname_key;&o=A%l2;.gw"

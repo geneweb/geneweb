@@ -73,7 +73,7 @@
         %if;(version = "7.00 - gwmr")
           <a href="%l1;gwstp?v=main.htm;">Gwstp</a>
         %else;
-          <a href="%l1;gwsetup?v=main.htm;">Gwsetup</a>
+          <a href="%l1;">Gwsetup</a>
         %end;
         %if;(has_parents or has_children)
           <span class="s_menu">
