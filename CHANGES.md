@@ -1067,6 +1067,8 @@ existed, and are now explained in `a.gwf`.
   renamed in `<new name>.gwb/config/cnt`.
 - `gwsetup` opens by `localhost`, by the IP address of the computer, or by its
   name on the local network; under a domain name, it refuses to serve its pages.
+- On Unix, a connection on which the browser sends nothing no longer blocks
+  `gwsetup`: it is closed after 10 seconds.
 - `gwd.log` and `comm.log` are written next to `gwsetup.log`: the first by
   `geneweb.sh`, so that both are rotated at startup, the second instead of the
   shared temporary directory (#3033).
