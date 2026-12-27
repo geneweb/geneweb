@@ -528,6 +528,21 @@ let cousin_label conf is half a b =
   else if a = 0 then nth_generation "a descendant" b
   else Templ.apply_format conf (Some is) key pfx
 
+let kinship_label conf sex ~half x1 x2 =
+  let is = Util.index_of_sex sex in
+  let key = Printf.sprintf "cousin.%d.%d" x1 x2 in
+  if x1 = 0 || x2 = 0 || x1 = x2 || Hashtbl.mem conf.Config.lexicon key then
+    cousin_label conf is half x1 x2
+  else
+    let cous = cousin_label conf is half (min x1 x2) (min x1 x2) in
+    let diff = abs (x1 - x2) in
+    if x2 < x1 then
+      let anc = cousin_label conf (Util.index_of_sex Neuter) false diff 0 in
+      Util.transl_a_of_gr_eq_gen_lev conf cous anc anc
+    else
+      let desc = cousin_label conf is false 0 diff in
+      Util.transl_a_of_gr_eq_gen_lev conf desc cous cous
+
 let print_link_name conf base n p1 p2 sol =
   let pp1, pp2, (x1, x2, list), _reltab = sol in
   let is_half =
@@ -564,24 +579,9 @@ let print_link_name conf base n p1 p2 sol =
         false,
         false )
     else
-      let is = Util.index_of_sex (Driver.get_sex p2) in
-      let key = Printf.sprintf "cousin.%d.%d" x1 x2 in
-      let label =
-        if x1 = 0 || x2 = 0 || x1 = x2 || Hashtbl.mem conf.Config.lexicon key
-        then cousin_label conf is is_half x1 x2 |> Adef.safe
-        else
-          let cous = cousin_label conf is is_half (min x1 x2) (min x1 x2) in
-          let diff = abs (x1 - x2) in
-          if x2 < x1 then
-            let anc =
-              cousin_label conf (Util.index_of_sex Neuter) false diff 0
-            in
-            Util.transl_a_of_gr_eq_gen_lev conf cous anc anc |> Adef.safe
-          else
-            let desc = cousin_label conf is false 0 diff in
-            Util.transl_a_of_gr_eq_gen_lev conf desc cous cous |> Adef.safe
-      in
-      (label, sp1, sp2)
+      ( kinship_label conf (Driver.get_sex p2) ~half:is_half x1 x2 |> Adef.safe,
+        sp1,
+        sp2 )
   in
   let s =
     if sp2 then

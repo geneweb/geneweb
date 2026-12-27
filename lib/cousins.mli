@@ -38,6 +38,14 @@ val max_cousin_level : config -> int
 (** [max_cousins_level] from the [.gwf], defaults to 6. Clamps the [v1] and [v2]
     URL parameters in the classic HTML renderer. *)
 
+val max_degree : config -> int
+(** Highest degree of kinship of the persons found by
+    {!CousinsDisplay.relatives} from {!max_cousin_level} generations up. *)
+
+val degree_of_env : config -> default:int -> int
+(** [degree_of_env conf ~default] is the degree of kinship asked by the URL
+    parameter [v], [default] without it, at most {!max_degree}. *)
+
 val max_ancestor_level :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> int -> int
 (** [max_ancestor_level conf base ip max_lvl] returns the actual height of the

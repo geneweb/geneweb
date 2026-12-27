@@ -10,6 +10,10 @@
 val max_age : int
 (** Age in years beyond which a person is dead (125). *)
 
+val interval : Adef.cdate -> int * int
+(** [interval cd] is the first and the last day (SDN) when [cd] may be, as said
+    above, [min_int] and [max_int] standing for no bound. *)
+
 val older_than : today:Adef.dmy -> int -> Adef.cdate -> bool
 (** [older_than ~today years cd] tells whether [cd] is certainly more than
     [years] years ago; [false] without date. *)

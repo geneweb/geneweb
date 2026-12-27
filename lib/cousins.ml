@@ -62,6 +62,14 @@ let max_cousin_level conf =
   try int_of_string (List.assoc "max_cousins_level" conf.Config.base_env)
   with Not_found | Failure _ -> default_max_cousin_lvl
 
+let max_degree conf = (2 * max_cousin_level conf) + 3
+
+let degree_of_env conf ~default =
+  let max_degree = max_degree conf in
+  match Util.p_getint conf.Config.env "v" with
+  | Some v when v > 0 -> min v max_degree
+  | Some _ | None -> min default max_degree
+
 let children_of base u =
   Array.fold_left
     (fun acc ifam ->
