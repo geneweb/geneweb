@@ -66,15 +66,9 @@ let this_request_writes conf =
       true
   | Some m -> String.ends_with ~suffix:"_OK" m
 
-let hostname host =
-  let host = String.lowercase_ascii host in
-  match String.rindex_opt host ':' with
-  | Some i when not (String.contains_from host i ']') -> String.sub host 0 i
-  | _ -> host
-
 let hostname_of_url url =
   match String.split_on_char '/' url with
-  | _scheme :: "" :: host :: _ -> hostname host
+  | _scheme :: "" :: host :: _ -> Header.hostname host
   | _ -> ""
 
 (* Browsers tell where a request comes from with Sec-Fetch-Site, sent only
@@ -90,7 +84,7 @@ let from_another_site conf =
       else [ header "host"; header "x-forwarded-host" ]
     in
     let host = hostname_of_url url in
-    host <> "" && List.exists (fun h -> hostname h = host) hosts
+    host <> "" && List.exists (fun h -> Header.hostname h = host) hosts
   in
   match (header "sec-fetch-site", header "origin", header "referer") with
   | "", "", "" -> String.starts_with ~prefix:"Mozilla/" (header "user-agent")

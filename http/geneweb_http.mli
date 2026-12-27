@@ -32,6 +32,18 @@ module Header : sig
   (** Like [extract_param], but returns the values of all the lines starting
       with [name], in request order. A header field may be repeated; for
       list-valued fields (X-Forwarded-For...) the occurrences form one list. *)
+
+  val hostname : string -> string
+  (** [hostname host] is the value [host] of a Host header in lower case and
+      without its port. An IPv6 address keeps its brackets. *)
+
+  val is_local_host : string -> bool
+  (** [is_local_host host] tells whether [host], given by {!hostname}, is an IP
+      address, the name of this computer or a name of the local network: no site
+      of the Internet can have it. A site may make its own name point to a
+      computer of the local network (DNS rebinding), where the browser then
+      takes the pages for those of the site. No host, as sent by no browser, is
+      taken as local. *)
 end
 
 module Connection : sig

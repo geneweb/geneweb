@@ -1206,7 +1206,7 @@ let result_title = function
       "Connected components identified"
   | "gwdiff" -> "Differences computed"
   | "delete" -> "Databases deleted"
-  | "failed" | "conflict" -> "error"
+  | "failed" | "conflict" | "refused" -> "error"
   | "missing" -> "Missing name"
   | "name" -> "Incorrect name"
   | "unknown" -> "Unknown file"
@@ -2011,6 +2011,20 @@ let input_lexicon lang =
         close_in ic;
         raise e)
 
+(* gwsetup has no password: another site must not use it from the browser of
+   its user, under a domain name made to point to this computer (DNS
+   rebinding), which the browser takes for the site itself. The operations
+   need the token of a page, that the other sites cannot read, except the stop
+   of a job. *)
+let from_another_site conf =
+  let header name = Header.extract_param (name ^ ": ") '\r' conf.request in
+  let host = Header.hostname (header "host") in
+  let own_host =
+    Header.is_local_host host || host = String.lowercase_ascii !interface
+  in
+  (not own_host)
+  || (conf.comm = "job_stop" && header "sec-fetch-site" = "cross-site")
+
 let setup conn (_addr, req) comm (env_str : Adef.encoded_string) =
   let conf =
     let env = create_env env_str in
@@ -2052,7 +2066,8 @@ let setup conn (_addr, req) comm (env_str : Adef.encoded_string) =
   in
   (* FIXME lang is a conf variable rather that env variable!! *)
   let conf = conf_with_env conf "lang" conf.lang in
-  if conf.comm = "" then print_file "welcome.htm" conn conf
+  if from_another_site conf then err_page "refused" conn conf
+  else if conf.comm = "" then print_file "welcome.htm" conn conf
   else setup_comm comm conn conf
 
 (* The pages hold no script and are shown in no frame: what a request could
