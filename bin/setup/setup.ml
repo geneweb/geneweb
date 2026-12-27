@@ -938,19 +938,6 @@ let rec copy_from_stream conf print strm =
                   let fname = Sys.getcwd () // "gwsetup.log" in
                   print ("File: " ^ fname ^ "\n");
                   print_specific_file_tail conf print fname strm
-              | 'H' ->
-                  (* print the content of -o filename, prepend bname *)
-                  let outfile = strip_spaces (s_getenv conf.env "o") in
-                  let bname = strip_spaces (s_getenv conf.env "anon") in
-                  let outfile =
-                    if bname <> "" then
-                      slashify_linux_dos bname ^ ".gwb" ^ outfile
-                    else outfile
-                  in
-                  let outfile =
-                    if outfile = "" then "" else base_path outfile
-                  in
-                  print_specific_file conf print outfile strm
               | 'I' ->
                   (* %Ivar;value;{var = value part|false part} *)
                   (* var is a evar from url or a bvar from basename.gwf if anon is defined *)
@@ -984,17 +971,6 @@ let rec copy_from_stream conf print strm =
                   in
                   let k2 = !s2 in
                   print_if_else conf print (k1 = k2) strm
-              | 'K' ->
-                  (* print the name of -o filename, prepend bname or -o1 filename *)
-                  let outfile1 = strip_spaces (s_getenv conf.env "o") in
-                  let bname = strip_spaces (s_getenv conf.env "anon") in
-                  let outfile2 = strip_spaces (s_getenv conf.env "o1") in
-                  let outfile =
-                    if outfile2 <> "" then outfile2
-                    else if bname <> "" then (bname ^ ".gwb") // outfile1
-                    else outfile1
-                  in
-                  print (esc outfile)
               | 'L' ->
                   let lang = get_variable strm in
                   let lang_def = transl conf "!languages" in
@@ -1304,6 +1280,8 @@ let result_of_job (job : SetupCmd.Job.t) conf =
       let conf = set_env conf "gws_file" (base_path o) in
       let conf = conf_with_env conf "o" (Filename.basename o) in
       ((if kind = "gwu" && odir <> "" then "gwu_odir" else kind), conf)
+  | "connex_file" as kind ->
+      (kind, set_env conf "gws_file" (strip_spaces (s_getenv conf.env "ot")))
   | "base" ->
       (* gwc computes the consanguinities only with -cg *)
       let todo =

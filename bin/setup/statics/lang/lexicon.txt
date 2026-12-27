@@ -597,12 +597,6 @@ fr: Il faut d’abord que toutes vos bases à fusionner soient sous %G.
 it: Prima bisogna che tutte le basi da fondere assieme siano al formato %G.
 sv: Alla databaser som ska slås samman måste finnas under %G.
 
-    Content of gwsetup.log
-aa: gwsetup.htm
-de: Inhalt der Datei gwsetup.log
-en: Content of gwsetup.log
-fr: Contenu du fichier gwsetup.log
-
     And the content of gwsetup.log
 aa: bsi_err.htm
 co: È u cuntenutu di gwsetup.log
@@ -1013,24 +1007,6 @@ fr: Consulter
 it: Consultare
 lv: Darboties ar
 sv: Konsultera
-
-    Content of comm.log
-aa: comm.htm
-co: Cuntenutu di u schedariu comm.log
-de: Inhalt der Datei comm.log
-en: Content of comm.log
-es: Contenido del fichero comm.log
-fi: Tiedoston comm.log sisältö
-fr: Contenu du fichier comm.log
-it: Contenuto del file comm.log
-sv: Innehållet i filen comm.log
-
-    Content of result file
-aa: log.htm
-co: Cuntenutu di u schedariu risultatu
-de: Inhalt der Ergebnisdatei
-en: Content of result file
-fr: Contenu du fichier résultat
 
     Convert first names to lowercase letters, with initials in uppercase.
 aa: ged2gwb.htm
@@ -4458,18 +4434,6 @@ fr: En utilisant <b>gwd</b> pour visualiser le fichier dans le dossier NOTES \
   créé à cet endroit (qui n’est pas nécessairement celle que vous venez \
   de calculer - voir l’horodateur en tête de fichier).<br> Cette solution \
   vous permet de suivre les liens vers les personnes désignées.
-
-    Using <b>gwsetup</b> to visualize the file in which results were \
-  redirected ("%K").
-aa: connex_ok.htm
-co: Impieghendu <b>gwsetup</b> per fighjà u schedariu induve i risultati sò \
-  stati ridiretti ("%K").
-de: Verwende <b>gwsetup</b>  um die Datei in der Ergebnisse umgeleitet wurden \
-  zu visualisieren ("%K").
-en: Using <b>gwsetup</b> to visualize the file in which results were \
-  redirected ("%K").
-fr: En utilisant <b>gwsetup</b> pour visualiser le fichier vers lequel ont \
-  été envoyés les résultats ("%K").
 
     very quiet mode.
 aa: gwfix.htm

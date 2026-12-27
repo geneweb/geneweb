@@ -146,7 +146,8 @@ The changes that may need a new setting are listed in
   KiB.
 - Pages are sent with `X-Content-Type-Options` and `Referrer-Policy`, and the
   ones of wizards with `X-Frame-Options: SAMEORIGIN`.
-- The pages of `gwsetup` run no script and cannot be shown inside another page.
+- The pages of `gwsetup` run no script, cannot be shown inside another page and
+  no longer show a file given in their address.
 - An unexpected error in a page is answered with an error 500 instead of ending
   the worker, or `gwd` itself with `--n-workers 0`.
 - A `notif` parameter supplied in the URL is ignored.
@@ -1052,6 +1053,7 @@ existed, and are now explained in `a.gwf`.
   text editor (#2916).
 - New page to run `anoma` on an existing base; the page after a base creation
   links to its anomalies report.
+- The result page of `connex` gives the path of the file written.
 - The `gwu` page offers the full `.gw` format (`-old_evt_dup`), readable by
   GeneWeb before 7.1 and by Geneanet.
 - The base cleanup no longer runs `update_nldb` after `gwc`.
