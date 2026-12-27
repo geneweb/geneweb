@@ -1195,7 +1195,13 @@ let compound_year conf s =
         | _ -> None)
 
 let typed_year conf s =
-  let s = String.concat "" (String.split_on_char ' ' s) in
+  let digit c = c >= '0' && c <= '9' in
+  let join a b =
+    if a <> "" && b <> "" && digit a.[String.length a - 1] && digit b.[0] then
+      a ^ " " ^ b
+    else a ^ b
+  in
+  let s = List.fold_left join "" (String.split_on_char ' ' s) in
   let len = String.length s in
   let mark i = String.contains "?.~<>/" s.[i] in
   let rec head i = if i < len && mark i then head (i + 1) else i in

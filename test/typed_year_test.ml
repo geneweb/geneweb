@@ -4,7 +4,7 @@ open Alcotest
 open Geneweb
 
 let date y =
-  let env = [ ("d_yyyy", Adef.encoded y); ("d_mm", Adef.encoded "") ] in
+  let env = [ ("d_yyyy", Mutil.encode y); ("d_mm", Adef.encoded "") ] in
   match Update.reconstitute_date Config.{ empty with env } "d" with
   | Some (Adef.Dgreg (d, _)) -> (
       let y = string_of_int d.Adef.year in
@@ -32,7 +32,8 @@ let test_typed_year () =
       ("after 1789", [ "1789/"; ">1789" ]);
       ("1789 or 1791", [ "1789/1791"; "1789 / 1791" ]);
       ("1787 to 1789", [ "1787..1789"; "1787.1789" ]);
-      ("none", [ ""; "?"; "/"; "-"; "+"; "p"; "1900-1905"; "1789/12/1791" ]);
+      ("none", [ ""; "?"; "/"; "-"; "+"; "p"; "1900-1905"; "1787 2" ]);
+      ("none", [ "1789 1791"; "1789/12/1791" ]);
     ]
 
 let v = [ ("typed-year", [ test_case "precisions" `Quick test_typed_year ]) ]
