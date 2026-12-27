@@ -5,7 +5,7 @@ GeneWeb is free genealogy software: your family tree as a web site, on your own 
 **This beta is the version to install today, for everyone.** It is the last one before the release candidate: please [report](https://github.com/geneweb/geneweb/issues) what does not work.
 
 > [!WARNING]
-> **Is your GeneWeb open to the Internet? Update it now.** In all the former versions, a visitor could take over the session of a wizard or read files of the server. If yours was built from `master` between 6 September and 23 December 2026, also change the passwords and delete `cnt/gwd_secret_salt.txt`. A GeneWeb used only at home is not concerned. [Details](https://github.com/geneweb/geneweb/blob/@TAG@/CHANGES.md#security)
+> **Is your GeneWeb open to the Internet? Update it now.** In all the former versions, a visitor could take over the session of a wizard or read files of the server. If yours was built from `master` between 6 September and 23 December 2026, also change the passwords and delete `cnt/gwd_secret_salt.txt`. **At home too, replace your former version**: while its `gwsetup` is running, a page of any web site can act on your computer, and a malicious one can reach a base without password. [Details](https://github.com/geneweb/geneweb/blob/@TAG@/CHANGES.md#security)
 
 ## Download
 
