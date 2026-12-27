@@ -18,6 +18,19 @@
 > dictionaries (`base.inx` and `base.dat`). A rebuilt base cannot be read
 > by an older version. See [CHANGES.md](CHANGES.md) for details.
 
+> [!IMPORTANT]
+> **Your bases seem to have disappeared after the update? They are still in
+> your former version.** It kept them in its own `bases` folder, next to `gw`;
+> since 7.1.0-beta3 they are in a folder that the updates do not touch:
+>
+> - **Windows**: `geneweb\bases` in your Documents;
+> - **macOS and Linux**: `~/.local/share/geneweb/bases`.
+>
+> Before you delete the former version, export its bases to `.gw` files, create
+> them again with the new `gwsetup`, then copy their `.gwf` files and images.
+> **On macOS, do not drag the new `GeneWeb.app` over the former one**, which
+> has your bases inside: `GeneWeb_install.command` copies them first.
+
 > [!WARNING]
 > **Is your GeneWeb server open to the Internet? Update it.** All the
 > versions published before 7.1.0-beta3 are affected, also the ones you
