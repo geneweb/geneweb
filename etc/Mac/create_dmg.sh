@@ -214,11 +214,17 @@ https://github.com/geneweb/geneweb
 EOF
 
 echo "Création du DMG..."
-hdiutil create -volname "GeneWeb ${VERSION}" \
-               -srcfolder "$STAGING_DIR" \
-               -ov -format UDZO \
-               -imagekey zlib-level=9 \
-               "$DMG_NAME"
+# macOS may still be scanning the new files: "Resource busy"
+n=1
+until hdiutil create -volname "GeneWeb ${VERSION}" \
+                     -srcfolder "$STAGING_DIR" \
+                     -ov -format UDZO \
+                     -imagekey zlib-level=9 \
+                     "$DMG_NAME"; do
+    [ "$n" -lt 5 ] || exit 1
+    n=$((n + 1))
+    sleep 10
+done
 
 rm -rf "$STAGING_DIR"
 
