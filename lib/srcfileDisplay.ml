@@ -413,8 +413,8 @@ and copy_from_file conf base name mode =
       Output.printf conf "<em>... file not found: \"%s.txt\"</em><br>" name
 
 and copy_from_channel conf base ic mode =
-  copy_from_stream conf base (Stream.of_channel ic) mode;
-  close_in ic
+  Fun.protect ~finally:(fun () -> close_in_noerr ic) @@ fun () ->
+  copy_from_stream conf base (Stream.of_channel ic) mode
 
 and copy_from_string conf base str mode =
   copy_from_stream conf base (Stream.of_string str) mode
