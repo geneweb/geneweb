@@ -26,8 +26,13 @@
 > The versions built from `master` before 23 December 2026 also gave the
 > dates of private persons (since 10 May) and the password files (since
 > 6 September): in this last case, change the passwords after the update.
-> The fixes are in `master` and will be in 7.1.0-beta3. A GeneWeb used only
-> at home is not concerned. See [CHANGES.md](CHANGES.md#security).
+>
+> **At home too, replace your former version.** While its `gwsetup` is running,
+> a page of any web site can act on your computer; a malicious one can also
+> reach a base without password.
+>
+> The fixes are in `master` and will be in 7.1.0-beta3. See
+> [CHANGES.md](CHANGES.md#security).
 
 ---
 
