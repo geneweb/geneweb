@@ -123,7 +123,7 @@ let setup_link (conf : Config.config) =
   try
     let i = String.rindex s ':' in
     let s = "http://" ^ String.sub s 0 i ^ ":2316/" in
-    "<a href=\"" ^ s ^ "gwsetup?v=main.htm\">gwsetup</a>"
+    "<a href=\"" ^ s ^ "\">gwsetup</a>"
   with Not_found -> ""
 
 let esc s = (Util.escape_html s :> string)
