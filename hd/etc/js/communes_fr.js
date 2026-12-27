@@ -714,17 +714,31 @@
     return far(near) < Infinity ? near : undefined;
   }
 
+  /** The regions of a department, by its name or number. */
+  const around = dept => new Set([...depts]
+    .filter(([prefix, names]) => prefix.toLowerCase() === dept || names.some(d => d.key === dept))
+    .flatMap(([prefix]) => (regions.get(prefix) || []).map(r => r.key)));
+
   /** The communes of a misspelled name or department: of the department told by
-      the term after it, or of any for a name alone, then for one letter only. */
+      the term after it, or of any for a name alone, then for one letter only.
+      The department may be the wrong one: those of this very name elsewhere come
+      first in the same region, else after one slip. */
   function misspelled(terms, i) {
     const [name, term] = terms.slice(i, i + 2).map(words);
     const dept = term && divisionOf(term);
     const max = term ? maxSlips(name) : Math.min(maxSlips(name), 1);
     if (term ? !dept : !max || i) return [];
     const near = [];
+    const region = around(dept);
     for (const [key, gs] of byKey()) {
       const far = distance(name, key, max);
-      if (far < Infinity) near.push(...allIn(gs, dept).map(p => ({ p, far })));
+      if (far === Infinity) continue;
+      const here = allIn(gs, dept);
+      near.push(...here.map(p => ({ p, far })));
+      if (!far && !here.length) {
+        near.push(...allIn(gs).map(p =>
+          ({ p, far: p.regions.some(r => region.has(r.key)) ? 0.5 : 1.5 })));
+      }
     }
     return near.sort((a, b) => a.far - b.far || a.p.former - b.p.former)
       .filter((e, _, [first]) => first.far || !e.far).map(e => e.p);
