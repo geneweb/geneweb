@@ -139,7 +139,7 @@ module Search = struct
                frequent word (e.g. "laure") cannot fill the whole answer
                with exact matches and hide its extensions ("laurent",
                "laurence", ...). *)
-            let size = min size fuel in
+            let size = max 0 (min size fuel) in
             let toks e =
               List.map
                 (fun Analyze.{ content; _ } -> content)
