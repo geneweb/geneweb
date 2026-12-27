@@ -76,8 +76,9 @@ action are in [Base variables](#base-variables) and
 
 ## Security
 
-A review of `gwd` led to the fixes below. Every version published before
-7.1.0-beta3 is affected: a server open to the Internet must be updated.
+A review of `gwd`, then of `gwsetup` and of the RPC server, led to the fixes
+below. Every version published before 7.1.0-beta3 is affected: a server open to
+the Internet must be updated, as well as a computer where `gwsetup` is used.
 The changes that may need a new setting are listed in
 [Breaking changes](#breaking-changes).
 
@@ -88,6 +89,10 @@ The changes that may need a new setting are listed in
   with an extension, password files included, with a version built from `master`
   since 6 September 2026. If such a version was open to visitors, change the
   passwords, delete `cnt/gwd_secret_salt.txt` and restart `gwd`.
+- While `gwsetup` was running, a page of any web site opened on the same computer
+  could run commands on it, with all the releases up to 7.1.0-beta2, since 4.10
+  at least. With a version built from `master` since 11 August 2026, it could
+  read the files of the computer, and modify or delete the bases.
 - A visitor could take over the session of a wizard or a friend, since 3.08 at
   least: its token could be computed from the time of the login, and behind a
   reverse proxy the address of the client did not protect it. The tokens are now
@@ -141,6 +146,7 @@ The changes that may need a new setting are listed in
   KiB.
 - Pages are sent with `X-Content-Type-Options` and `Referrer-Policy`, and the
   ones of wizards with `X-Frame-Options: SAMEORIGIN`.
+- The pages of `gwsetup` run no script and cannot be shown inside another page.
 - An unexpected error in a page is answered with an error 500 instead of ending
   the worker, or `gwd` itself with `--n-workers 0`.
 - A `notif` parameter supplied in the URL is ignored.
