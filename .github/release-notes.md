@@ -44,6 +44,9 @@ The format of the bases changes: an old base must be rebuilt, otherwise it is re
 The images and the `.gwf` file of a base are not in its `.gw` file: copy them too if the folder of the bases changes. An older version cannot read a rebuilt base.
 
 > [!IMPORTANT]
+> **Windows: the folder of the bases has changed.** It is now `geneweb\bases` in your Documents. Your bases are not lost: they are still in the `bases` folder of your former version, next to `gw`. Do not delete it before you have exported them.
+
+> [!IMPORTANT]
 > **macOS and Linux, with the archive: the folder of the bases has changed.** `gwd.sh`, `gwsetup.sh` and `geneweb.sh` (`.command` on macOS) now use `~/.local/share/geneweb/bases`. Your bases are not lost: they are still in the `bases` folder of your former version. Stop `gwd` and `gwsetup`, then copy them, nothing is overwritten:
 >
 > ```sh
