@@ -3,12 +3,26 @@ GeneWeb 7.01
 Open the START.htm page
 
 If you intend to open a base, you must have started the gwd program
-by double clicking on the gwd.bat (Windows), gwd.command (macOS) or gwd (Linux) icon.
+by double clicking on the gwd.bat (Windows), gwd.command (macOS) or gwd.sh (Linux) icon.
 If you intend to manage or create a base,  you must have started the gwsetup program
-by double clicking on the gwsetup.bat (Windows), gwsetup.command (macOS) or gwsetup (Linux) icon.
+by double clicking on the gwsetup.bat (Windows), gwsetup.command (macOS) or gwsetup.sh (Linux) icon.
 
-On macOS geneweb.command will kill previous versions, start both programs and minimises
-the corresponding window.
+geneweb.command (macOS) or geneweb.sh (Linux) stops the gwd and gwsetup that use the same
+ports, starts both programs and opens START.htm. On macOS, it also minimises its window.
+
+Folder of the bases
+
+On macOS and Linux, your bases are in the folder
+  ~/.local/share/geneweb/bases
+(or $XDG_DATA_HOME/geneweb/bases if this variable is set).
+The option -bd of gwd and gwsetup chooses another one, for example:
+  ./gwd.sh -bd /path/to/my/bases
+
+In the previous versions, the bases were in the folder "bases" of the distribution.
+To find them again, with their images and their .gwf files, stop gwd and gwsetup,
+then copy the old folder (nothing is overwritten):
+  mkdir -p ~/.local/share/geneweb/bases
+  rsync -av --ignore-existing /old/distribution/bases/ ~/.local/share/geneweb/bases/
 
 On macOS, security constraints from Apple will require several steps before you can run GeneWeb:
 - when clicking on one of the xxx.command icons, or launching ./xxx in command line mode

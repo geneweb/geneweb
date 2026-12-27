@@ -1057,6 +1057,11 @@ existed, and are now explained in `a.gwf`.
 - `gwsetup` and the tools use the same default folder of bases as `gwd`, which
   `-bd` changes; only `gwgc` takes the path of a base. On Windows it is in the
   documents of the user, which an update of GeneWeb does not touch.
+- On macOS and Linux, the scripts of the distribution (`gwd`, `gwsetup`,
+  `geneweb`) use this default folder, `~/.local/share/geneweb/bases`, instead of
+  the `bases` folder of the distribution: copy your bases there, or start with
+  `-bd`. `geneweb.sh` only stops the servers that use its own ports, which
+  `GWD_PORT` and `GWSETUP_PORT` change.
 - Started without `-lang`, `gwsetup` asks for the language. On Windows it no
   longer waits for the Enter key in its console.
 - The editor of the `.gwf` parameters is removed: it only handled the variables
