@@ -40,6 +40,7 @@
   half_unknown_test
   lifespan_test
   declension_test
+  lifelines_test
   stats_growth_test)
  (libraries
   alcotest
