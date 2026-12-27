@@ -20,7 +20,7 @@ let rec map_bind (f : 'a -> 'b res) (l : 'a list) : 'b list res =
       Ok (y :: ys)
 
 let exn_to_json_error f json =
-  try Ok (f json) with Yojson.Json_error e -> Error (`Json_error e)
+  try Ok (f json) with U.Type_error (e, _) -> Error (`Json_error e)
 
 let to_list_res (json : Y.t) : Y.t list res = exn_to_json_error U.to_list json
 let to_bool_res (json : Y.t) : bool res = exn_to_json_error U.to_bool json

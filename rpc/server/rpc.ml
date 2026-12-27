@@ -7,7 +7,6 @@ module Payload = Httpun_ws.Payload
 module Wsd = Httpun_ws.Wsd
 module S = Httpun_lwt_unix.Server
 module Y = Yojson.Safe
-module U = Yojson.Safe.Util
 module Json_rpc = Geneweb_rpc.Json_rpc
 open Lwt.Infix
 
@@ -69,10 +68,10 @@ let rpc_handler ~task_timeout handler sockaddr target content =
         in
         let err = Json_rpc.Response.(error @@ Error.invalid_request ()) in
         Lwt.return @@ response_to_string err
-  with U.Type_error (s, _) ->
+  with Yojson.Json_error s ->
     let%lwt () =
       Logs_lwt.debug (fun k ->
-          k "The client sent an invalid JSON message:@ %s@ Parser error:@ %s"
+          k "The client sent an invalid JSON message:@ %S@ Parser error:@ %s"
             content s)
     in
     Lwt.return @@ response_to_string
@@ -114,7 +113,7 @@ let ws_handler ~max_payload_size manager fd rpc_handler sockaddr target wsd =
   in
   let frame ~opcode ~is_fin ~len payload =
     if not is_fin then (
-      Logs.err (fun k ->
+      Logs.info (fun k ->
           k "The RPC server does not support fragmented message yet.");
       Wsd.close wsd)
     else
@@ -122,7 +121,7 @@ let ws_handler ~max_payload_size manager fd rpc_handler sockaddr target wsd =
       | #Httpun_ws.Websocket.Opcode.standard_non_control ->
           (* the largest lengths of the protocol are read as negative *)
           if len < 0 || len > max_payload_size then (
-            Logs.err (fun k -> k "Too long message");
+            Logs.info (fun k -> k "Too long message");
             Wsd.close wsd)
           else read_full_payload ~total:len payload on_read
       | `Connection_close -> Wsd.close wsd
@@ -143,7 +142,7 @@ let http_request_handler ws_handler sockaddr
     (reqd : Httpun.Reqd.t Gluten.Reqd.t) =
   let Httpun.Request.{ target; _ } = Reqd.request reqd.reqd in
   Logs.info (fun k ->
-      k "Ask for upgrading connection by %a on target %s" Util.pp_sockaddr
+      k "Ask for upgrading connection by %a on target %S" Util.pp_sockaddr
         sockaddr target);
   let handler () =
     let ws_conn =
@@ -166,11 +165,16 @@ let http_request_handler ws_handler sockaddr
       let response = Response.create ~headers `Bad_request in
       Reqd.respond_with_string reqd.reqd response e
 
-(* In case of HTTP error, we simply return the error to the client. *)
-let http_error_handler _sockaddr ?request:_ error handle =
+(* In case of HTTP error, we simply return the error to the client. An exception
+   only concerns the log. *)
+let http_error_handler sockaddr ?request:_ error handle =
   let message =
     match error with
-    | `Exn exn -> Printexc.to_string exn
+    | `Exn exn ->
+        Logs.err (fun k ->
+            k "Exception raised while answering %a:@ %a" Util.pp_sockaddr
+              sockaddr Util.pp_exn exn);
+        Status.to_string `Internal_server_error
     | (#Status.client_error | #Status.server_error) as error ->
         Status.to_string error
   in
