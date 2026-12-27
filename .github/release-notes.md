@@ -134,6 +134,7 @@ The new ones most worth trying:
 | accept documents up to 20 MB only, instead of 100 | `max_documents_size=20000000` |
 | **Display** | |
 | follow the alphabet of another language | `collation=sv` |
+| offer the pages in some languages only | `languages=fr,en` |
 | see the number that tells namesakes apart in the results of a search | `show_occ=yes` |
 | change the width of the images in the grid | `documents_width=180` |
 | hide the number of connected users | `hide_connections=yes` |
@@ -160,6 +161,7 @@ The [model file](https://github.com/geneweb/geneweb/blob/@TAG@/etc/a.gwf) explai
 ## For the administrators of a server
 
 - Behind a reverse proxy on another machine or container, start `gwd` with `--trusted-proxy <address>`: otherwise ten failed logins block everybody for 15 minutes.
+- A base without wizard password, opened under a domain name, now needs a password or `--allowed-host <name>`.
 - `--allowed-address` and the `.xcl` file take addresses, no longer host names.
 - The name of a base may only hold unaccented letters, digits and `-`.
 - In CGI mode, the directory `cnt` must be writable by the web server.

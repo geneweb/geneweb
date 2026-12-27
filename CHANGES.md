@@ -175,6 +175,7 @@ The variables of a base are in its `.gwf` file, to edit with a text editor:
 |---|---|---|
 | **Display** | | |
 | `collation` | language of the base | language whose alphabet orders the lists and dictionaries |
+| `languages` | all | languages offered by the base: `languages=fr,en` |
 | `underline_hyperlink` | `yes` | `no`: links without underline |
 | `reduce_place` | no | `yes`: on the person page, a place already given is cut to its first term |
 | `show_documents` | no | `yes`: grid of the images and documents on the person page |
@@ -543,10 +544,15 @@ existed, and are now explained in `a.gwf`.
   variable of the `img_in_carrousel` loops tells a document from an image.
 - The JPEG and PNG images over `max_images_size` are reduced by the browser
   before they are sent, on request or always with `auto_size_adjust=on`.
+- The image button of the menu bar is, for the wizards, a menu: the images of
+  the person, the carrousel, and the images and albums of the base. It replaces
+  the "Modify picture" entry of the person menu. The images of the carrousel are
+  only loaded when they are shown, and it no longer moves on by itself (#3291).
 - The galleries have pages of their own (`m=GALLERY`, `m=MOD_GALLERY`): several
   images with a cover page, a general text, and an order changed by drag and
   drop. The images come from the base, from a folder of the albums, from the
-  images of a person or from another site.
+  images of a person or from another site. An image too wide for the window is
+  reduced, with the areas of its persons (#3125).
 - The images of a person follow a change of name made through a book, and a
   merge gathers those of both persons (#1937).
 - The portrait of a person can be turned into its coat of arms; the notes of
@@ -587,6 +593,10 @@ existed, and are now explained in `a.gwf`.
   the bases is redesigned, and shows the address of `contact_url` when the base
   asked for cannot be opened.
 - The messages of the server are shown as notifications.
+- `languages=fr,en` restricts the languages of a base: the language menu offers
+  these only, and `lang=` with another one is ignored. The default language is
+  always offered; without the variable, all of them are (#3280). The languages
+  given by the browser after the first one (`en;q=0.8`) are now read too.
 - In the languages with declensions (German, Russian, Polish, Czech...), the
   titles of the family birthdays and of a few other pages no longer show the raw
   marks `@(@(d)...)` around the name.
@@ -637,8 +647,10 @@ existed, and are now explained in `a.gwf`.
   form.
 - The family form can create the parents of each spouse with the family.
 - The date fields go on to the next one while typing, and keep the month when
-  the calendar changes. The year takes the precision prefixes `~`, `?`, `<` and
-  `>`, told by its tooltip.
+  the calendar changes. The year is typed with its precision: "about" (`~1789`,
+  `/1789/`), "possibly" (`?1789`), "before" (`<1789`), "after" (`>1789`), "or"
+  (`1789/1791`), "between" (`1787..1789`); `1789 - 2` is computed. Its tooltip
+  lists them.
 - `child_surname=father_mother` gives a child created in the family form the
   first surname of its father followed by the first surname of its mother
   (Spanish usage), instead of the surname of the father (#1156). The page
@@ -874,7 +886,8 @@ existed, and are now explained in `a.gwf`.
   their content rather than by their position: an inserted, removed or moved
   event no longer shows as a change of every event after it. They also tell the
   change of vital status and of reason of death. A new history file starts with
-  the state before the change.
+  the state before the change. The revisions are numbered from the oldest, 1: a
+  link to a difference keeps showing the same one after a new change.
 
 ## Checking and correcting a base
 
@@ -1024,6 +1037,9 @@ existed, and are now explained in `a.gwf`.
   read. A request of any size was read into memory until now.
 - Behind an HTTPS proxy, the addresses built by the server start with `https`
   (#1015). The scripts and styles are also served in Brotli.
+- File descriptors were lost when a client left before the end of its page, and
+  while an update waited for the lock of the base: with time, every request
+  failed. A worker that has none left is now replaced.
 
 ### Log, robots and statistics
 
@@ -1258,7 +1274,8 @@ existed, and are now explained in `a.gwf`.
   shortest path.
 - `gwu` exports the isolated persons (no parents, family nor relation) by
   default, as the export of gwd does: `-no_isolated` leaves them out,
-  `-isolated` is kept for compatibility.
+  `-isolated` is kept for compatibility. Their events, with the notes, sources
+  and witnesses, are no longer lost (#3315).
 
 ### gwfixbase
 
@@ -1368,7 +1385,8 @@ existed, and are now explained in `a.gwf`.
   grandchild in the grandparents module no longer always shows children. The
   horizontal ancestor tree no longer prints `%apply;ext_link?` in its links.
 - New variables: `is_name_visible`, true when `%xx;` shows the name of the
-  person, `is_upd_ind` and `is_upd_fam`, true on the person and family forms.
+  person, `is_upd_ind` and `is_upd_fam`, true on the person and family forms,
+  and `languages`, the languages offered by the base.
 - The style sheet of the default template (`css.css`) is ordered by tool, each
   section headed by its templates and modes, and commented. Its rules without
   use are removed, and its colors are variables (`--bs-*`, `--gw-*`) that follow
@@ -1428,6 +1446,11 @@ existed, and are now explained in `a.gwf`.
   `.home`, `.lan`, `.home.arpa`, `.internal`, `.localdomain` or `.localhost` are
   allowed. A base with a wizard password, `--authorization-file`, OpenID Connect
   and the CGI mode are not concerned.
+- `gwsetup` refuses to open under a domain name, as behind a reverse proxy: use
+  an IP address, or the name of the computer.
+- `rpc_server` accepts 900 connections at once and closes those unused for 5
+  minutes: see its options `-m`, below the limit of open files (`ulimit -n`),
+  and `--idle-timeout`.
 - `manitou` and `supervisor` are ignored when the wizards share a password
   without user name (`wizard_passwd=password`): use
   `wizard_passwd=user:password` or a password file.
