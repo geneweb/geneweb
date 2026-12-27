@@ -1,4 +1,3 @@
 #!/bin/sh
-cd `dirname "$0"`
-cd bases
-exec ../gw/gwsetup -bd ../bases -gd ../gw "$@"
+cd "$(dirname "$0")" || exit 1
+exec gw/gwsetup -gd gw "$@"

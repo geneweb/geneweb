@@ -82,7 +82,6 @@ distrib: ## Build the project and copy what is necessary for distribution
 	@rm -rf $(DISTRIB_DIR)
 	@printf "\n\033[1;1mCreating distribution directory\033[0m\n"
 	mkdir $(DISTRIB_DIR)
-	mkdir -p $(DISTRIB_DIR)/bases
 	cp CHANGES.md $(DISTRIB_DIR)/CHANGES.txt
 	cp LICENSE $(DISTRIB_DIR)/LICENSE.txt
 	cp etc/README.txt $(DISTRIB_DIR)/.

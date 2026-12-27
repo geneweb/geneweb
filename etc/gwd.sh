@@ -1,6 +1,3 @@
 #!/bin/sh
-cd `dirname "$0"`
-exec gw/gwd \
-  --bd ./bases \
-  --log gw/gwd.log \
-  "$@"
+cd "$(dirname "$0")" || exit 1
+exec gw/gwd --log log.txt "$@"
