@@ -28,9 +28,10 @@ be read:
   [1]
 
 A base offers the languages of its variable `languages` only: another one is
-ignored, whether asked by the URL or by the browser, whose next one is read.
+ignored, whether asked by the URL or by the browser, whose next one is read,
+else the default one of the base.
 
-  $ echo "languages=fr, en" >> galichet.gwf
+  $ printf 'default_lang=fr\nlanguages=fr, en\n' >> galichet.gwf
   $ served () { grep -Eo "<html lang=\"[a-z-]+\"|offered = '[^']*'"; }
   $ ./gwd-cgi.sh "b=galichet&lang=fr" | served
   <html lang="fr"
