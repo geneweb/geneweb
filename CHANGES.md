@@ -147,7 +147,8 @@ The changes that may need a new setting are listed in
 - Pages are sent with `X-Content-Type-Options` and `Referrer-Policy`, and the
   ones of wizards with `X-Frame-Options: SAMEORIGIN`.
 - The pages of `gwsetup` run no script, cannot be shown inside another page and
-  no longer show a file given in their address.
+  no longer show a file given in their address. They are refused under a domain
+  name made to point to the computer.
 - An unexpected error in a page is answered with an error 500 instead of ending
   the worker, or `gwd` itself with `--n-workers 0`.
 - A `notif` parameter supplied in the URL is ignored.
@@ -1064,6 +1065,8 @@ existed, and are now explained in `a.gwf`.
   selects the IPv6 loopback only on Windows.
 - Renaming a base of the reorg layout no longer fails on its counter files, now
   renamed in `<new name>.gwb/config/cnt`.
+- `gwsetup` opens by `localhost`, by the IP address of the computer, or by its
+  name on the local network; under a domain name, it refuses to serve its pages.
 - `gwd.log` and `comm.log` are written next to `gwsetup.log`: the first by
   `geneweb.sh`, so that both are rotated at startup, the second instead of the
   shared temporary directory (#3033).

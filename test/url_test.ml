@@ -39,8 +39,47 @@ let lan_candidate_accepts_public_ipv4 () =
 let lan_candidate_rejects_wildcard () =
   (check bool) "" false (Connection.is_lan_candidate (inet "0.0.0.0" 0))
 
+let hostname () =
+  let hostname = Geneweb_http.Header.hostname in
+  (check string) "port" "localhost" (hostname "localhost:2316");
+  (check string) "no port" "192.168.2.4" (hostname "192.168.2.4");
+  (check string) "case" "www.example.org" (hostname "WWW.Example.org:80");
+  (check string) "ipv6" "[::1]" (hostname "[::1]:2316");
+  (check string) "ipv6, no port" "[::1]" (hostname "[::1]")
+
+let is_local_host () =
+  let test expected host =
+    (check bool) host expected (Geneweb_http.Header.is_local_host host)
+  in
+  List.iter (test true)
+    [
+      "";
+      "localhost";
+      "nas";
+      "nas.local";
+      "nas.home";
+      "nas.lan";
+      "nas.home.arpa";
+      "192.168.2.4";
+      "127.0.0.1";
+      "[::1]";
+      "[::ffff:192.168.2.4]";
+    ];
+  List.iter (test false)
+    [
+      "www.example.org";
+      "localhost.example.org";
+      "local.example.org";
+      "192.168.2.4.example.org";
+    ]
+
 let v =
   [
+    ( "header-host",
+      [
+        test_case "hostname" `Quick hostname;
+        test_case "is_local_host" `Quick is_local_host;
+      ] );
     ( "server-pp_sockaddr",
       [
         test_case "ipv4" `Quick pp_sockaddr_ipv4;

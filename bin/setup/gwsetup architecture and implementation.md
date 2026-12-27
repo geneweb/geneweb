@@ -230,7 +230,7 @@ Pages receive their data through env variables prefixed `gws_`, set by OCaml wit
 | Page | Kinds |
 | --- | --- |
 | `result_ok.htm` | `base`, `update`, `anoma`, `gwu`, `gwu_odir`, `gwb2ged`, `connex_notes`, `connex_file`, `connex_log`, `gwdiff`, `delete`, `rename` |
-| `result_err.htm` | `failed`, `missing`, `name`, `unknown`, `conflict`, `outdated`, `busy`, `stopped` |
+| `result_err.htm` | `failed`, `missing`, `name`, `unknown`, `conflict`, `outdated`, `refused`, `busy`, `stopped` |
 
 The `%I` blocks of these pages never nest more than one level: inside a block, a `|` is written `\|`. The template parser is not nesting-aware, so deeper conditions are computed in OCaml and passed as a more specific kind (`gwu_odir`, `connex_notes`…) or a `gws_` variable.
 
@@ -248,6 +248,8 @@ gwsetup is meant for a local administrator, but it runs tools and deletes direct
 | lexicon or path tricks through `lang` | `lang` keeps letters, digits and `-` only | `setup` |
 | forged internal variables (`gws_log=/etc/passwd`) | `gws_*` keys are stripped from every request | `setup` |
 | replayed or forged runs (reload, bare GET link) | each confirmation page carries a single-use token; the run needs it | `%T`, `with_token`, `use_token` |
+| site whose domain name is made to point to this computer (DNS rebinding) | only an IP address and the names of the local network are served | `from_another_site`, `Header.is_local_host` |
+| job stopped by a page of another site | refused: `Sec-Fetch-Site` tells it | `from_another_site` |
 | job ids naming other directories | ids and tokens are checked with `Job.valid_id` (letters, digits, `-`, `_`) | `job_page`, `job_stop`, `use_token` |
 | crash on a stale job file | the job header must match the running executable | `Job.load` |
 

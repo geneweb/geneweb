@@ -5295,6 +5295,23 @@ aa: result_err.htm
 en: Another operation is running on this database; wait for its end
 fr: Une autre opération est en cours sur cette base ; attendez sa fin
 
+    gwsetup: refused
+aa: result_err.htm
+de: Diese Seite wurde von einer anderen Website oder unter einem fremden \
+  Namen angefordert. Öffnen Sie gwsetup mit „localhost“ oder mit der \
+  IP-Adresse dieses Computers.
+en: This page was requested by another site, or under a foreign name. Open \
+  gwsetup with “localhost” or with the IP address of this computer.
+es: Otro sitio ha solicitado esta página, o se ha solicitado con un nombre \
+  ajeno. Abra gwsetup con «localhost» o con la dirección IP de este ordenador.
+fr: Cette page a été demandée par un autre site, ou sous un nom étranger à \
+  cet ordinateur. Ouvrez gwsetup avec « localhost » ou avec \
+  l’adresse IP de cet ordinateur.
+it: Questa pagina è stata richiesta da un altro sito, o con un nome estraneo. \
+  Aprite gwsetup con «localhost» o con l’indirizzo IP di questo computer.
+sv: Sidan begärdes av en annan webbplats eller under ett främmande namn. \
+  Öppna gwsetup med ”localhost” eller med datorns IP-adress.
+
     gwsetup: job
 aa: job.htm
 en: Operation
