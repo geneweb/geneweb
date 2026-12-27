@@ -113,6 +113,14 @@ module Search = struct
       (Array.map2 (fun s q -> (s, q)) stages quota)
       []
 
+  (* The server answers one request at a time: the cost of each is bounded. A
+     word costs a walk of the index, and an entry is well known by its first
+     words. *)
+  let max_words = 20
+
+  (* processor time of a stage, in seconds *)
+  let max_stage_time = 0.5
+
   let lookup ~fuel indexes =
     decl "lookup"
       Desc.Syntax.(string @-> string @-> int @-> ret (list string))
@@ -124,9 +132,9 @@ module Search = struct
             Lwt_result.return []
         | idx ->
             let words =
-              List.map
-                (fun Analyze.{ content; _ } -> content)
-                (Analyze.preprocess s)
+              Analyze.preprocess s
+              |> List.filteri (fun i _ -> i < max_words)
+              |> List.map (fun Analyze.{ content; _ } -> content)
             in
             (* We look up for entries in three disjoint stages, listed by
                decreasing priority:
@@ -138,7 +146,8 @@ module Search = struct
                The [size] slots are shared between the stages, so that a
                frequent word (e.g. "laure") cannot fill the whole answer
                with exact matches and hide its extensions ("laurent",
-               "laurence", ...). *)
+               "laurence", ...). A stage gives the entries found within
+               [max_stage_time]. *)
             let size = max 0 (min size fuel) in
             let toks e =
               List.map
@@ -156,29 +165,28 @@ module Search = struct
                 words
             in
             let seen = Hashtbl.create (3 * size) in
-            let stage keep s =
-              (* TODO: There is no guarantee that bounding the size of forced
-                 elements in the sequence will limit the running time. We
-                 should find a solution to limit the running time itself. *)
-              Seq.filter
-                (fun e ->
+            let stage keep search =
+              let deadline = Sys.time () +. max_stage_time in
+              let stop () = Sys.time () > deadline in
+              search ~stop
+              |> Seq.take_while (fun _ -> not (stop ()))
+              |> Seq.filter (fun e ->
                   keep e
                   && (not (Hashtbl.mem seen e))
                   &&
                   (Hashtbl.add seen e ();
                    true))
-                s
               |> Seq.take size |> Array.of_seq
             in
             let stages =
               [|
-                stage (fun _ -> true) (Index.search words idx);
+                stage (fun _ -> true) (fun ~stop:_ -> Index.search words idx);
                 stage
                   (fun e -> not (exact e))
-                  (Index.search_prefix_spread words idx);
+                  (fun ~stop -> Index.search_prefix_spread ~stop words idx);
                 stage
                   (fun e -> not (prefix e))
-                  (Index.fuzzy_search ~max_dist:1 words idx);
+                  (fun ~stop:_ -> Index.fuzzy_search ~max_dist:1 words idx);
               |]
             in
             Lwt_result.return (balance size stages))

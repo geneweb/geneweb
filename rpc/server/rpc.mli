@@ -28,8 +28,10 @@ val start :
     The server listens on the specified [interface] and [port].
 
     Optional parameters:
-    - [max_connection]: Limits the number of concurrent connections per client
-      if specified; otherwise, no limit is enforced.
+    - [max_connection]: Limits the number of concurrent connections, all clients
+      together, if specified; otherwise, no limit is enforced. The server ends
+      when it has no file descriptor left: the limit must be lower than the one
+      of the system.
     - [idle_timeout]: Specifies the duration (in seconds) after which idle
       connections are closed if specified; otherwise no limit is enforced.
     - [task_timeout]: Specifies the duration (in seconds) after which tasks are

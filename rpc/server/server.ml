@@ -3,8 +3,8 @@ module Service = Geneweb_rpc.Service
 module Analyze = Geneweb_search.Analyze
 module Index = Geneweb_search.Index.Default
 
-(* 64 KiB: the requests of a search are short *)
-let max_payload_size = 65_536
+(* 8 KiB: the requests of a search are short *)
+let max_payload_size = 8_192
 
 let set_levels dflags =
   let flag_to_src (d : Cmd.dflag) =

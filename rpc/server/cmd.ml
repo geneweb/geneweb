@@ -18,6 +18,12 @@ type cfg = {
 let default_interface = "localhost"
 let default_port = 8080
 let default_tls_port = 8443
+
+(* below the 1024 file descriptors that a process has by default on Linux *)
+let default_max_connection = 900
+
+(* the page opens the connection again when it needs it *)
+let default_idle_timeout = 300.
 let default_index_dir = "etc"
 let default_index_fuel = 50
 let conn_sec = "CONNECTION"
@@ -54,11 +60,12 @@ let port =
 let max_connection =
   let doc =
     "Limit the maximum number of simultaneous connections. $(docv) must be a \
-     positive integer."
+     positive integer, lower than the limit of open files of the process \
+     (ulimit -n)."
   in
   Arg.(
     value
-    & opt (some int) None
+    & opt (some int) (Some default_max_connection)
     & info [ "m"; "max-connection" ] ~docs:conn_sec ~docv:"INT" ~doc)
 
 let idle_timeout =
@@ -68,7 +75,7 @@ let idle_timeout =
   in
   Arg.(
     value
-    & opt (some float) None
+    & opt (some float) (Some default_idle_timeout)
     & info [ "idle-timeout" ] ~docs:conn_sec ~docv:"FLOAT" ~doc)
 
 let crt =

@@ -9,7 +9,10 @@ module type S = sig
   val mem : word -> t -> bool
   val search : word list -> t -> entry Seq.t
   val search_prefix : word list -> t -> entry Seq.t
-  val search_prefix_spread : word list -> t -> entry Seq.t
+
+  val search_prefix_spread :
+    ?stop:(unit -> bool) -> word list -> t -> entry Seq.t
+
   val fuzzy_search : max_dist:int -> word list -> t -> entry Seq.t
 end
 
@@ -160,7 +163,7 @@ module Make (W : Word.S) (E : Entry) = struct
     in
     next l []
 
-  let search_prefix_spread ps t =
+  let search_prefix_spread ?(stop = fun () -> false) ps t =
     let rec subtrie pfx i t =
       if i = W.length pfx then Some t
       else
@@ -190,9 +193,11 @@ module Make (W : Word.S) (E : Entry) = struct
                 [] others
             in
             let per_key se () =
-              match others () with
-              | None -> Seq.Nil
-              | Some l -> intersection (Flatset.iterator se :: l) ()
+              if stop () then Seq.Nil
+              else
+                match others () with
+                | None -> Seq.Nil
+                | Some l -> intersection (Flatset.iterator se :: l) ()
             in
             Trie.fold (fun _ se acc -> per_key se :: acc) sub []
             |> List.rev |> interleave)
