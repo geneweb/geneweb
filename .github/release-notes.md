@@ -34,6 +34,9 @@ There is no account to create and no subscription, it works without the Internet
 
 The format of the bases changes: an old base must be rebuilt, otherwise it is read-only (7.x) or refused (6.x and before).
 
+> [!CAUTION]
+> **macOS, if you already have `GeneWeb.app`: do not drag the new one over it.** The former versions keep your bases inside the application, and this one time they would be lost with it. Double-click `GeneWeb_install.command` in the DMG: it first copies them to `~/.local/share/geneweb/bases`, or next to it if this folder is already in use. A folder chosen with `BASES_DIR` in `~/.geneweb/config` does not change. The next updates will not touch your bases.
+
 1. With your **present** version, export each base to a `.gw` file and keep it: it is also your backup, in plain text.
 2. Install this version.
 3. In `gwsetup`, create the base again from the `.gw` file.
@@ -96,7 +99,7 @@ This is where GeneWeb goes further than most genealogy programs, for a family as
 - **Open formats.** A `.gw` file is a text that any editor can read. GEDCOM keeps more: adoptions and foster parents, notes of the witnesses, texts of the sources, dates before Christ, letters of Central Europe.
 - **Large bases** answer much faster in the dictionaries, the lists and the searches, which read an index instead of every person.
 - **gwsetup** is redesigned, shows the progress of its operations and can stop them. Its tools also run in a terminal, for your scripts.
-- **Installers** for Windows and macOS. On Windows, the bases are now in your Documents folder, which an update does not touch.
+- **Installers** for Windows and macOS. On Windows, the bases are now in your Documents folder, which an update does not touch. On macOS, `GeneWeb.app` now keeps them in `~/.local/share/geneweb/bases`, no longer inside the application.
 
 ## Settings to get the most of it
 

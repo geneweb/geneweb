@@ -68,7 +68,6 @@ echo "📦 Copie des ressources GeneWeb..."
 cp -R "${DISTRIB_DIR}/gw" "${BUNDLE_DIR}/Resources/"
 cp "${DISTRIB_DIR}"/*.txt "${BUNDLE_DIR}/Resources/" 2>/dev/null || true
 cp "${DISTRIB_DIR}"/*.htm "${BUNDLE_DIR}/Resources/" 2>/dev/null || true
-mkdir -p "${BUNDLE_DIR}/Resources/bases"
 
 EXECUTABLES=(
     "anoma" "connex" "consang" "gwfixbase" "ged2gwb" "gwb2ged" 
@@ -287,23 +286,8 @@ fi
 echo ""
 echo "📝 Création des scripts de lancement..."
 
-cat > "${BUNDLE_DIR}/Resources/geneweb_launch.sh" << 'EOFMAIN'
-#!/bin/bash
-set -euo pipefail
-
-BUNDLE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-
-if [[ "$BUNDLE_DIR" == /Volumes/* ]]; then
-    osascript -e 'display alert "GeneWeb" message "GeneWeb ne peut pas être lancé depuis le DMG.
-
-1. Glissez GeneWeb.app vers Applications
-2. Éjectez le DMG
-3. Lancez GeneWeb depuis Applications
-
-GeneWeb cannot run from the DMG: drag it to Applications first." as critical' >/dev/null 2>&1 || true
-    exit 1
-fi
-
+# Lu par geneweb_launch.sh et par les utilitaires
+cat > "${BUNDLE_DIR}/Resources/geneweb_config.sh" << 'EOFCONF'
 # Charger la configuration utilisateur
 CONFIG_FILE="$HOME/.geneweb/config"
 mkdir -p "$HOME/.geneweb"
@@ -315,7 +299,7 @@ if [ ! -f "$CONFIG_FILE" ]; then
 # Décommentez et modifiez les lignes ci-dessous pour personnaliser
 
 # Emplacement des bases de données
-# Par défaut: dans l’application
+# Par défaut: ~/.local/share/geneweb/bases
 # Exemples:
 #   BASES_DIR="$HOME/Documents/GeneWeb/bases"
 #   BASES_DIR="/Volumes/External/GeneWeb/bases"
@@ -345,15 +329,35 @@ if [ -f "$CONFIG_FILE" ]; then
     done < "$CONFIG_FILE"
 fi
 
-# Définir BASES_DIR (ordre de priorité: var env > config > défaut)
-if [ -n "${GENEWEB_BASES_DIR:-}" ]; then
-    BASES_DIR="$GENEWEB_BASES_DIR"
-elif [ -n "${BASES_DIR:-}" ]; then
-    # Évaluer les variables dans BASES_DIR (comme $HOME)
-    eval BASES_DIR="$BASES_DIR"
-else
-    BASES_DIR="$BUNDLE_DIR/Resources/bases"
+# Définir BASES_DIR (ordre de priorité: GENEWEB_BASES_DIR > config > défaut).
+# Le défaut est celui de gwd et de gwsetup, comme dans la distribution : le
+# bundle ne contient aucune base, on peut donc le remplacer sans rien perdre.
+BASES_DIR="${GENEWEB_BASES_DIR:-${BASES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/geneweb/bases}}"
+
+# Ports
+GWD_PORT="${GWD_PORT:-2317}"
+GWSETUP_PORT="${GWSETUP_PORT:-2316}"
+EOFCONF
+
+cat > "${BUNDLE_DIR}/Resources/geneweb_launch.sh" << 'EOFMAIN'
+#!/bin/bash
+set -euo pipefail
+
+BUNDLE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [[ "$BUNDLE_DIR" == /Volumes/* ]]; then
+    osascript -e 'display alert "GeneWeb" message "GeneWeb ne peut pas être lancé depuis le DMG.
+
+1. Glissez GeneWeb.app vers Applications
+2. Éjectez le DMG
+3. Lancez GeneWeb depuis Applications
+
+GeneWeb cannot run from the DMG: drag it to Applications first." as critical' >/dev/null 2>&1 || true
+    exit 1
 fi
+
+# Configuration de l’utilisateur (dossier des bases, ports, langue)
+. "$BUNDLE_DIR/Resources/geneweb_config.sh"
 
 LOG_FILE="/tmp/geneweb_launch.log"
 exec > "$LOG_FILE" 2>&1
@@ -460,9 +464,7 @@ port_owner() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | head -1 || true
 # qui héritent de la socket)
 port_pids() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | sort -u | tr '\n' ' ' || true; }
 
-# Définir les ports
-GWD_PORT="${GWD_PORT:-2317}"
-GWSETUP_PORT="${GWSETUP_PORT:-2316}"
+# Options supplémentaires de gwd
 GWD_OPTS="${GWD_OPTS:-}"
 
 # Arrêter une éventuelle instance précédente de CE bundle (pas les autres gwd)
@@ -595,7 +597,7 @@ echo "  gwsetup: $GWSETUP_LOG"
 echo "  gwd: $GWD_LOG"
 
 # Lancer gwsetup et le détacher complètement
-"$GW_DIR/gwsetup" -gd "$GW_DIR" -bd "$BASES_DIR" -lang "$DETECTED_LANG" -p "$GWSETUP_PORT" > "$GWSETUP_LOG" 2>&1 &
+"$GW_DIR/gwsetup" -gd "$GW_DIR" -bd "$BASES_DIR" -lang "$DETECTED_LANG" -p "$GWSETUP_PORT" -gwd_p "$GWD_PORT" > "$GWSETUP_LOG" 2>&1 &
 GWSETUP_PID=$!
 disown $GWSETUP_PID
 sleep 3
@@ -639,13 +641,13 @@ cat > "${BUNDLE_DIR}/Resources/gwd.command" << 'EOFGWD'
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 GW_DIR="$SCRIPT_DIR/gw"
-BASES_DIR="$SCRIPT_DIR/bases"
+. "$SCRIPT_DIR/geneweb_config.sh"
 mkdir -p "$BASES_DIR"
 echo "Starting gwd..."
-pkill -f '/gwd' 2>/dev/null || true
+pkill -f "$GW_DIR/gwd" 2>/dev/null || true
 sleep 0.5
 cd "$BASES_DIR"
-exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR"
+exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR" -p "$GWD_PORT"
 EOFGWD
 
 chmod +x "${BUNDLE_DIR}/Resources/gwd.command"
@@ -655,15 +657,18 @@ cat > "${BUNDLE_DIR}/Resources/gwsetup.command" << 'EOFSETUP'
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 GW_DIR="$SCRIPT_DIR/gw"
+. "$SCRIPT_DIR/geneweb_config.sh"
 case "${LANG:-}" in
     de*) LANG_ARG="de" ;; es*) LANG_ARG="es" ;; fr*) LANG_ARG="fr" ;;
     it*) LANG_ARG="it" ;; lv*) LANG_ARG="lv" ;; sv*) LANG_ARG="sv" ;;
     *)   LANG_ARG="en" ;;
 esac
 echo "Starting gwsetup..."
-pkill -f '/gwsetup' 2>/dev/null || true
+pkill -f "$GW_DIR/gwsetup" 2>/dev/null || true
 sleep 0.5
-exec "$GW_DIR/gwsetup" -gd "$GW_DIR" -lang "$LANG_ARG"
+mkdir -p "$BASES_DIR"
+cd "$BASES_DIR"
+exec "$GW_DIR/gwsetup" -bd "$BASES_DIR" -gd "$GW_DIR" -lang "$LANG_ARG" -p "$GWSETUP_PORT" -gwd_p "$GWD_PORT"
 EOFSETUP
 
 chmod +x "${BUNDLE_DIR}/Resources/gwsetup.command"
@@ -709,13 +714,13 @@ cat > "${BUNDLE_DIR}/Resources/Utilitaires/Lancer seulement gwd.command" << 'EOF
 set -e
 BUNDLE_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 GW_DIR="$BUNDLE_DIR/Resources/gw"
-BASES_DIR="$BUNDLE_DIR/Resources/bases"
+. "$BUNDLE_DIR/Resources/geneweb_config.sh"
 echo "🚀 Lancement de gwd..."
 mkdir -p "$BASES_DIR"
 cd "$BASES_DIR"
-pkill -f '/gwd' 2>/dev/null || true
+pkill -f "$GW_DIR/gwd" 2>/dev/null || true
 sleep 0.5
-exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR"
+exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR" -p "$GWD_PORT"
 EOF
 chmod +x "${BUNDLE_DIR}/Resources/Utilitaires/Lancer seulement gwd.command"
 
@@ -725,15 +730,18 @@ cat > "${BUNDLE_DIR}/Resources/Utilitaires/Lancer seulement gwsetup.command" << 
 set -e
 BUNDLE_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 GW_DIR="$BUNDLE_DIR/Resources/gw"
+. "$BUNDLE_DIR/Resources/geneweb_config.sh"
 case "${LANG:-}" in
     de*) LANG_ARG="de" ;; es*) LANG_ARG="es" ;; fr*) LANG_ARG="fr" ;;
     it*) LANG_ARG="it" ;; lv*) LANG_ARG="lv" ;; sv*) LANG_ARG="sv" ;;
     *)   LANG_ARG="en" ;;
 esac
 echo "🚀 Lancement de gwsetup..."
-pkill -f '/gwsetup' 2>/dev/null || true
+pkill -f "$GW_DIR/gwsetup" 2>/dev/null || true
 sleep 0.5
-exec "$GW_DIR/gwsetup" -gd "$GW_DIR" -lang "$LANG_ARG"
+mkdir -p "$BASES_DIR"
+cd "$BASES_DIR"
+exec "$GW_DIR/gwsetup" -bd "$BASES_DIR" -gd "$GW_DIR" -lang "$LANG_ARG" -p "$GWSETUP_PORT" -gwd_p "$GWD_PORT"
 EOF
 chmod +x "${BUNDLE_DIR}/Resources/Utilitaires/Lancer seulement gwsetup.command"
 
@@ -741,7 +749,7 @@ chmod +x "${BUNDLE_DIR}/Resources/Utilitaires/Lancer seulement gwsetup.command"
 cat > "${BUNDLE_DIR}/Resources/Utilitaires/Ouvrir le dossier des bases.command" << 'EOF'
 #!/bin/bash
 BUNDLE_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-BASES_DIR="$BUNDLE_DIR/Resources/bases"
+. "$BUNDLE_DIR/Resources/geneweb_config.sh"
 mkdir -p "$BASES_DIR"
 open "$BASES_DIR"
 EOF
@@ -751,12 +759,14 @@ chmod +x "${BUNDLE_DIR}/Resources/Utilitaires/Ouvrir le dossier des bases.comman
 cat > "${BUNDLE_DIR}/Resources/Utilitaires/Voir les logs.command" << 'EOF'
 #!/bin/bash
 BUNDLE_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-BASES_DIR="$BUNDLE_DIR/Resources/bases"
+. "$BUNDLE_DIR/Resources/geneweb_config.sh"
+GWD_LOG="${GWD_LOG:-/tmp/geneweb_gwd.log}"
+GWSETUP_LOG="${GWSETUP_LOG:-/tmp/geneweb_gwsetup.log}"
 echo "=== Logs GeneWeb ==="
 echo ""
 [ -f "/tmp/geneweb_launch.log" ] && echo "📋 Lancement:" && tail -50 /tmp/geneweb_launch.log && echo ""
-[ -f "$BASES_DIR/gwd.log" ] && echo "📋 gwd:" && tail -30 "$BASES_DIR/gwd.log" && echo ""
-[ -f "$BASES_DIR/gwsetup.log" ] && echo "📋 gwsetup:" && tail -30 "$BASES_DIR/gwsetup.log" && echo ""
+[ -f "$GWD_LOG" ] && echo "📋 gwd:" && tail -30 "$GWD_LOG" && echo ""
+[ -f "$GWSETUP_LOG" ] && echo "📋 gwsetup:" && tail -30 "$GWSETUP_LOG" && echo ""
 echo "Appuyez sur une touche pour fermer..."
 read -n 1
 EOF
@@ -794,6 +804,7 @@ GeneWeb pour macOS
 
 LANCEMENT : Double-cliquez sur GeneWeb.app
 ARRÊT : Dock → clic droit sur GeneWeb → Quitter (ou ⌘Q)
+BASES : ~/.local/share/geneweb/bases (modifiable dans ~/.geneweb/config)
 LOGS : /tmp/geneweb_launch.log
 SUPPORT : https://github.com/geneweb/geneweb
 EOFREADME
