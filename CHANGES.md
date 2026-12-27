@@ -1070,6 +1070,10 @@ existed, and are now explained in `a.gwf`.
 - New page to run `anoma` on an existing base; the page after a base creation
   links to its anomalies report.
 - The result page of `connex` gives the path of the file written.
+- `GeneWeb.app` uses the default folder of bases, `~/.local/share/geneweb/bases`,
+  and no longer keeps the bases inside the application, where an update erased
+  them. `GeneWeb_install.command` copies them before it replaces the former
+  application: do not drag the new one over it.
 - The `gwu` page offers the full `.gw` format (`-old_evt_dup`), readable by
   GeneWeb before 7.1 and by Geneanet.
 - The base cleanup no longer runs `update_nldb` after `gwc`.
