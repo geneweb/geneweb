@@ -25,6 +25,7 @@ type t = {
   digest_password : bool;
   allowed_tags_file : string option;
   allowed_addresses : string list;
+  allowed_hosts : string list;
   trusted_proxies : Ipaddr.t list;
   ban_threshold : (int * int) option;
   (* HTTP server *)

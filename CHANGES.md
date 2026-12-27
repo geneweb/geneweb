@@ -134,6 +134,10 @@ The changes that may need a new setting are listed in
   The failures are logged, and kept in `cnt/login_failures`: deleting this file
   lifts the refusals. The loopback address is not limited.
 - An update sent to `gwd` from a page of another site is refused.
+- A base without wizard password is opened only by an IP address, the name of the
+  computer or a name of the local network: a site could make its own name point
+  to the server, and use the base from the browser of its visitor.
+  `--allowed-host NAME,...` allows other names.
 - The passwords, the secret salt and the OpenID Connect client secret no longer
   appear in the log nor in the configuration page (`m=H&v=conf`), where
   `oidc_client_secret_file`, `bulk_corrections` and `superwizard` are also
@@ -1410,6 +1414,11 @@ existed, and are now explained in `a.gwf`.
 - Behind a reverse proxy which does not connect from the loopback address,
   `--trusted-proxy` is needed: otherwise the failed logins of all the users
   count for the address of the proxy, and block everybody.
+- A base without wizard password, opened under a domain name, needs a password
+  or `--allowed-host NAME,...`. The names without dot and those in `.local`,
+  `.home`, `.lan`, `.home.arpa`, `.internal`, `.localdomain` or `.localhost` are
+  allowed. A base with a wizard password, `--authorization-file`, OpenID Connect
+  and the CGI mode are not concerned.
 - `manitou` and `supervisor` are ignored when the wizards share a password
   without user name (`wizard_passwd=password`): use
   `wizard_passwd=user:password` or a password file.

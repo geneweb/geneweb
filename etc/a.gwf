@@ -137,6 +137,9 @@
 
 # Wizards access password.
 # Form: "wizard_id:password" or just "password".
+# Without password for the wizards, everybody can modify the base: gwd opens it
+# only by an IP address, the name of the computer or a name of the local
+# network. gwd --allowed-host lists the other names allowed.
 #wizard_passwd=
 
 # Alternative way for wizard entry: authorization file.
