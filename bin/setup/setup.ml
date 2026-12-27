@@ -443,7 +443,7 @@ let server_string conf =
   let s = Header.extract_param "host: " '\r' conf.request in
   try
     let i = String.rindex s ':' in
-    String.sub s 0 i
+    esc (String.sub s 0 i)
   with Not_found -> "127.0.0.1"
 
 let referer conf = Header.extract_param "referer: " '\r' conf.request
@@ -581,9 +581,10 @@ let macro conf = function
            (Filename.basename (strip_spaces (s_getenv conf.env "o")))
   | 'p' ->
       let pp_sep ppf () = Format.fprintf ppf " " in
-      Format.asprintf "%a"
-        (Format.pp_print_list ~pp_sep pp_stringify)
-        (parameters conf.env)
+      esc
+      @@ Format.asprintf "%a"
+           (Format.pp_print_list ~pp_sep pp_stringify)
+           (parameters conf.env)
   | 'q' -> Version.ver
   | 'u' -> Filename.dirname (abs_setup_dir ())
   | 'x' -> stringify !bin_dir
@@ -1138,7 +1139,7 @@ and print_selector conf print =
          print ";";
          List.iter
            (fun (k, v) ->
-             if k <> "sel" && k <> "body_prop" then (
+             if k <> "sel" then (
                print (esc k);
                print "=";
                print (esc v);
@@ -1508,7 +1509,6 @@ let gwc_or_ged2gwb out_name_of_in_name conn conf =
     if out_file = "" then out_name_of_in_name in_file else out_file
   in
   (* clean up env *)
-  let conf = conf_with_env conf "body_prop" "" in
   let conf = conf_with_env conf "fname" "" in
   let conf = conf_with_env conf "o" out_file in
   if in_file = "" || out_file = "" then err_page "missing" conn conf
@@ -2077,6 +2077,14 @@ let setup conn (_addr, req) comm (env_str : Adef.encoded_string) =
   if conf.comm = "" then print_file "welcome.htm" conn conf
   else setup_comm comm conn conf
 
+(* The pages hold no script and are shown in no frame: what a request could
+   slip into one does not run, and another site cannot catch the click on the
+   button that starts an operation. *)
+let content_security_policy =
+  "Content-Security-Policy: default-src 'none'; img-src 'self'; style-src \
+   'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors \
+   'none'"
+
 let wrap_setup conn a b (c : Adef.encoded_string) =
   if not Sys.unix then (
     (try default_lang := Sys.getenv "GWLANG" with Not_found -> ());
@@ -2084,6 +2092,7 @@ let wrap_setup conn a b (c : Adef.encoded_string) =
     (try bin_dir := Sys.getenv "GWBIN" with Not_found -> ());
     (try set_bases_dir @@ Sys.getenv "GWBD" with Not_found -> ());
     Secure.set_bases_dir @@ get_bases_dir ());
+  Connection.defer_header conn content_security_policy;
   try setup conn a b c with Exit -> ()
 
 let copy_text lang =

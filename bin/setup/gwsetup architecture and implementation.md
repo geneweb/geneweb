@@ -242,7 +242,8 @@ gwsetup is meant for a local administrator, but it runs tools and deletes direct
 | --- | --- | --- |
 | option injection (`-hd`, `-o /abs/path`…) | only fields of the tool’s form become options | `allowed_env`, `form_fields` |
 | deleting or rewriting a directory outside the bases | the base must be a `Mutil.good_name` listed by `all_db` | `is_existing_base` in delete, cleanup, merge, `plan` |
-| HTML injection | values printed by `%a %A %i %o %O %v %e %h %V %K` and the selector are escaped; logs are printed as escaped text | `esc` = `Util.escape_html` |
+| HTML injection | values printed by `%a %A %i %m %n %o %O %p %v %e %h %V %K` and the selector are escaped, and never printed in a tag outside a quoted attribute; logs are printed as escaped text | `esc` = `Util.escape_html` |
+| script slipped into a page, page shown in a frame of another site | the policy sent with every page allows no script and no frame | `content_security_policy` |
 | lexicon or path tricks through `lang` | `lang` keeps letters, digits and `-` only | `setup` |
 | forged internal variables (`gws_log=/etc/passwd`) | `gws_*` keys are stripped from every request | `setup` |
 | replayed or forged runs (reload, bare GET link) | each confirmation page carries a single-use token; the run needs it | `%T`, `with_token`, `use_token` |

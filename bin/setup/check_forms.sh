@@ -16,7 +16,7 @@ bin=${1:-_build/install/default/bin}
 status=0
 
 # fields gwsetup consumes itself, or turns into the tool's anonymous argument
-ignored=' anon anon_a anon_b lang opt od fname fn_a fn_b oc_a oc_b sn_a sn_b bd ot robots body_prop sel '
+ignored=' anon anon_a anon_b lang opt od fname fn_a fn_b oc_a oc_b sn_a sn_b bd ot robots sel '
 
 # form tool [included forms...]
 check() {
