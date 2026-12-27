@@ -120,6 +120,9 @@ The changes that may need a new setting are listed in
   gives everybody the rights of a wizard.
 - With `--digest-password`, a captured request can no longer be replayed for
   ever, nor for another page.
+- `rpc_server` stopped when the connection of a browser was cut. With a version
+  built from `master` since 11 March 2026, it also kept a socket open for each
+  page closed, and stopped once it had no file descriptor left.
 
 ### Protections added
 

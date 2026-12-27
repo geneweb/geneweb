@@ -4,6 +4,7 @@ module Reqd = Httpun.Reqd
 module Response = Httpun.Response
 module Status = Httpun.Status
 module Payload = Httpun_ws.Payload
+module Wsd = Httpun_ws.Wsd
 module S = Httpun_lwt_unix.Server
 module Y = Yojson.Safe
 module U = Yojson.Safe.Util
@@ -98,34 +99,40 @@ let read_full_payload ~total payload k =
   schedule_read ~pos:0
 
 let ws_handler ~max_payload_size manager fd rpc_handler sockaddr target wsd =
+  (* the client may leave before its answer *)
+  let send write = if not (Wsd.is_closed wsd) then write () in
   let on_read content =
-    Fd_manager.ping manager fd;
-    Lwt.dont_wait
-      (fun () ->
-        rpc_handler sockaddr target content >>= fun response ->
-        let len = String.length response in
-        let response = Bigstringaf.of_string ~off:0 ~len response in
-        Lwt.return
-        @@ Httpun_ws.Wsd.schedule wsd ~kind:`Text response ~off:0 ~len)
-      (log_ws_handler_exn sockaddr)
+    if not (Wsd.is_closed wsd) then (
+      Fd_manager.ping manager fd;
+      Lwt.dont_wait
+        (fun () ->
+          rpc_handler sockaddr target content >|= fun response ->
+          let len = String.length response in
+          let response = Bigstringaf.of_string ~off:0 ~len response in
+          send (fun () -> Wsd.schedule wsd ~kind:`Text response ~off:0 ~len))
+        (log_ws_handler_exn sockaddr))
   in
   let frame ~opcode ~is_fin ~len payload =
     if not is_fin then (
       Logs.err (fun k ->
           k "The RPC server does not support fragmented message yet.");
-      Httpun_ws.Wsd.close wsd)
+      Wsd.close wsd)
     else
       match (opcode : Httpun_ws.Websocket.Opcode.t) with
       | #Httpun_ws.Websocket.Opcode.standard_non_control ->
-          if len > max_payload_size then (
+          (* the largest lengths of the protocol are read as negative *)
+          if len < 0 || len > max_payload_size then (
             Logs.err (fun k -> k "Too long message");
-            Httpun_ws.Wsd.close wsd)
+            Wsd.close wsd)
           else read_full_payload ~total:len payload on_read
-      | `Connection_close -> Httpun_ws.Wsd.close wsd
-      | `Ping -> Httpun_ws.Wsd.send_pong wsd
+      | `Connection_close -> Wsd.close wsd
+      | `Ping -> send (fun () -> Wsd.send_pong wsd)
       | `Pong | `Other _ -> ()
   in
-  let eof ?error:_ () = assert false in
+  (* The client left, with or without a closing frame, or the connection
+     failed. The socket is released once the writer is closed; an exception
+     raised here would end the server. *)
+  let eof ?error:_ () = Wsd.close wsd in
   { Httpun_ws.Websocket_connection.frame; eof }
 
 module Request = Httpun.Request

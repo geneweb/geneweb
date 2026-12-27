@@ -69,6 +69,8 @@ let load_dictionaries path =
     path []
 
 let () =
+  (* writing to a client that left is an error, not the end of the server *)
+  if Sys.unix then Sys.set_signal Sys.sigpipe Sys.Signal_ignore;
   Logs.set_reporter @@ Util.lwt_reporter ();
   match Cmdliner.Cmd.eval_value' Cmd.cfg with
   | `Ok cfg ->

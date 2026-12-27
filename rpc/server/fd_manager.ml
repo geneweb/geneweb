@@ -2,13 +2,12 @@ type 'a limit = Unlimited | Limit of 'a
 
 (* We cannot use directly polynomorphic equality/hash on Lwt file descriptors,
    as these values can change while the underlying Unix file descriptors remain
-   unchanged. *)
+   unchanged. The latter are used again by the system: a closed connection must
+   not be taken for the new one of the same number. *)
 module H = Hashtbl.Make (struct
   type t = Lwt_unix.file_descr
 
-  let equal fd1 fd2 =
-    Lwt_unix.unix_file_descr fd1 = Lwt_unix.unix_file_descr fd2
-
+  let equal = ( == )
   let hash fd = Hashtbl.hash @@ Lwt_unix.unix_file_descr fd
 end)
 
