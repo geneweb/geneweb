@@ -371,6 +371,9 @@ let accept_connection_unix ~timeout ?max_request_size callback socket pid =
   with
   | Headers_timeout ->
       Log.debug (fun k -> k "Worker %d: no request received in time" pid)
+  | Unix.Unix_error (Unix.EMFILE, _, _) as exn ->
+      report_exception exn;
+      raise exn
   | exn -> report_exception exn
 
 let accept_connections_unix ~timeout ?max_request_size ~n_workers callback
