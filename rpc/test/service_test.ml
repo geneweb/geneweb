@@ -4,7 +4,7 @@
 module Service = Geneweb_rpc.Service
 module Index = Geneweb_search.Index.Default
 
-let srv =
+let index =
   [
     ("jean", "Jean");
     ("jean", "Jean Paul");
@@ -12,7 +12,8 @@ let srv =
     ("jeanne", "Jeanne");
   ]
   |> List.to_seq |> Index.of_seq
-  |> fun index -> Service.Search.make ~fuel:50 [ ("fnames", index) ]
+
+let srv = Service.Search.make ~fuel:50 [ ("fnames", index) ]
 
 let call meth params =
   match Service.find meth srv with
@@ -28,12 +29,17 @@ let fnames = `String "fnames"
 let jean = `String "jean"
 
 let () =
-  assert (
-    lookup fnames jean (`Int 10)
-    = Some (`List [ `String "Jean"; `String "Jean Paul"; `String "Jeanne" ]));
+  let found =
+    Some (`List [ `String "Jean"; `String "Jean Paul"; `String "Jeanne" ])
+  in
+  let long = String.concat " " (List.init 1000 (fun _ -> "jean")) in
+  assert (lookup fnames jean (`Int 10) = found);
+  assert (lookup fnames (`String long) (`Int 10) = found);
   assert (lookup (`String "unknown") jean (`Int 10) = Some (`List []));
   assert (lookup fnames jean (`Int (-1)) = Some (`List []));
   assert (lookup fnames jean (`String "10") = None);
   assert (lookup fnames (`List []) (`Int 10) = None);
   assert (call "lookup" [ fnames; jean ] = None);
-  assert (call "info" [ `Null ] = None)
+  assert (call "info" [ `Null ] = None);
+  let stop () = true in
+  assert (List.of_seq (Index.search_prefix_spread ~stop [ "jean" ] index) = [])

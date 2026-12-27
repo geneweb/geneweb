@@ -97,9 +97,21 @@ let read_full_payload ~total payload k =
   in
   schedule_read ~pos:0
 
+(* The answers of a client that does not read them are kept in memory: beyond
+   this number, its connection is closed. A page waits for a few at a time. *)
+let max_unread_answers = 32
+
 let ws_handler ~max_payload_size manager fd rpc_handler sockaddr target wsd =
-  (* the client may leave before its answer *)
-  let send write = if not (Wsd.is_closed wsd) then write () in
+  let unread = ref 0 in
+  let send write =
+    (* the client may leave before its answer *)
+    if not (Wsd.is_closed wsd) then
+      if !unread >= max_unread_answers then Wsd.close wsd
+      else (
+        incr unread;
+        write ();
+        Wsd.flushed wsd (fun () -> decr unread))
+  in
   let on_read content =
     if not (Wsd.is_closed wsd) then (
       Fd_manager.ping manager fd;

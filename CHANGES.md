@@ -145,8 +145,11 @@ The changes that may need a new setting are listed in
 - In CGI mode, the form digests use a secret salt, kept in
   `cnt/gwd_secret_salt.txt` as in server mode.
 - The headers of a request are limited to 256 KiB and, on Unix, to 10 seconds; a
-  form without file is limited to 32 MiB, and a message to the RPC server to 64
-  KiB.
+  form without file is limited to 32 MiB.
+- The RPC server limits a message to 8 KiB, the time of a search and the answers
+  that a client leaves unread. It accepts 900 connections at once (`-m`), and
+  closes those unused for 5 minutes (`--idle-timeout`), which the pages open
+  again; there was no limit by default.
 - Pages are sent with `X-Content-Type-Options` and `Referrer-Policy`, and the
   ones of wizards with `X-Frame-Options: SAMEORIGIN`.
 - The pages of `gwsetup` run no script, cannot be shown inside another page and

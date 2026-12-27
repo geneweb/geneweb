@@ -34,7 +34,18 @@ meant for large bases; on smaller ones the .gz files alone are enough.
    -p PORT         port; default 8080, or 8443 with TLS
    --crt, --key    TLS certificate and key, required when the GeneWeb
                    pages are served over https
-   rpc_server --help lists the other options.
+   -m INT          most connections open at the same time; default 900. Each
+                  page with fields to complete holds one. To raise it, raise
+                  first the limit of open files of the process (ulimit -n, or
+                  LimitNOFILE with systemd), 1024 by default on most systems:
+                  the server stops when it is reached
+  --idle-timeout  seconds after which an unused connection is closed; default
+                  300. The page opens it again when needed
+  rpc_server --help lists the other options.
+
+   Anyone who can reach the port can search the indexes: they hold the names,
+   places and sources of the whole base, private persons included. On a base
+   that visitors cannot read, open the port only to those who can.
 
 4. Configure the base (.gwf)
 
