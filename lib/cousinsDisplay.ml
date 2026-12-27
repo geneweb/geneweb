@@ -269,14 +269,15 @@ let sosa_of_persons conf base =
   in
   loop 1
 
-let relatives conf base p ~level ~max_deg =
+let relatives ?(adopted = fun _ -> []) conf base p ~level ~max_deg =
   let rec insert_desc set up_sosa down_br n ip =
     if Iper.Map.mem ip set then set
     else
       let set = Iper.Map.add ip (up_sosa, down_br) set in
       if n = 0 then set
       else
-        let u = Driver.get_family (Util.pget conf base ip) in
+        let person = Util.pget conf base ip in
+        let u = Driver.get_family person in
         let down_br = ip :: down_br in
         let rec loop set i =
           if i = Array.length u then set
@@ -293,7 +294,9 @@ let relatives conf base p ~level ~max_deg =
             in
             loop set (i + 1)
         in
-        loop set 0
+        List.fold_left
+          (fun set ic -> insert_desc set up_sosa down_br (n - 1) ic)
+          (loop set 0) (adopted person)
   in
   let blood =
     let module P = Pqueue.Make (struct
@@ -349,6 +352,10 @@ let relatives conf base p ~level ~max_deg =
         loop set 0)
     blood Iper.Map.empty
 
+let generations (up_sosa, down_br, _) =
+  let rec up sosa = if sosa <= 1 then 0 else 1 + up (sosa / 2) in
+  (up up_sosa, List.length down_br)
+
 let print_anniv conf base p dead_people level =
   let max_deg =
     match Util.p_getint conf.env "d" with Some d when d > 0 -> d | _ -> 0
@@ -391,8 +398,7 @@ let print_anniv conf base p dead_people level =
   match Util.p_getint conf.env "v" with
   | Some i ->
       BirthdayDisplay.gen_print conf base i f_scan
-        ~max_d:((2 * level) + 3)
-        ~mode ~root:p dead_people
+        ~max_d:(Cousins.max_degree conf) ~mode ~root:p dead_people
   | _ ->
       if dead_people then
         BirthdayDisplay.gen_print_menu_dead conf base f_scan ~root:p mode

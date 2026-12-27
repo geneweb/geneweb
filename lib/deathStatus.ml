@@ -11,15 +11,7 @@ type row = {
   rank : string;
 }
 
-let default_degree = 4
-let max_degree conf = (2 * Cousins.max_cousin_level conf) + 3
-
-let degree conf =
-  match Util.p_getint conf.env "v" with
-  | Some v when v > 0 -> min v (max_degree conf)
-  | Some _ | None -> min default_degree (max_degree conf)
-
-let rec generations sosa = if sosa <= 1 then 0 else 1 + generations (sosa / 2)
+let degree conf = Cousins.degree_of_env conf ~default:4
 
 let rows conf base p =
   let lives = Lifespan.make ~today:conf.today base in
@@ -33,7 +25,7 @@ let rows conf base p =
     && not (Lifespan.proven_dead lives p)
   in
   let name p = Driver.p_surname base p ^ " " ^ Driver.p_first_name base p in
-  let row ip (up_sosa, down_br, relative) =
+  let row ip ((_, _, relative) as link) =
     let person = Util.pget conf base ip in
     if is_unknown person then
       let relative = Option.map (Util.pget conf base) relative in
@@ -42,7 +34,8 @@ let rows conf base p =
         | Some r -> name r ^ " " ^ name person
         | None -> name person
       in
-      let degree = generations up_sosa + List.length down_br in
+      let up, down = CousinsDisplay.generations link in
+      let degree = up + down in
       Some { person; relative; degree; rank }
     else None
   in
@@ -99,7 +92,7 @@ value="%d" min="1" max="%d">
 <button type="submit" class="btn btn-primary">%s</button>
 </form>|}
     (cap (Util.transl_nth conf "degree of kinship" 0))
-    (degree conf) (max_degree conf)
+    (degree conf) (Cousins.max_degree conf)
     (cap (Util.transl_nth conf "validate/delete" 0))
 
 let print_row conf base { person = p; relative; _ } =

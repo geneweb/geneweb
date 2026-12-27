@@ -17,6 +17,7 @@ val print :
       [cousmenu.js] to bootstrap from. *)
 
 val relatives :
+  ?adopted:(Geneweb_db.Driver.person -> Geneweb_db.Driver.iper list) ->
   Config.config ->
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.person ->
@@ -30,4 +31,10 @@ val relatives :
     the ancestor they come down from, at most [level] generations up; the
     persons between them and this ancestor, included, from the last one; and,
     for a spouse who is not a relative by blood, the relative. At most three
-    generations more are followed downwards than upwards. *)
+    generations more are followed downwards than upwards. The children given by
+    [adopted] for a person, none by default, are followed as the others. *)
+
+val generations : int * Geneweb_db.Driver.iper list * 'a -> int * int
+(** [generations link] is, for a [link] of {!relatives}, the number of
+    generations up to the ancestor and down from it; their sum is the degree of
+    kinship. *)
