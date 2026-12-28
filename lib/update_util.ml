@@ -32,17 +32,6 @@ let getn_p conf var ?create_info sex =
   | "create" -> Update.Create (sex, create_info)
   | _s -> Update.Link
 
-let rec reconstitute_sorted_events conf cnt =
-  match (get_nth conf "e_id" cnt, get_nth conf "e_pos" cnt) with
-  | Some id, Some pos ->
-      let id, pos =
-        ( Option.value ~default:0 (int_of_string_opt id),
-          Option.value ~default:0 (int_of_string_opt pos) )
-      in
-      let el = reconstitute_sorted_events conf (cnt + 1) in
-      (id, pos) :: el
-  | _ -> []
-
 let reconstitute_somebody removed_string conf var =
   let first_name = Ext_string.only_printable (getn conf var "fn") in
   let surname = Ext_string.only_printable (getn conf var "sn") in

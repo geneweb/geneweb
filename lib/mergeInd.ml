@@ -375,23 +375,4 @@ let merge conf base p1 p2 =
   Update.delete_topological_sort conf base;
   merge_result_of_job_progression job_progression
 
-(* Undocumented feature... Kill someone's ancestors *)
-
-let rec kill_ancestors conf base included_self p nb_ind nb_fam =
-  (match Gwdb.get_parents p with
-  | Some ifam ->
-      let cpl = Gwdb.foi base ifam in
-      kill_ancestors conf base true
-        (Gwdb.poi base (Gwdb.get_father cpl))
-        nb_ind nb_fam;
-      kill_ancestors conf base true
-        (Gwdb.poi base (Gwdb.get_mother cpl))
-        nb_ind nb_fam;
-      UpdateFamOk.effective_del conf base Gwdb.dummy_iper cpl;
-      incr nb_fam
-  | None -> ());
-  if included_self then (
-    UpdateIndOk.effective_del conf base p;
-    incr nb_ind)
-
 let person_pairs_of_jobs remaining = remaining.branches

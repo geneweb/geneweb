@@ -426,32 +426,3 @@ let print conf base =
           different_sexes conf base p1 p2
       | exception Person.Same_person -> same_person conf)
   | _ -> not_found_or_incorrect conf
-
-(* Undocumented feature... Kill someone's ancestors *)
-
-let print_killed conf base p nb_ind nb_fam =
-  let title _ = Output.print_sstring conf "Ancestors killed" in
-  Hutil.header conf title;
-  Output.print_string conf
-    (NameDisplay.referenced_person_title_text conf base p);
-  Output.print_sstring conf "'s ancestors killed.<br>";
-  Output.print_sstring conf (string_of_int nb_ind);
-  Output.print_sstring conf " persons and ";
-  Output.print_sstring conf (string_of_int nb_fam);
-  Output.print_sstring conf " families deleted<p>";
-  Hutil.trailer conf
-
-let print_kill_ancestors conf base =
-  match List.assoc_opt "can_kill_ancestors" conf.Config.base_env with
-  | Some "yes" -> (
-      match Util.find_person_in_env conf base "" with
-      | Some p ->
-          let nb_ind = ref 0 in
-          let nb_fam = ref 0 in
-          MergeInd.kill_ancestors conf base false p nb_ind nb_fam;
-          Util.commit_patches conf base;
-          let changed = Def.U_Kill_ancestors (Gwdb.gen_person_of_person p) in
-          History.record conf base changed "ka";
-          print_killed conf base p !nb_ind !nb_fam
-      | None -> Hutil.incorrect_request conf)
-  | _ -> Hutil.incorrect_request conf

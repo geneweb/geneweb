@@ -620,47 +620,6 @@ let print_del1 conf base ifam =
   Output.print_sstring conf "</button></p></form>";
   Hutil.trailer conf
 
-let print_inv1 conf base p ifam1 ifam2 =
-  let title () =
-    Util.transl_decline conf "invert" ""
-    |> Utf8.capitalize_fst |> Adef.safe |> Output.print_string conf
-  in
-  let cpl1 = Gwdb.foi base ifam1 in
-  let cpl2 = Gwdb.foi base ifam2 in
-  (* TODO check if first argument really needs to be [bool -> unit] and not [unit -> unit] *)
-  Perso.interp_notempl_with_menu (fun _b -> title ()) "perso_header" conf base p;
-  Output.print_sstring conf
-    (Utf8.capitalize_fst
-       (Util.transl conf "invert the order of the following families"));
-  Output.print_sstring conf (Util.transl conf ":");
-  Output.print_sstring conf "<ul><li>";
-  Update.print_someone conf base (Gwdb.poi base (Gwdb.get_father cpl1));
-  Output.print_sstring conf " ";
-  Output.print_sstring conf (Util.transl_nth conf "and" 0);
-  Output.print_sstring conf " ";
-  Update.print_someone conf base (Gwdb.poi base (Gwdb.get_mother cpl1));
-  Output.print_sstring conf "</li><li>";
-  Update.print_someone conf base (Gwdb.poi base (Gwdb.get_father cpl2));
-  Output.print_sstring conf " ";
-  Output.print_sstring conf (Util.transl_nth conf "and" 0);
-  Output.print_sstring conf " ";
-  Update.print_someone conf base (Gwdb.poi base (Gwdb.get_mother cpl2));
-  Output.print_sstring conf "</li></ul>";
-  Output.print_sstring conf {|<form method="post" action="|};
-  Output.print_sstring conf conf.Config.command;
-  Output.print_sstring conf {|"><p>|};
-  Util.hidden_env conf;
-  Util.hidden_input conf "i"
-    (Gwdb.get_iper p |> Gwdb.string_of_iper |> Adef.encoded);
-  Util.hidden_input conf "f" (Gwdb.string_of_ifam ifam2 |> Adef.encoded);
-  Util.hidden_input conf "m" (Adef.encoded "INV_FAM_OK");
-  Output.print_sstring conf
-    {|</p><p><button type="submit" class="btn btn-secondary btn-lg">|};
-  Output.print_sstring conf
-    (Utf8.capitalize_fst (Util.transl_nth conf "validate/delete" 0));
-  Output.print_sstring conf "</button></p></form>";
-  Hutil.trailer conf
-
 let print_add conf base =
   let fath, moth, digest =
     match Util.p_getenv conf.Config.env "ip" with
@@ -763,28 +722,6 @@ let print_del conf base =
   | Some i -> print_del1 conf base (Gwdb.ifam_of_string i)
   | _ -> Hutil.incorrect_request conf
 
-let rec find_families ifam = function
-  | ifam1 :: ifam2 :: ifaml ->
-      if ifam2 = ifam then Some (ifam1, ifam2)
-      else find_families ifam (ifam2 :: ifaml)
-  | _ -> None
-
-let print_inv conf base =
-  match
-    (Util.p_getenv conf.Config.env "i", Util.p_getenv conf.Config.env "f")
-  with
-  | Some ip, Some ifam -> (
-      let u = Gwdb.poi base (Gwdb.iper_of_string ip) in
-      match
-        find_families (Gwdb.ifam_of_string ifam)
-          (Array.to_list (Gwdb.get_family u))
-      with
-      | Some (ifam1, ifam2) ->
-          let p = Gwdb.poi base (Gwdb.iper_of_string ip) in
-          print_inv1 conf base p ifam1 ifam2
-      | _ -> Hutil.incorrect_request conf)
-  | _ -> Hutil.incorrect_request conf
-
 let change_order u ifam n =
   let rec loop i = function
     | [] -> if i = n then [ ifam ] else []
@@ -870,20 +807,3 @@ let print_change_order conf base =
       Output.print_sstring conf "</button></p></form>";
       Hutil.trailer conf
   | _ -> Hutil.incorrect_request conf
-
-let print_change_event_order conf base =
-  match Util.p_getenv conf.Config.env "i" with
-  | None -> Hutil.incorrect_request conf
-  | Some i ->
-      let i = Gwdb.ifam_of_string i in
-      let sfam = string_family_of base i in
-      Hutil.interp conf "updfamevt"
-        {
-          Templ.eval_var = eval_var conf base;
-          Templ.eval_transl = (fun _ -> Templ.eval_transl conf);
-          Templ.eval_predefined_apply = (fun _ -> raise Not_found);
-          Templ.get_vother;
-          Templ.set_vother;
-          Templ.print_foreach;
-        }
-        [] sfam

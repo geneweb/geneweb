@@ -11,8 +11,6 @@ val getn_p :
   Def.sex ->
   Update.create
 
-val reconstitute_sorted_events : Config.config -> int -> (int * int) list
-
 val reconstitute_somebody :
   string list ref ->
   Config.config ->

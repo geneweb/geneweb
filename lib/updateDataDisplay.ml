@@ -78,8 +78,7 @@ let print_mod_ok conf base =
     Output.print_sstring conf " ";
     if List.assoc_opt "history" conf.base_env = Some "yes" then (
       Output.print_sstring conf "<a href=\"";
-      Output.print_url conf
-        (Util.commd' conf ~query:[ ("m", "HIST"); ("k", "20") ]);
+      Output.print_url conf (Util.commd' conf ~query:[ ("m", "HIST") ]);
       Output.print_sstring conf "\">";
       Output.print_sstring conf
         (Util.transl_nth conf "modification/modifications"

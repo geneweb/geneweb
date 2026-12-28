@@ -751,19 +751,3 @@ let print_del conf base =
   | Some i ->
       let p = Gwdb.poi base (Gwdb.iper_of_string i) in
       print_del1 conf base p
-
-let print_change_event_order conf base =
-  match Util.p_getenv conf.Config.env "i" with
-  | None -> Hutil.incorrect_request conf
-  | Some i ->
-      let p = string_person_of base (Gwdb.poi base (Gwdb.iper_of_string i)) in
-      Hutil.interp conf "updindevt"
-        {
-          Templ.eval_var = eval_var conf base;
-          Templ.eval_transl = (fun _ -> Templ.eval_transl conf);
-          Templ.eval_predefined_apply = (fun _ -> raise Not_found);
-          Templ.get_vother;
-          Templ.set_vother;
-          Templ.print_foreach;
-        }
-        [] p

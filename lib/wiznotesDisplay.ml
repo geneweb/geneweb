@@ -568,8 +568,7 @@ let print_connected_wizard conf first wddir wz tm_user =
     Output.print_sstring conf "</a>")
   else Output.print_string conf (Util.escape_html wz);
   Output.print_sstring conf " <a href=\"";
-  Output.print_url conf
-    (Util.commd' conf ~query:[ ("m", "HIST"); ("k", "20"); ("wiz", wz) ]);
+  Output.print_url conf (Util.commd' conf ~query:[ ("m", "HIST") ]);
   Output.print_sstring conf {|" style="text-decoration:none">(*)</a>|};
   let d = conf.Config.ctime -. tm_user in
   if d <> 0.0 then (

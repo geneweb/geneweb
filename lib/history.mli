@@ -27,13 +27,6 @@ val notify : Config.config -> Gwdb.base -> string -> unit
     modifications and avoid creating indefinite amount of processes for each modification
     (for example for each concerned person in the list of modified persons). *)
 
-val print : Config.config -> Gwdb.base -> unit
-(** Displays an history of updates *)
-
-val print_search : Config.config -> Gwdb.base -> unit
-(** Same as `print`, but simultaneously searches for text inside the history and higlhight all found matches.
-    Search pattern is available with {i s} variable in environement [conf.env]. *)
-
 (* Useful stuff for who (i.e. plugins) wants to read history file. *)
 
 val line_fields : string -> (string * string * string * string option) option
