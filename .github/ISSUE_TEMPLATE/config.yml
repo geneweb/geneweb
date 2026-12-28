@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/geneweb/geneweb/discussions
+    about: Ask the other users / Demandez aux autres utilisateurs
+  - name: Security flaw / Faille de sécurité
+    url: https://github.com/geneweb/geneweb/blob/master/SECURITY.md
+    about: Do not open a public issue / N’ouvrez pas d’issue publique

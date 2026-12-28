@@ -1,0 +1,15 @@
+name: Idea / Idée
+description: Something is missing or could be better / Il manque quelque chose, ou cela pourrait être mieux
+type: Feature
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you would like to do / Ce que vous aimeriez faire
+      description: The need, with an example if possible, in English or in French / Le besoin, si possible avec un exemple, en français ou en anglais
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How you imagine it / Comment vous l’imaginez

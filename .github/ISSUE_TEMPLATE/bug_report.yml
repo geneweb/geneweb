@@ -1,0 +1,41 @@
+name: Bug / Bogue
+description: Something does not work / Quelque chose ne marche pas
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In English or in French. This page is public: no data about living persons, in the screenshots either.
+
+        En français ou en anglais. Cette page est publique : aucune donnée sur des personnes vivantes, même dans les captures d’écran.
+  - type: textarea
+    id: bug
+    attributes:
+      label: What happens, and how to see it / Ce qui se passe, et comment le voir
+      description: The page or the command, what you do, the message. Screenshots help. / La page ou la commande, ce que vous faites, le message. Les captures d’écran aident.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected / Ce que vous attendiez
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of GeneWeb / Version de GeneWeb
+      description: At the bottom of each page / En bas de chaque page
+      placeholder: 7.1.0~beta3
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System / Système
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Docker
+        - A site that I do not host / Un site que je n’héberge pas
