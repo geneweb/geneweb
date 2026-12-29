@@ -66,10 +66,8 @@ RUN mkdir -p bin etc log share/data share/dist
 COPY --from=builder /home/opam/geneweb/distribution share/dist
 COPY docker/geneweb-launch.sh bin/geneweb-launch.sh
 
-# Make script executable, ensure log files exists and update ownership
+# Make script executable and update ownership
 RUN chmod +x bin/geneweb-launch.sh \
-  && touch log/gwsetup.log \
-  && touch log/gwd.log \
   && chown -R geneweb:geneweb .
 
 # Switch to geneweb user

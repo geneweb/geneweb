@@ -73,14 +73,15 @@ init() {
 start() {
 	cd ${GENEWEB_HOME}/share/data || exit 1
 
+	# Its messages, and its failure if any, go to the log of the container
 	gwlaunch_log "Starting gwsetup."
 	${GW}/gwsetup \
 	-daemon \
 	-gd ${GW} \
 	-bd ${GENEWEB_BASE_PATH} \
 	-i ${GWSETUP_INTERFACE} \
-	>>${GENEWEB_HOME}/log/gwsetup.log 2>&1
-	gwlaunch_log "-- Started gwsetup!"
+	>${GENEWEB_HOME}/log/gwsetup.log 2>&1
+	tail -n +1 -f ${GENEWEB_HOME}/log/gwsetup.log | sed -u "s/^/gwsetup: /" &
 
 	GWD_AUTH_FILE=${GWD_AUTH_FILE:=${GENEWEB_HOME}/etc/gwd_passwd}
 	if [ -f $GWD_AUTH_FILE ]; then
@@ -89,24 +90,19 @@ start() {
 		AUTH_ARG=""
 	fi
 
+	# In the foreground: the container stops with gwd, and Docker sees it
 	gwlaunch_log "Starting gwd."
 	${GW}/gwd \
-	--daemon \
 	--load-all-plugins \
 	--trace-failed-password \
 	--default-lang ${GENEWEB_LANG} \
 	--bd ${GENEWEB_BASE_PATH} \
 	--gw-prefix ${GW} \
 	--cache-database ${GENEWEB_DB} \
-	--log ${GENEWEB_HOME}/log/gwd.log \
-	$AUTH_ARG $GWD_ARGS 2>&1
-	gwlaunch_log "-- Started gwd!"
-
-	gwlaunch_log "Launch complete! -------------------------------------------------------"
-
-	tail -f ${GENEWEB_HOME}/log/gwsetup.log | sed "s/^/$(date +%Y-%m-%d_%H:%M:%S) gwsetup: /" & \
-	tail -f ${GENEWEB_HOME}/log/gwd.log | sed "s/^/$(date +%Y-%m-%d_%H:%M:%S) gwd: /"
-
+	$AUTH_ARG $GWD_ARGS
+	STATUS=$?
+	gwlaunch_log "gwd stopped (exit code $STATUS)."
+	exit $STATUS
 }
 
 init
