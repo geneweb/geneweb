@@ -23,6 +23,10 @@
 - The link of a person can be pasted in the fields of its key, without opening
   the person picker: a wiki link or the URL of a page of the person. It replaces
   the person of the line, green when the person exists, else red (#3324).
+- With `print_advanced_title=yes`, the surname of a person is no longer lost
+  when it is the domain of its title and the title is not printed after it.
+  Templates: `%xx;` gives the full name, `%xx.titled_name;` the short one, to
+  use before the title (#3323).
 
 # GeneWeb version 7.1.0~beta3
 

@@ -229,7 +229,8 @@
 %end;
 
 %( Nom affiché : %xx;, ou le prénom seul (option f), suivi du titre
-   (option T) %)
+   (option T). Option t : le titre est écrit après par l’appelant. Avec t
+   ou T, le patronyme est omis s’il est le domaine du titre. %)
 %define;person_label(xx, p_opt)%nn;
   %if;("f" in "p_opt" and b.always_surname!="yes" and xx.surname=father.surname)%nn;
     %if;(xx.public_name!="")%xx.public_name;%else;%xx.first_name;%end;%nn;
@@ -240,7 +241,7 @@
 %end;
 
 %( Nom de la personne, avec un lien vers sa fiche sauf si les liens sont
-   désactivés ou si la personne est restreinte. Options s, c, u, f et T.
+   désactivés ou si la personne est restreinte. Options s, c, u, f, t et T.
    Option s : l’ancêtre Sosa, Sosa 1 compris, est souligné en or (css.css
    .sosa), « (Sosa) » pour les lecteurs d’écran ; pas de test sur self, qui
    est l’enfant dans une boucle child. Pas de let ici : la macro sert aussi
@@ -327,8 +328,8 @@
   %if;not ("h" in "p_opt" and xx.index=central_index)
     %apply;person_sex_icon("xx")
     %apply;person_sosa_icon("xx")
-    %apply;person_link("xx", "c")
-    %if;(xx.index!=central_index and xx.has_nobility_titles)
+    %if;(xx.index=central_index)%apply;person_link("xx", "c")
+    %else;%apply;person_link("xx", "t")
       %foreach;xx.nobility_title;, %nobility_title;%end;
     %end;
   %end;

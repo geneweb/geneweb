@@ -276,7 +276,7 @@
       %end;
     </div>
     <b id="person-%ctr;%apply;letter(family_cnt)">
-      %apply;person_link("spouse", "")
+      %apply;person_link("spouse", "t")
     </b>%nn;
     %apply;somebody_long_info("spouse")
     %apply;somebody_spouse_parent()
@@ -302,7 +302,7 @@
               %foreach;child;
                 <li>
                   %if;(e.alwsurn="yes")
-                    %apply;descendants_by_list("child", "child", curlev+1, maxlev, famlev+1, count+1)
+                    %apply;descendants_by_list("child", "child.titled_name", curlev+1, maxlev, famlev+1, count+1)
                   %else;
                     %apply;descendants_by_list("child", "child_name", curlev+1, maxlev, famlev+1, count+1)
                   %end;
@@ -346,7 +346,7 @@
 
 %define;by_list(xx)
   %reset_count;
-  %apply;descendants_by_list("self", "self", 0, xx, 0, 1)%nl;
+  %apply;descendants_by_list("self", "self.titled_name", 0, xx, 0, 1)%nl;
   [*total][:] %expr(count-1) [person/persons]n%sp;
   ([spouses not included]).
   %if;((e.notes="on" or e.src="on" or e.comm="on") and e.inline!="on")
