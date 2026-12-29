@@ -293,7 +293,7 @@
                 <td> &nbsp; </td>
                 <td>
                   %apply;person_sex_icon("ancestor")
-                  %if;(e.cgl="on")%ancestor.titled_name;%else;<a href="%prefix;%ancestor.access;">%ancestor.titled_name;</a>%end;
+                  %apply;link(ancestor.access, ancestor.titled_name, ancestor.index)
                   %if;(ancestor.title!=""), %ancestor.title;%end;
                 </td>
                 %apply;display_missing_ancestor_info("ancestor")
@@ -310,7 +310,7 @@
                   <td class="text-center"> x </td>
                   <td>
                     %apply;person_sex_icon("ancestor.mother")
-                    %if;(e.cgl="on")%ancestor.mother.titled_name;%else;<a href="%prefix;%ancestor.mother.access;">%ancestor.mother.titled_name;</a>%end;
+                    %apply;link(ancestor.mother.access, ancestor.mother.titled_name, ancestor.mother.index)
                     %if;(ancestor.mother.title!=""), %ancestor.mother.title;%end;
                   </td>
                   %apply;display_missing_ancestor_info("ancestor.mother")
@@ -327,7 +327,7 @@
                   <td class="text-center"> x </td>
                   <td>
                     %apply;person_sex_icon("ancestor.father")
-                    %if;(e.cgl="on")%ancestor.father.titled_name;%else;<a href="%prefix;%ancestor.father.access;">%ancestor.father.titled_name;</a>%end;
+                    %apply;link(ancestor.father.access, ancestor.father.titled_name, ancestor.father.index)
                     %if;(ancestor.father.title!=""), %ancestor.father.title;%end;
                   </td>
                   %apply;display_missing_ancestor_info("ancestor.father")

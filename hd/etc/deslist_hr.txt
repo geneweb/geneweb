@@ -133,7 +133,7 @@
     %let;tail;%if;is_male;%if;(sup=1)╍%elseif;(dsh=1)╍╍%else;━━%end;%elseif;is_female;%if;(sup=1)╌%elseif;(dsh=1)╌╌%else;──%end;%else;╍%end;%in;
     <span data-surname="_%surname;" class="text-nowrap"><span class="tt">p_pre%num;%tail;%nn;
       %if;(browsing_with_sosa_ref and has_sosa)%if;has_siblings;◀%else;◁%end;%end;%if;(seen=1)%tail;%end;</span>
-      %if;cancel_links;%self.titled_name;%else;<a href="%prefix;%access;" data-index="%index;">%self.titled_name;</a>%if;(title!=""), %title;%end;%end;%dates;
+      %if;cancel_links;%self.titled_name;%else;<a href="%prefix;%access;" data-index="%index;">%self.titled_name;</a>%end;%if;(title!=""), %title;%end;%dates;
     </span>
     <br data-surname="_%surname;">
   %end;
