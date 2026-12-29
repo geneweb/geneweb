@@ -30,6 +30,8 @@
   %end;
 %end;
 %(%foreach;mother.family;%apply;fam_dates("self")%end;%)
+%apply;setvar%with;mar_father%and;%end;
+%apply;setvar%with;mar_mother%and;%end;
 %if;(has_parents)
   %if;(father.has_parents)
     %foreach;father.mother.family;%apply;fam_dates("father")%end;

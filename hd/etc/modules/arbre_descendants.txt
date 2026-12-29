@@ -182,7 +182,6 @@ Person:            Child1     Child2          Child3
           %(count1=has children%)
           %if;(not (e_sp=1) and nnn<evarv-1 and count1>0)│%end;
           %if;((e_sp=1) and lll=nnn)
-            %let;test;%apply;has_relation()%in;
             %foreach;family; %( TODO verify & expand %)
               %if;are_pacs;|%nn;
               %elseif;are_engaged;|%nn;
