@@ -81,7 +81,7 @@
                 %if;(e.data="place" and b.datalist_communes_fr=1)
                 <li class="mt-1"><kbd>Tab</kbd> [book official help]0</li>
                 <li class="mt-1"><kbd>[book official help]1</kbd> + <kbd>[book keyboard keys]0</kbd> [book official help]2</li>
-                <li class="mt-1"><span class="book-official-n">12</span> [book official help]3 <span class="book-cog"></span>,
+                <li class="mt-1"><span class="book-official-n me-0">12</span> [book official help]3 <span class="book-cog"></span>,
                   <a href="https://fr.wikipedia.org/wiki/Listes_des_anciennes_communes_de_France" target="_blank" rel="noopener">Wikipedia</a> (…–1943)</li>
                 %end;
               </ul>
