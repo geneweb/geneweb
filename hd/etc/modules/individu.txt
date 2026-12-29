@@ -212,9 +212,9 @@
         %end;
       %end;
     %end;
-    %let;l1;%get_var.l1;%in;
-    %let;l2;%get_var.l2;%in;
     %if;(count>0)
+      %let;l1;%get_var.l1;%in;
+      %let;l2;%get_var.l2;%in;
       <li class="mt-2">%if;not roglo<span class="fa-li">%apply;all_link()</span>%end;
         %apply;a_of_b%with;%nn;
           %if;(ccc>0)%apply;rela()%end;
