@@ -67,12 +67,12 @@
       %if;(v0>1 and v0<l_v and only=0)%apply;fromthenth(v0)%end;
       %sp;%if;(e.t="G")%apply;togena(l_v)%else;%apply;tothenthgen(l_v)%end;
     %end;
-  %if;(e.t="D") [up to] %p_of_index.1; %if;(e_v > 4) %apply;togena(e_v)%end;%end;
+  %if;(e.t="D") [up to] %pvar.1; %if;(e_v > 4) %apply;togena(e_v)%end;%end;
   %if;(e.t="X") [only] [up to] %pvar.1;%pvar.1.dates;%end;
 </h1>
 %end;
 %if;(e.t="D") %( ancestors up to somebody %)
-  %p_of_index.1.mark_descendants;
+  %pvar.1.mark_descendants;
   <ul>
     %foreach;ancestor_level;
       %apply;lazy_print%with;
