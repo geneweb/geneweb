@@ -226,7 +226,8 @@ let lines_list_of_string s =
   in
   loop [] 0 0
 
-let has_infos_not_dates opts base p =
+(* Data of its own, dates and access left out, on the line of the person. *)
+let has_own_infos opts base p =
   let has_picture_to_export =
     Driver.sou base (Driver.get_image p) <> "" && not opts.no_picture
   in
@@ -237,9 +238,8 @@ let has_infos_not_dates opts base p =
   || Driver.get_qualifiers p <> []
   || Driver.get_aliases p <> []
   || Driver.get_titles p <> []
-  || Driver.get_access p <> IfTitles
   || Driver.sou base (Driver.get_occupation p) <> ""
-  || (opts.source <> None || Driver.sou base @@ Driver.get_psources p <> "")
+  || (opts.source = None && Driver.sou base (Driver.get_psources p) <> "")
   || Driver.sou base (Driver.get_birth_place p) <> ""
   || (opts.source = None && Driver.sou base (Driver.get_birth_src p) <> "")
   || Driver.sou base (Driver.get_baptism_place p) <> ""
@@ -248,6 +248,11 @@ let has_infos_not_dates opts base p =
   || (opts.source = None && Driver.sou base (Driver.get_death_src p) <> "")
   || Driver.sou base (Driver.get_burial_place p) <> ""
   || (opts.source = None && Driver.sou base (Driver.get_burial_src p) <> "")
+
+let has_infos_not_dates opts base p =
+  opts.source <> None
+  || Driver.get_access p <> IfTitles
+  || has_own_infos opts base p
 
 type gen = {
   mark : (Driver.iper, bool) Collection.Marker.t;
@@ -554,9 +559,24 @@ let common_children proj base children =
 let common_children_sources = common_children Driver.get_psources
 let common_children_birth_place = common_children Driver.get_birth_place
 
-let empty_family base m =
-  bogus_person base m.m_fath && bogus_person base m.m_moth
-  && Array.for_all (bogus_person base) m.m_chil
+(* Unknown person whose line would tell nothing. Its notes, its events and its
+   relations do not count: they need a key, which "? ?" is not. *)
+let blank_person opts base p =
+  bogus_person base p
+  && (not (has_own_infos opts base p))
+  && Driver.get_birth p = Date.cdate_None
+  && Driver.get_baptism p = Date.cdate_None
+  && Driver.get_burial p = UnknownBurial
+  &&
+  match Driver.get_death p with
+  | Death _ | DeadYoung -> false
+  | NotDead | DeadDontKnowWhen | DontKnowIfDead | OfCourseDead -> true
+
+let empty_family opts base m =
+  blank_person opts base m.m_fath
+  && blank_person opts base m.m_moth
+  && Array.for_all (blank_person opts base) m.m_chil
+  && not (UnknownPersons.family_has_data m.m_fam)
 
 let string_of_witness_kind :
     Def.witness_kind -> ('a, unit, string, unit) format4 option = function
@@ -1997,7 +2017,7 @@ let gwu ?(old_evt_dup = false) opts isolated base bpath out_dir src_oc_ht
                       (Driver.get_children fam);
                 }
               in
-              if empty_family base m then (
+              if empty_family opts base m then (
                 Collection.Marker.set gen.fam_done m.m_ifam true;
                 ml)
               else m :: ml)
@@ -2032,31 +2052,15 @@ let gwu ?(old_evt_dup = false) opts isolated base bpath out_dir src_oc_ht
           match Driver.get_parents p with
           | Some _ -> ()
           | None ->
-              if
-                bogus_person base p
-                && not
-                     (Driver.get_birth p <> Date.cdate_None
-                     || Driver.get_baptism p <> Date.cdate_None
-                     || Driver.get_first_names_aliases p <> []
-                     || Driver.get_surnames_aliases p <> []
-                     || Driver.sou base (Driver.get_public_name p) <> ""
-                     || Driver.get_qualifiers p <> []
-                     || Driver.get_aliases p <> []
-                     || Driver.get_titles p <> []
-                     || Driver.sou base (Driver.get_occupation p) <> ""
-                     || Driver.sou base (Driver.get_birth_place p) <> ""
-                     || Driver.sou base (Driver.get_birth_src p) <> ""
-                     || Driver.sou base (Driver.get_baptism_place p) <> ""
-                     || Driver.sou base (Driver.get_baptism_src p) <> ""
-                     || Driver.sou base (Driver.get_death_place p) <> ""
-                     || Driver.sou base (Driver.get_death_src p) <> ""
-                     || Driver.sou base (Driver.get_burial_place p) <> ""
-                     || Driver.sou base (Driver.get_burial_src p) <> ""
-                     || Driver.sou base (Driver.get_notes p) <> ""
-                     || Driver.sou base (Driver.get_psources p) <> ""
-                     || Driver.get_rparents p <> []
-                     || Driver.get_related p <> [])
-              then ()
+              if blank_person opts base p then (
+                if
+                  Driver.sou base (Driver.get_notes p) <> ""
+                  || Driver.get_rparents p <> []
+                then
+                  Printf.eprintf
+                    "Warning: unknown person i=%s: note or relations not \
+                     exported\n"
+                    (Driver.Iper.to_string i))
               else
                 let oc, _first, _ =
                   origin_file (Driver.base_notes_origin_file base)

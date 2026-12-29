@@ -7,6 +7,10 @@ type lists = {
 (** Persons without data, persons with data, couples without data and other
     couples, as listed by {!val:print}. *)
 
+val family_has_data : Geneweb_db.Driver.family -> bool
+(** [family_has_data fam] tells whether [fam] has a comment, a source, or an
+    event with a date, a place, a reason, a note, a source or witnesses. *)
+
 val sort : Config.config -> Geneweb_db.Driver.base -> string list -> lists
 (** [sort conf base names] sorts the persons whose first name and surname are
     both among [names] (compared with Name.lower) or have no letter or digit

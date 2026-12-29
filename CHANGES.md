@@ -175,6 +175,13 @@
   `-o`, neither of them empties the file any more when the base cannot be opened.
 - `gwu -all_files` is accepted again, without effect: all the pages of the notes
   are exported since 7.1.0~beta3, which refused this option.
+- `gwu` keeps the families whose members are all unknown (`? ?`) as soon as
+  they hold something: a source, a date, an occupation… of one of them, or a
+  date, a source, a comment or a witness of the family. They were left out
+  whatever they held, so that the data of an unknown person linked to nobody was
+  lost at the second rebuild of the base. The unknown persons without data are
+  no longer written, in a family of blank lines, for their note or their
+  relations, which a `.gw` file cannot hold: a warning gives their index.
 
 ## Docker
 

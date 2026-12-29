@@ -33,3 +33,101 @@ The pages of the notes are always exported: -all_files, of the former versions,
 is accepted without effect.
 
   $ gwu -all_files -bd . galichet | cmp all.gw -
+
+A family of unknown persons is kept as long as something is known: a source, a
+date or a job of one of them, a date, a source, a comment or a witness of the
+family. The others are left out (the first two), and so are the persons linked
+to nobody whose line would be blank, such as the unknown father of Luc: their
+blocks would be left out by the next export.
+
+  $ cat > unknown.gw <<EOF
+  > gwplus 2
+  > 
+  > fam ? ?.0 + #noment ? ?.0
+  > beg
+  > - m ?
+  > end
+  > 
+  > fam ? ? + ? ?
+  > 
+  > fam ? ?.0 + #noment ? ?.0
+  > beg
+  > - f ? #src Card
+  > end
+  > 
+  > fam ? ?.0 + #noment ? ?.0
+  > beg
+  > - m ? 0 3/3/1900
+  > end
+  > 
+  > fam ? ? + ? ? #occu Baker
+  > beg
+  > - f ?
+  > end
+  > 
+  > fam ? ? +12/5/1875 #mp Granville #ms Deed ? ?
+  > 
+  > fam ? ? + ? ?
+  > src Census
+  > comm Found twice
+  > 
+  > fam ? ? + ? ?
+  > wit m: Petit Leon 1850 1900
+  > 
+  > fam Durand Paul 1900 1970 + Leroy Marie 1950
+  > beg
+  > - m Luc 1980
+  > end
+  > 
+  > rel Durand Luc
+  > beg
+  > - adop fath: ? ?
+  > end
+  > EOF
+  $ gwc -bd . -o b9 unknown.gw > /dev/null 2>&1
+  $ gwu -bd . b9 -o unknown2.gw
+  $ tr -d '\r' < unknown2.gw
+  encoding: utf-8
+  gwplus 2
+  
+  fam ? ? + #noment mf ? ?
+  beg
+  - f ? #src Card
+  end
+  
+  fam ? ? + #noment mf ? ?
+  beg
+  - m ? 0 3/3/1900
+  end
+  
+  fam ? ? + ? ? #occu Baker
+  beg
+  - f ?
+  end
+  
+  fam ? ? +12/5/1875 #mp Granville #ms Deed ? ?
+  
+  fam ? ? + ? ?
+  src Census
+  comm Found twice
+  
+  fam ? ? + ? ?
+  fevt
+  #marr
+  wit m: Petit Leon 1850 1900
+  end fevt
+  
+  fam Durand Paul 1900 1970 + Leroy Marie 1950
+  beg
+  - m Luc 1980
+  end
+  
+  rel Durand Luc
+  beg
+  end
+  $ gwc -bd . -o b10 unknown2.gw > /dev/null 2>&1
+  $ gwu -bd . b10 -o unknown3.gw
+  $ sed '/^rel /,$d' unknown2.gw | diff -B - unknown3.gw
+  $ gwu -bd . b9 -o rest9.gw -odir out9
+  $ cat rest9.gw out9/* | grep -c '^fam '
+  7
