@@ -233,6 +233,12 @@ subplace and in its main place.
   "death_sub":"steamer &#34;Massilia&#34;",
   "death_main":"&#34;South&#34; Atlantic",
 
+The person picker sorts the homonyms by date: the father, born in 1640, comes
+before the son, whatever their numbers.
+
+  $ page "m=PNOC_LOOKUP&q=geruzet/anthoine" | grep -oE '"label":"Anthoine Geruzet[.0-9]*' | head -1
+  "label":"Anthoine Geruzet.1
+
 The places as m=PLACES asks for them in JSON: a level, a search, then the
 surnames of the places received.
 

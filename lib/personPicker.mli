@@ -17,13 +17,14 @@ val lookup_print : config -> Driver.base -> unit
       ({!Geneweb_db.Dict.Surname_search}; the surname as typed with an index
       written before it), each word of the first names a prefix of a word of the
       first name, the year a prefix of the year of birth or death, the
-      occurrence number the one of the person. At most [n] persons (default 20,
-      max 200), [truncated] when others match. Each person has also ["i"],
-      ["acc"] (its URL parameters), ["name"], ["dates"] (years), ["birth"] and
-      ["death"] (short dates, HTML), ["father"] and ["mother"] ([null] if
-      unknown) and ["spouses"], these relatives with the same fields but their
-      own relatives, only ["i"], ["acc"], ["name"] and ["dates"] when they
-      cannot be picked. Hidden persons are left out and relatives masked as
-      anywhere else.
+      occurrence number the one of the person. The persons of a surname are
+      sorted by first name, then the homonyms by date of birth, or else of
+      death, the undated ones last. At most [n] persons (default 20, max 200),
+      [truncated] when others match. Each person has also ["i"], ["acc"] (its
+      URL parameters), ["name"], ["dates"] (years), ["birth"] and ["death"]
+      (short dates, HTML), ["father"] and ["mother"] ([null] if unknown) and
+      ["spouses"], these relatives with the same fields but their own relatives,
+      only ["i"], ["acc"], ["name"] and ["dates"] when they cannot be picked.
+      Hidden persons are left out and relatives masked as anywhere else.
 
     Response [Content-type: application/json; charset=utf-8]. *)

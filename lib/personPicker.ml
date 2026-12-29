@@ -86,6 +86,40 @@ let particle_key particles s =
   in
   drop "'" (drop "\xE2\x80\x99" p)
 
+(* Homonyms by date, from the birth or else the death, the undated last. *)
+let first_dmy conf base p =
+  let dmy = function
+    | Some (Adef.Dgreg (d, _)) -> Some d
+    | Some (Adef.Dtext _) | None -> None
+  in
+  if Util.authorized_age conf base p then
+    let birth, death, _ = Gutil.get_birth_death_date p in
+    match dmy birth with Some d -> Some d | None -> dmy death
+  else None
+
+let compare_first_dmy d1 d2 =
+  match (d1, d2) with
+  | Some d1, Some d2 -> Date.compare_dmy d1 d2
+  | Some _, None -> -1
+  | None, Some _ -> 1
+  | None, None -> 0
+
+let sort_picked conf base persons =
+  let compare_picked (fn1, d1, p1) (fn2, d2, p2) =
+    match String.compare fn1 fn2 with
+    | 0 -> (
+        match compare_first_dmy (Lazy.force d1) (Lazy.force d2) with
+        | 0 -> Int.compare (Driver.get_occ p1) (Driver.get_occ p2)
+        | c -> c)
+    | c -> c
+  in
+  List.map
+    (fun p ->
+      (Name.lower (Driver.p_first_name base p), lazy (first_dmy conf base p), p))
+    persons
+  |> List.sort compare_picked
+  |> List.map (fun (_, _, p) -> p)
+
 let search conf base ~limit q =
   let q, year = split_year (String.trim q) in
   let sn, fn, oc =
@@ -128,16 +162,11 @@ let search conf base ~limit q =
         Some p
     | Some _ | None -> None
   in
-  let order p = (Name.lower (Driver.p_first_name base p), Driver.get_occ p) in
   let rec loop scanned n acc = function
     | [] -> (List.rev acc, false)
     | istr :: l ->
         let ipers = fst (Driver.dict_records base d istr) in
-        let found =
-          List.sort
-            (fun p1 p2 -> compare (order p1) (order p2))
-            (List.filter_map pick ipers)
-        in
+        let found = sort_picked conf base (List.filter_map pick ipers) in
         let n = n + List.length found in
         let acc = List.rev_append found acc in
         let scanned = scanned + List.length ipers in
