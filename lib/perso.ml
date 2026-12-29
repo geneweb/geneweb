@@ -4630,8 +4630,8 @@ and eval_str_family_field env (ifam, _, _, _) = function
 and simple_person_text ?(short = false) conf base p p_auth : Adef.safe_string =
   if p_auth then
     match main_title conf base p with
-    | Some t -> titled_person_text ~short conf base p t
-    | None -> gen_person_text conf base p
+    | Some t when short -> titled_person_text conf base p t
+    | _ -> gen_person_text conf base p
   else if is_hide_names conf p then Adef.safe (Util.private_txt conf "")
   else gen_person_text conf base p
 

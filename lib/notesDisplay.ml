@@ -343,15 +343,6 @@ let print_old_name_remains conf base ~old_name:(ofn, osn) pgl =
         (Mutil.encode term :> string)
         (Utf8.capitalize_fst (transl conf "search the old name in all notes"))
 
-(* copied from perso.ml *)
-let simple_person_text conf base p p_auth : Adef.safe_string =
-  if p_auth then
-    match main_title conf base p with
-    | Some t -> titled_person_text conf base p t
-    | None -> gen_person_text conf base p
-  else if is_hide_names conf p then Adef.safe (Util.private_txt conf "")
-  else gen_person_text conf base p
-
 let print_what_links_p conf base p =
   if authorized_age conf base p then (
     let key = person_to_key base p in
@@ -376,13 +367,13 @@ let print_what_links_p conf base p =
       |> Output.print_sstring conf;
       Util.transl conf ":" |> Output.print_sstring conf;
       Output.print_sstring conf " ";
-      if h then Output.print_string conf (simple_person_text conf base p true)
+      if h then Output.print_string conf (gen_person_text conf base p)
       else (
         Output.print_sstring conf {|<a href="|};
         Output.print_string conf (commd conf);
         Output.print_string conf (acces conf base p);
         Output.print_sstring conf {|">|};
-        Output.print_string conf (simple_person_text conf base p true);
+        Output.print_string conf (gen_person_text conf base p);
         Output.print_sstring conf {|</a>|})
     in
     Hutil.header conf title;

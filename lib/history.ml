@@ -542,12 +542,7 @@ and person_text_with_occ conf base env p =
     | _ -> false
   in
   if first_name_matches then gen_person_text ~p_first_name:fn_occ conf base p
-  else simple_person_text conf base p
-
-and simple_person_text conf base p =
-  match main_title conf base p with
-  | Some t -> titled_person_text conf base p t
-  | None -> gen_person_text conf base p
+  else gen_person_text conf base p
 
 (* Temps maximal de parcours une fois au moins un résultat affiché. *)
 let max_scan_time = 3.0
