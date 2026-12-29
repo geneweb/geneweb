@@ -4893,7 +4893,7 @@ const FamilyRenderer = {
       end -= step;
     });
     if (addable) {
-      SVGRenderer.drawAddLink(group, r2, r3, end - step, end, modFam, t('add_child'));
+      SVGRenderer.drawAddLink(group, r2, r3, end - step, end, `${modFam}#add-child`, t('add_child'));
     }
     const last = union.children.length - max_children;
     if (this.firstChild > 0) {
