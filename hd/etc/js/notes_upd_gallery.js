@@ -918,19 +918,13 @@ function initializeHandlers() {
         })
         .on('click', '.pick-person', function () {
             const tr = this.closest('tr');
-            PersonPicker.open(undefined, (p) => {
-                const rowData = table.row(tr).data();
-                rowData.fn = p.fn;
-                rowData.sn = p.sn;
-                rowData.oc = p.oc ? String(p.oc) : '';
-                tr.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + (p.oc || '0');
-                tr.classList.remove('row-invalid');
-                table.row(tr).data(rowData).draw(false);
-                tr.classList.add('row-valid-flash');
-                setTimeout(() => tr.classList.remove('row-valid-flash'), 900);
-                addKeyToPicker(p);
-            });
+            PersonPicker.open(undefined, p => fillPerson(tr, p, true));
         });
+    // The link of a person pasted in a row replaces its person
+    delegate(document.getElementById('map_table'), 'paste', 'input.p-input', function (e) {
+        const tr = this.closest('tr');
+        PersonPicker.paste(e, (p, found) => fillPerson(tr, p, found));
+    });
 
     if (GW.hasFnList || GW.hasSnList) {
         table.on('input', 'input[list]', function(e) {
@@ -2423,6 +2417,20 @@ function initReorderModal() {
     });
 }
 
+function fillPerson(tr, p, found) {
+    const rowData = table.row(tr).data();
+    rowData.fn = p.fn;
+    rowData.sn = p.sn;
+    rowData.oc = p.oc ? String(p.oc) : '';
+    tr.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + (p.oc || '0');
+    table.row(tr).data(rowData).draw(false);
+    tr.classList.toggle('row-invalid', !found);
+    if (!found) return;
+    tr.classList.add('row-valid-flash');
+    setTimeout(() => tr.classList.remove('row-valid-flash'), 900);
+    addKeyToPicker(p);
+}
+
 function validateRow(tr, data, opts) {
     if (!tr || !data) return Promise.resolve();
     if ((data.t && data.t !== 'p') || !data.fn || !data.sn) {
@@ -2635,6 +2643,16 @@ function initAddKeyUi() {
         if (srcMode !== 'other') return;
         const k = PersonPicker.parseGeneWebKey(input.value);
         validateBtn.disabled = !(k && k.fn && k.sn);
+    });
+
+    // The link of a person pasted is replaced by its key, then validated
+    input.addEventListener('paste', e => {
+        if (srcMode !== 'other') return;
+        PersonPicker.paste(e, p => {
+            input.value = `${p.fn}.${p.oc} ${p.sn}`;
+            input.dispatchEvent(new Event('input'));
+            validateBtn.click();
+        });
     });
 
     validateBtn.addEventListener('click', () => {

@@ -456,18 +456,8 @@ function validateRow(row, opts) {
 
   const isEmpty = (row) => { const k = rowKey(row); return !k.fn && !k.sn; };
 
-  function addPerson(p) {
+  function fillRow(row, p, found) {
     const oc = String(p.oc || 0);
-    const rows = visibleRows();
-    const empty = rows.find(isEmpty);
-    const filled = rows.slice(0, empty ? rows.indexOf(empty) : rows.length)
-      .filter(r => !isEmpty(r));
-    const prev = filled.pop();
-    if (prev) {
-      const k = rowKey(prev);
-      if (k.fn === p.fn && k.sn === p.sn && k.oc === oc) return;
-    }
-    const row = empty || cloneTemplate();
     row.querySelector("input[name='p']").value = p.fn;
     row.querySelector("input[name='n']").value = p.sn;
     row.querySelector("input[name='oc']").value = oc;
@@ -476,17 +466,37 @@ function validateRow(row, opts) {
     fillDate(bd, '.bd_death', p.death);
     row.querySelector('.bd_text').replaceChildren(bd);
     row.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + oc;
-    row.classList.remove('row-invalid');
-    if (!empty) tbody.appendChild(row);
-    row.classList.add('row-valid-flash');
-    setTimeout(() => row.classList.remove('row-valid-flash'), 900);
-    updateArrowVisibility();
+    row.classList.toggle('row-invalid', !found);
+    if (found) {
+      row.classList.add('row-valid-flash');
+      setTimeout(() => row.classList.remove('row-valid-flash'), 900);
+    }
     checkFormValidity();
+  }
+
+  function addPerson(p) {
+    const rows = visibleRows();
+    const empty = rows.find(isEmpty);
+    const filled = rows.slice(0, empty ? rows.indexOf(empty) : rows.length)
+      .filter(r => !isEmpty(r));
+    const prev = filled.pop();
+    if (prev) {
+      const k = rowKey(prev);
+      if (k.fn === p.fn && k.sn === p.sn && k.oc === String(p.oc || 0)) return;
+    }
+    fillRow(empty || tbody.appendChild(cloneTemplate()), p, true);
+    updateArrowVisibility();
   }
 
   const ppOpen = $('#pp_open');
   if (ppOpen) ppOpen.addEventListener('click', () =>
     PersonPicker.open(undefined, addPerson));
+
+  // the link of a person pasted in a row replaces its person
+  tbody.addEventListener('paste', (e) => {
+    if (e.target.matches("input[name='p'], input[name='n'], input[name='oc']"))
+      PersonPicker.paste(e, (p, found) => fillRow(e.target.closest('tr'), p, found));
+  });
 
   // init
 function init() {

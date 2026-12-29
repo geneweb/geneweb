@@ -27,25 +27,6 @@ let lookup_exact base fn sn oc =
     | Some ip -> [ Driver.poi base ip ]
     | None -> []
 
-let wiki_key q =
-  let len = String.length q in
-  if
-    len > 4
-    && String.starts_with ~prefix:"[[" q
-    && String.ends_with ~suffix:"]]" q
-  then
-    match String.split_on_char '/' (String.sub q 2 (len - 4)) with
-    | fn :: sn :: rest ->
-        let oc =
-          match rest with
-          | o :: _ ->
-              Option.value ~default:0 (int_of_string_opt (String.trim o))
-          | [] -> 0
-        in
-        Some (String.trim fn, String.trim sn, oc)
-    | [ _ ] | [] -> None
-  else None
-
 let split_year q =
   match String.rindex_opt q ' ' with
   | Some i ->
@@ -260,6 +241,8 @@ let relatives conf base p =
   let opt = function Some j -> j | None -> `Null in
   [ ("father", opt father); ("mother", opt mother); ("spouses", `List spouses) ]
 
+let found_json conf base p = pick_json ~rest:(relatives conf base p) conf base p
+
 let search_json conf base =
   let q = Util.p_getenv conf.env "q" |> Option.value ~default:"" in
   let limit =
@@ -267,39 +250,33 @@ let search_json conf base =
     | Some s -> ( try max 1 (min 200 (int_of_string s)) with _ -> 20)
     | None -> 20
   in
-  let persons, truncated =
-    match wiki_key (String.trim q) with
-    | Some (fn, sn, oc) ->
-        (List.filter (pickable conf base) (lookup_exact base fn sn oc), false)
-    | None -> search conf base ~limit q
-  in
+  let persons, truncated = search conf base ~limit q in
   `Assoc
     [
-      ( "persons",
-        `List
-          (List.map
-             (fun p -> pick_json ~rest:(relatives conf base p) conf base p)
-             persons) );
+      ("persons", `List (List.map (found_json conf base) persons));
       ("truncated", `Bool truncated);
     ]
 
 let lookup_print conf base =
-  let list l =
-    `List
-      (List.filter (has_visible_name conf base) l
-      |> List.map (person_json conf base))
+  let list to_json l =
+    `List (List.filter (has_visible_name conf base) l |> List.map to_json)
   in
   let json =
     match Util.p_getenv conf.env "exact" with
     | Some "1" ->
         let g k = Util.p_getenv conf.env k |> Option.value ~default:"" in
         let oc = try int_of_string (g "oc") with _ -> 0 in
-        list (lookup_exact base (g "fn") (g "sn") oc)
+        list (found_json conf base)
+          (if g "i" <> "" then
+             Util.find_person_in_env conf base ""
+             |> Option.to_list
+             |> List.filter (pickable conf base)
+           else lookup_exact base (g "fn") (g "sn") oc)
     | _ -> (
         match Util.p_getenv conf.env "keys" with
         | Some keys when keys <> "" ->
             (* Batch mode: parse "fn1.oc1.sn1;fn2.oc2.sn2;..." like ListImages *)
-            list
+            list (person_json conf base)
               (String.split_on_char ';' keys
               |> List.filter_map (fun spec ->
                   match String.split_on_char '.' spec with

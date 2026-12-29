@@ -16,6 +16,9 @@
 - The fanchart is no longer empty when the name of a subplace holds a quote.
 - The + of the children in the fanchart opens the family form on a new child.
 - The person picker sorts the namesakes by date.
+- The link of a person can be pasted in the fields of its key, without opening
+  the person picker: a wiki link or the URL of a page of the person. It replaces
+  the person of the line, green when the person exists, else red (#3324).
 
 # GeneWeb version 7.1.0~beta3
 
