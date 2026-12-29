@@ -239,6 +239,12 @@ before the son, whatever their numbers.
   $ page "m=PNOC_LOOKUP&q=geruzet/anthoine" | grep -oE '"label":"Anthoine Geruzet[.0-9]*' | head -1
   "label":"Anthoine Geruzet.1
 
+The title of the pages of the pyramids is plain text.
+
+  $ for t in "" "&t=D"; do page "m=POP_PYR$t" | grep -c '<title>[^<]*</title>'; done
+  1
+  1
+
 The places as m=PLACES asks for them in JSON: a level, a search, then the
 surnames of the places received.
 

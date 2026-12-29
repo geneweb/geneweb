@@ -604,12 +604,14 @@ let print_population_pyramid conf base =
       if to_year <> from_year then Printf.sprintf "%d-%d" from_year to_year
       else string_of_int from_year
     in
-    let title _ =
-      Output.printf conf
-        {|<a href="%sm=POP_PYR" title="%s"
-  class="btn btn-secondary btn-sm mb-1 me-3">&#176;</a>%s (%s)|}
-        commd_s
-        (Utf8.capitalize_fst (transl conf "pon pyramid"))
+    let title in_head =
+      if not in_head then
+        Output.printf conf
+          {|<a href="%sm=POP_PYR" title="%s"
+  class="btn btn-secondary btn-sm mb-1 me-3">&#176;</a>|}
+          commd_s
+          (Utf8.capitalize_fst (transl conf "population pyramid"));
+      Output.printf conf "%s (%s)"
         (Utf8.capitalize_fst (transl conf "death pyramid"))
         range
     in
@@ -646,12 +648,14 @@ let print_population_pyramid conf base =
       make_population_pyramid ~nb_intervals ~interval ~limit ~at_date base
     in
     let at_year = at_date.year in
-    let title _ =
-      Output.printf conf
-        {|<a href="%sm=POP_PYR&t=D&from=1900&to=%d" title="%s"
-  class="btn btn-secondary btn-sm mb-1 me-3">&dagger;</a>%s (%d)|}
-        commd_s conf.today.year
-        (Utf8.capitalize_fst (transl conf "death pyramid"))
+    let title in_head =
+      if not in_head then
+        Output.printf conf
+          {|<a href="%sm=POP_PYR&t=D&from=1900&to=%d" title="%s"
+  class="btn btn-secondary btn-sm mb-1 me-3">&dagger;</a>|}
+          commd_s conf.today.year
+          (Utf8.capitalize_fst (transl conf "death pyramid"));
+      Output.printf conf "%s (%d)"
         (Utf8.capitalize_fst (transl conf "population pyramid"))
         at_year
     in
