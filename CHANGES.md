@@ -9,6 +9,8 @@
 - Docker: a new base gets a password for its wizards again, the one of
   `GENEWEB_ADMIN_PASS`, or a random one written in the log. A base created by
   the image of 7.1.0~beta3 has none.
+- The link with Sosa 1 on the page of a person names again the ancestors it
+  passes by.
 
 # GeneWeb version 7.1.0~beta3
 
