@@ -3,6 +3,8 @@
 - gwd tells at its start, and in the configuration page (`m=H&v=conf`), whether
   it is an optimized build (`release`) or not (`dev`). Only `make distrib` makes
   an optimized one: install a server from `distribution/`, not from `_build`.
+- Windows: gwd no longer stops when it cannot start the process of a request,
+  e.g. when `gwd.exe` is locked for a moment. Only this request is lost.
 - Docker: the container stops when gwd fails, instead of going on without it.
   The messages of gwd are in the log of the container, no longer in
   `log/gwd.log`.
