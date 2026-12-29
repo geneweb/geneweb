@@ -67,7 +67,7 @@
     <div class="d-flex justify-content-between">
       <div class="align-self-center">
         %apply;person_sex_icon("ancestor")
-        %apply;link%with;%ancestor.access;%and;%if;(e.fn=1)%ancestor.first_name; %ancestor.surname;%else;%ancestor;%end;%and;%ancestor.index;%end;
+        %apply;link%with;%ancestor.access;%and;%if;(e.fn=1)%ancestor.first_name; %ancestor.surname;%elseif;(e.tt=1 and ancestor.title!="")%ancestor.titled_name;%else;%ancestor;%end;%and;%ancestor.index;%end;
         %if;(e.tt=1 and ancestor.title!=""), %ancestor.title;%end;
         %if;(ancestor.same!="" and e.repeat="on" and e.num!="on")
           %apply;implex()

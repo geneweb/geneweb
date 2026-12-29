@@ -233,6 +233,7 @@
 %define;person_label(xx, p_opt)%nn;
   %if;("f" in "p_opt" and b.always_surname!="yes" and xx.surname=father.surname)%nn;
     %if;(xx.public_name!="")%xx.public_name;%else;%xx.first_name;%end;%nn;
+  %elseif;("T" in "p_opt" or "t" in "p_opt")%xx.titled_name;%nn;
   %else;%xx;%nn;
   %end;%nn;
   %if;("T" in "p_opt" and xx.title!=""), %xx.title;%end;%nn;
@@ -654,7 +655,7 @@
       %foreach;child.family;
         %if;(family_cnt!=1)
           <br><img src="%images_prefix;1pixel.png" width="13" height="13" alt="1px">
-          <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
+          <em>%child.titled_name;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
         %end;
         <span class="ms-1">%apply;married_to("child", 0)</span>
         %apply;person_name_dates("spouse")
@@ -686,7 +687,7 @@
       %foreach;child.family;
         %if;(family_cnt!=1)
           <br><img src="%images_prefix;1pixel.png" width="13" height="13" alt="" title="">
-          <em>%child;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
+          <em>%child.titled_name;%if;(child.title!=""), %child.title;%end;%child.dates;</em>
         %end;
         %sp;<em>%apply;married_to("child", 0)</em>
         %apply;person_name_dates_icon("spouse")
@@ -791,7 +792,7 @@
           %apply;person_sex_icon("spouse")
           %apply;person_sosa_icon("spouse")
           %if;(spouse.access = self.access)
-            <u><b>%spouse;</b></u>%if;(spouse.title!=""), %spouse.title;%end;%spouse.dates;
+            <u><b>%spouse.titled_name;</b></u>%if;(spouse.title!=""), %spouse.title;%end;%spouse.dates;
             %apply;detail_wedding()
             </li>
           %else;

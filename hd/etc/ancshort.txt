@@ -14,7 +14,7 @@
               %if;(ancestor.same!="")=&gt;%else;-%end;%sp;
               %apply;link%with;%ancestor.access;%and;
                 %if;(ancestor.same!="")%ancestor.same;
-                %else;%ancestor;%end;
+                %else;%ancestor.titled_name;%end;
                 %and;%ancestor.index;
               %end;
               %if;(ancestor.same="")%if;(ancestor.title!=""), %ancestor.title;%end;%ancestor.dates;
@@ -52,7 +52,7 @@
                  %elseif;(e.sosab=8)%ancestor.same.octal;
                  %else;%ancestor.same;
                  %end;
-               %else;%ancestor;
+               %else;%ancestor.titled_name;
                %end;%and;%ancestor.index;
             %end;
             %if;(ancestor.same!="")

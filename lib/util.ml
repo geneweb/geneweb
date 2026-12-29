@@ -1099,7 +1099,7 @@ let main_title conf base p =
   | None -> ( match titles with x :: _ -> Some x | _ -> None)
   | x -> x
 
-let titled_person_text conf base p t : Adef.safe_string =
+let titled_person_text ?(short = false) conf base p t : Adef.safe_string =
   if List.assoc_opt "print_advanced_title" conf.base_env = Some "yes" then
     let estate = Driver.sou base t.t_place in
     let surname = Driver.p_surname base p in
@@ -1108,7 +1108,7 @@ let titled_person_text conf base p t : Adef.safe_string =
     (*   - le nom du titre et le premier sobriquet                       *)
     (*   - le nom de la personne (donné par son nom de domaine) en       *)
     (*     fonction du nom public et sobriquet                           *)
-    if Name.strip_lower estate = Name.strip_lower surname then
+    if short && Name.strip_lower estate = Name.strip_lower surname then
       match (t.t_name, Driver.get_qualifiers p) with
       | Tname n, [] -> (esc (Driver.sou base n) :> Adef.safe_string)
       | Tname n, nn :: _ ->
@@ -1120,7 +1120,8 @@ let titled_person_text conf base p t : Adef.safe_string =
     else
       let elen = String.length estate in
       let slen = String.length surname in
-      if elen < slen && String.sub surname (slen - elen) elen = estate then
+      if short && elen < slen && String.sub surname (slen - elen) elen = estate
+      then
         match (t.t_name, Driver.get_qualifiers p) with
         | Tname n, [] -> esc (Driver.sou base n)
         | Tname n, nn :: _ ->
@@ -1260,7 +1261,7 @@ let gen_person_title_text reference conf base p =
   if authorized_age conf base p then
     match main_title conf base p with
     | Some t ->
-        reference conf base p (titled_person_text conf base p t)
+        reference conf base p (titled_person_text ~short:true conf base p t)
         ^^^ "," ^<^ one_title_text base t
     | None -> reference conf base p (gen_person_text conf base p)
   else reference conf base p (gen_person_text conf base p)

@@ -241,7 +241,7 @@
     %if;(xx.has_parents)
       %apply;line%with;%if;(e.t="A")xx.father%else;xx.mother%end;%and;%expr(vv-1)%and;%if;(e.t="A")xx.mother%else;xx.father%end;%end;
     %end;
-    %if;not cancel_links;<a href="%prefix;%xx.access">%end;%xx;
+    %if;not cancel_links;<a href="%prefix;%xx.access">%end;%xx.titled_name;
     %if;not cancel_links;</a>%end;%if;(xx.title!=""), %xx.title;%end;
     %if;not cancel_links;<a href="%prefix;%xx.access">%end;<i>%xx.dates;</i>
     %if;not cancel_links;</a>%end;
@@ -260,7 +260,7 @@
       </div>
     %end;
     %if;(e.sp=1 and xx!=self and (zz.first_name!="?" or zz.surname!="?"))
-      <div class="small">&amp; %if;not cancel_links;<a href="%prefix;%zz.access">%end;%zz;%nn;
+      <div class="small">&amp; %if;not cancel_links;<a href="%prefix;%zz.access">%end;%zz.titled_name;%nn;
         %if;not cancel_links;</a>%end;%if;(zz.title!=""), %zz.title;%end;<i>%zz.dates;</i></div>
     %end;
     %if;(xx!=self)<div class="py-0">|</div>%end;

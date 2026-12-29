@@ -44,9 +44,9 @@
 %( Union line after its prefix: the person, the union and the spouse %)
 %define;union_line()
   %if;(family_cnt>1 or cancel_links)
-    %self; %dates_notag;%if;(title!=""), %title;%end;%nn;
+    %self.titled_name; %dates_notag;%if;(title!=""), %title;%end;%nn;
   %else;
-    <a href="%prefix;%access;" data-index="%index;">%self;</a>
+    <a href="%prefix;%access;" data-index="%index;">%self.titled_name;</a>
     %if;wizard;<a href="%prefix;m=MOD_IND&%access;" title="[modify::person/persons]0">%dates_notag;</a>%else;%dates_notag;%end;
     %if;(title!=""), %title;%end;
   %end;%sp;
@@ -58,9 +58,9 @@
       %if;(on_marriage_date!="")%family.date_s;%end;
     </span>%nn;
   %if;(wizard and not cancel_links)</a>%end;%sp;
-  %if;cancel_links;%spouse; %spouse.dates_notag;%if;(spouse.title!=""), %spouse.title;%end;%nn;
+  %if;cancel_links;%spouse.titled_name; %spouse.dates_notag;%if;(spouse.title!=""), %spouse.title;%end;%nn;
   %else;
-    %apply;person_link("spouse", "")%sp;
+    %apply;person_link("spouse", "t")%sp;
     %if;wizard;<a href="%prefix;m=MOD_IND&%spouse.access;" title="[modify::person/persons]0">%spouse.dates_notag;</a>%else;%spouse.dates_notag;%end;
     %if;(spouse.title!=""), %spouse.title;%end;%nn;
   %end;
@@ -118,7 +118,7 @@
         %if;(nbu=1 or p_lev=0)p_pre%num;%else;p_ind%if;(child_cnt<10) %end;%child_cnt;%end;%nn;
         %if;(sup=1)%elseif;(hv=1)%if;(dsh=1)╍%else;━%end;%elseif;(dsh=1)╌%else;─%end;%nn;
         %if;(hv=1)┳%else;┬%end;%smark;</span>
-        %if;(nbu>1 or cancel_links)%self;%else;<a href="%prefix;%access;" data-index="%index;">%self;</a>%end;%sp;
+        %if;(nbu>1 or cancel_links)%self.titled_name;%else;<a href="%prefix;%access;" data-index="%index;">%self.titled_name;</a>%end;%sp;
         %dates_notag;%if;(title!=""), %title;%end;
       </span>
       <br data-surname="_%surname;">
@@ -133,7 +133,7 @@
     %let;tail;%if;is_male;%if;(sup=1)╍%elseif;(dsh=1)╍╍%else;━━%end;%elseif;is_female;%if;(sup=1)╌%elseif;(dsh=1)╌╌%else;──%end;%else;╍%end;%in;
     <span data-surname="_%surname;" class="text-nowrap"><span class="tt">p_pre%num;%tail;%nn;
       %if;(browsing_with_sosa_ref and has_sosa)%if;has_siblings;◀%else;◁%end;%end;%if;(seen=1)%tail;%end;</span>
-      %if;cancel_links;%self;%else;<a href="%prefix;%access;" data-index="%index;">%self;</a>%if;(title!=""), %title;%end;%end;%dates;
+      %if;cancel_links;%self.titled_name;%else;<a href="%prefix;%access;" data-index="%index;">%self.titled_name;</a>%if;(title!=""), %title;%end;%end;%dates;
     </span>
     <br data-surname="_%surname;">
   %end;

@@ -57,7 +57,7 @@
 </h1>
 
 %define;link(xx)
-  <strong>%apply;person_link("xx", "")</strong>
+  <strong>%apply;person_link("xx", "t")</strong>
   %if;(xx.title!=""), %xx.title;%end;%xx.dates;
 %end;
 

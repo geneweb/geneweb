@@ -84,7 +84,7 @@
     <div class="d-flex justify-content-between">
       <div class="align-self-center">%nn;
         %apply;person_sex_icon("self")%nn;
-        %apply;link%with;%access;%and;%if;(e.fn=1)%first_name; %surname;%else;%self;%end;%end;
+        %apply;link%with;%access;%and;%if;(e.fn=1)%first_name; %surname;%elseif;(e.tt=1 and title!="")%self.titled_name;%else;%self;%end;%end;
         %if;(e.tt=1 and title!=""), %title;%end;
       </div>
       %if;(e.im="" and (has_image or has_blason))
@@ -134,7 +134,7 @@
       %apply;add_in_sorted_list(spouse.index)
       %if;(nb_families>1)<span class="me-1">%apply;letter(family_cnt)</span>%end;
       %apply;person_sex_icon("spouse")
-      %apply;link%with;%spouse.access;%and;%if;(e.fn=1)%spouse.first_name; %spouse.surname;%else;%spouse;%end;%end;
+      %apply;link%with;%spouse.access;%and;%if;(e.fn=1)%spouse.first_name; %spouse.surname;%elseif;(e.tt=1 and spouse.title!="")%spouse.titled_name;%else;%spouse;%end;%end;
       %if;(e.tt=1 and spouse.title!=""), %spouse.title;%end;
     </td>
   %end;
@@ -220,7 +220,7 @@
         %end;
         <div class="align-self-center p-1">
           %apply;person_sex_icon("spouse")
-          %apply;link%with;%spouse.access;%and;%if;(e.fn=1)%spouse.first_name; %spouse.surname;%else;%spouse;%end;%end;
+          %apply;link%with;%spouse.access;%and;%if;(e.fn=1)%spouse.first_name; %spouse.surname;%elseif;(e.tt=1 and spouse.title!="")%spouse.titled_name;%else;%spouse;%end;%end;
           %if;(e.tt=1 and spouse.title!=""), %spouse.title;%end;
         </div>
       </div>
@@ -320,7 +320,7 @@
   %if;("prefx"!="1" and is_adopted)<abbr class="font-monospace" title="[*adoptive son/adoptive daughter/adoptive child]2">prefx</abbr>%nn;
   %elseif;("prefx"!="")<span class="font-monospace">prefx</span>%end;
   %apply;person_sex_icon("self")
-  %apply;link%with;%access;%and;%self;%end;%nn;
+  %apply;link%with;%access;%and;%self.titled_name;%end;%nn;
   %if;(title!=""), %title;%end;
   %dates;
   %foreach;family;
@@ -331,7 +331,7 @@
       <small>&%if;(nb_families>1)%apply;letter(family_cnt)%end; %if;(marriage_date.year!="")%marriage_date.year;%end;</small>%nn;
       %if;(wizard and not cancel_links)</a>%end;
       %sp;%apply;person_sex_icon("spouse")
-      %apply;link%with;%spouse.access;%and;%spouse;%end;
+      %apply;link%with;%spouse.access;%and;%spouse.titled_name;%end;
       %if;(spouse.title!=""), %spouse.title;%end;
       %spouse.dates;
     </span>
