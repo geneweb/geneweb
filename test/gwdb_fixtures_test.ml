@@ -222,6 +222,26 @@ let test_corrupt_scenario () =
       Geneweb_test_utils.Check.bool ~pos:__POS__
         ~msg:"assert preserved succeeds after fix" true (Result.is_ok res_after))
 
+let test_scenario_with_gwresync mode () =
+  with_test_base (fun bdir ->
+      let res_create = Gwdb_fixtures_lib.Patch.create_scenario bdir mode in
+      Geneweb_test_utils.Check.bool ~pos:__POS__ ~msg:"create scenario succeeds"
+        true (Result.is_ok res_create);
+      let opts =
+        {
+          Gwresync_lib.default_options with
+          bname = bdir;
+          fast = true;
+          no_consang = false;
+          verbosity = 0;
+        }
+      in
+      Gwresync_lib.execute opts;
+      let res_assert = Gwdb_fixtures_lib.Patch.assert_preserved bdir mode in
+      Geneweb_test_utils.Check.bool ~pos:__POS__
+        ~msg:"assert preserved after gwresync succeeds" true
+        (Result.is_ok res_assert))
+
 let v =
   [
     ( "gwdb-fixtures",
@@ -240,5 +260,9 @@ let v =
         Alcotest.test_case "empty_database_handling" `Quick
           test_empty_database_handling;
         Alcotest.test_case "individual_patches" `Quick test_individual_patches;
+        Alcotest.test_case "scenario_with_gwresync_light" `Quick
+          (test_scenario_with_gwresync Gwdb_fixtures_lib.Light);
+        Alcotest.test_case "scenario_with_gwresync_full" `Quick
+          (test_scenario_with_gwresync Gwdb_fixtures_lib.Full);
       ] );
   ]
