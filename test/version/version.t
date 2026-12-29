@@ -28,6 +28,12 @@ number of commits made since, their last one and a modified tree.
   let ver_short = "7.1.0~beta3"
   let ver = "7.1.0-beta3-1-gSHA-dirty"
 
+The profile of dune is given by its rule: "release" is optimized, "dev" is not.
+
+  $ echo 'let profile = "%PROFILE%"' > profile.txt
+  $ bash ../../lib/generate_version.sh profile.txt release
+  let profile = "release"
+
 A tag without annotation counts too.
 
   $ commit testing

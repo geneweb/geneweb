@@ -488,6 +488,7 @@ and eval_simple_variable conf = function
   | "commit_date" -> value conf Version.commit_date
   | "compil_date" -> value conf Version.compil_date
   | "branch" -> value conf Version.branch
+  | "build_profile" -> value conf Version.profile
   | "source_repo" -> value conf Version.src
   | "/" -> ""
   | _ -> raise Not_found

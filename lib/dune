@@ -7,7 +7,7 @@
  (action
   (with-stdout-to
    %{target}
-   (bash "./%{script} %{input}"))))
+   (bash "./%{script} %{input} %{profile}"))))
 
 (library
  (name geneweb)
