@@ -248,6 +248,13 @@ the dates.
   $ page "m=CHG_FAM_ORD_OK&$laurent&o=12,11,13&prev=11,12,13" | grep -o '"message":"This order contradicts the union dates'
   "message":"This order contradicts the union dates
 
+The value of a %let; may come from a loop, and hold another %let;.
+
+  $ echo '%let;keys;%foreach;env_binding;%env.key;,%end;%in;%let;x;%let;y;ab%in;%y;c%in;(%x;) (%keys;)' > etc/galichet/loop.txt
+  $ page "m=H&v=loop" | tr '(,)' '\n' | grep -xE 'abc|v'
+  abc
+  v
+
 None of these requests changed the base.
 
   $ gwu -bd . galichet -o after.gw

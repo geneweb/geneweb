@@ -142,7 +142,8 @@ field, not `Version.src`.
   Long form: `%apply;func%with;arg1%and;arg2%end;` — reads better
   when arguments are complex expressions.
 - `%define;func(params)...%end;` — Function definition.
-- `%let;name;value%in;` — Let binding.
+- `%let;name;value%in;` — Let binding, until the end of the enclosing
+  block. The value may hold loops and other `%let;`.
 - `%include;filename` — Include (resolved at parse time, see below).
 - `[text]` / `[*text]` — Lexicon lookup (capitalized variant).
 - `%sq;` — Strip following whitespace.
