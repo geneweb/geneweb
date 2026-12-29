@@ -219,6 +219,20 @@ have a union or descendants.
   "nb_families":1
   "nb_children":1
 
+The quotes of a place are escaped in the data of the fanchart, also in its
+subplace and in its main place.
+
+  $ cat > quote.gw <<EOF
+  > gwplus
+  > 
+  > fam Orleans Gaston 1842 1922 #dp _[steamer_"Massilia"]_-_"South"_Atlantic + Braganca Isabel 1846
+  > EOF
+  $ gwc -bd . -o quote quote.gw > /dev/null 2>&1
+  $ ./gwd-cgi.sh "b=quote&p=gaston&n=orleans&m=A&t=FC&v=1" | grep -oE '"death_(place|sub|main)":"[^"]*",'
+  "death_place":"steamer &#34;Massilia&#34; - &#34;South&#34; Atlantic",
+  "death_sub":"steamer &#34;Massilia&#34;",
+  "death_main":"&#34;South&#34; Atlantic",
+
 The places as m=PLACES asks for them in JSON: a level, a search, then the
 surnames of the places received.
 

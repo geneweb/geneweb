@@ -2875,8 +2875,8 @@ and eval_int conf n = function
   | _ -> raise Not_found
 
 and eval_place_field conf pl = function
-  | [ "sub" ] -> Place.only_suburb pl |> str_val
-  | [ "main" ] -> Place.without_suburb pl |> str_val
+  | [ "sub" ] -> Place.only_suburb pl |> Util.escape_html |> safe_val
+  | [ "main" ] -> Place.without_suburb pl |> Util.escape_html |> safe_val
   | _ -> Util.string_of_place conf pl |> safe_val
 
 and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
