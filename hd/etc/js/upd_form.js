@@ -436,14 +436,18 @@
 
   const PERSON_PART = /^(.*?)_?(fn|first_name|sn|surname|occ)$/;
   const DATE_PART = /^(.+)_(dd|mm|yyyy)$/;
+  const TITLE_PART = /^t_(ident|place|name|nth)(\d+)$/;
+  const TITLE_DATE = /^t_date_(start|end)\d+$/;
 
   /** One-line summary of a section: the filled values of its fields, bold
    * when changed since the form opened. An event starts with its type, a
    * person reads "first name surname (number)", without the surname of its
-   * placeholder (the father's), and a date reads day/month/year. */
+   * placeholder (the father's), and a date reads day/month/year. A title
+   * reads "title estate (name, nth) begin – end". */
   function summary(card) {
     const parts = [];
     const persons = {};
+    const titles = {};
     let date = null;
     card.querySelectorAll(`input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea, ${EVENT_TYPE}`)
       .forEach(field => {
@@ -453,6 +457,7 @@
         const changed = opt ? !opt.defaultSelected : field.value !== field.defaultValue;
         const person = field.name?.match(PERSON_PART);
         const day = field.name?.match(DATE_PART);
+        const title = field.name?.match(TITLE_PART);
         if (!day) date = null;
         if (v === '' || v === '0' || (person?.[2] === 'sn' && v === field.placeholder)) return;
         if (person) {
@@ -460,19 +465,32 @@
           const p = persons[person[1]] ??= parts[parts.push({ fn: '', sn: '', occ: '' }) - 1];
           p[key] = v;
           p.changed ||= changed;
+        } else if (title) {
+          const t = titles[title[2]] ??= parts[parts.push({ ident: '', place: '', name: '', nth: '' }) - 1];
+          t[title[1]] = v;
+          t.changed ||= changed;
         } else if (day && date?.key === day[1]) {
           date.text += '/' + v;
           date.changed ||= changed;
         } else {
           const part = { text: v, changed };
           parts.push(part);
-          if (day) date = Object.assign(part, { key: day[1] });
+          if (day) {
+            const bound = day[1].match(TITLE_DATE)?.[1];
+            date = Object.assign(part, { key: day[1], sep: { start: ' ', end: ' – ' }[bound] });
+          }
         }
       });
+    const label = p => {
+      if (p.text !== undefined) return p.text;
+      const [head, details] = 'ident' in p ? [[p.ident, p.place], [p.name, p.nth]] : [[p.fn, p.sn], [p.occ]];
+      const more = details.filter(Boolean).join(', ');
+      return [...head, more && `(${more})`].filter(Boolean).join(' ');
+    };
     return parts.flatMap((p, i) => {
-      const text = p.text ?? `${p.fn} ${p.sn}`.trim() + (p.occ && ` (${p.occ})`);
+      const text = label(p);
       const node = p.changed ? Object.assign(document.createElement('b'), { textContent: text }) : text;
-      return i ? [' · ', node] : [node];
+      return i ? [p.sep ?? ' · ', node] : [node];
     });
   }
 
