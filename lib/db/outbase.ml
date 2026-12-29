@@ -178,7 +178,7 @@ let output_notes_d base dst_dir =
 let safe_rename src dst =
   try
     Mutil.rm dst;
-    Sys.rename src dst
+    Mutil.mv src dst
   with _ ->
     (* Windows fallback to avoid "Permission denied" errors on files *)
     Filesystem.copy_file src dst;
@@ -366,7 +366,7 @@ let output ?(indexes = true) ?(replace_notes_d = false) base =
   safe_rename tmp_particles (Filename.concat bpath "particles.txt");
   Mutil.rm (Filename.concat bpath "notes");
   if Sys.file_exists tmp_notes then
-    Sys.rename tmp_notes (Filename.concat bpath "notes");
+    Mutil.mv tmp_notes (Filename.concat bpath "notes");
   if Sys.file_exists tmp_notes_d then (
     let notes_d = Filename.concat bpath "notes_d" in
     if Sys.file_exists notes_d then Mutil.rm_rf notes_d;
