@@ -34,7 +34,7 @@ condition, an unknown mode, an unknown person, a missing parameter.
   > EOF
   m=H&v=broken
   %nobody?
-  nb_errors = 1
+  nb_errors = 2
   m=NOSUCHMODE
   welcome page instead
   m=A&p=nobody&n=nobody
@@ -43,10 +43,37 @@ condition, an unknown mode, an unknown person, a missing parameter.
   Status: 400 Bad Request
   truncated page
 
+The page gives to the wizards the errors of its templates, with their place, the
+same one once however many times it is met. The argument of a macro may be the
+name of a variable of set_var.
+
+  $ laurent="p=laurent&n=geruzet"
+  $ cat > etc/galichet/trl.txt <<'EOF'
+  > %for;i;0;3;%if;(nobody.name="x")x%end;%end;
+  > %apply;setvar(known,"a")%apply;getvar(known)
+  > %nobody; %apply;nomacro(1) %foreach;noloop;%end;
+  > %if;("x</script>">1)x%end;
+  > EOF
+  $ ./gwd-cgi.sh "b=galichet&$laurent" < /dev/null > page.html
+  $ sed -n '/id="templ_errors_title"/p;/^<tr><td><code>/p' page.html
+  <h2 class="modal-title fs-5" id="templ_errors_title">Template errors: 5 (7 occurrences)</h2>
+  <tr><td><code>galichet/trl.txt:1</code></td><td>unbound variable: nobody.name</td><td class="text-end">×3</td></tr>
+  <tr><td><code>galichet/trl.txt:3</code></td><td>unbound variable: nobody</td><td class="text-end"></td></tr>
+  <tr><td><code>galichet/trl.txt:3</code></td><td>unknown macro: nomacro</td><td class="text-end"></td></tr>
+  <tr><td><code>galichet/trl.txt:3</code></td><td>unknown loop: noloop</td><td class="text-end"></td></tr>
+  <tr><td><code>galichet/trl.txt:4</code></td><td>int value expected (Found = x&#60;/script&#62;)</td><td class="text-end"></td></tr>
+  $ GWD_OPTS=--debug ./gwd-cgi.sh "b=galichet&$laurent" < /dev/null > page.html
+  $ grep -o 'Template error:.*' gwd.log | tr '\\' /
+  Template error: ./etc/galichet/trl.txt:1: unbound variable: nobody.name (base galichet, page "")
+  Template error: ./etc/galichet/trl.txt:3: unbound variable: nobody (base galichet, page "")
+  Template error: ./etc/galichet/trl.txt:3: unknown macro: nomacro (base galichet, page "")
+  Template error: ./etc/galichet/trl.txt:3: unknown loop: noloop (base galichet, page "")
+  Template error: ./etc/galichet/trl.txt:4: int value expected (base galichet, page "")
+  $ rm etc/galichet/trl.txt
+
 Persons: Laurent has three families and a sister, Anthoine no grandparents,
 Marie no parents.
 
-  $ laurent="p=laurent&n=geruzet"
   $ check <<EOF
   > $laurent
   > p=anthoine&n=geruzet

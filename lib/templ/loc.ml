@@ -35,6 +35,16 @@ let with_pp_loc_input src k =
       In_channel.with_open_text f @@ fun ic -> k (Pp_loc.Input.in_channel ic)
   | `Raw s -> k (Pp_loc.Input.string s)
 
+let file_line ({ src; start; _ } as t) =
+  match src with
+  | `File f when not (is_dummy t) -> (
+      try
+        with_pp_loc_input src @@ fun input ->
+        let pos = Pp_loc.Position.(to_lexing input @@ of_offset start) in
+        Some (f, pos.pos_lnum)
+      with Sys_error _ | End_of_file | Invalid_argument _ -> None)
+  | `File _ | `Raw _ -> None
+
 let pp ppf ({ src; start; stop } as t) =
   if is_dummy t then Fmt.pf ppf "<dummy>"
   else

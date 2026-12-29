@@ -48,9 +48,10 @@
       <div class="btn btn-sm p-0 border-0" id="q_time">%nn;
         <i class="fa fa-hourglass-half fa-fw fa-xs p-0"></i>%nn;
       </div>
-      <div class="btn btn-sm p-0 border-0 d-none" id="nb_errors">%nn;
-        <i class="fa fa-bug fa-fw fa-xs p-0"></i>%nn;
-      </div>
+      <button type="button" class="btn btn-sm btn-link p-0 border-0 d-none" id="nb_errors"
+        data-bs-toggle="modal" data-bs-target="#templ_errors">%nn;
+        <i class="fa fa-bug fa-fw fa-xs p-0" aria-hidden="true"></i>%nn;
+      </button>
     %end;
     %if;(b.alt_serv_base!="" and (not roglo or (roglo and wizard)) and not cgi)
       <a class="btn btn-sm btn-link p-0 border-0 fa-icon" id="gw-alt-base"

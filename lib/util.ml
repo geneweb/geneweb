@@ -75,70 +75,6 @@ let read_base_env layout gw_prefix debug =
 
 let query_time conf = Unix.gettimeofday () -. conf.query_start
 
-let time_debug conf query_time nb_errors errors_undef errors_other set_vars =
-  let disabled =
-    match p_getenv conf.env "cgl" with
-    | Some "on" -> true
-    | _ -> (
-        match p_getenv conf.env "templ" with
-        | Some t when t <> "" -> true
-        | _ -> false)
-  in
-  if disabled then ()
-  else begin
-    (*Printf.eprintf "Errors set_vars:\n";
-    List.iter (fun e -> Printf.eprintf "%s\n" e) set_vars;*)
-    let errors_undef = List.sort_uniq compare errors_undef in
-    let errors_undef =
-      List.filter
-        (fun e -> not (List.exists (fun s -> Mutil.contains e s) set_vars))
-        errors_undef
-    in
-    let nb_errors =
-      nb_errors + List.length errors_undef + List.length errors_other
-    in
-    let err_list1 = String.concat "," errors_undef in
-    let err_list2 = String.concat "," errors_other in
-    match
-      (List.assoc_opt "hide_querytime_bugs" conf.base_env, conf.predictable_mode)
-    with
-    | _, true | Some "yes", _ -> ()
-    | _, _ ->
-        Output.print_sstring conf
-          (Printf.sprintf
-             {|<script>
-  var q_time = %.3f;
-  var nb_errors = %d;
-  var errors_list = "\u{000A}%s%s";
-  var home_time = document.getElementById('q_time');
-  var home_errors = document.getElementById('nb_errors');
-  if (home_time != null) {
-    home_time.title = "Query treated in " + q_time + " s";
-    if (q_time < 3) {
-      home_time.classList.add("text-success");
-    } else if (q_time < 8) {
-      home_time.classList.add("text-warning");
-     } else {
-       home_time.classList.add("text-danger");
-    }
-  }
-  if (home_errors != null) {
-    if (nb_errors > 0) {
-      home_errors.title = nb_errors +" error(s)!";
-      home_errors.classList.remove("d-none");
-    }
-    if (errors_list != "\u{000A}") {
-      home_errors.title = home_errors.title + errors_list + ".";
-    }
-  }
-</script>|}
-             query_time nb_errors
-             (if errors_undef <> [] then
-                Printf.sprintf "Unbound variable(s): %s. " err_list1
-              else "")
-             err_list2)
-  end
-
 let escape_aux count blit str =
   let strlen = String.length str in
   let rec loop acc i =
@@ -180,6 +116,117 @@ let escape_html s : Adef.escaped_string =
           loop (istr + 1) (ibuf + 1))
     s
   |> Adef.escaped
+
+(* The path of a template from the directory of templates holding it: the one of
+   a base starts with the name of the base. *)
+let template_name file =
+  let rec from_etc = function
+    | [] -> None
+    | "etc" :: l -> Some (Option.value ~default:l (from_etc l))
+    | _ :: l -> from_etc l
+  in
+  let file =
+    if Sys.win32 then String.map (function '\\' -> '/' | c -> c) file
+    else file
+  in
+  let l = String.split_on_char '/' file in
+  String.concat "/" (Option.value ~default:l (from_etc l))
+
+let template_error_place (e : TemplError.t) =
+  if e.file = "" then ""
+  else Printf.sprintf "%s:%d" (template_name e.file) e.line
+
+(* The errors already logged by this process *)
+let logged_errors = Hashtbl.create 17
+
+(* The page is told by its mode only: its other parameters may name a person or
+   hold a password. *)
+let log_template_errors conf errors =
+  let page =
+    List.filter_map
+      (fun k -> Option.map (fun v -> k ^ "=" ^ v) (p_getenv conf.env k))
+      [ "m"; "t" ]
+    |> String.concat "&"
+  in
+  List.iter
+    (fun (e : TemplError.t) ->
+      let key = (e.file, e.line, e.message) in
+      if not (Hashtbl.mem logged_errors key) then (
+        Hashtbl.add logged_errors key ();
+        Log.debug (fun k ->
+            k "Template error: %s:%d: %s (base %s, page %S)" e.file e.line
+              e.message conf.bname page)))
+    errors
+
+(* The window opened by the bug icon of home.txt *)
+let print_template_errors conf errors =
+  let occurrences =
+    List.fold_left (fun n (e : TemplError.t) -> n + e.count) 0 errors
+  in
+  Output.printf conf
+    {|<div class="modal fade" id="templ_errors" tabindex="-1" aria-labelledby="templ_errors_title" aria-hidden="true">
+<div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header">
+<h2 class="modal-title fs-5" id="templ_errors_title">Template errors: %d (%d occurrences)</h2>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body"><table class="table table-sm mb-0"><tbody>
+|}
+    (List.length errors) occurrences;
+  List.iter
+    (fun (e : TemplError.t) ->
+      let detail = if e.detail = "" then "" else " (" ^ e.detail ^ ")" in
+      let count = if e.count = 1 then "" else Printf.sprintf "×%d" e.count in
+      Output.printf conf
+        "<tr><td><code>%s</code></td><td>%s</td><td \
+         class=\"text-end\">%s</td></tr>\n"
+        (escape_html (template_error_place e) :> string)
+        (escape_html (e.message ^ detail) :> string)
+        count)
+    errors;
+  Output.print_sstring conf "</tbody></table></div>\n</div></div></div>\n"
+
+let time_debug conf =
+  let is_set evar value =
+    match p_getenv conf.env evar with Some s -> value s | None -> false
+  in
+  if
+    is_set "cgl" (String.equal "on")
+    || is_set "templ" (( <> ) "")
+    || conf.predictable_mode
+  then ()
+  else
+    let errors = TemplError.all () in
+    log_template_errors conf errors;
+    if List.assoc_opt "hide_querytime_bugs" conf.base_env <> Some "yes" then (
+      if conf.wizard && errors <> [] then print_template_errors conf errors;
+      Output.print_sstring conf
+        (Printf.sprintf
+           {|<script>
+  var q_time = %.3f;
+  var nb_errors = %d;
+  var home_time = document.getElementById('q_time');
+  var home_errors = document.getElementById('nb_errors');
+  var templ_errors = document.getElementById('templ_errors');
+  if (home_time != null) {
+    home_time.title = "Query treated in " + q_time + " s";
+    if (q_time < 3) {
+      home_time.classList.add("text-success");
+    } else if (q_time < 8) {
+      home_time.classList.add("text-warning");
+     } else {
+       home_time.classList.add("text-danger");
+    }
+  }
+  if (home_errors == null) {
+    if (templ_errors != null) templ_errors.remove();
+  } else if (nb_errors > 0) {
+    home_errors.title = nb_errors + " error(s)!";
+    if (templ_errors == null) home_errors.removeAttribute("data-bs-toggle");
+    home_errors.classList.remove("d-none");
+  }
+</script>|}
+           (query_time conf) (List.length errors)))
 
 let esc x = (escape_html x :> Adef.safe_string)
 

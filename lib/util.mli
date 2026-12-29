@@ -20,9 +20,10 @@ val query_time : config -> float
 (** [query_time conf] is the time elapsed since gwd started to handle the
     request of [conf], in seconds. *)
 
-val time_debug :
-  config -> float -> int -> string list -> string list -> string list -> unit
-(** prints the query duration and reports it in the "home" section *)
+val time_debug : config -> unit
+(** Prints the script showing in the "home" section the duration of the request
+    and the number of errors of its templates ({!TemplError}), which it lists to
+    the wizards. *)
 
 val search_in_assets : string -> string
 (** Checks that the file in argument belong to one of the asserts dir (defined

@@ -20,6 +20,10 @@ val of_offsets : source -> int -> int -> t
 val equal : t -> t -> bool
 (** [equal t1 t2] checks if the locations [t1] and [t2] are equal. *)
 
+val file_line : t -> (string * int) option
+(** [file_line t] is the path of the file of [t] and the line, from 1, where [t]
+    starts; [None] if [t] is not in a file, or if it can no longer be read. *)
+
 val pp : t Fmt.t
 (** [pp ppf t] prints a string representation of the location on the formatter
     [ppf]. *)

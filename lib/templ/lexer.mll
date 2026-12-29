@@ -201,7 +201,7 @@ and parse_expr_or st = parse
 and parse_expr_or_1 e1 st = parse
   | ws* "or" {
       let e2 = parse_expr_or st lexbuf in
-      Ast.mk_op2 "or" e1 e2
+      Ast.mk_op2 ~loc:e1.Ast.loc "or" e1 e2
     }
   | ws* {
       e1
@@ -215,7 +215,7 @@ and parse_expr_and st = parse
 and parse_expr_and_1 e1 st = parse
   | ws* "and" {
       let e2 = parse_expr_and st lexbuf in
-      Ast.mk_op2 "and" e1 e2
+      Ast.mk_op2 ~loc:e1.Ast.loc "and" e1 e2
     }
   | ws* {
       e1
@@ -229,7 +229,7 @@ and parse_expr_is_substr st = parse
 and parse_expr_is_substr_1 e1 st = parse
   | ws* "is_substr" {
       let e2 = parse_expr_is_substr st lexbuf in
-      Ast.mk_op2 "is_substr" e1 e2
+      Ast.mk_op2 ~loc:e1.Ast.loc "is_substr" e1 e2
     }
   | ws* {
       e1
@@ -243,7 +243,7 @@ and parse_expr_in st = parse
 and parse_expr_in_1 e1 st = parse
   | ws* "in" {
       let e2 = parse_expr_in st lexbuf in
-      Ast.mk_op2 "in" e1 e2
+      Ast.mk_op2 ~loc:e1.Ast.loc "in" e1 e2
     }
   | ws* {
       e1
@@ -257,7 +257,7 @@ and parse_expr_3 st = parse
 and parse_expr_3_1 e1 st = parse
   | ws* (("="|"!="|">"|">="|"<"|"<=") as op) {
       let e2 = parse_expr_4 st lexbuf in
-      Ast.mk_op2 op e1 e2
+      Ast.mk_op2 ~loc:e1.Ast.loc op e1 e2
     }
   | ws* {
       e1
@@ -271,7 +271,7 @@ and parse_expr_4 st = parse
 and parse_expr_4_1 e1 st = parse
   | ws* (("+"|"-") as op) ws* {
       let e2 = parse_expr_5 st lexbuf in
-      let a = Ast.mk_op2 (String.make 1 op) e1 e2 in
+      let a = Ast.mk_op2 ~loc:e1.Ast.loc (String.make 1 op) e1 e2 in
       parse_expr_4_1 a st lexbuf
     }
   | ws*  { e1 }
@@ -285,7 +285,7 @@ and parse_expr_5 st = parse
 and parse_expr_5_1 e1 st = parse
   | ws* (("*" | "^" | "/" | "|" | "%" |"/.") as op) {
       let e2 = parse_simple_expr st lexbuf in
-      let a = Ast.mk_op2 op e1 e2 in
+      let a = Ast.mk_op2 ~loc:e1.Ast.loc op e1 e2 in
       parse_expr_5_1 a st lexbuf
     }
   | ws* {
@@ -300,13 +300,13 @@ and parse_simple_expr st = parse
     }
   | ws* "not" {
       let e = parse_simple_expr st lexbuf in
-      Ast.mk_op1 "not" e
+      Ast.mk_op1 ~loc:e.Ast.loc "not" e
     }
   | ws* '"' ([^'"']* as s) '"' {
-      Ast.mk_text s
+      Ast.mk_text ~loc:(State.current_loc (State.update_loc st)) s
     }
   | ws* (num as s) {
-      Ast.mk_int s
+      Ast.mk_int ~loc:(State.current_loc (State.update_loc st)) s
     }
   | ws* '[' {
       let st = State.update_loc st in
