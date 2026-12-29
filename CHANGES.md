@@ -15,6 +15,7 @@
   `%foreach;`, `%let;` and `%define;`.
 - The fanchart is no longer empty when the name of a subplace holds a quote.
 - The + of the children in the fanchart opens the family form on a new child.
+- The person picker sorts the namesakes by date.
 
 # GeneWeb version 7.1.0~beta3
 
