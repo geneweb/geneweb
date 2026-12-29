@@ -188,22 +188,22 @@
           %if;(ancestor.has_sosa and ancestor.anc_sosa.v < 16385)
             %if;(count = 0)
               %incr_count;
-              %apply;setvar(l1,ancestor.sosa.lvl-1)
-              %apply;setvar(l2,count1-1)
-              %apply;setvar(ancestor1_anc_sosa,ancestor.anc_sosa.v)
-              %apply;setvar(ancestor1_sosa_cujus,ancestor.sosa.v)
-              %apply;setvar(ancestor1_index,ancestor.index)
-              %apply;setvar(ancestor1_access,ancestor.access)
+              %apply;setvar("l1",ancestor.sosa.lvl-1)
+              %apply;setvar("l2",count1-1)
+              %apply;setvar("ancestor1_anc_sosa",ancestor.anc_sosa.v)
+              %apply;setvar("ancestor1_sosa_cujus",ancestor.sosa.v)
+              %apply;setvar("ancestor1_index",ancestor.index)
+              %apply;setvar("ancestor1_access",ancestor.access)
               %apply;setvar%with;ancestor1%and;%ancestor;%if;(ancestor.title!=""), %ancestor.title;%end;%end;
             %elseif;(count = 1)
-              %let;a1s;%apply;getvar(ancestor1_anc_sosa)%in;
-              %let;a1sc;%apply;getvar(ancestor1_sosa_cujus)%in;
+              %let;a1s;%get_var.ancestor1_anc_sosa;%in;
+              %let;a1sc;%get_var.ancestor1_sosa_cujus;%in;
               %if;(a1s %2 = 0 and ancestor.anc_sosa.v-a1s = 1
                 and a1sc %2 = 0 and ancestor.sosa.v-a1sc = 1)
                 %incr_count;
-                %apply;setvar(ancestor2_anc_sosa,ancestor.anc_sosa.v)
-                %apply;setvar(ancestor2_sosa_cujus,ancestor.sosa.v)
-                %apply;setvar(ancestor2_access,ancestor.access)
+                %apply;setvar("ancestor2_anc_sosa",ancestor.anc_sosa.v)
+                %apply;setvar("ancestor2_sosa_cujus",ancestor.sosa.v)
+                %apply;setvar("ancestor2_access",ancestor.access)
                 %apply;setvar%with;ancestor2%and;%ancestor;%if;(ancestor.title!=""), %ancestor.title;%end;%end;
               %else;%incr_count;%incr_count;
               %end;
@@ -212,13 +212,13 @@
         %end;
       %end;
     %end;
-    %let;l1;%apply;getvar(l1)%in;
-    %let;l2;%apply;getvar(l2)%in;
+    %let;l1;%get_var.l1;%in;
+    %let;l2;%get_var.l2;%in;
     %if;(count>0)
       <li class="mt-2">%if;not roglo<span class="fa-li">%apply;all_link()</span>%end;
         %apply;a_of_b%with;%nn;
           %if;(ccc>0)%apply;rela()%end;
-          <a href="%prefix;m=RL&i=%apply;getvar(ancestor1_index)&i1=%sosa_ref.index;&l1=%l1;&i2=%index;&l2=%l2;&spouse=on&dag=on"
+          <a href="%prefix;m=RL&i=%get_var.ancestor1_index;&i1=%sosa_ref.index;&l1=%l1;&i2=%index;&l2=%l2;&spouse=on&dag=on"
             title="[*to see the first relationship link] [with] %sosa_ref; (%expr(l1+l2) [degree of kinship]1, %l1;↑%l2;↓)">%nn;
             %apply;cousin%with;%l1;%and;%l2;%and;%if;(count=3 and l1!=0)[half-relationship]s%end;%and;ccc%end;</a>
         %and;
@@ -226,16 +226,16 @@
         %end;
         %( TODO: use undecomposed translation %)
         %if;(l1!=0)%sp;[passing by]
-          %apply;ancestor%with;%apply;getvar(ancestor1)
-                               %and;%apply;getvar(ancestor1_access)
-                               %and;%apply;getvar(ancestor1_anc_sosa)
-                               %and;%apply;getvar(ancestor1_sosa_cujus)%end;
+          %apply;ancestor%with;%get_var.ancestor1;
+                               %and;%get_var.ancestor1_access;
+                               %and;%get_var.ancestor1_anc_sosa;
+                               %and;%get_var.ancestor1_sosa_cujus;%end;
         %end;
         %if;(count=2) [and]
-          %apply;ancestor%with;%apply;getvar(ancestor2)
-                               %and;%apply;getvar(ancestor2_access)
-                               %and;%apply;getvar(ancestor2_anc_sosa)
-                               %and;%apply;getvar(ancestor2_sosa_cujus)%end;
+          %apply;ancestor%with;%get_var.ancestor2;
+                               %and;%get_var.ancestor2_access;
+                               %and;%get_var.ancestor2_anc_sosa;
+                               %and;%get_var.ancestor2_sosa_cujus;%end;
         %end;.
       </li>
     %end;
