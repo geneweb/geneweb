@@ -5,6 +5,10 @@
   an optimized one: install a server from `distribution/`, not from `_build`.
 - Windows: gwd no longer stops when it cannot start the process of a request,
   e.g. when `gwd.exe` is locked for a moment. Only this request is lost.
+- With `-cache-in-memory`, as in the Docker image, a base built again by `gwc`
+  while gwd runs is read on disk until gwd is started again. gwd mixed it with
+  the former one: "Internal server error", "access persons out of bounds"
+  (#3335).
 - Docker: the container stops when gwd fails, instead of going on without it.
   The messages of gwd are in the log of the container, no longer in
   `log/gwd.log`.

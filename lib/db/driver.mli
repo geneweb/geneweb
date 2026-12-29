@@ -101,7 +101,7 @@ val with_database : string -> (base -> 'a) -> 'a
 
     If the database at [bpath] has already been loaded into memory with
     [load_database], the function uses this in-memory base instead of reloading
-    it.
+    it, unless the base was built again since: it is then read on disk.
 
     If the database at [bpath] was not loaded in memory, it is unloaded after
     [k] is executed. *)

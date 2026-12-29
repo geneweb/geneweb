@@ -12,7 +12,8 @@
 #   docker compose exec geneweb sh -c 'cd share/data &&
 #     ../dist/gw/gwu -bd . database -o database.gw'
 # then set the new version below, rename data/database.gwb and start again: the
-# base is rebuilt from database.gw.
+# base is rebuilt from database.gw. A base replaced while the container runs is
+# only loaded in memory again by: docker compose restart
 services:
   geneweb:
     image: ghcr.io/a2line/geneweb:7.1.0-beta3

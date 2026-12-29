@@ -20,6 +20,10 @@ val with_database :
     If ~with_patches:false, the file {i patches} is not read: the records are
     those of the files of the base, and the base cannot be modified. *)
 
+val is_cached : string -> bool
+(** [is_cached bpath] is true when the base at [bpath] was loaded in memory with
+    [~read_only:true] and its file [base] has not been replaced since. *)
+
 val make :
   string ->
   string list ->
