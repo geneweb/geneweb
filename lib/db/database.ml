@@ -1016,6 +1016,15 @@ type ro_data_records =
 
 let cached_records = ref []
 
+let base_id bpath =
+  let s = Unix.stat (bpath // "base") in
+  (s.st_dev, s.st_ino, s.st_mtime, s.st_size)
+
+let is_cached bpath =
+  match base_id bpath with
+  | id -> List.mem_assoc id !cached_records
+  | exception Unix.Unix_error _ -> false
+
 let try_with_open openfun s f =
   let ic =
     try Some (openfun s)
@@ -1151,10 +1160,7 @@ let with_database ?(read_only = false) ?(with_patches = true) bpath k =
         im_couples,
         im_descends,
         im_strings ) : ro_data_records =
-    let bid =
-      let s = Unix.stat bpath in
-      (s.st_dev, s.st_ino)
-    in
+    let bid = base_id bpath in
     match List.find_opt (fun (n, _) -> bid = n) !cached_records with
     | Some (_, records) -> records
     | None ->
