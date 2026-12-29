@@ -3411,54 +3411,6 @@ let print_loading_overlay conf ?custom_translation_key () =
 |}
     title subtitle
 
-type evar_button = { evar : string; text : string }
-
-let evar_buttons conf _query_string evar_l title_text =
-  let all_conf_env = conf.env in
-  let buttons =
-    List.fold_left
-      (fun acc { evar; text } ->
-        let toggle = p_getenv conf.env evar = None in
-        let all_conf_but_evar =
-          List.fold_left
-            (fun acc (k, v) -> if k = evar then acc else (k, v) :: acc)
-            [] all_conf_env
-          |> List.rev
-        in
-        let toggle_url =
-          Printf.sprintf "%s%s%s"
-            (commd conf :> string)
-            (List.map
-               (fun (k, v) ->
-                 if Mutil.decode v = "" then Printf.sprintf "%s" k
-                 else Printf.sprintf "%s=%s" k (Mutil.decode v))
-               all_conf_but_evar
-            |> String.concat "&")
-            (if toggle then "&" ^ evar else "")
-        in
-        let verb = if toggle then "add" else "delete" in
-        let button_text =
-          transl_nth conf text 0 |> transl_decline conf verb
-          |> Utf8.capitalize_fst
-        in
-        acc
-        ^ Printf.sprintf
-            {|<a href="%s"
-            class="btn btn-outline-secondary btn-sm ms-auto">
-            <i class="fa fa-%s me-1"></i>%s</a>|}
-            toggle_url
-            (if toggle then "plus" else "minus")
-            button_text)
-      "" evar_l
-  in
-
-  Output.printf conf
-    {|<div class="d-flex align-items-center mb-3">
-        <h1 class="h2 mb-0">%s</h1>
-        %s
-      </div>|}
-    title_text buttons
-
 let order =
   [
     "b";
@@ -3566,3 +3518,34 @@ let url_set_aux conf url evar_l str_l =
   in
 
   Format.sprintf "%s?%s" href (reorder conf url_env)
+
+type evar_button = { evar : string; text : string }
+
+let evar_buttons conf _query_string evar_l title_text =
+  let button { evar; text } =
+    let toggle = p_getenv conf.env evar = None in
+    let url =
+      url_set_aux conf
+        (commd conf :> string)
+        [ evar ]
+        [ (if toggle then "on" else "") ]
+    in
+    let verb = if toggle then "add" else "delete" in
+    let button_text =
+      transl_nth conf text 0 |> transl_decline conf verb |> Utf8.capitalize_fst
+    in
+    Printf.sprintf
+      {|<a href="%s"
+            class="btn btn-outline-secondary btn-sm ms-auto">
+            <i class="fa fa-%s me-1"></i>%s</a>|}
+      url
+      (if toggle then "plus" else "minus")
+      button_text
+  in
+  Output.printf conf
+    {|<div class="d-flex align-items-center mb-3">
+        <h1 class="h2 mb-0">%s</h1>
+        %s
+      </div>|}
+    title_text
+    (String.concat "" (List.map button evar_l))
