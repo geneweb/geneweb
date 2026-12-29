@@ -194,7 +194,7 @@
               %apply;setvar("ancestor1_sosa_cujus",ancestor.sosa.v)
               %apply;setvar("ancestor1_index",ancestor.index)
               %apply;setvar("ancestor1_access",ancestor.access)
-              %apply;setvar%with;ancestor1%and;%ancestor;%if;(ancestor.title!=""), %ancestor.title;%end;%end;
+              %apply;setvar%with;ancestor1%and;%ancestor.titled_name;%if;(ancestor.title!=""), %ancestor.title;%end;%end;
             %elseif;(count = 1)
               %let;a1s;%get_var.ancestor1_anc_sosa;%in;
               %let;a1sc;%get_var.ancestor1_sosa_cujus;%in;
@@ -204,7 +204,7 @@
                 %apply;setvar("ancestor2_anc_sosa",ancestor.anc_sosa.v)
                 %apply;setvar("ancestor2_sosa_cujus",ancestor.sosa.v)
                 %apply;setvar("ancestor2_access",ancestor.access)
-                %apply;setvar%with;ancestor2%and;%ancestor;%if;(ancestor.title!=""), %ancestor.title;%end;%end;
+                %apply;setvar%with;ancestor2%and;%ancestor.titled_name;%if;(ancestor.title!=""), %ancestor.title;%end;%end;
               %else;%incr_count;%incr_count;
               %end;
             %end;
