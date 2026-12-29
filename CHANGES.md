@@ -6,6 +6,9 @@
 - Docker: the container stops when gwd fails, instead of going on without it.
   The messages of gwd are in the log of the container, no longer in
   `log/gwd.log`.
+- Docker: a new base gets a password for its wizards again, the one of
+  `GENEWEB_ADMIN_PASS`, or a random one written in the log. A base created by
+  the image of 7.1.0~beta3 has none.
 
 # GeneWeb version 7.1.0~beta3
 

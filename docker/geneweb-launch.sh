@@ -30,6 +30,19 @@ set_db_config() {
 init() {
 	cd ${GENEWEB_BASE_PATH} || exit 1
 
+	# Before the base: gwc creates a configuration without password, thus open
+	# to everybody, when there is none
+	if [ ! -f ${GENEWEB_DB_PATH}.gwf ]; then
+		cp ${GW}/a.gwf ${GENEWEB_DB_PATH}.gwf
+		set_db_config "wizard_passwd_file" "wizard_passwd"
+		if [ ! -f wizard_passwd ]; then
+			echo "${GENEWEB_ADMIN}:${GENEWEB_ADMIN_PASS}" > wizard_passwd
+			gwlaunch_log "-- ADMIN USERNAME: ${GENEWEB_ADMIN}"
+			gwlaunch_log "-- ADMIN PASSWORD: ${GENEWEB_ADMIN_PASS}"
+		fi
+		gwlaunch_log "Configured access control."
+	fi
+
 	# Never replace an existing base: import or create only a missing one
 	if [ ! -d ${GENEWEB_DB_PATH}.gwb ]; then
 		if [ -f ${GENEWEB_DB}.gw ]; then
@@ -51,17 +64,6 @@ init() {
 		}
 	else
 		gwlaunch_log "Database ${GENEWEB_DB} exists."
-	fi
-
-	if [ ! -f ${GENEWEB_DB_PATH}.gwf ]; then
-		cp ${GW}/a.gwf ${GENEWEB_DB_PATH}.gwf
-		set_db_config "wizard_passwd_file" "wizard_passwd"
-		if [ ! -f wizard_passwd ]; then
-			echo "${GENEWEB_ADMIN}:${GENEWEB_ADMIN_PASS}" > wizard_passwd
-			gwlaunch_log "-- ADMIN USERNAME: ${GENEWEB_ADMIN}"
-			gwlaunch_log "-- ADMIN PASSWORD: ${GENEWEB_ADMIN_PASS}"
-		fi
-		gwlaunch_log "Configured access control."
 	fi
 
 	gwlaunch_log "Configuring settings for database ${GENEWEB_DB}"...
