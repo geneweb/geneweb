@@ -1478,35 +1478,17 @@ let print_relation_parent opts base gen defined_p p =
     defined_p := p :: !defined_p)
 
 let print_relation_for_person opts base gen def_p r =
-  let fath =
-    match r.r_fath with
-    | Some ip ->
-        if gen.per_sel ip then
-          let p = Driver.poi base ip in
-          if
-            Driver.sou base (Driver.get_first_name p) = "?"
-            || Driver.sou base (Driver.get_surname p) = "?"
-          then None
-          else Some p
-        else None
-    | None -> None
+  let parent = function
+    | Some ip when gen.per_sel ip -> Some (Driver.poi base ip)
+    | Some _ | None -> None
   in
-  let moth =
-    match r.r_moth with
-    | Some ip ->
-        if gen.per_sel ip then
-          let p = Driver.poi base ip in
-          if
-            Driver.sou base (Driver.get_first_name p) = "?"
-            || Driver.sou base (Driver.get_surname p) = "?"
-          then None
-          else Some p
-        else None
-    | None -> None
-  in
+  let fath = parent r.r_fath in
+  let moth = parent r.r_moth in
   let err_same_sex =
     match (fath, moth) with
-    | Some fath, Some moth -> Driver.get_sex fath = Driver.get_sex moth
+    | Some fath, Some moth ->
+        Driver.get_sex fath <> Neuter
+        && Driver.get_sex fath = Driver.get_sex moth
     | _ -> false
   in
   let print_err_one_relation p =
@@ -1542,26 +1524,26 @@ let print_relation_for_person opts base gen def_p r =
         | FosterParent -> Printf.ksprintf (oc opts) "fost");
         (match (fath, moth) with
         | Some fath, None ->
-            if Driver.get_sex fath = Male then Printf.ksprintf (oc opts) " fath"
-            else Printf.ksprintf (oc opts) " moth"
-        | None, Some moth ->
-            if Driver.get_sex moth = Female then
+            if Driver.get_sex fath = Female then
               Printf.ksprintf (oc opts) " moth"
             else Printf.ksprintf (oc opts) " fath"
+        | None, Some moth ->
+            if Driver.get_sex moth = Male then Printf.ksprintf (oc opts) " fath"
+            else Printf.ksprintf (oc opts) " moth"
         | _ -> ());
         Printf.ksprintf (oc opts) ": ";
         (match (fath, moth) with
         | Some fath, None -> print_relation_parent opts base gen def_p fath
         | None, Some moth -> print_relation_parent opts base gen def_p moth
         | Some fath, Some moth ->
-            if Driver.get_sex fath = Male && Driver.get_sex moth = Female then (
-              print_relation_parent opts base gen def_p fath;
-              Printf.ksprintf (oc opts) " + ";
-              print_relation_parent opts base gen def_p moth)
-            else (
+            if Driver.get_sex fath = Female || Driver.get_sex moth = Male then (
               print_relation_parent opts base gen def_p moth;
               Printf.ksprintf (oc opts) " + ";
               print_relation_parent opts base gen def_p fath)
+            else (
+              print_relation_parent opts base gen def_p fath;
+              Printf.ksprintf (oc opts) " + ";
+              print_relation_parent opts base gen def_p moth)
         | _ -> ());
         Printf.ksprintf (oc opts) "\n")
 

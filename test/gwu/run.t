@@ -36,9 +36,9 @@ is accepted without effect.
 
 A family of unknown persons is kept as long as something is known: a source, a
 date or a job of one of them, a date, a source, a comment or a witness of the
-family. The others are left out (the first two), and so are the persons linked
-to nobody whose line would be blank, such as the unknown father of Luc: their
-blocks would be left out by the next export.
+family. The others are left out (the first two). The unknown parents of a
+relation are written with it, as they are read: an unknown father, a mother
+without first name, an unknown wife.
 
   $ cat > unknown.gw <<EOF
   > gwplus 2
@@ -82,6 +82,8 @@ blocks would be left out by the next export.
   > rel Durand Luc
   > beg
   > - adop fath: ? ?
+  > - reco moth: Martin ? 1950
+  > - fost: Roux Marc 1880 1950 + ? ? #occu Nurse
   > end
   > EOF
   $ gwc -bd . -o b9 unknown.gw > /dev/null 2>&1
@@ -124,10 +126,13 @@ blocks would be left out by the next export.
   
   rel Durand Luc
   beg
+  - adop fath: ? ?
+  - reco moth: Martin ? 1950
+  - fost: Roux Marc 1880 1950 + ? ? #occu Nurse
   end
   $ gwc -bd . -o b10 unknown2.gw > /dev/null 2>&1
   $ gwu -bd . b10 -o unknown3.gw
-  $ sed '/^rel /,$d' unknown2.gw | diff -B - unknown3.gw
+  $ diff unknown2.gw unknown3.gw
   $ gwu -bd . b9 -o rest9.gw -odir out9
   $ cat rest9.gw out9/* | grep -c '^fam '
   7
