@@ -199,16 +199,28 @@ function main() {
 
 document.addEventListener('DOMContentLoaded', main);
 
-// the person picked is computed as a shortcut, with the mode and options set
-document.getElementById('rel_pick').addEventListener('click', () => {
-  PersonPicker.open(undefined, p => {
-    const sel = document.getElementById('sel_pick');
-    sel.value = p.i;
-    sel.checked = true;
-    main();
-    document.forms.relationship.requestSubmit();
-  });
-});
+// the person picked, or whose link is pasted in a search field, is computed as
+// a shortcut, with the mode and options set
+function relate(p) {
+  const sel = document.getElementById('sel_pick');
+  sel.value = p.i;
+  sel.checked = true;
+  main();
+  document.forms.relationship.requestSubmit();
+}
+document.getElementById('rel_pick').addEventListener('click', () =>
+  PersonPicker.open(undefined, relate));
+document.getElementById('rel_form_search').addEventListener('paste', e =>
+  PersonPicker.paste(e, (p, found) => {
+    if (found) return relate(p);
+    [['firstname', p.fn], ['surname', p.sn]].forEach(([id, name]) => {
+      const field = document.getElementById(id);
+      field.value = name;
+      field.classList.add('row-invalid');
+      field.addEventListener('input',
+        () => field.classList.remove('row-invalid'), { once: true });
+    });
+  }));
 </script>
 %include;js
 %query_time;

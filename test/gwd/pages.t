@@ -239,6 +239,16 @@ before the son, whatever their numbers.
   $ page "m=PNOC_LOOKUP&q=geruzet/anthoine" | grep -oE '"label":"Anthoine Geruzet[.0-9]*' | head -1
   "label":"Anthoine Geruzet.1
 
+The link of a person, pasted in a form, is looked up by its key or its index.
+
+  $ page "m=PNOC_LOOKUP&exact=1&fn=anthoine&sn=geruzet&oc=1" | grep -o '^\[{.*' > key.json
+  $ grep -oE '^\[\{"fn":"Anthoine","sn":"Geruzet","oc":1' key.json
+  [{"fn":"Anthoine","sn":"Geruzet","oc":1
+  $ i=$(grep -oE '"i":"[0-9]+"' key.json | head -1 | tr -dc 0-9)
+  $ page "m=PNOC_LOOKUP&exact=1&i=$i" | grep -o '^\[{.*' | cmp - key.json
+  $ page "m=PNOC_LOOKUP&exact=1&i=999999" | grep -o '^\[\]'
+  []
+
 The title of the pages of the pyramids is plain text.
 
   $ for t in "" "&t=D"; do page "m=POP_PYR$t" | grep -c '<title>[^<]*</title>'; done

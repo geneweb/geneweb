@@ -31,11 +31,46 @@
             .then(r => Array.isArray(r) ? { persons: [], truncated: false } : r);
     }
 
-    function checkExact(fn, sn, oc) {
-        if (!fn || !sn) return Promise.resolve(null);
-        return endpoint('exact=1&fn=' + encodeURIComponent(fn) +
-            '&sn=' + encodeURIComponent(sn) + '&oc=' + (oc || 0))
+    // The person of a key { fn, sn, oc } or of an index { i }, else null
+    function find(who) {
+        return endpoint('exact=1&' + new URLSearchParams(who))
             .then(arr => arr.length > 0 ? arr[0] : null);
+    }
+
+    function checkExact(fn, sn, oc) {
+        return fn && sn ? find({ fn, sn, oc: oc || 0 }) : Promise.resolve(null);
+    }
+
+    // The key { fn, sn, oc } or the index { i } of the person of a link: a
+    // wiki link [[fn/sn/oc/text]], the URL of one of its pages, or only the
+    // parameters of this URL; null for any other text
+    function parseLink(s) {
+        const t = s.trim();
+        const wiki = t.match(/^\[\[([^[\]]+)\]\]$/);
+        if (wiki) {
+            const [fn, sn, oc] = wiki[1].split('/').map(w => w.trim());
+            return fn && sn ? { fn, sn, oc: Number(oc) || 0 } : null;
+        }
+        const params = new URLSearchParams(
+            t.replace(/^[^?]*\?|#.*$/g, '').replaceAll(';', '&'));
+        // ip: the person of the URL of a family, whose index is i
+        const i = params.get('ip') || params.get('i');
+        if (i) return { i };
+        const fn = params.get('p');
+        const sn = params.get('n');
+        return fn && sn ? { fn, sn, oc: Number(params.get('oc')) || 0 } : null;
+    }
+
+    // Paste event e of a field of the key of a person: a link is not pasted
+    // as text but gives its person to fill(p, found). A link may be wrong:
+    // p has then only the key read in it, or its text as first name
+    function paste(e, fill) {
+        const text = e.clipboardData.getData('text').trim();
+        const link = parseLink(text);
+        if (!link) return;
+        e.preventDefault();
+        find(link).then(p =>
+            fill(p || { fn: text, sn: '', oc: 0, ...link }, !!p));
     }
 
     // [[fn/sn]], [[fn/sn/oc]] or [[fn/sn/oc/text]], as in the menubar
@@ -130,7 +165,10 @@
             render({ persons: [], truncated: false }, true);
             return;
         }
-        lookup(q, 200).then(res => { if (n === seq) render(res, false); });
+        const link = parseLink(q);
+        (link ? find(link).then(p => ({ persons: p ? [p] : [], truncated: false }))
+            : lookup(q, 200))
+            .then(res => { if (n === seq) render(res, false); });
     }
 
     // text: initial link text, shown in a second input when given
@@ -229,8 +267,31 @@
             });
         }
 
-        inputs.forEach(el =>
-            el.addEventListener('focusout', () => run(true)));
+        function fill(p, found) {
+            fn.value = p.fn;
+            sn.value = p.sn;
+            oc.value = p.oc;
+            const sex = oc.closest('.sex-occ')?.querySelector('select');
+            if (sex && p.sex !== undefined) {
+                sex.value = ['M', 'F', 'N'][p.sex];
+                sex.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            inputs.forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
+            if (gate) {
+                gate.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + p.oc;
+                if (gate.value !== 'link') {
+                    gate.value = 'link';
+                    gate.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+            if (link && found) link.href = link.dataset.href = url('m=MOD_IND&i=' + p.i);
+            paint(found ? 'flash' : 'invalid');
+        }
+
+        inputs.forEach(el => {
+            el.addEventListener('focusout', () => run(true));
+            el.addEventListener('paste', e => paste(e, fill));
+        });
         if (gate) gate.addEventListener('change', e => run(e.isTrusted));
         // the surname, first names and occurrence number typed as query,
         // else the last one
@@ -238,26 +299,7 @@
             const s = sn.value.trim();
             const o = oc.value.trim();
             open(s ? s + '/' + fn.value.trim() + (o && o !== '0' ? '/' + o : '')
-                : undefined, p => {
-                fn.value = p.fn;
-                sn.value = p.sn;
-                oc.value = p.oc;
-                const sex = oc.closest('.sex-occ')?.querySelector('select');
-                if (sex && p.sex !== undefined) {
-                    sex.value = ['M', 'F', 'N'][p.sex];
-                    sex.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-                inputs.forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
-                if (gate) {
-                    gate.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + p.oc;
-                    if (gate.value !== 'link') {
-                        gate.value = 'link';
-                        gate.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                }
-                if (link) link.href = link.dataset.href = url('m=MOD_IND&i=' + p.i);
-                paint('flash');
-            });
+                : undefined, p => fill(p, true));
         });
         run(false);
     }
@@ -306,7 +348,7 @@
     }
 
     window.PersonPicker = {
-        open, url, lookup, checkExact, wikiKey, parseGeneWebKey, bindGroup,
+        open, url, lookup, checkExact, paste, wikiKey, parseGeneWebKey, bindGroup,
         bindGroups: autoBindGroups
     };
 
