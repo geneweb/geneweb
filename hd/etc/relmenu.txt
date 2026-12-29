@@ -61,7 +61,7 @@
           %if;(spouse!="? ?")
             <div class="form-check">
               <input type="radio" class="form-check-input" id="sel_spouse_%spouse.index;" name="select" value="%spouse.index;" onclick="main()">
-              <label class="form-check-label" for="sel_spouse_%spouse.index;">%spouse;%if;spouse.has_nobility_titles;,%sp;
+              <label class="form-check-label" for="sel_spouse_%spouse.index;">%spouse.titled_name;%if;spouse.has_nobility_titles;,%sp;
                 <em>%spouse.nobility_title;</em>%end; ([spouse/spouses]0)</label>
             </div>
           %end;
@@ -70,14 +70,14 @@
           %if;has_relation_him;
             <div class="form-check">
               <input type="radio" class="form-check-input" id="sel_rel_him_%relation_him.index;" name="select" value="%relation_him.index;" onclick="main()">
-              <label class="form-check-label" for="sel_rel_him_%relation_him.index;">%relation_him;%if;relation_him.has_nobility_titles;,%sp;
+              <label class="form-check-label" for="sel_rel_him_%relation_him.index;">%relation_him.titled_name;%if;relation_him.has_nobility_titles;,%sp;
                 <em>%relation_him.nobility_title;</em>%end; (%relation_him.type;)</label>
             </div>
           %end;
           %if;has_relation_her;
             <div class="form-check">
               <input type="radio" class="form-check-input" id="sel_rel_her_%relation_her.index;" name="select" value="%relation_her.index;" onclick="main()">
-              <label class="form-check-label" for="sel_rel_her_%relation_her.index;">%relation_her;%if;relation_her.has_nobility_titles;,%sp;
+              <label class="form-check-label" for="sel_rel_her_%relation_her.index;">%relation_her.titled_name;%if;relation_her.has_nobility_titles;,%sp;
                 <em>%relation_her.nobility_title;</em>%end; (%relation_her.type;)</label>
             </div>
           %end;
@@ -85,7 +85,7 @@
         %foreach;related;
           <div class="form-check">
             <input type="radio" class="form-check-input" id="sel_related_%related.index;" name="select" value="%related.index;" onclick="main()">
-            <label class="form-check-label" for="sel_related_%related.index;">%related;%if;related.has_nobility_titles;,%sp;
+            <label class="form-check-label" for="sel_related_%related.index;">%related.titled_name;%if;related.has_nobility_titles;,%sp;
               <em>%related.nobility_title;</em>%end; (%related.type;)</label>
           </div>
         %end;

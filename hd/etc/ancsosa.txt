@@ -45,7 +45,7 @@
   %if;(e.cgl="on")xxx%else;<a href="%prefix;aaa">xxx</a>%end;
 %end;
 %define;link2(xxx, nnn)
-  %if;(e.cgl="on")%xxx;%else;<a id="innn" href="%prefix;%xxx.access;">%xxx;</a>%end;
+  %if;(e.cgl="on")%xxx.titled_name;%else;<a id="innn" href="%prefix;%xxx.access;">%xxx.titled_name;</a>%end;
   %if;(xxx.title!=""), %xxx.title;%end;%xxx.dates;
 %end;
 %if;(e.templ!="templm")
@@ -84,7 +84,7 @@
           %if;(ancestor.same="" and ancestor.is_descendant)
             %lazy_force;
             <li>[Sosa] %ancestor.anc_sosa; -%sp;
-              %apply;person_link("ancestor", "")%nn;
+              %apply;person_link("ancestor", "t")%nn;
               %if;(ancestor.title!=""), %ancestor.title;%end;%ancestor.dates;
             </li>
           %end;

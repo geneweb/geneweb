@@ -4443,6 +4443,8 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
         Driver.get_public_name p |> Driver.sou base |> Util.escape_html
         |> safe_val
       else null_val
+  | "titled_name" ->
+      simple_person_text ~short:true conf base p p_auth |> safe_val
   | "qualifier" -> (
       match Driver.get_qualifiers p with
       | nn :: _ when p_auth ->
@@ -4625,10 +4627,10 @@ and eval_str_family_field env (ifam, _, _, _) = function
       | _ -> raise Not_found)
   | _ -> raise Not_found
 
-and simple_person_text conf base p p_auth : Adef.safe_string =
+and simple_person_text ?(short = false) conf base p p_auth : Adef.safe_string =
   if p_auth then
     match main_title conf base p with
-    | Some t -> titled_person_text conf base p t
+    | Some t -> titled_person_text ~short conf base p t
     | None -> gen_person_text conf base p
   else if is_hide_names conf p then Adef.safe (Util.private_txt conf "")
   else gen_person_text conf base p

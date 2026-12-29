@@ -21,6 +21,7 @@ val print : config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit
 (** Displays the HTML page of a Geneweb_db.Driver.person *)
 
 val simple_person_text :
+  ?short:bool ->
   config ->
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.person ->
