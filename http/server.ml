@@ -289,27 +289,43 @@ let check_stopping () =
     Log.err (fun k -> k "Remove that file to allow servers to run again.");
     exit 0)
 
+let spawn_worker () =
+  let fd_in, fd_out = Unix.pipe ~cloexec:false () in
+  let env = Array.append (Unix.environment ()) [| "WSERVER=worker" |] in
+  match
+    Unix.create_process_env Sys.argv.(0) Sys.argv env fd_in Unix.stdout
+      Unix.stderr
+  with
+  | pid ->
+      Unix.close fd_in;
+      (pid, Unix.out_channel_of_descr fd_out)
+  | exception exn ->
+      Unix.close fd_in;
+      Unix.close fd_out;
+      raise exn
+
 let accept_connection_windows socket =
   let client_socket, addr = Unix.accept ~cloexec:true socket in
   check_stopping ();
-  Unix.setsockopt client_socket Unix.SO_KEEPALIVE true;
-  let fd_in, fd_out = Unix.pipe ~cloexec:false () in
-  let pid =
-    let env = Array.append (Unix.environment ()) [| "WSERVER=worker" |] in
-    Unix.create_process_env Sys.argv.(0) Sys.argv env fd_in Unix.stdout
-      Unix.stderr
-  in
-  Unix.close fd_in;
-  let pi = Wsa.Protocol_info.duplicate_socket client_socket pid in
-  Unix.close client_socket;
-  let oc = Unix.out_channel_of_descr fd_out in
-  Fun.protect
-    ~finally:(fun () -> close_out_noerr oc)
-    (fun () ->
-      Out_channel.set_binary_mode oc true;
-      output_value oc addr;
-      output_value oc pi);
-  ignore (Unix.waitpid [] pid : int * Unix.process_status)
+  try
+    let pid, oc, pi =
+      Fun.protect
+        ~finally:(fun () -> Unix.close client_socket)
+        (fun () ->
+          Unix.setsockopt client_socket Unix.SO_KEEPALIVE true;
+          let pid, oc = spawn_worker () in
+          (pid, oc, Wsa.Protocol_info.duplicate_socket client_socket pid))
+    in
+    Fun.protect
+      ~finally:(fun () -> close_out_noerr oc)
+      (fun () ->
+        Out_channel.set_binary_mode oc true;
+        output_value oc addr;
+        output_value oc pi);
+    ignore (Unix.waitpid [] pid : int * Unix.process_status)
+  with Unix.Unix_error _ as exn ->
+    Log.err (fun k ->
+        k ~tags:timestamp "Request dropped: %s" (Printexc.to_string exn))
 
 let accept_connections_windows socket =
   while true do
