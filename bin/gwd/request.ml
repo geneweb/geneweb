@@ -1190,9 +1190,7 @@ let treat_request =
     else process ()
 
 let treat_request conn conf =
-  GWPARAM.nb_errors := 0;
-  GWPARAM.errors_undef := [];
-  GWPARAM.errors_other := [];
+  TemplError.reset ();
   try treat_request conn conf with
   | Update.ModErr _ -> Output.flush conf
   | Driver.Incompatible_format (file, found, expected) ->

@@ -19,11 +19,27 @@ type 'a expr_val =
 
 exception Exc_located of Loc.t * exn
 
+let add_error ?loc = function
+  | Failure s -> (
+      match String.index_opt s '\n' with
+      | Some i ->
+          let detail = String.sub s (i + 1) (String.length s - i - 1) in
+          TemplError.add ?loc ~detail (String.sub s 0 i)
+      | None -> TemplError.add ?loc s)
+  | BadApplyArity -> TemplError.add ?loc "wrong number of arguments of a macro"
+  | NamedArgumentNotMatched id ->
+      TemplError.add ?loc ("unknown argument of a macro: " ^ id)
+  | e -> TemplError.add ?loc (Printexc.to_string e)
+
 let raise_with_loc loc = function
   | Exc_located (_, _) as e -> raise e
   | e ->
-      incr GWPARAM.nb_errors;
+      add_error ~loc e;
       raise (Exc_located (loc, e))
+
+let raise_unbound loc sl =
+  TemplError.add_unbound loc sl;
+  raise (Exc_located (loc, UnboundVar))
 
 let pp_exception ppf (e, bt) =
   let pp_header ppf () = Fmt.pf ppf "Uncaught exception in templates:" in
@@ -41,7 +57,7 @@ let pp_exception ppf (e, bt) =
         lines
 
 let on_exn e bt =
-  incr GWPARAM.nb_errors;
+  add_error e;
   Log.debug (fun k -> k "%a" pp_exception (e, bt))
 
 let resolve_include conf _loc fl =
@@ -499,20 +515,18 @@ let rec string_of_expr_val = function
   | VVbool false -> "0"
   | VVother f -> string_of_expr_val (f [])
 
-let eval_string_var conf eval_var sl =
+let eval_string_var conf eval_var loc sl =
   try eval_var sl
   with Not_found -> (
     try VVstring (eval_variable conf sl)
     with Not_found ->
-      GWPARAM.errors_undef :=
-        Printf.sprintf "%%%s?" (String.concat "." sl) :: !GWPARAM.errors_undef;
+      TemplError.add_unbound ~argument:true loc sl;
       VVstring (Printf.sprintf " %%%s?" (String.concat "." sl)))
 
-let eval_var_handled conf sl =
+let eval_var_handled conf loc sl =
   try eval_variable conf sl
   with Not_found ->
-    GWPARAM.errors_undef :=
-      Printf.sprintf "%%%s?" (String.concat "." sl) :: !GWPARAM.errors_undef;
+    TemplError.add_unbound loc sl;
     Printf.sprintf " %%%s?" (String.concat "." sl)
 
 let apply_format conf nth s1 s2 =
@@ -590,10 +604,10 @@ let apply_format conf nth s1 s2 =
       Log.warn (fun k -> k "Format error in %s\n" s1);
       s1
 
-let rec eval_ast conf Ast.{ desc; _ } =
+let rec eval_ast conf Ast.{ desc; loc } =
   match desc with
   | Ast.Atext s -> s
-  | Avar (s, sl) -> eval_var_handled conf (s :: sl)
+  | Avar (s, sl) -> eval_var_handled conf loc (s :: sl)
   | Atransl (upp, s, c) -> eval_transl conf upp s c
   | ast -> not_impl "eval_ast" ast
 
@@ -772,7 +786,7 @@ let rec eval_expr ((conf, eval_var, eval_apply) as ceva) Ast.{ desc; loc } =
       try eval_var loc (s :: sl)
       with Not_found -> (
         try templ_eval_var conf (s :: sl)
-        with Not_found -> raise_with_loc loc UnboundVar))
+        with Not_found -> raise_unbound loc (s :: sl)))
   | Atransl (upp, s, c) -> VVstring (eval_transl conf upp s c)
   | Aapply (s, ell) ->
       let vl =
@@ -1136,7 +1150,7 @@ let rec eval conf ifun env =
     match desc with
     | Atext s -> VVstring s
     | Avar (s, sl) ->
-        eval_string_var conf (eval_var conf ifun env ep loc) (s :: sl)
+        eval_string_var conf (eval_var conf ifun env ep loc) loc (s :: sl)
     | Atransl (upp, s, n) -> VVstring (ifun.eval_transl env upp s n)
     | Aif (e, alt, ale) -> VVstring (eval_if env ep e alt ale)
     | Aapply (f, all) ->
@@ -1267,7 +1281,9 @@ let rec eval conf ifun env =
             with Failure _ -> "blue_of_hsv bad params")
         | _ -> (
             try ifun.eval_predefined_apply env f (List.map snd vl)
-            with Not_found -> Printf.sprintf "%%apply;%s?" f))
+            with Not_found ->
+              TemplError.add ~loc ("unknown macro: " ^ f);
+              Printf.sprintf "%%apply;%s?" f))
   and eval_if env ep e alt ale =
     let eval_var = eval_var conf ifun env ep in
     let eval_ast = eval_ast env ep in
@@ -1307,7 +1323,9 @@ let rec eval conf ifun env =
     | Aforeach ((s, sl), el, al) -> (
         try print_foreach conf ifun print_ast eval_expr env ep loc s sl el al
         with Not_found ->
-          Output.printf conf " %%foreach;%s?" (String.concat "." (s :: sl)))
+          let name = String.concat "." (s :: sl) in
+          TemplError.add ~loc ("unknown loop: " ^ name);
+          Output.printf conf " %%foreach;%s?" name)
     | Adefine (f, xl, al, alk) -> print_define env ep f xl al alk
     | Aapply (f, ell) -> print_apply env ep loc f ell
     | Alet (k, v, al) -> print_let env ep k v al
@@ -1399,11 +1417,9 @@ and print_var print_ast_list conf ifun env ep loc sl =
             in
             print_ast_list env ep astl
           with _ ->
-            GWPARAM.errors_other :=
-              Format.sprintf "%%%s?" (String.concat "." sl)
-              :: !GWPARAM.errors_other;
+            TemplError.add ~loc ("template not included: " ^ templ);
             Output.printf conf " %%%s?" (String.concat "." sl))
-      | sl -> print_variable conf sl)
+      | sl -> print_variable conf loc sl)
   in
   let eval_var = eval_var conf ifun env ep loc in
   print_var1 eval_var sl
@@ -1433,8 +1449,7 @@ and print_simple_variable conf = function
          in order to remove it.
 
          See issue https://github.com/geneweb/geneweb/issues/2231 *)
-      Util.time_debug conf (Util.query_time conf) !GWPARAM.nb_errors
-        !GWPARAM.errors_undef !GWPARAM.errors_other !GWPARAM.set_vars
+      Util.time_debug conf
   | "src_albums_list" ->
       let dir = Layout.albums conf.Config.layout in
       let has_image name =
@@ -1453,14 +1468,16 @@ and print_simple_variable conf = function
         (MediaDir.read (Layout.images conf.Config.layout)).files
   | _ -> raise Not_found
 
-and print_variable conf sl =
+and print_variable conf loc sl =
   try Output.print_sstring conf (eval_variable conf sl)
   with Not_found -> (
     try
       match sl with
       | [ s ] -> print_simple_variable conf s
       | _ -> raise Not_found
-    with Not_found -> Output.printf conf " %%%s?" (String.concat "." sl))
+    with Not_found ->
+      TemplError.add_unbound loc sl;
+      Output.printf conf " %%%s?" (String.concat "." sl))
 
 let output conf ifun env ep fl =
   (if Util.is_full_html_template conf fl then
@@ -1468,6 +1485,7 @@ let output conf ifun env ep fl =
   try eval conf ifun env ep @@ parse conf fl
   with e ->
     let bt = Printexc.get_raw_backtrace () in
+    (match e with Exc_located _ -> () | _ -> add_error e);
     Log.debug (fun k -> k "%a" pp_exception (e, bt))
 
 type simple_env = Vstring of Adef.encoded_string | Vother of unit vother

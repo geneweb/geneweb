@@ -7,9 +7,6 @@ module Driver = Geneweb_db.Driver
 module Gutil = Geneweb_db.Gutil
 module Code = Geneweb_http.Code
 
-let nb_errors = ref 0
-let errors_undef = ref []
-let errors_other = ref []
 let set_vars = ref []
 let gwd_cmd = ref ""
 let reorg = ref false

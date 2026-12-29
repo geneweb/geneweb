@@ -1279,13 +1279,9 @@ let allowed_plugins ~loaded_plugins base_env =
 
 let make_conf ~predictable_mode ~cgi ~loaded_plugins ~secret_salt ~query_start
     conn from_addr request script_name env =
-  if !allowed_tags_file <> "" && not (Sys.file_exists !allowed_tags_file) then (
-    let str =
-      Printf.sprintf "Requested allowed_tags file (%s) absent"
-        !allowed_tags_file
-    in
-    GWPARAM.errors_other := str :: !GWPARAM.errors_other;
-    Log.warn (fun k -> k "%s" str));
+  if !allowed_tags_file <> "" && not (Sys.file_exists !allowed_tags_file) then
+    Log.warn (fun k ->
+        k "Requested allowed_tags file (%s) absent" !allowed_tags_file);
   let utm = Unix.time () in
   let tm = Unix.localtime utm in
   let command, bname, passwd, env, access_type =

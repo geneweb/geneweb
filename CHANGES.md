@@ -13,6 +13,10 @@
   passes by.
 - Templates: the value of a `%let;` and the arguments of a macro may hold
   `%foreach;`, `%let;` and `%define;`.
+- The bug icon under the hourglass opens for the wizards the list of the errors
+  of the templates of the page, with their template and their line: unknown
+  variables, macros and loops, values of the wrong type. `gwd --debug` logs them
+  too, even with `hide_querytime_bugs=yes`.
 - The fanchart is no longer empty when the name of a subplace holds a quote.
 - The + of the children in the fanchart opens the family form on a new child.
 - The person picker sorts the namesakes by date.
