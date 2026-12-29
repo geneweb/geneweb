@@ -1,5 +1,6 @@
 set -eu
 FILE="$1"
+PROFILE="${2:-}"
 
 patch_file () {
   if [ -n "${2:-}" ]; then
@@ -26,4 +27,5 @@ cat "$FILE" \
   | patch_file "branch" "$BRANCH" \
   | patch_file "commit_id" "$COMMIT_ID" \
   | patch_file "commit_date" "$COMMIT_DATE" \
-  | patch_file "compil_date" "$COMPIL_DATE"
+  | patch_file "compil_date" "$COMPIL_DATE" \
+  | patch_file "profile" "$PROFILE"

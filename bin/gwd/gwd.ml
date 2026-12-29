@@ -2387,6 +2387,11 @@ let display_infos () =
       ("source", Version.src);
       ("branch", Version.branch);
       ("commit", Version.commit_id);
+      ( "profile",
+        match Version.profile with
+        | "release" -> "release"
+        | profile -> profile ^ " (not optimized: use make distrib for a server)"
+      );
     ]
   in
   let path_info =

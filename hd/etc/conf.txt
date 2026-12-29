@@ -32,7 +32,9 @@
   <h2>[*build information]</h2>
   <div>%nn;
     GeneWeb version[:] %version;<br>
-    %apply;compilation_info(branch, compil_date) %commit_id;
+    %apply;compilation_info(branch, compil_date) %commit_id;<br>
+    Build profile[:] %if;(build_profile="release")<b>release</b>%nn;
+    %else;<span class="badge text-bg-warning">%build_profile;</span> not optimized: use <code>make distrib</code> for a server%end;
   </div>
 </section>
 

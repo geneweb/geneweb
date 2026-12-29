@@ -1,5 +1,9 @@
 # Unreleased
 
+- gwd tells at its start, and in the configuration page (`m=H&v=conf`), whether
+  it is an optimized build (`release`) or not (`dev`). Only `make distrib` makes
+  an optimized one: install a server from `distribution/`, not from `_build`.
+
 # GeneWeb version 7.1.0~beta3
 
 > [!WARNING]
