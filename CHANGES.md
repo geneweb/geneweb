@@ -3,6 +3,9 @@
 - gwd tells at its start, and in the configuration page (`m=H&v=conf`), whether
   it is an optimized build (`release`) or not (`dev`). Only `make distrib` makes
   an optimized one: install a server from `distribution/`, not from `_build`.
+- Docker: the container stops when gwd fails, instead of going on without it.
+  The messages of gwd are in the log of the container, no longer in
+  `log/gwd.log`.
 
 # GeneWeb version 7.1.0~beta3
 
