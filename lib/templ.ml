@@ -1145,7 +1145,21 @@ let rec eval conf ifun env =
         in
         VVstring (eval_apply env ep loc f vl)
     | Afor (i, min, max, al) -> VVstring (eval_for env ep i min max al)
+    | Aforeach _ | Alet _ | Adefine _ -> VVstring (eval_printed env ep a)
     | _ -> VVstring (eval_expr env ep a)
+  and eval_printed env ep a =
+    let output_conf = conf.Config.output_conf in
+    let buf = Buffer.create 256 in
+    conf.Config.output_conf <-
+      {
+        output_conf with
+        Config.body = Buffer.add_string buf;
+        Config.flush = ignore;
+      };
+    Fun.protect
+      ~finally:(fun () -> conf.Config.output_conf <- output_conf)
+      (fun () -> eval conf ifun env ep [ a ]);
+    Buffer.contents buf
   and eval_ast_expr_list env ep v =
     let rec loop = function
       | [] -> []

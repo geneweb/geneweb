@@ -11,6 +11,8 @@
   the image of 7.1.0~beta3 has none.
 - The link with Sosa 1 on the page of a person names again the ancestors it
   passes by.
+- Templates: the value of a `%let;` and the arguments of a macro may hold
+  `%foreach;`, `%let;` and `%define;`.
 
 # GeneWeb version 7.1.0~beta3
 
