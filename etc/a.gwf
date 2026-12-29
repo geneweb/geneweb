@@ -745,11 +745,6 @@
 # After above, file for denied titles/domains
 #denied_titles_file=
 
-# Print the title of individual in an advanced way. Default prints only
-# first_name and surname. In the advanced way, search for the title name,
-# estate ... and print something clever.
-#print_advanced_title=yes
-
 # Notify change program (e.g. shell script) to be executed for each
 # database change. First argument is the name of the base, then the
 # individual and finally the action performed.

@@ -12,13 +12,16 @@ The name of a person whose surname is the domain of its title, or ends with it
   > 
   > fam Merode_de_Croy Louis [*:prince:de_Croy:::] + Blanc Rose
   > 
+  > fam de_Croy Paul + Lenoir Marie
+  > 
+  > fam Grimaldi Rainier [Rainier_III:prince:de_Monaco:::] + Kelly Grace
+  > 
   > rel de_Croy Luc
   > beg
   > - fost fath: Merode_de_Croy Louis
   > end
   > EOF
   $ gwc -bd . croy.gw > /dev/null 2>&1
-  $ echo "print_advanced_title=yes" >> croy.gwf
 
 The pages that print the title after the name: its text, without the tags, has
 the name given then the title, and never the surname before the title. The one
@@ -36,6 +39,9 @@ Only the requests that fail are printed.
   $ check <<EOF
   > Jean p=paul&n=de+croy&p_mod=p4
   > Jean p=anne&n=roux&p_mod=u4
+  > Jean p=anne&n=roux&p_mod=u1
+  > Jean p=anne&n=roux&p_mod=u2
+  > Jean p=marie&n=lenoir&p_mod=u2
   > Jean p=paul&n=de+croy&p_mod=a2
   > Luc p=luc&n=de+croy&p_mod=a2
   > Jean m=A&t=L&v=2&p=paul&n=de+croy
@@ -70,3 +76,10 @@ The two names, as the templates get them.
   $ names "p=louis&n=merode+de+croy"
   <p>full: Louis Merode de Croy</p>
   <p>short: Louis Merode, <em>prince de Croy</em></p>
+
+A person known by another name under its title: this name before the title, its
+own name anywhere else.
+
+  $ names "p=rainier&n=grimaldi"
+  <p>full: Rainier Grimaldi</p>
+  <p>short: Rainier III, <em>prince de Monaco</em></p>

@@ -1099,50 +1099,24 @@ let main_title conf base p =
   | None -> ( match titles with x :: _ -> Some x | _ -> None)
   | x -> x
 
-let titled_person_text ?(short = false) conf base p t : Adef.safe_string =
-  if List.assoc_opt "print_advanced_title" conf.base_env = Some "yes" then
-    let estate = Driver.sou base t.t_place in
-    let surname = Driver.p_surname base p in
-    (* Si le nom de l'individu est le même que son domaine, on renvoie : *)
-    (*   - le nom du titre                                               *)
-    (*   - le nom du titre et le premier sobriquet                       *)
-    (*   - le nom de la personne (donné par son nom de domaine) en       *)
-    (*     fonction du nom public et sobriquet                           *)
-    if short && Name.strip_lower estate = Name.strip_lower surname then
-      match (t.t_name, Driver.get_qualifiers p) with
-      | Tname n, [] -> (esc (Driver.sou base n) :> Adef.safe_string)
-      | Tname n, nn :: _ ->
-          (esc (Driver.sou base n) :> Adef.safe_string)
-          ^^^ " <em>"
-          ^<^ (esc (Driver.sou base nn) :> Adef.safe_string)
-          ^>^ "</em>"
-      | _ -> gen_person_text ~sn:false conf base p
-    else
-      let elen = String.length estate in
-      let slen = String.length surname in
-      if short && elen < slen && String.sub surname (slen - elen) elen = estate
-      then
-        match (t.t_name, Driver.get_qualifiers p) with
-        | Tname n, [] -> esc (Driver.sou base n)
-        | Tname n, nn :: _ ->
-            esc (Driver.sou base n)
-            ^^^ " <em>"
-            ^<^ esc (Driver.sou base nn)
-            ^>^ "</em>"
-        | _ ->
-            gen_person_text
-              ~p_surname:(fun _ _ ->
-                String.trim (String.sub surname 0 (slen - elen)))
-              conf base p
-      else
-        match t.t_name with
-        | Tname s -> (
-            let s = esc (Driver.sou base s) in
-            match Driver.get_qualifiers p with
-            | [] -> s
-            | nn :: _ -> s ^^^ " <em>" ^<^ esc (Driver.sou base nn) ^>^ "</em>")
-        | _ -> gen_person_text conf base p
-  else gen_person_text conf base p
+let titled_person_text conf base p t : Adef.safe_string =
+  match t.t_name with
+  | Tname n -> (
+      let name = esc (Driver.sou base n) in
+      match Driver.get_qualifiers p with
+      | [] -> name
+      | nn :: _ -> name ^^^ " <em>" ^<^ esc (Driver.sou base nn) ^>^ "</em>")
+  | Tmain | Tnone ->
+      let estate = Driver.sou base t.t_place in
+      let surname = Driver.p_surname base p in
+      if Name.strip_lower estate = Name.strip_lower surname then
+        gen_person_text ~sn:false conf base p
+      else if String.ends_with ~suffix:estate surname then
+        let len = String.length surname - String.length estate in
+        gen_person_text
+          ~p_surname:(fun _ _ -> String.trim (String.sub surname 0 len))
+          conf base p
+      else gen_person_text conf base p
 
 (* *********************************************************************** *)
 (*  [Fonc] one_title_text : base -> istr gen_title     *)
@@ -1261,7 +1235,7 @@ let gen_person_title_text reference conf base p =
   if authorized_age conf base p then
     match main_title conf base p with
     | Some t ->
-        reference conf base p (titled_person_text ~short:true conf base p t)
+        reference conf base p (titled_person_text conf base p t)
         ^^^ "," ^<^ one_title_text base t
     | None -> reference conf base p (gen_person_text conf base p)
   else reference conf base p (gen_person_text conf base p)

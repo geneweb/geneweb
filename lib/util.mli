@@ -324,15 +324,15 @@ val main_title :
     title from the list. *)
 
 val titled_person_text :
-  ?short:bool ->
   config ->
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.person ->
   Geneweb_db.Driver.title ->
   Adef.safe_string
-(** Returns person's first name and surname text description depending on
-    person's title. When [short] is true, the surname is dropped when it matches
-    the title domain. *)
+(** [titled_person_text conf base p t] The name of [p] to print before its title
+    [t]: the name under which [p] bears this title when it has one, else the
+    name of [p] without its surname, or the end of it, when it is the domain of
+    [t]. Where [t] does not follow, use {!gen_person_text}. *)
 
 val one_title_text :
   Geneweb_db.Driver.base -> Geneweb_db.Driver.title -> Adef.safe_string

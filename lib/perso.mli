@@ -28,8 +28,9 @@ val simple_person_text :
   bool ->
   Adef.safe_string
 (** [simple_person_text conf base p p_auth] The name of [p] as [%xx;] prints it:
-    with its main title when [p_auth], masked when its names are hidden. With
-    [short], as [%xx.titled_name;] does: see {!Util.titled_person_text}. *)
+    masked when its names are hidden. With [short], when [p_auth], as
+    [%xx.titled_name;] prints it before the main title of [p]: see
+    {!Util.titled_person_text}. *)
 
 val linked_page_text :
   Config.config ->
