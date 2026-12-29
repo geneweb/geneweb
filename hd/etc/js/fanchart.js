@@ -4919,8 +4919,9 @@ const FamilyRenderer = {
       TextRenderer.drawText(g, mode, { ...sector, sosa: id, p: person });
     }
     SVGRenderer.drawPie(g, r1, r2, a1, a2, person, { type: 'person' });
-    // On peut toujours recentrer sur eux, même sans parents : ils ont une famille
-    SVGRenderer.drawParentIndicator(g, r1, a1, a2, id, { ...person, has_parents: true });
+    // On peut toujours recentrer sur eux, même sans parents : ils ont une famille.
+    // Le symbole du conjoint se place entre la date de mariage et son prénom
+    SVGRenderer.drawParentIndicator(g, mode === 'C3' ? r1 + 5 : r1, a1, a2, id, { ...person, has_parents: true });
     return g;
   },
 
