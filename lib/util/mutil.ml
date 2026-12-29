@@ -66,7 +66,10 @@ let retry_on_windows f =
   loop 20
 
 let rm fname =
-  if Sys.file_exists fname then retry_on_windows (fun () -> Sys.remove fname)
+  if Sys.file_exists fname then
+    retry_on_windows (fun () ->
+        try Sys.remove fname
+        with Sys_error _ when not (Sys.file_exists fname) -> ())
 
 let mv src dst =
   if Sys.file_exists src then retry_on_windows (fun () -> Sys.rename src dst)

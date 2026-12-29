@@ -133,7 +133,8 @@ val compare_after_particle : Re.re -> string -> string -> int
 
 val rm : string -> unit
 (** [rm fname] Remove [fname]. If [fname] does not exists, do nothing. On
-    Windows, tried again for a second while another program holds the file. *)
+    Windows, tried again for a second while another program holds the file. A
+    file that disappears in the meantime is no error. *)
 
 val mv : string -> string -> unit
 (** [mv src dst] Move [src] to [dst]. If [src] does not exists, do nothing.
