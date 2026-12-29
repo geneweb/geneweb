@@ -14,6 +14,7 @@
 - Templates: the value of a `%let;` and the arguments of a macro may hold
   `%foreach;`, `%let;` and `%define;`.
 - The fanchart is no longer empty when the name of a subplace holds a quote.
+- The + of the children in the fanchart opens the family form on a new child.
 
 # GeneWeb version 7.1.0~beta3
 

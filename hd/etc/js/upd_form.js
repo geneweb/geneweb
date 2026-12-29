@@ -500,6 +500,15 @@
     reveal(id ? document.getElementById(id) : null);
   }
 
+  /** Focus on the sex of a new child, asked by the link #add-child: the
+   * empty row of a family without children, else a row added at the end. */
+  function newChild() {
+    const row = [...document.querySelectorAll('[data-child]')].pop();
+    if (row?.querySelector('input[name$="_fn"]')?.value !== '') return altKey('KeyA');
+    reveal(row);
+    row.querySelector('input[type="text"]')?.focus();
+  }
+
   /* ---- Keys ---- */
 
   /** Event row of the marriage of the family form or of the birth of the
@@ -855,7 +864,8 @@
       if (keys.includes(sectionKey(btn))) setSection(btn, true, false);
     });
     expandTarget();
-    initFormFocus(form);
+    if (location.hash === '#add-child') newChild();
+    else initFormFocus(form);
     initInsertScroll(form);
     initNameCheck(form);
     initUnknownCheck(form);
