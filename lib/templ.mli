@@ -39,6 +39,11 @@ type ('a, 'b) interp_fun = {
 }
 
 val apply_format : Config.config -> int option -> string -> string -> string
+(** [apply_format conf nth key args] is the translation of [key] (its variant
+    [nth]), its arguments [%s], [%t] and [%d] replaced by [args], as
+    {!Util.format_args} does. When there are several of them, a colon separates
+    their values in [args]; the colons of a declension do not. *)
+
 val eval_transl : Config.config -> bool -> string -> string -> string
 val eval_transl_lexicon : Config.config -> bool -> string -> string -> string
 val eval_date_var : Config.config -> int -> string list -> 'a expr_val

@@ -117,18 +117,21 @@ let colon_to_at_word s ibeg iend =
               loop 1 (i + 1)
             else (String.sub s i (j - i), iendroot - ibeg)
           in
-          loop ((s.[i + 1], e) :: list) (max d maxd) inext
+          loop ((s.[i + 1], e, d) :: list) (max d maxd) inext
       in
       loop [] 0 iendroot
     in
     let len = max 0 (iendroot - ibeg - maxd) in
     let root = String.sub s ibeg len in
+    let rest d =
+      String.sub s (ibeg + len) (max 0 (iendroot - ibeg - len - d))
+    in
     let s =
       List.fold_left
-        (fun t (c, e) ->
-          Printf.sprintf "%c?%s%s" c e (if t = "" then "" else ":" ^ t))
-        (String.sub s (ibeg + len) (iendroot - ibeg - len))
-        listdecl
+        (fun t (c, e, d) ->
+          Printf.sprintf "%c?%s%s%s" c (rest d) e
+            (if t = "" then "" else ":" ^ t))
+        (rest 0) listdecl
     in
     root ^ "@(" ^ s ^ ")"
 

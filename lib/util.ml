@@ -520,26 +520,32 @@ let valid_format ini_fmt r =
   | Some fmt -> fmt
   | None -> Scanf.format_from_string (tnf r) ini_fmt
 
-let cftransl conf fmt =
-  let fmt = transl conf fmt in
-  let rec loop i = function
-    | [] -> String.sub fmt i (String.length fmt - i)
-    | a :: al as gal ->
-        if
-          i + 4 < String.length fmt
-          && fmt.[i] = ':'
-          && fmt.[i + 2] = ':'
-          && fmt.[i + 3] = '%'
-          && fmt.[i + 4] = 's'
-        then Mutil.decline fmt.[i + 1] a ^ loop (i + 5) al
-        else if i + 1 < String.length fmt && fmt.[i] = '%' && fmt.[i + 1] = 's'
-        then Mutil.nominative a ^ loop (i + 2) al
-        else if i < String.length fmt then
-          String.make 1 fmt.[i] ^ loop (i + 1) gal
-        else ""
+let format_args fmt args =
+  let len = String.length fmt in
+  let is_arg i =
+    i + 1 < len
+    && fmt.[i] = '%'
+    && match fmt.[i + 1] with 's' | 't' | 'd' -> true | _ -> false
   in
-  loop 0
+  let b = Buffer.create (2 * len) in
+  let rec loop i args =
+    let add decline j =
+      let a, al = match args with a :: al -> (a, al) | [] -> ("", []) in
+      Buffer.add_string b (decline a);
+      loop j al
+    in
+    if i < len then
+      if is_arg i then add Mutil.nominative (i + 2)
+      else if i + 2 < len && fmt.[i] = ':' && fmt.[i + 2] = ':' && is_arg (i + 3)
+      then add (Mutil.decline fmt.[i + 1]) (i + 5)
+      else (
+        Buffer.add_char b fmt.[i];
+        loop (i + 1) args)
+  in
+  loop 0 args;
+  Buffer.contents b
 
+let cftransl conf fmt = format_args (transl conf fmt)
 let ftransl conf s = valid_format s (transl conf (string_of_format s))
 
 let ftransl_nth conf s p =

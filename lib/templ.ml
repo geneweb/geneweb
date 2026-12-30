@@ -523,194 +523,63 @@ let eval_string_var conf eval_var loc sl =
       TemplError.add_unbound ~argument:true loc sl;
       VVstring (Printf.sprintf " %%%s?" (String.concat "." sl)))
 
-let eval_var_handled conf loc sl =
-  try eval_variable conf sl
-  with Not_found ->
-    TemplError.add_unbound loc sl;
-    Printf.sprintf " %%%s?" (String.concat "." sl)
+let nb_args fmt =
+  let rec loop n i =
+    match String.index_from_opt fmt i '%' with
+    | Some i when i + 1 < String.length fmt ->
+        let is_arg =
+          match fmt.[i + 1] with 's' | 't' | 'd' -> true | _ -> false
+        in
+        loop (if is_arg then n + 1 else n) (i + 2)
+    | Some _ | None -> n
+  in
+  loop 0 0
 
-let apply_format conf nth s1 s2 =
-  let s1 =
-    (* perform nth selection before format check *)
+let split_args n s =
+  let rec loop n beg i =
+    match String.index_from_opt s i ':' with
+    | Some i when n > 1 ->
+        if Name.is_case_mark s i then loop n beg (i + 3)
+        else String.sub s beg (i - beg) :: loop (n - 1) (i + 1) (i + 1)
+    | Some _ | None -> [ String.sub s beg (String.length s - beg) ]
+  in
+  loop n 0 0
+
+let apply_format conf nth key args =
+  let fmt =
     match nth with
-    | Some n -> Util.transl_nth conf s1 n
-    | None -> Util.transl conf s1
+    | Some n -> Util.transl_nth conf key n
+    | None -> Util.transl conf key
   in
-  if not (String.contains s1 '%') then s1
-  else
-    try
-      match Util.check_format "%t" s1 with
-      | Some s3 -> Printf.sprintf s3 (fun _ -> s2)
-      | None -> (
-          match Util.check_format "%s" s1 with
-          | Some s3 -> Printf.sprintf s3 s2
-          | None -> (
-              match Util.check_format "%d" s1 with
-              | Some s3 -> Printf.sprintf s3 (int_of_string s2)
-              | None -> (
-                  let s21, s22 =
-                    try
-                      let i = String.index s2 ':' in
-                      ( String.sub s2 0 i,
-                        String.sub s2 (i + 1) (String.length s2 - i - 1) )
-                    with _ -> ("", "")
-                  in
-                  match Util.check_format "%s%s" s1 with
-                  | Some s3 -> Printf.sprintf s3 s21 s22
-                  | None -> (
-                      match Util.check_format "%t%s" s1 with
-                      | Some s3 -> Printf.sprintf s3 (fun _ -> s21) s22
-                      | None -> (
-                          match Util.check_format "%d%s" s1 with
-                          | Some s3 -> Printf.sprintf s3 (int_of_string s21) s22
-                          | None -> (
-                              match Util.check_format "%s%t" s1 with
-                              | Some s3 -> Printf.sprintf s3 s21 (fun _ -> s22)
-                              | None -> (
-                                  match Util.check_format "%t%t" s1 with
-                                  | Some s3 ->
-                                      Printf.sprintf s3
-                                        (fun _ -> s21)
-                                        (fun _ -> s22)
-                                  | None -> (
-                                      match Util.check_format "%d%t" s1 with
-                                      | Some s3 ->
-                                          Printf.sprintf s3 (int_of_string s21)
-                                            (fun _ -> s22)
-                                      | None -> (
-                                          match Util.check_format "%s%d" s1 with
-                                          | Some s3 ->
-                                              Printf.sprintf s3 s21
-                                                (int_of_string s22)
-                                          | None -> (
-                                              match
-                                                Util.check_format "%t%d" s1
-                                              with
-                                              | Some s3 ->
-                                                  Printf.sprintf s3
-                                                    (fun _ -> s21)
-                                                    (int_of_string s22)
-                                              | None -> (
-                                                  match
-                                                    Util.check_format "%d%d" s1
-                                                  with
-                                                  | Some s3 ->
-                                                      Printf.sprintf s3
-                                                        (int_of_string s21)
-                                                        (int_of_string s22)
-                                                  | None -> "[" ^ s1 ^ "?]")))))
-                              ))))))
-    with _ ->
-      Log.warn (fun k -> k "Format error in %s\n" s1);
-      s1
+  match nb_args fmt with
+  | 0 -> fmt
+  | n -> Util.format_args fmt (split_args n args)
 
-let rec eval_ast conf Ast.{ desc; loc } =
-  match desc with
-  | Ast.Atext s -> s
-  | Avar (s, sl) -> eval_var_handled conf loc (s :: sl)
-  | Atransl (upp, s, c) -> eval_transl conf upp s c
-  | ast -> not_impl "eval_ast" ast
+let eval_transl_inline conf s =
+  fst
+  @@ Translate.inline conf.Config.lang '%' (fun c -> "%" ^ String.make 1 c) s
 
-and eval_transl conf upp s c =
-  if c = "" && String.length s > 0 && s.[0] = '\n' then
-    eval_transl_inline conf s
-  else eval_transl_lexicon conf upp s c
-
-and eval_transl_inline conf s =
-  fst @@ Translate.inline conf.lang '%' (fun c -> "%" ^ String.make 1 c) s
-
-and eval_transl_lexicon conf upp s c =
-  let c_opt = [ '0'; '1'; '2'; '3'; 'n'; 's'; 'w'; 'f'; 'c'; 'e'; 't' ] in
-  let scan_for_transl s c i =
-    (* scans starting at i for bracketed translation [to be translated] *)
-    (* the space after translation can be used to force a choice *)
-    (* if no choice, then c is used *)
-    let j =
-      match String.index_from_opt s i '[' with Some j -> j | None -> -1
-    in
-    let k =
-      match String.index_from_opt s i ']' with Some k -> k | None -> -1
-    in
-    let existing_choice =
-      if k <> -1 && k < String.length s - 2 then List.mem s.[k + 1] c_opt
-      else false
-    in
-    let c =
-      if String.length s = k then c
-      else if String.length s > k + 1 && List.mem s.[k + 1] c_opt then
-        String.make 1 s.[k + 1]
-      else c
-    in
-    if j = -1 || k = -1 then (-1, s)
-    else
-      ( k + 1,
-        String.sub s 0 (k + 1)
-        ^ c
-        ^
-        if String.length s = k + 1 || String.length s = k + 2 then ""
-        else if existing_choice then
-          String.sub s (k + 2) (String.length s - k - 2)
-        else String.sub s (k + 1) (String.length s - k - 1) )
-  in
+let eval_transl_lexicon conf upp s c =
+  let nth = int_of_string_opt c in
   let r =
-    let nth = try Some (int_of_string c) with Failure _ -> None in
     match split_at_coloncolon s with
-    | None -> (
-        try apply_format conf nth s ""
-        with Failure _ ->
-          raise Not_found
-          (* TODO check the use of if c = "n" then s else Mutil.nominative s
-             nominative expects a : in the string ! *)
-        )
-    | Some (s1, s2) -> (
-        try
-          if String.length s2 > 0 && s2.[0] = '|' then
-            let i = 1 in
-            let j = String.rindex s2 '|' in
-            if j = 0 then
-              (* missing second | *)
-              let s2 = String.sub s2 i (String.length s2 - j - 1) in
-              try apply_format conf nth s1 s2
-              with Failure _ -> raise Not_found
-            else
-              let s3 =
-                let s = String.sub s2 i (j - i) in
-                (* scan s for potential translates *)
-                let _k, s =
-                  let rec loop (k, s) =
-                    let k, s = scan_for_transl s c k in
-                    if k = -1 then (k, s) else loop (k, s)
-                  in
-                  loop (0, s)
-                in
-                let astl =
-                  Parser.parse ~on_exn ~resolve_include:(resolve_include conf)
-                    (`Raw s)
-                in
-                (* parse_templ handles only text, evars and translations *)
-                (* more complex parsing (%surname;, %if; ...) not available *)
-                List.fold_left (fun s a -> s ^ eval_ast conf a) "" astl
-              in
-              let s4 = String.sub s2 (j + 1) (String.length s2 - j - 1) in
-              let s2 = s3 ^ s4 in
-              try apply_format conf nth s1 s2
-              with Failure _ -> raise Not_found
-          else if String.length s2 > 0 && s2.[0] = ':' then
-            (* this is a third colon *)
-            let s2 = String.sub s2 1 (String.length s2 - 1) in
-            try apply_format conf nth s1 s2 with Failure _ -> raise Not_found
-          else raise Not_found
-        with Not_found ->
-          let s3 =
-            match nth with
-            | Some n -> Util.transl_nth conf s2 n
-            | None -> if s2 = "" then "" else Util.transl conf s2
-          in
-          Util.transl_decline conf s1 s3)
+    | None -> apply_format conf nth s ""
+    | Some (key, args) when String.starts_with ~prefix:":" args ->
+        apply_format conf nth key (String.sub args 1 (String.length args - 1))
+    | Some (key, w) ->
+        Util.transl_decline conf key
+          (match nth with
+          | Some n -> Util.transl_nth conf w n
+          | None -> if w = "" then "" else Util.transl conf w)
   in
   let r = Util.simple_decline conf r in
   let r = Util.translate_eval r in
   if upp then Utf8.capitalize_fst r else r
+
+let eval_transl conf upp s c =
+  if c = "" && String.length s > 0 && s.[0] = '\n' then
+    eval_transl_inline conf s
+  else eval_transl_lexicon conf upp s c
 
 let templ_eval_var (conf : Config.config) = function
   | [ "browsing_with_sosa_ref" ] -> (

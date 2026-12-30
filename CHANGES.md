@@ -1,5 +1,9 @@
 # Unreleased
 
+- Lexicon: the case marks of an entry are applied to its arguments
+  (`ze strany :g:%s`), in the brackets of the templates too, where such an entry
+  lost its argument. The syntax `[key::|text|]`, that no template used, is
+  removed: use `[key:::text]`.
 - With `semi_public=yes`, all the friends see the names of the living persons
   who are not Private, and no longer only those who have given consent. The
   latter alone see the sources. All the friends find the events of the last

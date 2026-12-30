@@ -12,6 +12,7 @@ let () =
          Calendar_test.v;
          Collation_test.v;
          Dag2html_test.v;
+         Declension_test.v;
          Dict_test.v;
          Event_align_test.v;
          French_divisions_test.v;
