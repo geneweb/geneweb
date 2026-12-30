@@ -39,221 +39,174 @@ let print_json conf json =
   Output.print_sstring conf (Yojson.Basic.to_string json);
   Output.flush conf
 
-(* ******************************************************************** *)
-(*  [Fonc] print_mod_ok : config -> base -> unit                        *)
-
-(* ******************************************************************** *)
-
-(** [Description] : Met à jour toutes les personnes en relation avec la donnée
-    que l'on veut modifié. [Args] :
-    - conf : configuration
-    - base : base [Retour] :
-    - unit [Rem] : Non exporté en clair hors de ce module. *)
-let print_mod_ok conf base =
-  (* [direct_istr=on]: rewrite the string in place. When the new string
-     already exists [replace_string] changes nothing and returns its id; fall
-     back to the normal update, which moves the references to it. *)
-  let replaced_in_place () =
-    let old_istr =
-      Driver.Istr.of_string @@ (List.assoc "key" conf.env :> string)
-    in
-    let old_string = Driver.sou base old_istr in
-    let new_string =
-      Option.fold ~none:"" ~some:only_printable (p_getenv conf.env "nx_input")
-    in
-    (not (Driver.Istr.is_empty old_istr || Driver.Istr.is_quest old_istr))
-    && Driver.Istr.equal old_istr
-         (Driver.replace_string base old_string new_string)
+(* [direct_istr=on]: rewrite the string in place. When the new string
+   already exists [replace_string] changes nothing and returns its id; fall
+   back to the normal update, which moves the references to it. *)
+let replaced_in_place conf base new_input =
+  let old_istr =
+    Driver.Istr.of_string @@ (List.assoc "key" conf.env :> string)
   in
-  if p_getenv conf.env "direct_istr" = Some "on" && replaced_in_place () then
-    Util.commit_patches conf base
-  else
-    let sn = p_getenv conf.env "data" = Some "sn" in
-    let ini_of_update_data ini new_input =
-      (* Utf8. returns the number of "real" characters *)
-      let len = Utf8.length ini in
-      let len = if len = 1 then len + 1 else len in
-      let len = min len (Utf8.length new_input) in
-      let new_input =
-        if sn then Util.surname_without_particle base new_input else new_input
-      in
-      let j =
-        let rec loop i j =
-          if i = len then j else loop (i + 1) (Utf8.next new_input j)
-        in
-        loop 0 0
-      in
-      String.sub new_input 0 j
-    in
-    let data = Option.value ~default:"" (p_getenv conf.env "data") in
-    let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
-    let new_input =
-      Option.fold ~none:"" ~some:only_printable (p_getenv conf.env "nx_input")
-    in
-    let ajax = p_getenv conf.env "ajax" <> None in
-    let records istr =
-      Option.fold ~none:0 ~some:(fun d -> entry_count base d istr) (dict conf)
-    in
-    let old_records =
-      records (Driver.Istr.of_string (List.assoc "key" conf.env :> string))
-    in
-    if
-      ajax
-      && old_records > book_bulk_confirm conf
-      && p_getenv conf.env "confirm" <> Some "on"
-    then
+  (not (Driver.Istr.is_empty old_istr || Driver.Istr.is_quest old_istr))
+  && Driver.Istr.equal old_istr
+       (Driver.replace_string base (Driver.sou base old_istr) new_input)
+
+(* The beginning of [new_input], as long as [ini]: two letters at least *)
+let initial_of conf base ini new_input =
+  let len = Utf8.length ini in
+  let len = if len = 1 then len + 1 else len in
+  let len = min len (Utf8.length new_input) in
+  let new_input =
+    if p_getenv conf.env "data" = Some "sn" then
+      Util.surname_without_particle base new_input
+    else new_input
+  in
+  let rec loop i j =
+    if i = len then j else loop (i + 1) (Utf8.next new_input j)
+  in
+  String.sub new_input 0 (loop 0 0)
+
+let records conf base istr =
+  Option.fold ~none:0 ~some:(fun d -> entry_count base d istr) (dict conf)
+
+let book_url conf data ini =
+  Printf.sprintf "%sm=MOD_DATA&data=%s&s=%s%s"
+    (commd conf :> string)
+    (Mutil.encode data :> string)
+    (Mutil.encode ini :> string)
+    (if rev_param conf then "&o=r" else "")
+
+let modifications conf nb =
+  transl_nth conf "modification/modifications" (if nb > 1 then 1 else 0)
+
+let json_of_change conf base ~before ~after ~url new_istr nb : Yojson.Basic.t =
+  let key istr = `String (Driver.Istr.to_string istr) in
+  `Assoc
+    [
+      ("success", `Bool true);
+      ( "label",
+        `String
+          (Printf.sprintf "%s%s %d %s"
+             (Utf8.capitalize_fst (transl conf "modification successful"))
+             (transl conf ":") nb (modifications conf nb)) );
+      ("before", `String before);
+      ("after", `String after);
+      ("key", key new_istr);
+      ("records", `Int (records conf base new_istr));
+      ( "entry",
+        match book_entry conf base new_istr with
+        | Some (_, s) -> `String s
+        | None -> `Null );
+      ( "place",
+        match book_place conf base new_istr with
+        | Some (ini, prev, head) ->
+            `Assoc
+              [
+                ("ini", `String ini);
+                ("prev", Option.fold ~none:`Null ~some:key prev);
+                ("head", `String head);
+              ]
+        | None -> `Null );
+      ("url", `String url);
+    ]
+
+let print_changed conf ~old_url ~url nb =
+  let success = Utf8.capitalize_fst (transl conf "modification successful") in
+  Hutil.header conf (fun _ -> Output.print_sstring conf success);
+  Output.printf conf "<p>%s%s %d " success (transl conf ":") nb;
+  if List.assoc_opt "history" conf.base_env = Some "yes" then
+    Output.printf conf {|<a href="%sm=HIST&k=20">%s.</a>|}
+      (commd conf :> string)
+      (modifications conf nb)
+  else Output.printf conf "%s." (modifications conf nb);
+  Output.printf conf {|</p><a href="%s" id="reference">%s %s</a>|} url
+    (Utf8.capitalize_fst (transl conf "new modification"))
+    (transl conf "at new location");
+  Option.iter
+    (fun old_url ->
+      Output.printf conf {| / <a href="%s">%s</a>|} old_url
+        (transl conf "at old location"))
+    old_url;
+  Output.print_sstring conf ".";
+  Hutil.trailer conf
+
+let print_refused conf ~url message =
+  Hutil.header conf (fun _ -> Output.print_sstring conf message);
+  Output.printf conf {|<p><a href="%s" id="reference">%s</a></p>|} url
+    (Utf8.capitalize_fst (transl conf "new modification"));
+  Hutil.trailer conf
+
+(* Changes the entry in all its records and answers, in JSON with [ajax] *)
+let change_entry conf base ~ajax new_input =
+  let data = Option.value ~default:"" (p_getenv conf.env "data") in
+  let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
+  let new_istr = Driver.insert_string base new_input in
+  let new_ini = initial_of conf base ini (nav_key conf base new_input) in
+  let url ini =
+    book_url conf data ini ^ "#k" ^ Driver.Istr.to_string new_istr
+  in
+  let list =
+    List.map
+      (fun (istr, perl) -> (Driver.sou base istr, perl))
+      (get_person_from_data conf base)
+  in
+  let no_name = (data = "fn" || data = "sn") && Name.lower new_input = "" in
+  let refuse key =
+    let message = Utf8.capitalize_fst (transl conf key) in
+    if ajax then
       print_json conf
-        (`Assoc
-           [
-             ("success", `Bool false);
-             ("confirm", `Int old_records);
-             ( "message",
-               `String
-                 (Printf.sprintf
-                    (ftransl conf "book bulk change %d")
-                    old_records) );
-           ])
+        (`Assoc [ ("success", `Bool false); ("message", `String message) ])
+    else print_refused conf ~url:(url ini) message
+  in
+  if no_name then refuse "name without letter nor digit"
+  else if
+    List.for_all (fun (_, perl) -> perl = []) list
+    || List.exists (fun (old, _) -> new_input = old) list
+  then refuse "no modification"
+  else
+    let nb = update_person_list conf base new_input list in
+    if ajax then
+      let before = match list with (s, _) :: _ -> s | [] -> "" in
+      print_json conf
+        (json_of_change conf base ~before ~after:new_input ~url:(url new_ini)
+           new_istr nb)
     else
-      let new_istr = Driver.insert_string base new_input in
-      let new_istr_s = Driver.Istr.to_string new_istr in
-      let new_ini = ini_of_update_data ini (nav_key conf base new_input) in
-      let o_param = if rev_param conf then "&o=r" else "" in
-      let print_o () = Output.print_sstring conf o_param in
-      let list = get_person_from_data conf base in
-      let list =
-        List.map (fun (istr, perl) -> (Driver.sou base istr, perl)) list
+      let old_url =
+        if String.starts_with ~prefix:ini new_ini then None
+        else Some (book_url conf data ini)
       in
-      let nb_pers =
-        List.fold_left (fun accu (_, perl) -> accu + List.length perl) 0 list
-      in
-      let data_modified =
-        List.for_all (fun (old, _) -> new_input <> old) list
-      in
-      let no_name = (data = "fn" || data = "sn") && Name.lower new_input = "" in
-      let refused =
-        transl conf
-          (if no_name then "name without letter nor digit"
-           else "no modification")
-        |> Utf8.capitalize_fst
-      in
-      if nb_pers <> 0 && data_modified && not no_name then (
-        let nb = update_person_list conf base new_input list in
-        if ajax then
-          print_json conf
-            (`Assoc
-               [
-                 ("success", `Bool true);
-                 ( "label",
-                   `String
-                     (Printf.sprintf "%s%s %d %s"
-                        (Utf8.capitalize_fst
-                           (transl conf "modification successful"))
-                        (transl conf ":") nb
-                        (transl_nth conf "modification/modifications"
-                           (if nb > 1 then 1 else 0))) );
-                 ( "before",
-                   `String (match list with (s, _) :: _ -> s | [] -> "") );
-                 ("after", `String new_input);
-                 ("key", `String new_istr_s);
-                 ("records", `Int (records new_istr));
-                 ( "entry",
-                   match book_entry conf base new_istr with
-                   | Some (_, s) -> `String s
-                   | None -> `Null );
-                 ( "place",
-                   match book_place conf base new_istr with
-                   | Some (ini, prev, head) ->
-                       `Assoc
-                         [
-                           ("ini", `String ini);
-                           ( "prev",
-                             Option.fold ~none:`Null
-                               ~some:(fun k ->
-                                 `String (Driver.Istr.to_string k))
-                               prev );
-                           ("head", `String head);
-                         ]
-                   | None -> `Null );
-                 ( "url",
-                   `String
-                     (Printf.sprintf "%sm=MOD_DATA&data=%s&s=%s%s#k%s"
-                        (commd conf :> string)
-                        (Mutil.encode data :> string)
-                        (Mutil.encode new_ini :> string)
-                        o_param new_istr_s) );
-               ])
-        else
-          let title _ =
-            transl conf "modification successful"
-            |> Utf8.capitalize_fst |> Output.print_sstring conf
-          in
-          Hutil.header conf title;
-          Output.print_sstring conf "<p>";
-          transl conf "modification successful"
-          |> Utf8.capitalize_fst |> Output.print_sstring conf;
-          Output.print_sstring conf (transl conf ":");
-          Output.print_sstring conf " ";
-          Output.print_sstring conf (string_of_int nb);
-          Output.print_sstring conf " ";
-          if List.assoc_opt "history" conf.base_env = Some "yes" then (
-            Output.print_sstring conf "<a href=\"";
-            Output.print_string conf (commd conf);
-            Output.print_sstring conf "m=HIST&k=20\">";
-            Output.print_sstring conf
-              (transl_nth conf "modification/modifications"
-                 (if nb > 1 then 1 else 0));
-            Output.print_sstring conf ".</a>")
-          else (
-            Output.print_sstring conf
-              (transl_nth conf "modification/modifications"
-                 (if nb > 1 then 1 else 0));
-            Output.print_sstring conf ".");
-          Output.print_sstring conf "</p>";
-          Output.print_sstring conf {|<a href="|};
-          Output.print_string conf (commd conf);
-          Output.print_sstring conf {|m=MOD_DATA&data=|};
-          Output.print_string conf (Mutil.encode data);
-          Output.print_sstring conf {|&s=|};
-          Output.print_string conf (Mutil.encode new_ini);
-          print_o ();
-          Output.print_sstring conf ("#k" ^ new_istr_s);
-          Output.print_sstring conf {|" id="reference">|};
-          Output.print_sstring conf
-            (Utf8.capitalize_fst (transl conf "new modification"));
-          Output.print_sstring conf " ";
-          Output.print_sstring conf (transl conf "at new location");
-          Output.print_sstring conf {|</a>|};
-          if not (String.starts_with ~prefix:ini new_ini) then (
-            Output.print_sstring conf {| / <a href="|};
-            Output.print_string conf (commd conf);
-            Output.print_sstring conf {|m=MOD_DATA&data=|};
-            Output.print_string conf (Mutil.encode data);
-            Output.print_sstring conf {|&s=|};
-            Output.print_string conf (Mutil.encode ini);
-            print_o ();
-            Output.print_sstring conf {|">|};
-            Output.print_sstring conf (transl conf "at old location");
-            Output.print_sstring conf {|</a>|});
-          Output.print_sstring conf ".";
-          Hutil.trailer conf)
-      else if ajax then
-        print_json conf
-          (`Assoc [ ("success", `Bool false); ("message", `String refused) ])
-      else (
-        Hutil.header conf (fun _ -> Output.print_sstring conf refused);
-        Output.print_sstring conf {|<p><a href="|};
-        Output.print_string conf (commd conf);
-        Output.print_sstring conf {|m=MOD_DATA&data=|};
-        Output.print_string conf (Mutil.encode data);
-        Output.print_sstring conf {|&s=|};
-        Output.print_string conf (Mutil.encode ini);
-        print_o ();
-        Output.print_sstring conf ("#k" ^ new_istr_s);
-        Output.print_sstring conf {|" id="reference">|};
-        Output.print_sstring conf
-          (Utf8.capitalize_fst (transl conf "new modification"));
-        Output.print_sstring conf {|</a></p>|};
-        Hutil.trailer conf)
+      print_changed conf ~old_url ~url:(url new_ini) nb
+
+(* What to confirm before the change, if anything *)
+let to_confirm conf base =
+  let nb =
+    records conf base
+      (Driver.Istr.of_string (List.assoc "key" conf.env :> string))
+  in
+  if nb <= book_bulk_confirm conf then None
+  else
+    Some
+      (`Assoc
+         [
+           ("success", `Bool false);
+           ("confirm", `Int nb);
+           ( "message",
+             `String (Printf.sprintf (ftransl conf "book bulk change %d") nb) );
+         ])
+
+let print_mod_ok conf base =
+  let new_input =
+    Option.fold ~none:"" ~some:only_printable (p_getenv conf.env "nx_input")
+  in
+  let ajax = p_getenv conf.env "ajax" <> None in
+  let confirmed = p_getenv conf.env "confirm" = Some "on" in
+  if
+    p_getenv conf.env "direct_istr" = Some "on"
+    && replaced_in_place conf base new_input
+  then Util.commit_patches conf base
+  else
+    match if ajax && not confirmed then to_confirm conf base else None with
+    | Some json -> print_json conf json
+    | None -> change_entry conf base ~ajax new_input
 
 type 'a env =
   | Vbool of bool
