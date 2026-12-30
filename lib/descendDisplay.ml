@@ -381,10 +381,7 @@ let print_ref conf base paths p =
         if Collection.Marker.get paths c <> [] then (
           let c = Util.pget conf base c in
           Output.print_sstring conf " =&gt; ";
-          Output.print_string conf
-            (Driver.p_first_name base c |> Util.escape_html);
-          Output.print_sstring conf " ";
-          Output.print_string conf (Driver.p_surname base c |> Util.escape_html);
+          Output.print_string conf (Util.gen_person_text conf base c);
           Output.print_sstring conf {| <b class="font-monospace">|};
           Output.print_string conf (label_of_path paths c);
           Output.print_sstring conf "</b>"))
@@ -511,8 +508,7 @@ let display_descendant_index conf base max_level ancestor =
             Driver.p_first_name base p <> "?"
             && Driver.p_surname base p <> "?"
             && Driver.p_first_name base p <> "x"
-            && ((not (Util.is_hide_names conf p))
-               || Util.authorized_age conf base p)
+            && GWPARAM.p_auth_sp conf base p
           then Driver.get_iper p :: acc
           else acc
         else acc)
@@ -555,8 +551,7 @@ let display_spouse_index conf base max_level ancestor =
                     Driver.p_first_name base c <> "?"
                     && Driver.p_surname base c <> "?"
                     && Driver.p_first_name base p <> "x"
-                    && ((not (Util.is_hide_names conf c))
-                       || Util.authorized_age conf base c)
+                    && GWPARAM.p_auth_sp conf base c
                     && not (List.mem (Driver.get_iper c) acc)
                   then Driver.get_iper c :: acc
                   else acc
@@ -576,6 +571,8 @@ let person_lines ?(pre = Adef.safe "") ~link conf base p auth =
   let name =
     match Util.main_title conf base p with
     | Some _ -> link (Util.person_title_text conf base p)
+    | None when not (GWPARAM.p_auth_sp conf base p) ->
+        link (Util.gen_person_text conf base p)
     | None ->
         let fn = Util.gen_person_text ~sn:false conf base p in
         let sn =

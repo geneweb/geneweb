@@ -111,3 +111,29 @@ person picker. A friend finds them.
   key: tiers
   $ page "" "m=P&v=tiers" | grep -ow Zed
   [1]
+
+Same thing for the indexes and the trees of the descendants, and for the lists
+of the surnames of the ancestors.
+
+  $ cat > lists <<EOT
+  > index m=D&t=G&v=3&p=pere&n=zed
+  > spouses m=D&t=C&v=3&p=pere&n=zed
+  > numbers m=D&t=N&v=3&p=pere&n=zed
+  > tree m=D&t=T&v=3&p=pere&n=zed
+  > branches m=A&t=F&v=5&p=pub&n=zed
+  > places m=A&t=E&v=5&p=pub&n=zed
+  > EOT
+  $ names "" 'tiers|bebe|mere|truc|cachan|capet' < lists
+  index:
+  spouses:
+  numbers:
+  tree:
+  branches:
+  places:
+  $ grep -v '^numbers\|^tree' lists > short; names autre:b 'tiers|capet|truc|cachan' < short
+  index: tiers
+  spouses: capet
+  branches: truc
+  places: truc
+  $ grep '^places' lists > short; names hg:secret 'truc|cachan' < short
+  places: cachan truc
