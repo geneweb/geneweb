@@ -1,5 +1,6 @@
 The ages at the events of the time line. The marriage has a partial date of the
-French Republican calendar, Marie has a date of baptism and none of birth.
+French Republican calendar, Marie has a date of baptism and none of birth. Their
+son Paul is married twice.
 
   $ cat > ages.gw <<EOT
   > encoding: utf-8
@@ -10,6 +11,10 @@ French Republican calendar, Marie has a date of baptism and none of birth.
   > - h Paul 1800
   > - f Anne 5/2/1802
   > end
+  > 
+  > fam Martin Paul +2/3/1821 Blanc Lise
+  > 
+  > fam Martin Paul +4/6/1833 Noir Rose
   > EOT
   $ gwc -bd . ages.gw > /dev/null 2>&1
   $ page () { ./gwd-cgi.sh "b=ages&p=$1&n=$2&p_mod=$3"; }
@@ -22,6 +27,8 @@ An age counted from a date without its day is approximate.
   title="~ 29 years, 7 months"
   title="~ 30 years"
   title="31 years, 8 months, 26 days"
+  title="50 years, 9 months, 23 days"
+  title="63 years, 25 days"
   title="69 years, 10 months, 24 days"
 
 Those of Marie are counted from her baptism, Jean was born before.
@@ -31,6 +38,8 @@ Those of Marie are counted from her baptism, Jean was born before.
   title="~ 27 years, 6 months"
   title="~ 28 years"
   title="29 years, 8 months"
+  title="48 years, 8 months, 27 days"
+  title="60 years, 11 months, 29 days"
   title="67 years, 9 months, 28 days"
 
 A visitor does not see the birth of Lea, who is alive: the age of her father at
