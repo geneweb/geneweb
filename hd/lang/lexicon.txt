@@ -24321,6 +24321,7 @@ tr: ertesi gün
 
     the difference of age between %t and %t is quite important
 co: a sfarenza d’età trà %t è %t pare assai impurtante
+cs: rozdíl věku mezi %t a %t je docela důležitý
 de: der Altersunterschied zwischen %t und %t ist sehr groß
 en: date of birth of %t and %t are too far together
 es: la diferencia de edad entre %t y %t es grande

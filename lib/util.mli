@@ -559,7 +559,14 @@ val nb_fields : string -> int
     lexicon variant count. Companion of {!nth_field}: [nb_fields "a/b/c" = 3].
 *)
 
+val format_args : string -> string list -> string
+(** [format_args fmt args] replaces in order the [%s], [%t] and [%d] of [fmt] by
+    [args]. An argument preceded by a case mark is declined ([":g:%s"]), another
+    one is in the nominative. The result is to be given to {!translate_eval}. *)
+
 val cftransl : config -> string -> string list -> string
+(** [cftransl conf key args] is {!format_args} on the translation of [key]. *)
+
 val translate_eval : string -> string
 
 val transl_a_of_b : config -> string -> string -> string -> string

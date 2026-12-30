@@ -11,6 +11,11 @@ val unaccent_utf_8 : bool -> string -> int -> string * int
     will contain only lowercase letters. Example : unaccent_utf_8 "aÈa" 1 ->
     ("e",3) *)
 
+val is_case_mark : string -> int -> bool
+(** [is_case_mark s i] tells whether a declined form begins at position [i] of
+    [s]: a letter between two colons, then the form, as [":g:"] in
+    ["Jan:g:Jana"]. *)
+
 val next_chars_if_equiv : string -> int -> string -> int -> (int * int) option
 (** [next_chars_if_equiv s1 i1 s2 i2] checks if UTF-8 characters that start at
     position [i1] inside [s1] and at [i2] inside [s2] are equivalent (have the

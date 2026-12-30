@@ -3,6 +3,13 @@
 (* La liste des caractères interdits *)
 let forbidden_char = [ ':'; '@'; '#'; '='; '$' ]
 
+let is_case_mark s i =
+  i + 3 < String.length s
+  && s.[i] = ':'
+  && s.[i + 2] = ':'
+  && (match s.[i + 1] with 'a' .. 'z' -> true | _ -> false)
+  && match s.[i + 3] with ' ' | '<' | '/' -> false | _ -> true
+
 (* Name.lower *)
 
 let unaccent_utf_8 lower s i =
