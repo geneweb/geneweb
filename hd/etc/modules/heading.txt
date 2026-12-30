@@ -9,12 +9,12 @@
     %let;public_or_first_name;
       %if;has_public_name;%if;wizard;<span data-updfield="public_name">%end;%public_name;%if;wizard;</span>%end;
       %else;
-        %if;not cancel_links;<a href="%prefix;m=P&v=%first_name_key;#i%index;"%if;wizard; data-updfield="first_name"%end;>%end;%first_name;%nn;
+        %if;not cancel_links;<a href="%prefix;m=P&v=%first_name_key;#i%index;"%if;wizard; data-updfield="first_name"%if;(first_name_raw!=first_name) data-updraw="%first_name_raw;"%end;%end;>%end;%first_name;%nn;
         %if;not cancel_links;</a>%end;
       %end;
     %in;
     %public_or_first_name; %qualifier_;%sp;
-    %if;not cancel_links;<a href="%prefix;m=N&v=%surname_key;#i%index;"%if;wizard; data-updfield="surname"%end;>%end;%surname;%nn;
+    %if;not cancel_links;<a href="%prefix;m=N&v=%surname_key;#i%index;"%if;wizard; data-updfield="surname"%if;(surname_raw!=surname) data-updraw="%surname_raw;"%end;%end;>%end;%surname;%nn;
     %if;not cancel_links;</a>%end;
     %if;wizard;<input type="number" value="%occ;"
       class="form-control upd-occ d-none ms-3" min="0" max="99999" step="1"
