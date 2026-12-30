@@ -12,9 +12,6 @@ val load_rgpd_consents : unit -> int
 (** Read the names of the consent files of [!rgpd_dir] and return their number.
     Raise [Sys_error] if the directory cannot be read. *)
 
-val semi_pub_cnt : int ref
-(** count the number of person registered as SemiPublic *)
-
 type key = { pk_first_name : string; pk_surname : string; pk_occ : int }
 (** Key to refer a person's definition *)
 
@@ -109,6 +106,6 @@ val create_all_keys : bool ref
 
 val verbose : bool ref
 
-val compile : bname:string -> output:string -> string -> unit
-(** [compile ~bname ~output input] compiles the .gw file [input] and save result
-    to corresponding .gwo file [output]. *)
+val compile : output:string -> string -> unit
+(** [compile ~output input] compiles the .gw file [input] and save result to
+    corresponding .gwo file [output]. *)

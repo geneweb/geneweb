@@ -101,7 +101,7 @@ let generate_database ~no_warn ~bpath gwo_files =
       link ()
   | linked -> linked
 
-let compile_gw_files ~bname inputs =
+let compile_gw_files inputs =
   let len = List.length inputs in
   List.mapi
     (fun i { fname; kind; separate; bnotes; shift } ->
@@ -110,7 +110,7 @@ let compile_gw_files ~bname inputs =
         | Gw ->
             let output = Format.sprintf "%so" (Filename.basename fname) in
             let () =
-              try Gwcomp.compile ~bname ~output fname
+              try Gwcomp.compile ~output fname
               with e ->
                 let bt = Printexc.get_raw_backtrace () in
                 Console.diag "File %S, line %d:\n" fname !Gwcomp.line_cnt;
@@ -466,7 +466,7 @@ let () =
           (Sys.getcwd ()))
       missing;
     exit 2);
-  let gwo_files = compile_gw_files ~bname inputs in
+  let gwo_files = compile_gw_files inputs in
   Console.finish (Console.plural (List.length inputs) "file" "files");
   if !just_comp then Console.summary Console.Ok "Done" bname
   else (
