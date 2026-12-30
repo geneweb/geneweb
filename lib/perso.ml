@@ -995,23 +995,20 @@ let build_surnames_list conf base v p =
     in
     Geneweb_db.Driver.iper_marker (Geneweb_db.Driver.ipers base) n
   in
-  let auth = conf.wizard || conf.friend in
   let add_surname sosa p surn dp =
-    let r =
-      try Hashtbl.find ht surn
-      with Not_found ->
-        let r = ref ((fst dp, p), []) in
-        Hashtbl.add ht surn r;
-        r
-    in
-    r := (fst !r, sosa :: snd !r)
+    if is_name_visible conf base p then
+      let r =
+        try Hashtbl.find ht surn
+        with Not_found ->
+          let r = ref ((fst dp, p), []) in
+          Hashtbl.add ht surn r;
+          r
+      in
+      r := (fst !r, sosa :: snd !r)
   in
   let rec loop lev sosa p surn dp =
     if Collection.Marker.get mark (Driver.get_iper p) = 0 then ()
-    else if lev > v then
-      (* TODO verify equation and see if hide_person should be used *)
-      if is_hide_names conf p && not (authorized_age conf base p) then ()
-      else add_surname sosa p surn dp
+    else if lev > v then add_surname sosa p surn dp
     else (
       Collection.Marker.set mark (Driver.get_iper p)
         (Collection.Marker.get mark (Driver.get_iper p) - 1);
@@ -1034,7 +1031,7 @@ let build_surnames_list conf base v p =
             loop (lev + 1) sosa moth (Driver.get_surname moth) dp2
       | None -> add_surname sosa p surn dp)
   in
-  loop 1 Sosa.one p (Driver.get_surname p) (get_date_place conf base auth p);
+  loop 1 Sosa.one p (Driver.get_surname p) (get_date_place conf base false p);
   let list = ref [] in
   Hashtbl.iter
     (fun i dp ->
@@ -1114,8 +1111,10 @@ let build_list_eclair conf base v p =
   in
   (* Fonction d'ajout de tous les évènements d'une personne (birth, bapt...). *)
   let add_person p surn =
-    if Collection.Marker.get mark (Driver.get_iper p) then ()
-    else (
+    if
+      (not (Collection.Marker.get mark (Driver.get_iper p)))
+      && authorized_age conf base p
+    then (
       Collection.Marker.set mark (Driver.get_iper p) true;
       add_surname p surn (Driver.get_birth_place p)
         (Date.od_of_cdate (Driver.get_birth p));
@@ -1139,9 +1138,13 @@ let build_list_eclair conf base v p =
       Array.iter
         (fun ifam ->
           let fam = Driver.foi base ifam in
-          add_surname p surn
-            (Driver.get_marriage_place fam)
-            (Date.od_of_cdate (Driver.get_marriage fam)))
+          if
+            authorized_age conf base
+              (pget conf base (Gutil.spouse (Driver.get_iper p) fam))
+          then
+            add_surname p surn
+              (Driver.get_marriage_place fam)
+              (Date.od_of_cdate (Driver.get_marriage fam)))
         (Driver.get_family p))
   in
 
@@ -1149,12 +1152,8 @@ let build_list_eclair conf base v p =
   (* Parcours les ascendants de p et les ajoute dans la Hashtbl. *)
   let rec loop lev p =
     let surn = Driver.get_surname p in
-    if lev > v then
-      (* TODO verify equation and see if hide_person should be used *)
-      if is_hide_names conf p && not (authorized_age conf base p) then ()
-      else add_person p surn
-    else begin
-      add_person p surn;
+    add_person p surn;
+    if lev <= v then
       match Driver.get_parents p with
       | None -> ()
       | Some ifam ->
@@ -1163,7 +1162,6 @@ let build_list_eclair conf base v p =
           let moth = pget conf base (Driver.get_mother cpl) in
           if not (is_hidden fath) then loop (lev + 1) fath;
           if not (is_hidden moth) then loop (lev + 1) moth
-    end
   in
   (* Construction de la Hashtbl. *)
   loop 1 p;

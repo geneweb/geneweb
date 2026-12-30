@@ -2145,9 +2145,7 @@ let first_child conf base p =
       if Array.length ct > 0 then
         let enfant = pget conf base ct.(0) in
         let child =
-          if is_hide_names conf enfant && not (authorized_age conf base enfant)
-          then Adef.safe "xx"
-          else if
+          if
             not
               (Driver.Istr.equal (Driver.get_surname p)
                  (Driver.get_surname enfant))

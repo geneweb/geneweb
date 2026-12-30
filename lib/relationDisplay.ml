@@ -533,9 +533,7 @@ let print_link_name conf base n p1 p2 sol =
   let is_half =
     x1 > 0 && x2 > 0 && match list with [ _ ] -> true | _ -> false
   in
-  if Util.is_hide_names conf p2 && not (Util.authorized_age conf base p2) then
-    Output.print_sstring conf "x x"
-  else Output.print_string conf @@ Util.person_title_text conf base p2;
+  Output.print_string conf @@ Util.person_title_text conf base p2;
   Output.print_sstring conf " ";
   Output.print_sstring conf (Util.transl conf "is");
   if n > 1 then (
@@ -613,11 +611,7 @@ let print_link_name conf base n p1 p2 sol =
     else s
   in
   let s1 = "<strong>" ^<^ Util.std_color conf s ^>^ "</strong>" in
-  let s2 =
-    if Util.is_hide_names conf p1 && not (Util.authorized_age conf base p1) then
-      Adef.safe "x x"
-    else Util.gen_person_title_text Util.no_reference conf base p1
-  in
+  let s2 = Util.gen_person_title_text Util.no_reference conf base p1 in
   let s =
     if x2 < x1 then
       Util.transl_a_of_b conf

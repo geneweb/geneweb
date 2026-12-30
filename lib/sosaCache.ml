@@ -281,8 +281,7 @@ let print_sosa conf base p link =
            Output.print_string conf (sosa_link |> Adef.safe);
            Output.print_sstring conf {|"> |});
         let title =
-          if Util.is_hide_names conf r && not (Util.authorized_age conf base r)
-          then ""
+          if not (GWPARAM.p_auth_sp conf base r) then ""
           else
             let direct_ancestor =
               Name.strip_c (Driver.p_first_name base r) '"'

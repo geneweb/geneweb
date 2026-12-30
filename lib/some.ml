@@ -822,9 +822,7 @@ let print_branch conf base psn ~names_set ~primary_set names =
       Output.print_sstring conf open_tag;
       Output.print_string conf
         (render p
-           (if is_hide_names conf p && not (authorized_age conf base p) then
-              Adef.safe "x"
-            else if
+           (if
               (not psn) && (not with_sn)
               && StrSet.mem (Name.lower (Driver.p_surname base p)) primary_set
             then gen_person_text ~sn:false conf base p
