@@ -1,5 +1,11 @@
 # Unreleased
 
+- The time line gives the age of the spouse, of the witnesses and of the
+  godparents next to their name at each event, to compare it with the one in the
+  record, unless they died before. An option of its menu hides these ages. After
+  an idea of Nick (nick-spies). Templates: `event.age` and `event.after_death`
+  can be asked of any person inside `foreach;event`, for instance
+  `%event.spouse.event.age;`.
 - The time line shows the births and the deaths of the brothers and sisters
   again, with the events of the parents.
 - An event dated by a month or a year of the French Republican or the Hebrew

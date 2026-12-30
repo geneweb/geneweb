@@ -22915,6 +22915,25 @@ de: Seitenleiste anzeigen
 en: show panel
 fr: afficher le panneau
 
+    show the ages of the persons named
+ca: mostrar l’edat de les persones esmentades
+co: affissà l’età di e persone citate
+cs: zobrazit věk uvedených osob
+da: vis de nævnte personers alder
+de: Alter der genannten Personen anzeigen
+en: show the ages of the persons named
+es: mostrar la edad de las personas citadas
+fi: näytä mainittujen henkilöiden iät
+fr: afficher l’âge des personnes citées
+it: mostrare l’età delle persone citate
+nl: leeftijd van de genoemde personen tonen
+no: vis alderen til de nevnte personene
+pl: pokaż wiek wymienionych osób
+pt: mostrar a idade das pessoas citadas
+ru: показать возраст упомянутых лиц
+sv: visa de nämnda personernas ålder
+tr: adı geçen kişilerin yaşını göster
+
     show the corrections
 de: Korrekturen anzeigen
 en: show the corrections

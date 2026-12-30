@@ -10,6 +10,15 @@
   %end;
 %end;
 
+%( The age of a person named in a row, hidden by an option of the menu %)
+%define;named_age(xx)%nn;
+  <span class="text-nowrap" data-tl="ages"> (%xx.prec;%xx.short;)</span>%nn;
+%end;
+
+%define;age_at_event(xx)%nn;
+  %if;(xx.event.age!="" and not xx.event.after_death)%apply;named_age("xx.event.age")%end;%nn;
+%end;
+
 %define;tl_toggle(p_key,p_on,p_lbl)
   <li>
     <label class="dropdown-item d-flex align-items-center gap-2">%nn;
@@ -127,7 +136,7 @@
       %end;
     %end;
     <span class="text-nowrap">%nn;
-    %apply;person_name_dates("event_witness")%nn;
+    %apply;person_name_dates("event_witness")%apply;age_at_event("event_witness")%nn;
     </span>%nn;
     %if;(event_witness_note!="") (%event_witness_note;)%end;
     %if;(event_witness_rank=event_witness_run).
@@ -186,7 +195,7 @@
     %apply;add_in_sorted_list%with;%apply;death_sort_key("ccc")
       %and;%count2;
       %and;%ccc.death_date;
-      %and;%apply;a_of_b%with;[death]%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")%if;(ccc.computable_death_age)%sp;(%ccc.death_age.short;)%end;
+      %and;%apply;a_of_b%with;[death]%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")%if;(ccc.computable_death_age)%apply;named_age("ccc.death_age")%end;
       %and;
       %and;
       %and;%apply;age_marker("age_at_child_death")
@@ -241,6 +250,7 @@
           %apply;tl_toggle%with;allevt%and;%e.allevt;%and;[*visualize/show/hide/summary]1 [event/events]1 [parents] & [siblings]%end;
           %apply;tl_toggle%with;dup%and;%e.dup;%and;[*visualize/show/hide/summary]1 [duplicates shown in the time line]%end;
           %apply;tl_toggle%with;undated%and;on%and;[*show undated events]%end;
+          %apply;tl_toggle%with;ages%and;on%and;[*show the ages of the persons named]%end;
           %if;(nb_witnessed>0)
             <li><hr class="dropdown-divider"></li>
             <li><h6 class="dropdown-header">[*witness roles]</h6></li>
@@ -329,9 +339,9 @@
         %else;
           %apply;witness_at(event_witness_relation_kind,event_witness_relation.event.name)%sp;
         %end;
-        %apply;person_name_dates("event_witness_relation.person")
+        %apply;person_name_dates("event_witness_relation.person")%apply;age_at_event("event_witness_relation.person")
         %if;(event_witness_relation.event.spouse!="")
-          %sp;[and]%sp;%apply;person_name_dates("event_witness_relation.event.spouse")
+          %sp;[and]%sp;%apply;person_name_dates("event_witness_relation.event.spouse")%apply;age_at_event("event_witness_relation.event.spouse")
         %end;
       %and;%event_witness_relation.event.place;
       %and;%event_witness_relation_note;
@@ -375,7 +385,7 @@
       %apply;add_in_sorted_list%with;%apply;death_sort_key("father")
         %and;%count2;
         %and;%father.death_date;%nn;
-        %and;[death of the father/death of the mother]0 %apply;person_name_dates("father")%if;(father.computable_death_age)%sp;(%father.death_age.short;)%end;
+        %and;[death of the father/death of the mother]0 %apply;person_name_dates("father")%if;(father.computable_death_age)%apply;named_age("father.death_age")%end;
         %and;
         %and;
         %and;%apply;age_marker("age_at_father_death")
@@ -386,7 +396,7 @@
       %apply;add_in_sorted_list%with;%apply;death_sort_key("mother")
         %and;%count2;
         %and;%mother.death_date;
-        %and;[death of the father/death of the mother]1 %apply;person_name_dates("mother")%if;(mother.computable_death_age)%sp;(%mother.death_age.short;)%end;
+        %and;[death of the father/death of the mother]1 %apply;person_name_dates("mother")%if;(mother.computable_death_age)%apply;named_age("mother.death_age")%end;
         %and;
         %and;
         %and;%apply;age_marker("age_at_mother_death")
@@ -421,7 +431,7 @@
         %apply;add_in_sorted_list%with;%apply;death_sort_key("spouse")
           %and;%count2;
           %and;%spouse.death_date;%nn;
-          %and;%apply;a_of_b%with;[death]%and;%if;spouse.is_male;[the spouse]0%else;[the spouse]1%end;%end; %apply;person_name_dates("spouse")%if;(spouse.computable_death_age)%sp;(%spouse.death_age.short;)%end;%nn;
+          %and;%apply;a_of_b%with;[death]%and;%if;spouse.is_male;[the spouse]0%else;[the spouse]1%end;%end; %apply;person_name_dates("spouse")%if;(spouse.computable_death_age)%apply;named_age("spouse.death_age")%end;%nn;
           %and;%nn;
           %and;%nn;
           %and;%apply;age_marker("age_at_spouse_death")
@@ -457,7 +467,7 @@
               %incr_count2;
               %if;(item.2=count2)
                 %apply;capitalize(event.name)
-                %if;event.has_spouse;%sp;[with] <span class="text-nowrap">%apply;person_name_dates%with;event.spouse%end;</span>%end;
+                %if;event.has_spouse;%sp;[with] <span class="text-nowrap">%apply;person_name_dates("event.spouse")%apply;age_at_event("event.spouse")</span>%end;
                 %if;event.has_witnesses;
                   %if;not cancel_links;<a %apply;event_tree()><img src="%images_prefix;gui_create.png" class="ms-2 mb-1" height="16" alt="Tree"></a>%end;
                 %end;
@@ -466,12 +476,12 @@
                   <div class="small text-body-secondary">
                   %foreach;relation;
                     %if;(has_relation_him and has_relation_her and relation_type=[godfather/godmother/godparents]2)
-                      <span class="text-nowrap" data-dup="r%relation_type;">[*godfather/godmother/godparents]0[:] %apply;person_name_dates("relation_him").</span>
-                      <span class="text-nowrap" data-dup="r%relation_type;">[*godfather/godmother/godparents]1[:] %apply;person_name_dates("relation_her").</span>
+                      <span class="text-nowrap" data-dup="r%relation_type;">[*godfather/godmother/godparents]0[:] %apply;person_name_dates("relation_him")%apply;age_at_event("relation_him").</span>
+                      <span class="text-nowrap" data-dup="r%relation_type;">[*godfather/godmother/godparents]1[:] %apply;person_name_dates("relation_her")%apply;age_at_event("relation_her").</span>
                     %elseif;(has_relation_him and relation_type=[godfather/godmother/godparents]0)
-                      <span class="text-nowrap" data-dup="r%relation_type;">%apply;capitalize(relation_type)[:] %apply;person_name_dates("relation_him").</span>
+                      <span class="text-nowrap" data-dup="r%relation_type;">%apply;capitalize(relation_type)[:] %apply;person_name_dates("relation_him")%apply;age_at_event("relation_him").</span>
                     %elseif;(has_relation_her and relation_type=[godfather/godmother/godparents]1)
-                      <span class="text-nowrap" data-dup="r%relation_type;">%apply;capitalize(relation_type)[:] %apply;person_name_dates("relation_her").</span>
+                      <span class="text-nowrap" data-dup="r%relation_type;">%apply;capitalize(relation_type)[:] %apply;person_name_dates("relation_her")%apply;age_at_event("relation_her").</span>
                     %end;
                   %end;
                   </div>
