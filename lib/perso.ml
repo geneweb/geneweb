@@ -181,11 +181,6 @@ let eval_age_at_child_event conf base self child get_target_date sl =
     (self, authorized_age conf base self && authorized_age conf base child)
     (get_target_date child) sl
 
-let child_marriage base child =
-  let fams = Driver.get_family child in
-  if Array.length fams = 0 then None
-  else marriage_dmy (Driver.foi base fams.(0))
-
 let get_cousins_sparse =
   let cache = ref None in
   fun conf base p ->
@@ -2941,9 +2936,11 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
           eval_age_at_child_event conf base self child death_date_opt sl
       | _ -> Templ.VVstring "")
   | ([ "age_at_child_marriage" ] | "age_at_child_marriage" :: _) as sl -> (
-      match (get_env "p" env, get_env "child" env) with
-      | Vind self, Vind child ->
-          eval_age_at_child_event conf base self child (child_marriage base) sl
+      match (get_env "p" env, get_env "fam" env) with
+      | Vind self, Vfam (_, fam, _, m_auth) ->
+          compute_age_at_event conf
+            (self, m_auth && authorized_age conf base self)
+            (marriage_dmy fam) sl
       | _ -> Templ.VVstring "")
   | ([ "age_at_related_baptism" ] | "age_at_related_baptism" :: _) as sl -> (
       match (get_env "p" env, get_env "rel" env) with
