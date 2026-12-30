@@ -1,5 +1,7 @@
 # Unreleased
 
+- The time line shows the births and the deaths of the brothers and sisters
+  again, with the events of the parents.
 - An event dated by a month or a year of the French Republican or the Hebrew
   calendar takes its place in the time line: `frimaire an VIII` was the year 8,
   before the birth. Templates: the `.year` and `.month` of such a date are now

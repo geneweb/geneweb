@@ -398,7 +398,7 @@
   %if;has_siblings;
     %foreach;mother.family;
       %foreach;child;
-        %if;(child!=self)
+        %if;(child.index!=central_index)
           %apply;one_child("child","evarmas","a brother/a sister/a sibling","allevt")
         %end;
       %end;

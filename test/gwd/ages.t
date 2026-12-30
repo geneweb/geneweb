@@ -42,6 +42,15 @@ Those of Marie are counted from her baptism, Jean was born before.
   title="60 years, 11 months, 29 days"
   title="67 years, 9 months, 28 days"
 
+The page of Anne has the birth and the marriage of her parents, the birth of her
+brother and the death of her father.
+
+  $ page anne martin c1 | ages
+  title="−31 years, 8 months, 26 days"
+  title="~ −2 years, 2 months"
+  title="~ −2 years"
+  title="38 years, 1 month, 26 days"
+
 A visitor does not see the birth of Lea, who is alive: the age of her father at
 that time would tell it.
 
