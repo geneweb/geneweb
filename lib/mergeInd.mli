@@ -9,6 +9,11 @@ val reparent_ind :
   Geneweb_db.Driver.iper ->
   unit
 
+val merged_access :
+  Geneweb_db.Driver.person -> Geneweb_db.Driver.person -> Def.access
+(** [merged_access p1 p2] is the access of [p1] merged with [p2] without a form:
+    the one of [p1], unless [p2] is private. *)
+
 val merge :
   Config.config ->
   Geneweb_db.Driver.base ->

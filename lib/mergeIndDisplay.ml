@@ -260,6 +260,20 @@ let print_differences conf base branches p1 p2 =
     (Utf8.capitalize_fst (transl_nth conf "validate/delete" 0));
   Output.print_sstring conf {|</button></form>|}
 
+(* One of the two keys disappears: tell which persons are semi-public *)
+let print_consent_warnings conf base p1 p2 =
+  List.iter
+    (fun p ->
+      Option.iter
+        (fun s ->
+          Output.printf conf
+            {|<div class="alert alert-warning" role="alert"><strong>%s</strong>%s %s</div>|}
+            (escape_html (Gutil.designation base p) :> string)
+            (transl conf ":")
+            (escape_html s :> string))
+        (Update.consent_key_warning conf p))
+    [ p1; p2 ]
+
 let propose_merge_ind conf base branches p1 p2 =
   let title _ =
     let s = transl_nth conf "person/persons" 1 in
@@ -284,6 +298,7 @@ let propose_merge_ind conf base branches p1 p2 =
     Output.print_sstring conf "\">";
     MergeDisplay.print_someone conf base p2;
     Output.print_sstring conf "</a></li></ul><p></p>");
+  print_consent_warnings conf base p1 p2;
   print_differences conf base branches p1 p2;
   if branches <> [] then (
     Output.print_sstring conf "<p><hr></p><p>";

@@ -20,6 +20,24 @@ others none. Pere and Pub are public.
   > fam Zed Pub + Capet Rose
   > 
   > fam Zed Neo +$year Zed Nea
+  > 
+  > fam Dup Jean + ? ?
+  > 
+  > fam Dup Jean.1 0 + ? ?
+  > 
+  > fam Dup Jean.2 #apriv + ? ?
+  > 
+  > fam Dup Paul + ? ?
+  > 
+  > fam Dup Paul.1 + ? ?
+  > 
+  > fam Dup Marc + ? ?
+  > 
+  > fam Dup Marc.1 #apriv + ? ?
+  > 
+  > fam Dup Luc #apubl + ? ?
+  > 
+  > fam Dup Luc.1 #apriv + ? ?
   > EOT
   $ gwc -bd . -rgpd rgpd base.gw > /dev/null 2>&1
   $ echo 'hg:secret' > wizards.auth
@@ -195,3 +213,32 @@ A change of case or accents keeps the key: nothing to confirm.
 
   $ answer "i=$semi&surname=ZYD"
   "success":true
+
+Two persons without contradictory data are merged at once, unless a semi-public
+access would be lost: the form is shown, with a warning.
+
+  $ at () { page hg:secret "p=$1&n=dup&oc=$2" | grep -o 'iper: "[0-9]*' | cut -d '"' -f 2; }
+  $ merge () { page hg:secret "m=MRG_IND&i=$1&i2=$2" | grep -o 'Merge done\|role="alert"><strong>[^<]*\|value="MRG_IND_OK"' | sort -u; }
+  $ jean=$(at jean 0) jean1=$(at jean 1) paul=$(at paul 0) paul1=$(at paul 1)
+  $ merge $jean $jean1
+  role="alert"><strong>Jean.1 Dup
+  value="MRG_IND_OK"
+  $ merge $jean1 $(at jean 2)
+  role="alert"><strong>Jean.1 Dup
+  value="MRG_IND_OK"
+  $ merge $paul $paul1
+  Merge done
+
+A private person stays so when merged, and is not merged with a public one
+without the form.
+
+  $ access () { grep -o 'value="[A-Za-z]*" id="[A-Za-z]*" checked' | cut -d '"' -f 2; }
+  $ marc=$(at marc 0) luc=$(at luc 0) luc1=$(at luc 1)
+  $ merge $marc $(at marc 1)
+  Merge done
+  $ page hg:secret "m=MOD_IND&i=$marc" | access
+  Private
+  $ merge $luc $luc1
+  value="MRG_IND_OK"
+  $ page hg:secret "m=MRG_IND_OK&i1=$luc&i2=$luc1" | access
+  Private

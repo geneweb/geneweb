@@ -249,7 +249,10 @@ let reconstitute conf base p1 p2 =
           (fun p -> Driver.sou base (Driver.get_occupation p))
           (( = ) "");
       sex = field "sex" Driver.get_sex (( = ) Neuter);
-      access = field "access" Driver.get_access (( = ) IfTitles);
+      access =
+        (* only a wizard makes a private person visible, in the form *)
+        (if MergeInd.merged_access p1 p2 = Private then Private
+         else field "access" Driver.get_access (( = ) IfTitles));
       birth = field "birth" Driver.get_birth (( = ) Date.cdate_None);
       birth_place =
         field "birth_place"

@@ -22,6 +22,9 @@
   warn about it, the change in place asks to confirm, the books of first names
   and surnames too, with the list of these persons, and the tool that checks the
   data names them after its correction.
+- A Private person merged with another one stays so, with or without the form of
+  the merge. The form is shown for a Private person merged with a Public one, and
+  when a semi-public access would be lost.
 - `gwc` no longer makes SemiPublic, even when Private, the persons whose key is
   in the `friend_passwd_file`: an account is not a consent. Without `-rgpd`, the
   access rights are those of the `.gw` file. With it, the names of the consent
