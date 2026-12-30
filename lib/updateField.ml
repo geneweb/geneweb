@@ -15,6 +15,7 @@ type result =
       reload : string;
     }
   | Unchanged
+  | To_confirm of string
   | Failed of string
 
 type field = {
@@ -259,6 +260,11 @@ let guard conf ~before ~v =
   else if v = "" || String.equal before v then Some Unchanged
   else None
 
+let consent_question conf p =
+  Printf.sprintf "%s\n\n%s"
+    (Option.value ~default:"" (Update.consent_key_warning conf p))
+    (Utf8.capitalize_fst (Util.transl conf "make this change anyway"))
+
 let perform conf base ip =
   let op = Driver.poi base ip in
   let o_p = Util.string_gen_person base (Driver.gen_person_of_person op) in
@@ -299,6 +305,11 @@ let perform conf base ip =
               else
                 match UpdateIndOk.check_person conf base sp with
                 | Some err -> Failed (Update.string_of_error conf err :> string)
+                | None
+                  when Util.p_getenv conf.env "confirm" <> Some "on"
+                       && Update.loses_consent conf base op
+                            (sp.first_name, sp.surname, sp.occ) ->
+                    To_confirm (consent_question conf op)
                 | None -> (
                     try
                       commit conf base o_p ip sp;
@@ -486,6 +497,13 @@ let respond conf result =
             ("reload", `String r.reload);
           ]
     | Unchanged -> `Assoc [ ("success", `Bool false); ("message", `String "") ]
+    | To_confirm question ->
+        `Assoc
+          [
+            ("success", `Bool false);
+            ("message", `String "");
+            ("confirm", `String question);
+          ]
     | Failed message ->
         `Assoc [ ("success", `Bool false); ("message", `String message) ]
   in

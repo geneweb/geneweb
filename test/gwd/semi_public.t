@@ -137,3 +137,61 @@ of the surnames of the ancestors.
   places: truc
   $ grep '^places' lists > short; names hg:secret 'truc|cachan' < short
   places: cachan truc
+
+The change of a part of the key of a semi-public person has to be confirmed. The
+other fields and persons need no confirmation.
+
+  $ semi=$(index semi zed)
+  $ answer () { page hg:secret "m=UPD&$1" | grep -o '"success":[a-z]*\|"confirm":".\{30\}'; }
+  $ answer "i=$semi&surname=Zud"
+  "success":false
+  "confirm":"This person has given consent 
+  $ answer "i=$semi&occ=3"
+  "success":false
+  "confirm":"This person has given consent 
+  $ answer "i=$semi&public_name=Sam"
+  "success":true
+  $ answer "i=$tiers&first_name=Tim"
+  "success":true
+  $ answer "i=$semi&surname=Zud&confirm=on"
+  "success":true
+
+The form of the names of the children and the one of the person warn about it.
+
+  $ page hg:secret "m=CHG_CHN&p=pere&n=zed" | grep -c 'alert alert-warning my-2'
+  1
+  $ page hg:secret "m=MOD_IND&i=$semi" | grep -o 'role="alert">This person.\{30\}'
+  role="alert">This person has given consent (SemiPublic
+
+The books of first names and surnames list the semi-public persons renamed, and
+ask to validate again. A change that renames none of them is done at once.
+
+  $ entry () { page hg:secret "m=MOD_DATA&data=$1&s=$2" | grep -o 'id="k[0-9]*"' | tr -dc '0-9'; }
+  $ change () { page hg:secret "m=MOD_DATA_OK&ajax=1&data=$1&key=$(entry $1 $2)&s=$2&nx_input=$3$4" | grep -o '"success":[a-z]*\|"name":"[^"]*"'; }
+  $ change sn Zud Zod
+  "success":false
+  "name":"Semi.0 Zud"
+  $ change fn Sem Simon
+  "success":false
+  "name":"Semi.0 Zud"
+  $ change sn Zed Zad
+  "success":true
+  $ page hg:secret "i=$semi" | grep -o '<title>[^<]*'
+  <title>Sam Zud
+  $ change sn Zud Zod "&confirm=on"
+  "success":true
+  $ page hg:secret "i=$semi" | grep -o '<title>[^<]*'
+  <title>Sam Zod
+
+The tool that checks the data applies its corrections at once: it tells which
+persons are concerned.
+
+  $ page hg:secret "m=CHK_DATA_OK&ajax=1&d=sn&k=$(entry sn Zod)&s=Zod&s2=Zyd" | grep -o '"success":[a-z]*\|renamed: [0-9]*\|Semi.0 Zod'
+  "success":true
+  renamed: 1
+  Semi.0 Zod
+
+A change of case or accents keeps the key: nothing to confirm.
+
+  $ answer "i=$semi&surname=ZYD"
+  "success":true

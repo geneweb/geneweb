@@ -39,6 +39,11 @@ val print : config -> Geneweb_db.Driver.base -> unit
     being intrinsic to the request. CSRF is handled by the wizard session token
     carried in [henv], not here.
 
+    Confirmation: a change of [first_name], [surname] or [occ] by which the
+    consent of a semi-public person is no longer recognized
+    ({!Update.loses_consent}) is not applied without [confirm=on]: the answer is
+    [{success:false, message:"", confirm}], [confirm] being the question to ask.
+
     Success response:
     [{success:true, label, before, after, after_html, raw, reload}]. [label] is
     built server-side from the field's lexicon key (1-based position appended

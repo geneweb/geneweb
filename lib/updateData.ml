@@ -358,6 +358,29 @@ let update_family conf base old new_istr fam =
       { (Driver.gen_family_of_family fam) with marriage_src; fsources; fevents }
   | _ -> Driver.gen_family_of_family fam
 
+(** [lost_consents conf base new_input] lists the semi-public persons whose
+    consent is no longer recognized ({!Update.loses_consent}) once the first
+    name or the surname [key] of the book [data] is changed to [new_input]. The
+    persons are only read on a base with a semi-public access. *)
+let lost_consents conf base new_input =
+  let lost key =
+    get_person_from_data conf base
+    |> List.concat_map snd
+    |> List.filter (fun p -> Update.loses_consent conf base p (key p))
+  in
+  match p_getenv conf.env "data" with
+  | Some "fn" when conf.semi_public ->
+      lost (fun p -> (new_input, Driver.p_surname base p, Driver.get_occ p))
+  | Some "sn" when conf.semi_public ->
+      lost (fun p -> (Driver.p_first_name base p, new_input, Driver.get_occ p))
+  | _ -> []
+
+let lost_consents_text conf persons =
+  Printf.sprintf
+    (ftransl conf "semi-public keys changed %d")
+    (List.length persons)
+  |> Utf8.capitalize_fst
+
 (* ********************************************************************** *)
 (* [Fonc] update_person_list :
             config -> base -> string -> (string * person list) list -> int *)
