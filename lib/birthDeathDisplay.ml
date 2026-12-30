@@ -27,7 +27,7 @@ let list_aux_1 conf d cal last_month_txt was_future =
 
 let print_birth conf base =
   let list, len =
-    select_person conf base
+    select_person ~view:Latest conf base
       (fun p -> Date.od_of_cdate (Driver.get_birth p))
       false
   in
@@ -65,7 +65,7 @@ let print_birth conf base =
   Hutil.trailer conf
 
 let print_death conf base =
-  let list, len = select_person conf base death_date false in
+  let list, len = select_person ~view:Latest conf base death_date false in
   let title _ =
     Printf.sprintf
       (fcapitale (ftransl conf "the latest %t deaths"))
@@ -95,7 +95,7 @@ let print_death conf base =
             Output.print_sstring conf "<ul>");
           let age, ages_sum, ages_nb =
             let sure d = d.Adef.prec = Sure in
-            (* p may be listed only through p_auth_sp: its birth date,
+            (* p may be listed only for its recent death: its birth date,
                hence its age, must not leak *)
             if not (authorized_age conf base p) then (None, ages_sum, ages_nb)
             else
@@ -337,7 +337,7 @@ let print_marr_or_eng conf base title list =
 
 let print_marriage conf base =
   let list, len =
-    select_family conf base
+    select_family ~view:Latest conf base
       (fun fam ->
         match Driver.get_relation fam with
         | Married | NoSexesCheckMarried | Engaged ->

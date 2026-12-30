@@ -1,5 +1,11 @@
 # Unreleased
 
+- With `semi_public=yes`, all the friends see the names of the living persons
+  who are not Private, and no longer only those who have given consent. The
+  latter alone see the sources. All the friends find the events of the last
+  twelve months in the lists of the latest births, deaths and marriages; the
+  other lists by date (oldest alive, longest lived, engagements) only show the
+  persons whose data they see.
 - `gwc` no longer makes SemiPublic, even when Private, the persons whose key is
   in the `friend_passwd_file`: an account is not a consent. Without `-rgpd`, the
   access rights are those of the `.gw` file. With it, the names of the consent

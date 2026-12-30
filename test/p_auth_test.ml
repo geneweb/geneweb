@@ -153,6 +153,39 @@ let test_is_public_is_visitor_view () =
         (Util.is_public wizard base p))
     (Driver.persons base)
 
+(* Eve, born in 1990, is alive; Henri is the user. *)
+let test_semi_public () =
+  with_base @@ fun base ->
+  let visitor = { visitor with semi_public = true } in
+  let friend = { visitor with friend = true; user_iper = Some (iper henri) } in
+  let consenting = { friend with consent = true } in
+  let chk who conf access ~data ~names ~sources =
+    let p = Driver.gen_person_of_person (Driver.poi base (iper eve)) in
+    Driver.patch_person base (iper eve) { p with access };
+    let p = Driver.poi base (iper eve) in
+    let msg what =
+      Printf.sprintf "%s, %s, %s" who (Util.access_status p) what
+    in
+    (check bool) (msg "data") data (GWPARAM.p_auth conf base p);
+    (check bool) (msg "names") names (GWPARAM.p_auth_sp conf base p);
+    (check bool) (msg "sources") sources (GWPARAM.p_auth_src conf base p)
+  in
+  let all = chk ~data:true ~names:true ~sources:true in
+  let nothing = chk ~data:false ~names:false ~sources:false in
+  all "consenting friend" consenting SemiPublic;
+  chk "consenting friend" consenting IfTitles ~data:false ~names:true
+    ~sources:true;
+  nothing "consenting friend" consenting Private;
+  chk "other friend" friend SemiPublic ~data:false ~names:true ~sources:false;
+  chk "other friend" friend IfTitles ~data:false ~names:true ~sources:false;
+  nothing "other friend" friend Private;
+  nothing "visitor" visitor SemiPublic;
+  nothing "visitor" visitor IfTitles;
+  nothing "visitor" visitor Private;
+  all "wizard" { visitor with wizard = true } Private;
+  (check bool) "a friend sees himself" true
+    (GWPARAM.p_auth friend base (Driver.poi base (iper henri)))
+
 let dmy ?(day = 0) ?(month = 0) year =
   { Adef.day; month; year; prec = Adef.Sure; delta = 0 }
 
@@ -202,6 +235,7 @@ let v =
         test_case "undated, shown unless alive" `Quick test_undated_alive;
         test_case "is_public is the view of a visitor" `Quick
           test_is_public_is_visitor_view;
+        test_case "semi-public" `Quick test_semi_public;
         test_case "visible some months after the death" `Quick
           test_months_after_death;
         test_case "private_months_death = 12 * private_years_death" `Quick

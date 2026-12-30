@@ -110,4 +110,12 @@ val p_auth :
 
 val p_auth_sp :
   Config.config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
-(** returns p_auth or true if both user and p are SemiPublic *)
+(** [p_auth_sp conf base p] tells whether the names of [p] can be shown. It
+    holds when [p_auth] does and, for any friend, consenting or not, unless [p]
+    is private. The other data, dates included, stay under [p_auth]. *)
+
+val p_auth_src :
+  Config.config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
+(** [p_auth_src conf base p] tells whether the sources of [p] can be shown: as
+    its names for a friend who has given consent, as its other data for the
+    others, a source often telling a date and a place. *)

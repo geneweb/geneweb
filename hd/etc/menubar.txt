@@ -11,7 +11,7 @@
 %let;sexcolor;%if;is_male;male%elseif;is_female;female%else;neuter%end;%in;
 %let;iswiz;%if;(b.wizard_just_friend!="yes" and wizard)1%end;%in;
 %let;update_order;%if;(iswiz=1 and not ("MOD" in e.m or "ADD" in e.m or "MRG" in e.m))1%end;%in;
-%let;visib;%if;(not test_p_auth)3%elseif;(b.semi_public="yes" and is_semi_public)2%elseif;(is_public or (b.public_if_titles="yes" and has_titles))1%else;0%end;%in;
+%let;visib;%if;(b.semi_public="yes" and is_semi_public)2%elseif;(not test_p_auth)3%elseif;(is_public or (b.public_if_titles="yes" and has_titles))1%else;0%end;%in;
 %let;visib_color;%apply;nth%with;text-body-secondary/text-success/text-warning/text-danger%and;%visib;%end;%in;
 
 %( Link to the previous or next Sosa, on the current tool when it shows
@@ -183,7 +183,7 @@
               <a class="dropdown-item" href="%prefix;m=H&v=visibility" title="[*visibility-hlp]" target="_blank">
                 <i class="fa fa-person fa-fw %visib_color; me-2" aria-hidden="true"></i>[*visibility]%sp;%nn;
                 <span class="me-2" title="[(p) private, (a) age]">%if;(visib=3)%if;is_private;(p)%else;(a)%end;%end;</span></a>%nn;
-              %if;is_semi_public;
+              %if;user.consent;
               <a class="dropdown-item %if;(e.fmode="on")text-danger%else;text-success%end;"
                 title="[*family mode-hlp]"
                 href="%if;(e.fmode="on")%url_set.fmode;%else;%url;&fmode=on%end;">

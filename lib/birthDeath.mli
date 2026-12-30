@@ -2,7 +2,16 @@ val get_k : Config.config -> int
 (** [get_k conf] returns the number of items to select: the [k] parameter, else
     the [latest_event] base parameter, else 20. *)
 
+(** Which persons a list may show. [Allowed]: those whose data can be shown
+    ({!GWPARAM.p_auth}). [Latest], for the latest births, deaths and marriages:
+    also those whose names can be shown ({!GWPARAM.p_auth_sp}) when the event is
+    less than a year old. It is on purpose that the friends see them with the
+    date of the list, few of the persons of the latest events having given
+    consent; their other dates stay hidden. *)
+type view = Allowed | Latest
+
 val select_person :
+  ?view:view ->
   Config.config ->
   Geneweb_db.Driver.base ->
   (Geneweb_db.Driver.person -> Adef.date option) ->
@@ -16,10 +25,11 @@ val select_person :
     [conf.env]. These variables affect the selection: k - allows to modify
     default value (20) of selected persons by,bm,bd - allows to set reference
     date (all dates after the reference one aren't selected) Returns also the
-    number of selected persons. Persons not allowed by [GWPARAM.p_auth_sp] are
-    skipped. *)
+    number of selected persons. Only the persons of [view] (default: [Allowed])
+    are selected. *)
 
 val select_families :
+  ?view:view ->
   Config.config ->
   Geneweb_db.Driver.base ->
   int array ->
@@ -32,13 +42,14 @@ val select_families :
     families. Each list is selected and sorted as by {!select_family}. *)
 
 val select_family :
+  ?view:view ->
   Config.config ->
   Geneweb_db.Driver.base ->
   (Geneweb_db.Driver.family -> Adef.date option) ->
   bool ->
   (Geneweb_db.Driver.family * Adef.dmy * Adef.calendar) list * int
-(** Same as [select_person] but dealing with families; a family is skipped
-    unless both parents are allowed by [GWPARAM.p_auth_sp]. *)
+(** Same as [select_person] but dealing with families: both parents must be in
+    [view]. *)
 
 val death_date : Geneweb_db.Driver.person -> Adef.date option
 (** Returns person's death date (if exists) *)
