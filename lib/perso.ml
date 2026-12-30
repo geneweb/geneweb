@@ -3353,7 +3353,9 @@ and eval_date_field_var conf d = function
       | _ -> null_val)
   | [ "month" ] -> (
       match d with
-      | Dgreg (dmy, _) -> VVstring (DateDisplay.month_text dmy)
+      | Dgreg (dmy, cal) ->
+          let dmy = Date.approx_gregorian ~from:cal dmy in
+          VVstring (DateDisplay.month_text dmy)
       | _ -> null_val)
   | [ "month2" ] -> (
       match d with
@@ -3366,7 +3368,9 @@ and eval_date_field_var conf d = function
       | _ -> null_val)
   | [ "year" ] -> (
       match d with
-      | Dgreg (dmy, _) -> VVstring (string_of_int dmy.year)
+      | Dgreg (dmy, cal) ->
+          let dmy = Date.approx_gregorian ~from:cal dmy in
+          VVstring (string_of_int dmy.year)
       | _ -> null_val)
   | [ "year"; "bce" ] -> (
       match d with

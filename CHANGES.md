@@ -1,5 +1,9 @@
 # Unreleased
 
+- An event dated by a month or a year of the French Republican or the Hebrew
+  calendar takes its place in the time line: `frimaire an VIII` was the year 8,
+  before the birth. Templates: the `.year` and `.month` of such a date are now
+  gregorian, as those of a complete one.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - The sources of a person are given event by event, in the order of the dates:
