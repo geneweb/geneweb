@@ -50,8 +50,21 @@ let compatible_strings_lists sl1 sl2 =
 let compatible_notes base s1 s2 =
   compatible_strings s1 s2 || Driver.sou base s1 = Driver.sou base s2
 
-let compatible_ind base p1 p2 =
-  Driver.Istr.equal (Driver.get_first_name p1) (Driver.get_first_name p2)
+(* The merge without a form keeps the key and the access of the first person,
+   private if one of them is: the form is needed for a public person merged with
+   a private one, and when a semi-public access would be lost. *)
+let compatible_access conf p1 p2 =
+  match (Driver.get_access p1, Driver.get_access p2) with
+  | Public, Private | Private, Public -> false
+  | SemiPublic, Private | _, SemiPublic -> not conf.Config.semi_public
+  | _ -> true
+
+let merged_access p1 p2 =
+  if Driver.get_access p2 = Private then Private else Driver.get_access p1
+
+let compatible_ind conf base p1 p2 =
+  compatible_access conf p1 p2
+  && Driver.Istr.equal (Driver.get_first_name p1) (Driver.get_first_name p2)
   && Driver.Istr.equal (Driver.get_surname p1) (Driver.get_surname p2)
   && compatible_strings (Driver.get_image p1) (Driver.get_image p2)
   && compatible_strings (Driver.get_public_name p1) (Driver.get_public_name p2)
@@ -182,6 +195,7 @@ let effective_merge_ind conf base (warning : CheckItem.base_warning -> unit) p1
       burial_src = get_string Driver.get_burial_src;
       occupation = get_string Driver.get_occupation;
       notes = get_string Driver.get_notes;
+      access = merged_access p1 p2;
     }
   in
   Driver.patch_person base p1.key_index p1;
@@ -193,7 +207,7 @@ let effective_merge_ind conf base (warning : CheckItem.base_warning -> unit) p1
 exception Error_loop of Driver.person
 exception Different_sexes of Driver.person * Driver.person
 
-let check_ind base p1 p2 =
+let check_ind conf base p1 p2 =
   if
     Driver.get_sex p1 <> Driver.get_sex p2
     && Driver.get_sex p1 <> Neuter
@@ -201,10 +215,10 @@ let check_ind base p1 p2 =
   then raise @@ Different_sexes (p1, p2)
   else if Gutil.is_ancestor base p1 p2 then raise (Error_loop p2)
   else if Gutil.is_ancestor base p2 p1 then raise (Error_loop p1)
-  else compatible_ind base p1 p2
+  else compatible_ind conf base p1 p2
 
 let merge_ind conf base warning branches p1 p2 changes_done propose_merge_ind =
-  if check_ind base p1 p2 then (
+  if check_ind conf base p1 p2 then (
     effective_merge_ind conf base warning p1 p2;
     (true, true))
   else (
