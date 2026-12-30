@@ -32,3 +32,23 @@ Those of Marie are counted from her baptism, Jean was born before.
   title="~ 28 years"
   title="29 years, 8 months"
   title="67 years, 9 months, 28 days"
+
+A visitor does not see the birth of Lea, who is alive: the age of her father at
+that time would tell it.
+
+  $ cat > hidden.gw <<EOT
+  > encoding: utf-8
+  > gwplus 2
+  > 
+  > fam Martin Jacques #apubl 1950 3/4/2010 + Petit Rose
+  > beg
+  > - f Lea 1990
+  > end
+  > EOT
+  $ gwc -bd . hidden.gw > /dev/null 2>&1
+  $ cat >> hidden.gwf <<EOT
+  > has_events=always
+  > wizard_passwd=secret
+  > EOT
+  $ ./gwd-cgi.sh "b=hidden&p=jacques&n=martin&p_mod=c1" | ages
+  title="~ 60 years"

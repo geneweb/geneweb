@@ -4,6 +4,9 @@
   calendar takes its place in the time line: `frimaire an VIII` was the year 8,
   before the birth. Templates: the `.year` and `.month` of such a date are now
   gregorian, as those of a complete one.
+- The time line no longer gives an age at the birth, the marriage or the death
+  of a relative whose dates are hidden from the user: it told the date. The date
+  of the marriage of the parents is hidden as on their own pages.
 - The ages of the time line are right for an event dated by a month or a year of
   another calendar: `frimaire an VIII` counted as the year 8. As the age at
   death, they have a `~` when the day is missing, and are counted from the
