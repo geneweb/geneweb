@@ -3889,19 +3889,16 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       (* consenting friends see the sources of persons whose names they see *)
       GWPARAM.p_auth_src conf base p
       && (Driver.sou base (Driver.get_psources p) <> ""
-         || Driver.sou base (Driver.get_birth_src p) <> ""
-         || Driver.sou base (Driver.get_baptism_src p) <> ""
-         || Driver.sou base (Driver.get_death_src p) <> ""
-         || Driver.sou base (Driver.get_burial_src p) <> ""
+         || List.exists
+              (fun ((_, _, _, _, src, _, _) : Driver.istr Event.event_item) ->
+                not (Driver.Istr.is_empty src))
+              (Event.events ~auth:GWPARAM.p_auth_src conf base p)
          || Array.exists
               (fun ifam ->
                 let fam = Driver.foi base ifam in
                 let isp = Gutil.spouse (Driver.get_iper p) fam in
-                let sp = Driver.poi base isp in
-                let m_auth = GWPARAM.p_auth_src conf base sp in
-                m_auth
-                && (Driver.sou base (Driver.get_marriage_src fam) <> ""
-                   || Driver.sou base (Driver.get_fsources fam) <> ""))
+                GWPARAM.p_auth_src conf base (Driver.poi base isp)
+                && Driver.sou base (Driver.get_fsources fam) <> "")
               (Driver.get_family p))
   | "has_surnames_aliases" ->
       if hide_person conf base p then false
@@ -5671,83 +5668,80 @@ let print_foreach conf base print_ast eval_expr =
   let print_foreach_source env al ((p, _) as ep) =
     let rec insert_loop typ fld ifo src = function
       | (typ1, _, _, src1) :: srcl when src = src1 ->
-          (typ1 ^ ", " ^ typ, "", "", src1) :: srcl
+          let typ = if typ = typ1 then typ else typ1 ^ ", " ^ typ in
+          (typ, "", "", src1) :: srcl
       | e :: srcl -> e :: insert_loop typ fld ifo src srcl
       | [] -> [ (typ, fld, ifo, src) ]
     in
     let insert typ fld ifo src srcl =
-      if src = "" then srcl
-      else insert_loop (Util.translate_eval typ) fld ifo src srcl
+      let src = Driver.sou base src in
+      if src = "" then srcl else insert_loop typ fld ifo src srcl
+    in
+    let general k = Util.translate_eval (transl_nth conf k 0) in
+    let families =
+      let several = Array.length (Driver.get_family p) > 1 in
+      Array.to_list (Driver.get_family p)
+      |> List.mapi (fun i ifam ->
+          ( (if several then " " ^ string_of_int (i + 1) else ""),
+            Driver.Ifam.to_string ifam,
+            Driver.foi base ifam ))
+    in
+    let spouse fam = Gutil.spouse (Driver.get_iper p) fam in
+    let insert_family srcl (rank, ifs, fam) =
+      if GWPARAM.p_auth_src conf base (Driver.poi base (spouse fam)) then
+        insert
+          (general "family/families" ^ rank)
+          "fsources" ifs (Driver.get_fsources fam) srcl
+      else srcl
+    in
+    let insert_event srcl
+        ((name, date, _, _, src, _, isp) : Driver.istr Event.event_item) =
+      match name with
+      | Event.Pevent n ->
+          let fld =
+            match n with
+            | Epers_Birth when src = Driver.get_birth_src p -> "birth_src"
+            | Epers_Baptism when src = Driver.get_baptism_src p -> "baptism_src"
+            | Epers_Death when src = Driver.get_death_src p -> "death_src"
+            | (Epers_Burial | Epers_Cremation)
+              when src = Driver.get_burial_src p ->
+                "burial_src"
+            | _ -> ""
+          in
+          let typ = (Util.string_of_pevent_name conf base n :> string) in
+          insert typ fld "" src srcl
+      | Event.Fevent n ->
+          let typ = (Util.string_of_fevent_name conf base n :> string) in
+          let has_event (_, _, fam) =
+            Some (spouse fam) = isp
+            && List.exists
+                 (fun e ->
+                   e.efam_name = n && e.efam_date = date && e.efam_src = src)
+                 (Driver.get_fevents fam)
+          in
+          let rank, fld, ifs =
+            match List.find_opt has_event families with
+            | Some (rank, ifs, fam)
+              when Event.relation_of_fevent_name n <> None
+                   && src = Driver.get_marriage_src fam ->
+                (rank, "marriage_src", ifs)
+            | Some (rank, _, _) -> (rank, "", "")
+            | None -> ("", "", "")
+          in
+          insert (typ ^ rank) fld ifs src srcl
     in
     let srcl =
       (* consenting friends see the sources of persons whose names they see *)
       if GWPARAM.p_auth_src conf base p then
-        let srcl = [] in
         let srcl =
-          insert
-            (transl_nth conf "person/persons" 0)
-            "psources" ""
-            (Driver.sou base (Driver.get_psources p))
-            srcl
+          insert (general "person/persons") "psources" ""
+            (Driver.get_psources p) []
         in
         let srcl =
-          insert
-            (transl_nth conf "birth" 0)
-            "birth_src" ""
-            (Driver.sou base (Driver.get_birth_src p))
-            srcl
+          Event.sorted_events ~auth:GWPARAM.p_auth_src conf base p
+          |> List.fold_left insert_event srcl
         in
-        let srcl =
-          insert
-            (transl_nth conf "baptism" 0)
-            "baptism_src" ""
-            (Driver.sou base (Driver.get_baptism_src p))
-            srcl
-        in
-        let srcl, _ =
-          Array.fold_left
-            (fun (srcl, i) ifam ->
-              let fam = Driver.foi base ifam in
-              let isp = Gutil.spouse (Driver.get_iper p) fam in
-              let sp = Driver.poi base isp in
-              let m_auth = GWPARAM.p_auth_src conf base sp in
-              if m_auth then
-                let lab =
-                  if Array.length (Driver.get_family p) = 1 then ""
-                  else " " ^ string_of_int i
-                in
-                let ifs = Driver.Ifam.to_string ifam in
-                let srcl =
-                  let src_typ = transl_nth conf "marriage/marriages" 0 in
-                  insert (src_typ ^ lab) "marriage_src" ifs
-                    (Driver.sou base (Driver.get_marriage_src fam))
-                    srcl
-                in
-                let src_typ = transl_nth conf "family/families" 0 in
-                ( insert (src_typ ^ lab) "fsources" ifs
-                    (Driver.sou base (Driver.get_fsources fam))
-                    srcl,
-                  i + 1 )
-              else (srcl, i + 1))
-            (srcl, 1) (Driver.get_family p)
-        in
-        let srcl =
-          insert
-            (transl_nth conf "death" 0)
-            "death_src" ""
-            (Driver.sou base (Driver.get_death_src p))
-            srcl
-        in
-        let buri_crem_lex =
-          match Driver.get_burial p with
-          | Cremated _ -> "cremation"
-          | Buried _ | UnknownBurial -> "burial"
-        in
-        insert
-          (transl_nth conf buri_crem_lex 0)
-          "burial_src" ""
-          (Driver.sou base (Driver.get_burial_src p))
-          srcl
+        List.fold_left insert_family srcl families
       else []
     in
     let rec loop first = function

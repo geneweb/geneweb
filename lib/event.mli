@@ -88,18 +88,30 @@ val plain_relation : Def.relation_kind -> Def.relation_kind
 (** [plain_relation r] is [r] without its "no sexes check" variant. *)
 
 val events :
+  ?auth:
+    (Config.config ->
+    Geneweb_db.Driver.base ->
+    Geneweb_db.Driver.person ->
+    bool) ->
   Config.config ->
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.person ->
   Geneweb_db.Driver.istr event_item list
-(** [events conf base p] is the list of [p]'s events *)
+(** [events conf base p] is the list of [p]'s events: none when [auth],
+    {!Util.authorized_age} by default, refuses [p], and none of the events of a
+    family when it refuses the spouse. *)
 
 val sorted_events :
+  ?auth:
+    (Config.config ->
+    Geneweb_db.Driver.base ->
+    Geneweb_db.Driver.person ->
+    bool) ->
   Config.config ->
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.person ->
   Geneweb_db.Driver.istr event_item list
-(** [sorted_events conf base p] is the list of [p]'s events sorted by
+(** [sorted_events conf base p] is the list of {!events} of [p] sorted by
     {!compare}, an undated event being sorted with the date of the event before
     it in its own list (the personal events, or the events of one family), so
     that it keeps its stored place among dated events. The first event that

@@ -237,8 +237,8 @@ type 'a event_item =
   * (Driver.iper * witness_kind * Driver.istr) array
   * Driver.iper option
 
-let events conf base p =
-  if not (Util.authorized_age conf base p) then []
+let events ?(auth = Util.authorized_age) conf base p =
+  if not (auth conf base p) then []
   else
     let pevents =
       List.fold_right
@@ -258,9 +258,7 @@ let events conf base p =
         (fun ifam fevents ->
           let fam = Driver.foi base ifam in
           let isp = Gutil.spouse (Driver.get_iper p) fam in
-          let m_auth =
-            Util.authorized_age conf base (Util.pget conf base isp)
-          in
+          let m_auth = auth conf base (Driver.poi base isp) in
           let fam_fevents =
             if m_auth then
               List.fold_right
@@ -287,8 +285,8 @@ let last_day =
        ( { Adef.day = 31; month = 12; year = 9999; prec = Sure; delta = 0 },
          Dgregorian ))
 
-let sorted_events conf base p =
-  let events = events conf base p in
+let sorted_events ?auth conf base p =
+  let events = events ?auth conf base p in
   let ends_life = function Pevent n -> attests_death n | Fevent _ -> false in
   let life_end =
     List.fold_left
