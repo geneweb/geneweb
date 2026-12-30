@@ -147,6 +147,11 @@
   %if;(xx.prec="&#60;")1%elseif;(xx.prec="&#62;")3%else;2%end;
 %end;
 
+%( An undated death of a relative comes last, before an undated death of self %)
+%define;death_sort_key(xx)
+  %if;(xx.death_date.year!="")%apply;sort_key("xx.death_date")%else;999999998%end;
+%end;
+
 %define;set_chrono_key(kkk)
   %set_var.chrono_key.kkk;
 %end;
@@ -168,7 +173,7 @@
   %let;his_death_date;%his_death_date_year;%his_death_date_month;%his_death_date_day%in;
   %( what happens if date.year is yyy1..yyy2 ? %)
   %if;(ccc.is_dead and his_death_date<=my_death_date)
-    %apply;add_in_sorted_list%with;%apply;sort_key("ccc.death_date")
+    %apply;add_in_sorted_list%with;%apply;death_sort_key("ccc")
       %and;%count2;
       %and;%ccc.death_date;
       %and;%apply;a_of_b%with;[death]%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")%if;(ccc.computable_death_age)%sp;(%ccc.death_age.short;)%end;
@@ -350,7 +355,7 @@
       %end;
     %end;
     %if;father.is_dead;
-      %apply;add_in_sorted_list%with;%apply;sort_key("father.death_date")
+      %apply;add_in_sorted_list%with;%apply;death_sort_key("father")
         %and;%count2;
         %and;%father.death_date;%nn;
         %and;[death of the father/death of the mother]0 %apply;person_name_dates("father")%if;(father.computable_death_age)%sp;(%father.death_age.short;)%end;
@@ -361,7 +366,7 @@
       %end;
     %end;
     %if;mother.is_dead;
-      %apply;add_in_sorted_list%with;%apply;sort_key("mother.death_date")
+      %apply;add_in_sorted_list%with;%apply;death_sort_key("mother")
         %and;%count2;
         %and;%mother.death_date;
         %and;[death of the father/death of the mother]1 %apply;person_name_dates("mother")%if;(mother.computable_death_age)%sp;(%mother.death_age.short;)%end;
@@ -396,7 +401,7 @@
         %end;
       %end;
       %if;(spouse.is_dead)
-        %apply;add_in_sorted_list%with;%apply;sort_key("spouse.death_date")
+        %apply;add_in_sorted_list%with;%apply;death_sort_key("spouse")
           %and;%count2;
           %and;%spouse.death_date;%nn;
           %and;%apply;a_of_b%with;[death]%and;%if;spouse.is_male;[the spouse]0%else;[the spouse]1%end;%end; %apply;person_name_dates("spouse")%if;(spouse.computable_death_age)%sp;(%spouse.death_age.short;)%end;%nn;
