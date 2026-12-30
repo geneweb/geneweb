@@ -9,14 +9,12 @@ let drop conf (k, _) =
 
 let key_env conf base =
   let scratch s = Mutil.encode (Name.lower (Driver.sou base s)) in
+  let visible p = (not (Util.is_hidden p)) && GWPARAM.p_auth_sp conf base p in
   let get_a_person v =
     try
       let i = Driver.Iper.of_string (Mutil.decode v) in
       let p = Util.pget conf base i in
-      if
-        (Util.is_hide_names conf p && not (Util.authorized_age conf base p))
-        || Util.is_hidden p
-      then None
+      if not (visible p) then None
       else
         let f = scratch (Driver.get_first_name p) in
         let s = scratch (Driver.get_surname p) in
@@ -32,7 +30,8 @@ let key_env conf base =
       let f = scratch (Driver.get_first_name p) in
       let s = scratch (Driver.get_surname p) in
       if
-        (f : Adef.encoded_string :> string) = ""
+        (not (visible p))
+        || (f : Adef.encoded_string :> string) = ""
         || (s : Adef.encoded_string :> string) = ""
       then None
       else

@@ -6,6 +6,10 @@
   twelve months in the lists of the latest births, deaths and marriages; the
   other lists by date (oldest alive, longest lived, engagements) only show the
   persons whose data they see.
+- The names of the living persons follow the same rule in the searches, the
+  person picker, the relationship matrix, the data of the cousins and, with
+  `access_by_key=yes`, the links, as in the pages. The periods of the
+  generations only count the dates the user can see.
 - `gwc` no longer makes SemiPublic, even when Private, the persons whose key is
   in the `friend_passwd_file`: an account is not a consent. Without `-rgpd`, the
   access rights are those of the `.gw` file. With it, the names of the consent

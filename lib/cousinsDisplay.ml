@@ -506,10 +506,7 @@ let collect_persons conf base ipers =
         in
         let has_par = Driver.get_parents p <> None in
         let has_child = Array.length (Driver.get_family p) > 0 in
-        let hidden =
-          Util.is_hidden p
-          || (Util.is_hide_names conf p && not (GWPARAM.p_auth_sp conf base p))
-        in
+        let hidden = Util.is_hidden p || not (GWPARAM.p_auth_sp conf base p) in
         let name istr k =
           if hidden then (Util.private_txt conf k, "")
           else

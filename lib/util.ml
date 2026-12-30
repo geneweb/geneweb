@@ -947,7 +947,7 @@ let visible_in_search conf base p =
   let sn = Driver.get_surname p in
   named fn && named sn
   && (not (Driver.Istr.is_quest fn && Driver.Istr.is_quest sn))
-  && (not (is_hide_names conf p && not (GWPARAM.p_auth_sp conf base p)))
+  && GWPARAM.p_auth_sp conf base p
   && not (is_restricted conf base (Driver.get_iper p))
 
 let visible_in_search_ip conf base ip =
@@ -985,8 +985,7 @@ let is_public conf base p = GWPARAM.p_auth ~view:GWPARAM.As_visitor conf base p
 let accessible_by_key conf base p fn sn =
   conf.access_by_key
   && (not (fn = "?" || sn = "?"))
-  && ((not (is_hide_names conf p))
-     || conf.wizard || conf.friend || is_public conf base p)
+  && GWPARAM.p_auth_sp conf base p
 
 (* ********************************************************************** *)
 (*  [Fonc] acces_n : config -> base -> string -> person -> string         *)

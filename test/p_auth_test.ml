@@ -184,7 +184,15 @@ let test_semi_public () =
   nothing "visitor" visitor Private;
   all "wizard" { visitor with wizard = true } Private;
   (check bool) "a friend sees himself" true
-    (GWPARAM.p_auth friend base (Driver.poi base (iper henri)))
+    (GWPARAM.p_auth friend base (Driver.poi base (iper henri)));
+  (* the links tell the names only to those who see them *)
+  chk "other friend" friend IfTitles ~data:false ~names:true ~sources:false;
+  let by_key conf =
+    let conf = { conf with Config.access_by_key = true } in
+    Util.accessible_by_key conf base (Driver.poi base (iper eve)) "jean" "test"
+  in
+  (check bool) "key in the links of a friend" true (by_key friend);
+  (check bool) "no key in the links of a visitor" false (by_key visitor)
 
 let dmy ?(day = 0) ?(month = 0) year =
   { Adef.day; month; year; prec = Adef.Sure; delta = 0 }

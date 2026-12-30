@@ -390,7 +390,7 @@ let test_acces () =
   with_base "index_links_test" @@ fun base ->
   let link access_by_key i =
     (Util.acces
-       Config.{ empty with access_by_key }
+       Config.{ empty with access_by_key; wizard = true }
        base
        (Driver.poi base (iper i))
       :> string)

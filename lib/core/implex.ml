@@ -111,7 +111,7 @@ type tally = {
   mutable t_levels : int list;
 }
 
-let profile base g =
+let profile ?(visible = fun _ -> true) base g =
   let root = Inbreeding.root g in
   let seen = Iper.Table.create 4096 in
   let met = Iper.Table.create 4096 in
@@ -123,7 +123,9 @@ let profile base g =
         let t =
           {
             t_gen = gen;
-            t_span = span (Driver.poi base ip);
+            t_span =
+              (let p = Driver.poi base ip in
+               if visible p then span p else None);
             t_paths = 0;
             t_weight = 0.;
             t_levels = [];
