@@ -1,5 +1,8 @@
 # Unreleased
 
+- The tooltip of the wrench of a union no longer gives the ages at the marriage
+  when the time line, that has them, is on the page. Without it, a parent who
+  was dead has none any more, and a woman is no longer called "him" on her page.
 - In the time line, a click on the age of the person at one of its events opens
   the ages of its parents and of its spouse at that time, those of the parents of
   the spouse at an event of the couple, and that of the other parent at the birth

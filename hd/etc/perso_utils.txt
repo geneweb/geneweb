@@ -580,20 +580,20 @@
   %end;
 %end;
 
+%define;marr_ages(xx)%nn;
+  %if;(xx.marriage_age!="")<br><b>%apply;capitalize(nth([him/her], xx.sex)) %xx.marriage_age;</b>%end;%nn;
+  %if;xx.has_parents;%nn;
+    %if;(xx.father.marriage_age!="")<br>— [father/mother]0 %xx.father.marriage_age;%end;%nn;
+    %if;(xx.mother.marriage_age!="")<br>— [father/mother]1 %xx.mother.marriage_age;%end;%nn;
+  %end;%nn;
+%end;
+
+%( Les âges au mariage ne sont donnés que sans la chronologie, qui les a. %)
 %define;marr_wrench_to_bullet(xx)
   %if;(wizard and not cancel_links)
     <a href="%prefix;m=MOD_FAM&%family.access;" data-bs-html="true" data-bs-toggle="tooltip"
-        title="<div class='text-start'>[*modify::family/families]0 %self.surname;/%self.spouse.surname; ([wizard/wizards/friend/friends/exterior]0)<br>
-<b>[*him/her]0 %marriage_age;</b><br>
-%if;has_parents;%nn;
-— [father/mother]0 %father.marriage_age;<br>
-— [father/mother]1 %mother.marriage_age;<br><br>
-%end;
-<b>[*him/her]1 %spouse.marriage_age;</b><br>
-%if;spouse.has_parents;%nn;
-— [father/mother]0 %spouse.father.marriage_age;<br>
-— [father/mother]1 %spouse.mother.marriage_age;%nn;
-%end;</div>">%nn;
+        title="<div class='text-start'>[*modify::family/families]0 %self.surname;/%self.spouse.surname; ([wizard/wizards/friend/friends/exterior]0)%nn;
+          %if;not (timeline="yes" and has_event)%apply;marr_ages("self")%apply;marr_ages("spouse")%end;</div>">%nn;
       <i class="fa fa-wrench fa-sm text-success" aria-hidden="true"></i>%nn;
     </a>
   %end;
@@ -931,13 +931,9 @@
   %end;
 %end;
 
-%( on veut tester présence de chronologie dans p_mod %)
+%( La chronologie est-elle sur la page : page par défaut, ou module c %)
 %reset_count;
-%if;(p_mod!="")
-  %if;("c" in p_mod)%incr_count;%end;
-%end;
-%if;(p_mod="zz")%incr_count;%end;
-%let;timeline;%if;(count>0)yes%else;no%end;%in;
+%let;timeline;%if;(p_mod="" or p_mod="zz" or ("c" in p_mod and not ("c0" in p_mod)))yes%else;no%end;%in;
 
 %( setvar for individual/familial events tooltips %)
 %if;((e.m="" or e.m="PERSO") and (p_mod="" or p_mod="zz" or "i" in p_mod))

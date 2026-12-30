@@ -139,7 +139,8 @@ let died_before p dmy =
 let eval_marriage_age conf p fam sl =
   match (p_birth p, marriage_dmy fam) with
   | ( Some ({ prec = Sure | About | Maybe; _ } as d1),
-      Some ({ prec = Sure | About | Maybe; _ } as d2) ) -> (
+      Some ({ prec = Sure | About | Maybe; _ } as d2) )
+    when not (died_before p d2) -> (
       let age = elapsed_age d1 d2 in
       match sl with
       | [] -> Templ.VVstring (format_age conf age :> string)
@@ -3647,12 +3648,10 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       match get_env "fam" env with
       | Vfam (_, fam, _, m_auth) ->
           if m_auth then
-            match
-              ( Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p),
-                Date.cdate_to_gregorian_dmy_opt (Driver.get_marriage fam) )
-            with
+            match (p_birth p, marriage_dmy fam) with
             | ( Some ({ prec = Sure | About | Maybe; _ } as d1),
-                Some ({ prec = Sure | About | Maybe; _ } as d2) ) ->
+                Some ({ prec = Sure | About | Maybe; _ } as d2) )
+              when not (died_before p d2) ->
                 let a = Date.time_elapsed d1 d2 in
                 a.year > 0
                 || (a.year = 0 && (a.month > 0 || (a.month = 0 && a.day > 0)))
