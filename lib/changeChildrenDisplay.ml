@@ -11,12 +11,12 @@ let print_child_person conf base p =
   let first_name =
     match p_getenv conf.env ((var :> string) ^ "_first_name") with
     | Some v -> v
-    | None -> Driver.p_first_name base p
+    | None -> Driver.p_first_name_raw base p
   in
   let surname =
     match p_getenv conf.env ((var :> string) ^ "_surname") with
     | Some v -> v
-    | None -> Driver.p_surname base p
+    | None -> Driver.p_surname_raw base p
   in
   let occ =
     match p_getint conf.env ((var :> string) ^ "_occ") with
@@ -188,7 +188,7 @@ let print_update_child conf base =
 
 let print_change_ok conf base p =
   let ipl = Driver.children_of_p base p in
-  let parent_surname = Driver.p_surname base p in
+  let parent_surname = Driver.p_surname_raw base p in
   let redisp = Option.is_some (p_getenv conf.env "return") in
   if redisp then print_update_child conf base
   else (

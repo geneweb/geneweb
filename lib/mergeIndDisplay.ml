@@ -79,11 +79,12 @@ let print_differences conf base branches p1 p2 =
   string_field
     (transl_nth conf "first name/first names" 0 |> Adef.safe)
     ("first_name" |> Adef.encoded)
-    (fun p -> (Driver.p_first_name base p |> escape_html :> Adef.safe_string));
+    (fun p ->
+      (Driver.p_first_name_raw base p |> escape_html :> Adef.safe_string));
   string_field
     (transl_nth conf "surname/surnames" 0 |> Adef.safe)
     ("surname" |> Adef.encoded)
-    (fun p -> (Driver.p_surname base p |> escape_html :> Adef.safe_string));
+    (fun p -> (Driver.p_surname_raw base p |> escape_html :> Adef.safe_string));
   let select_smallest_num =
     Driver.p_first_name base p1 = Driver.p_first_name base p2
   in

@@ -1,5 +1,12 @@
 # Unreleased
 
+- The names can carry their declensions again (`Jan:g:Jana`, `Novák:g:-ka`), as
+  in Czech and other Slavic languages. The forms keep them, instead of removing
+  their colons; the pages, the keys, the searches and the links leave them out.
+  The other colons stay forbidden in a name. Templates: `%xx.first_name_raw;`
+  and `%xx.surname_raw;` give the names with them. The key of such a name
+  changes (`jan` instead of `jan g jana`): a base that has some is to be
+  exported by `gwu` and built again by `gwc`, the others are not concerned.
 - The mark of a translation for its object, `+before` in German and Dutch, a
   case (`:a:`) in other languages, is no longer shown when there is none, as in
   the button "Modify" of `m=DAG` (#3342).

@@ -491,8 +491,7 @@ let search_by_name conf base n =
                   | None -> pl
                   | Some p ->
                       let fn1_l =
-                        split_normalize false
-                          (Driver.sou base (Driver.get_first_name p))
+                        split_normalize false (Driver.p_first_name base p)
                       in
                       let fn2_l =
                         split_normalize false
@@ -1007,7 +1006,7 @@ let search_firstname_phonetic_split alias_cache conf base query =
       in
       deduplicate_collect all_candidates (fun ip ->
           let p = Driver.poi base ip in
-          let fn = Driver.sou base (Driver.get_first_name p) in
+          let fn = Driver.p_first_name base p in
           let fn_codes =
             List.map Name.crush_lower (cut_words (Name.lower fn))
           in
@@ -1022,7 +1021,7 @@ let search_firstname_phonetic_split alias_cache conf base query =
   let classify ip =
     Some.AliasCache.add_direct alias_cache ip;
     let p = Driver.poi base ip in
-    let fn = Driver.sou base (Driver.get_first_name p) in
+    let fn = Driver.p_first_name base p in
     let fn_norm = normalize_for_phonetic (Name.lower fn) in
     let is_match = Mutil.contains fn_norm query_norm in
     if is_match then (
@@ -1058,7 +1057,7 @@ let search_firstname_phonetic_ngrams alias_cache conf base query =
   let phonetic_results =
     deduplicate_collect phonetic_iper (fun ip ->
         let p = Driver.poi base ip in
-        let fn = Driver.sou base (Driver.get_first_name p) in
+        let fn = Driver.p_first_name base p in
         let fn_lower = Name.lower fn in
         let fn_norm = normalize_for_phonetic fn_lower in
         let fn_norm_crushed = Name.crush fn_norm in
@@ -1085,6 +1084,7 @@ let search_firstname alias_cache conf base query opts =
       List.fold_left
         (fun acc istr ->
           let str = Driver.sou base istr in
+          let str = Name.strip_declension str in
           if str = query then
             List.rev_append
               (Driver.spi_find (Driver.persons_of_first_name base) istr)
@@ -1144,15 +1144,13 @@ let search_firstname alias_cache conf base query opts =
     List.iter (fun ip -> Some.AliasCache.add_direct alias_cache ip) other_ips;
     let normalize_person ip =
       let p = Driver.poi base ip in
-      let fn = Driver.sou base (Driver.get_first_name p) in
+      let fn = Driver.p_first_name base p in
       (normalize_name fn, ip)
     in
     let direct_exact =
       List.map
         (fun ip ->
-          ( normalize_name
-              (Driver.sou base (Driver.get_first_name (Driver.poi base ip))),
-            ip ))
+          (normalize_name (Driver.p_first_name base (Driver.poi base ip)), ip))
         exact_ips
     in
     let direct_included = List.map normalize_person other_ips in
@@ -1213,7 +1211,7 @@ let search_firstname alias_cache conf base query opts =
                   if Hashtbl.mem seen_perm ip then false
                   else
                     let p = Driver.poi base ip in
-                    let fn = Driver.sou base (Driver.get_first_name p) in
+                    let fn = Driver.p_first_name base p in
                     let fn_norm = normalize_for_phonetic (Name.lower fn) in
                     let fn_crushed = Name.crush_lower fn in
                     let matches =
@@ -1337,7 +1335,7 @@ let group_by_surname base ipers =
   List.iter
     (fun ip ->
       let p = Driver.poi base ip in
-      let sn = Driver.sou base (Driver.get_surname p) in
+      let sn = Driver.p_surname base p in
       let current = try Hashtbl.find groups sn with Not_found -> [] in
       Hashtbl.replace groups sn (p :: current))
     ipers;
@@ -1574,7 +1572,7 @@ let search_partial_key cache conf base query =
   in
   let sn_variants = List.map Name.lower (generate_apostrophe_variants sn) in
   let strict_sn p =
-    let stored = Name.lower (Driver.sou base (Driver.get_surname p)) in
+    let stored = Name.lower (Driver.p_surname base p) in
     List.mem stored sn_variants
   in
   let pl_filtered = List.filter strict_sn pl in
@@ -2216,7 +2214,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
         match cut_words qsn with
         | [] -> false
         | q ->
-            let raw = norm_apo (Driver.sou base (Driver.get_surname p)) in
+            let raw = norm_apo (Driver.p_surname base p) in
             let words = cut_words (Name.lower raw) in
             (List.length words > List.length q && list_is_prefix q words)
             ||
@@ -2367,13 +2365,9 @@ let rec handle_search_results alias_cache conn conf base query fn_options
           let qfn_l = normalize qfn in
           let qsn_l = normalize qsn in
           let fn_exact p =
-            same_fn
-              (normalize (Driver.sou base (Driver.get_first_name p)))
-              qfn_l
+            same_fn (normalize (Driver.p_first_name base p)) qfn_l
           in
-          let sn_exact p =
-            normalize (Driver.sou base (Driver.get_surname p)) = qsn_l
-          in
+          let sn_exact p = normalize (Driver.p_surname base p) = qsn_l in
           let spouse_sn_exact p =
             (* True if p has at least one spouse whose surname matches qsn. *)
             Array.exists
@@ -2385,7 +2379,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
                   else Driver.get_father f
                 in
                 let sp = Driver.poi base spouse_ip in
-                normalize (Driver.sou base (Driver.get_surname sp)) = qsn_l)
+                normalize (Driver.p_surname base sp) = qsn_l)
               (Driver.get_family p)
           in
           (* Type-A perfect match: person's own fn and sn both match exactly. *)
@@ -2497,9 +2491,7 @@ let rec handle_search_results alias_cache conn conf base query fn_options
                     (List.filter
                        (fun p ->
                          fn_exact p
-                         && Name.crush_lower
-                              (Driver.sou base (Driver.get_surname p))
-                            = qsn_c)
+                         && Name.crush_lower (Driver.p_surname base p) = qsn_c)
                        (exact_persons @ partial_persons))
             | l -> l
           in

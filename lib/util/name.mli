@@ -16,6 +16,11 @@ val is_case_mark : string -> int -> bool
     [s]: a letter between two colons, then the form, as [":g:"] in
     ["Jan:g:Jana"]. *)
 
+val strip_declension : string -> string
+(** The name without its declensions, in each word: ["Jan:g:Jana Novák:g:-a"]
+    gives ["Jan Novák"]. The other colons are kept: ["Foo: bar"] is unchanged.
+*)
+
 val next_chars_if_equiv : string -> int -> string -> int -> (int * int) option
 (** [next_chars_if_equiv s1 i1 s2 i2] checks if UTF-8 characters that start at
     position [i1] inside [s1] and at [i2] inside [s2] are equivalent (have the
@@ -25,7 +30,7 @@ val next_chars_if_equiv : string -> int -> string -> int -> (int * int) option
 val lower : string -> string
 (** Convert every letter to lowercase and use *unidecode* library to represent
     unicode characters with ASCII. Non-alphanumeric characters (except '.') are
-    remplaced by space. *)
+    remplaced by space. The declensions are left out ({!strip_declension}). *)
 
 val former_lower : string -> string
 (** [lower] with the former decoding of [Unidecode] ([Unidecode.former]), giving
@@ -45,7 +50,8 @@ val strip_c : string -> char -> string
 (** [strip_c s c] removes all the occurences of [c] inside the name *)
 
 val purge : string -> string
-(** Removes all the forbiden characters from [forbidden_char] inside the name *)
+(** Removes all the forbiden characters from [forbidden_char] inside the name.
+    The colons of a declension are kept. *)
 
 val crush : string -> string
 (** A custom sonnex/soundex-like phonetic algorithm:
@@ -75,7 +81,8 @@ val concat : string -> string -> string
 (** [concat fn sn] is [fn ^ " " ^ sn] but faster. *)
 
 val contains_forbidden_char : string -> bool
-(** [contains_forbidden_char s] is [true] iif s contains forbidden characters *)
+(** [contains_forbidden_char s] is [true] iif s contains forbidden characters,
+    the colons of a declension being allowed ({!purge}) *)
 
 val split_sname_callback : (int -> int -> unit) -> string -> unit
 (** [split_sname_callback fn s] Same as [split_sname], but call [fn] with

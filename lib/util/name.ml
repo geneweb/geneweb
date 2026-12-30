@@ -10,6 +10,24 @@ let is_case_mark s i =
   && (match s.[i + 1] with 'a' .. 'z' -> true | _ -> false)
   && match s.[i + 3] with ' ' | '<' | '/' -> false | _ -> true
 
+let strip_declension s =
+  if not (String.contains s ':') then s
+  else
+    let len = String.length s in
+    let b = Buffer.create len in
+    let rec copy i =
+      if i < len then
+        if is_case_mark s i then skip (i + 3)
+        else (
+          Buffer.add_char b s.[i];
+          copy (i + 1))
+    and skip i =
+      if i < len then
+        match s.[i] with ' ' | '<' | '/' -> copy i | _ -> skip (i + 1)
+    in
+    copy 0;
+    Buffer.contents b
+
 (* Name.lower *)
 
 let unaccent_utf_8 lower s i =
@@ -35,12 +53,14 @@ let next_chars_if_equiv s i t j =
     if s1 = t1 then Some (i1, j1) else None
 
 (* Name.lower:
+    - no declension (":g:Jana")
     - uppercase -> lowercase
     - no accents
     - chars no letters and no numbers (except '.') => spaces (stripped)
      Key comparison (first name, surname, number) applies "lower" equality
      on first names and surnames *)
 let lower s =
+  let s = strip_declension s in
   let rec copy special i len =
     if i = String.length s then Buff.get len
     else if Char.code s.[i] < 0x80 then
@@ -152,7 +172,17 @@ let strip s = strip_c s ' '
     - s : string que l'on veut purger [Retour] :
     - string : retourne la chaîne délestée des caractères interdits [Rem] :
       Exporté en clair hors de ce module. *)
-let purge s = List.fold_left strip_c s forbidden_char
+let purge s =
+  let in_case_mark i =
+    is_case_mark s i || (s.[i] = ':' && i >= 2 && is_case_mark s (i - 2))
+  in
+  let b = Buffer.create (String.length s) in
+  String.iteri
+    (fun i c ->
+      if in_case_mark i || not (List.mem c forbidden_char) then
+        Buffer.add_char b c)
+    s;
+  Buffer.contents b
 
 (* Name.crush *)
 
@@ -245,7 +275,7 @@ let concat_aux fn l1 sn l2 =
   Bytes.unsafe_to_string b
 
 let concat fn sn = concat_aux fn (String.length fn) sn (String.length sn)
-let contains_forbidden_char s = List.exists (String.contains s) forbidden_char
+let contains_forbidden_char s = String.length (purge s) < String.length s
 
 (* Copy/paste from String.split_on_char adapted to our needs *)
 let split_sname_callback fn s =

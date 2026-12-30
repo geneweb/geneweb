@@ -1,0 +1,18 @@
+encoding: utf-8
+gwplus
+
+fam Novák:g:Nováka Jan:g:Jana 1900 #bp Praha 1970 +1925 #mp Praha Svobodová Marie 1902 #bp Praha 1980
+beg
+- h Petr:g:Petra 1926 #bp Praha 1990
+- f Eva:g:Evy 1928 #bp Praha 1995
+end
+
+fam Novák Karel 1905 #bp Praha 1970 +1930 #mp Praha Dvořáková Anna 1907 #bp Praha 1980
+beg
+- h Petr.1 0 #bp Brno
+end
+
+notes Dvořáková Anna
+beg
+See [[Karel/Novák/0/x]].
+end notes

@@ -56,6 +56,11 @@ let l =
     ([ WLnone (6, "[[[]]]") ], "[[[]]]");
     ([ WLnone (4, "[[]]") ], "[[]]");
     ([ WLnone (12, "[[s:21/abc]]") ], "[[s:21/abc]]");
+    ( [
+        WLperson
+          (20, ("jan", "novak", 0), Short ("Jan:g:Jana", "Novak"), None, None);
+      ],
+      "[[Jan:g:Jana/Novak]]" );
     ([ WLnone (3, "[[w") ], "[[w");
     ( [ WLpage (34, ([], "d_azincourt"), "d_azincourt", "", "d&#039;Azincourt") ],
       "[[[d_azincourt/d&#039;Azincourt]]]" );

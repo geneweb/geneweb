@@ -29,8 +29,7 @@ val strip_all_trailing_spaces : string -> string
 val decline : char -> string -> string
 
 val nominative : string -> string
-(** Encodes name for nominative declination format.
-    @deprecated *)
+(** The text without its declensions: {!Name.strip_declension}. *)
 
 val mkdir_p : ?perm:int -> string -> unit
 (** [mkdir_p ?perm dir] Create the directory [dir]. No error if existing, make

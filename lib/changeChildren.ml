@@ -47,29 +47,31 @@ let change_child conf base parent_surname changed ip =
   let new_first_name =
     match p_getenv conf.env (var ^ "_first_name") with
     | Some x -> only_printable x
-    | _ -> Driver.p_first_name base p
+    | _ -> Driver.p_first_name_raw base p
   in
   let new_surname =
     match p_getenv conf.env (var ^ "_surname") with
     | Some x ->
         let x = only_printable x in
         if x = "" then parent_surname else x
-    | _ -> Driver.p_surname base p
+    | _ -> Driver.p_surname_raw base p
   in
   let new_occ =
     match p_getint conf.env (var ^ "_occ") with Some x -> x | _ -> 0
   in
   if new_first_name = "" then raise (FirstNameMissing ip)
   else if
-    new_first_name <> Driver.p_first_name base p
-    || new_surname <> Driver.p_surname base p
+    new_first_name <> Driver.p_first_name_raw base p
+    || new_surname <> Driver.p_surname_raw base p
     || new_occ <> Driver.get_occ p
   then (
-    let key = new_first_name ^ " " ^ new_surname in
+    (* the names are saved with their declensions, the keys have none *)
+    let key_fn = Name.strip_declension new_first_name in
+    let key_sn = Name.strip_declension new_surname in
+    let key = key_fn ^ " " ^ key_sn in
     let ipl = Gutil.person_ht_find_all base key in
     check_conflict base p key new_occ ipl;
-    Image.rename_portrait_and_blason conf base p
-      (new_first_name, new_surname, new_occ);
+    Image.rename_portrait_and_blason conf base p (key_fn, key_sn, new_occ);
     (* On ajoute les enfants dans le type Change_children_name       *)
     (* pour la future mise à jour de l'historique et du fichier gwf. *)
     let changed =
@@ -77,7 +79,7 @@ let change_child conf base parent_surname changed ip =
           Driver.p_surname base p,
           Driver.get_occ p,
           ip ),
-        (new_first_name, new_surname, new_occ, ip) )
+        (key_fn, key_sn, new_occ, ip) )
       :: changed
     in
     let p =

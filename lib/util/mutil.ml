@@ -153,8 +153,7 @@ let decline case s =
     (if not (String.contains s ':') then s else colon_to_at s)
 (* end compatibility code *)
 
-let nominative s =
-  match String.rindex_opt s ':' with Some _ -> decline 'n' s | _ -> s
+let nominative = Name.strip_declension
 
 let mkdir_p ?(perm = 0o755) d =
   let rec loop d =

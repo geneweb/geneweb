@@ -16,6 +16,7 @@
  (applies_to
   cgi
   death_status
+  declension
   media
   notes
   pages
@@ -27,6 +28,7 @@
   %{bin:gwd}
   %{bin:gwu}
   ./gwd-cgi.sh
+  ./declension.gw
   ./lords.gw
   ../galichet.gw
   (source_tree ../../hd)))

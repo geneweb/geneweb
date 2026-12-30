@@ -168,7 +168,7 @@ let surnames conf base istrs =
       Hashtbl.replace seen ip ();
       let p = pget conf base ip in
       if authorized_age conf base p && not (is_hidden p) then
-        let sn = Driver.sou base (Driver.get_surname p) in
+        let sn = Driver.p_surname base p in
         Hashtbl.replace h sn
           (ip :: Option.value ~default:[] (Hashtbl.find_opt h sn)))
   in
@@ -249,7 +249,7 @@ let level_persons conf base =
         Hashtbl.replace seen ip ();
         let p = pget conf base ip in
         match surname with
-        | Some sn when Driver.sou base (Driver.get_surname p) <> sn -> ()
+        | Some sn when Driver.p_surname base p <> sn -> ()
         | Some _ | None -> acc := p :: !acc)
     in
     List.iter

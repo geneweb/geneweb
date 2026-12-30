@@ -557,7 +557,8 @@ let ftransl conf s = valid_format s (transl conf (string_of_format s))
 let ftransl_nth conf s p =
   valid_format s (transl_nth conf (string_of_format s) p)
 
-let translate_eval s = Translate.eval (Mutil.nominative s)
+let translate_eval s =
+  Translate.eval (if String.contains s ':' then Mutil.decline 'n' s else s)
 
 (* *)
 

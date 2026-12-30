@@ -1103,7 +1103,8 @@ let update_ind_key_pgwiz batch conf base f oldk newk =
   commit_wiznotes (Some batch) conf base f newn;
   remains
 
-let update_ind_key conf base link_pages oldk newk =
+let update_ind_key conf base link_pages oldk (fn, sn, occ) =
+  let newk = (Name.strip_declension fn, Name.strip_declension sn, occ) in
   Printf.eprintf "updating %d note pages...\n%!" (List.length link_pages);
   let batch = { nldb = Driver.read_nldb base; removed = []; added = [] } in
   Fun.protect

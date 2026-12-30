@@ -76,8 +76,8 @@ let links_count conf total =
 let get_person_simple_name conf base person =
   if not (GWPARAM.p_auth_sp conf base person) then Util.private_txt conf ""
   else
-    let first_name = Driver.sou base (Driver.get_first_name person) in
-    let surname = Driver.sou base (Driver.get_surname person) in
+    let first_name = Driver.p_first_name base person in
+    let surname = Driver.p_surname base person in
     Printf.sprintf "%s %s" first_name surname
 
 (* Fonction générique pour créer des liens de parenté *)
