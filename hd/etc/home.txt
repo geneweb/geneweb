@@ -19,7 +19,7 @@
       <span class="visually-hidden">[*search/case sensitive]0</span>%nn;
     </button>
     %let;rng;%if;((e.i!="" or e.p!="" or e.n!="") and (e.m="A" or e.m="C"
-      or e.m="D" or e.m="F" or e.m="LINKED" or e.m="R"))1%end;%in;
+      or e.m="D" or e.m="F" or e.m="LIFELINES" or e.m="LINKED" or e.m="R"))1%end;%in;
     %if;(nb_persons.v!=0 and not predictable_mode)
       <a class="btn btn-sm btn-link p-0 border-0 fa-icon"
         href="%if;(rng=1)%apply;url_set%with;rnd%and;1%end;%else;%prefix;rnd=1%end;"

@@ -132,6 +132,9 @@ Cousins and relationships: Laurent and his sister, Laurent and his wife.
   > m=C&$laurent
   > m=C&$laurent&t=AN
   > m=C&$laurent&v1=2&v2=2
+  > m=LIFELINES&$laurent
+  > m=LIFELINES&$laurent&v=6
+  > m=LIFELINES&p=marie&n=dupond&v=1
   > m=R&$laurent
   > m=R&p1=laurent&n1=geruzet&p2=marie-jeanne&n2=geruzet
   > m=RL&p=jacques&n=geruzet&l1=1&p1=laurent&n1=geruzet&l2=1&p2=marie-jeanne&n2=geruzet

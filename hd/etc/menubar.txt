@@ -17,7 +17,7 @@
 %( Link to the previous or next Sosa, on the current tool when it shows
    any person (as the random person of home.txt), else on its page %)
 %define;sosa_nav(xx)
-  %let;l_m;%if;(e.m="A" or e.m="C" or e.m="D" or e.m="F" or e.m="LINKED" or e.m="R")%else;m/%end;%in;
+  %let;l_m;%if;(e.m="A" or e.m="C" or e.m="D" or e.m="F" or e.m="LIFELINES" or e.m="LINKED" or e.m="R")%else;m/%end;%in;
   href="%apply;url_set%with;%l_m;i/p/n/oc%and;%if;(l_m!="")/%end;%nn;
     %if;(b.access_by_key="yes" and xx!="? ?")/%xx.first_name_key;/%xx.surname_key;/%xx.occ;%else;%xx.index;%end;%end;"
   title="[Sosa] %xx.sosa;[:] %xx; %xx.dates_notag;%if;(l_m="") ([stay on the current tool])%end;"%nn;
@@ -404,7 +404,7 @@
           %end;
           %( m=R relation dropdown menu %)
           <li class="nav-item dropdown">
-            <a id="load_once_rlm_builder" class="nav-link dropdown-toggle text-body-secondary%if;(e.m="R" or e.m="F" or (e.m="C" and e.t="AN")) active%end;"
+            <a id="load_once_rlm_builder" class="nav-link dropdown-toggle text-body-secondary%if;(e.m="R" or e.m="F" or e.m="LIFELINES" or (e.m="C" and e.t="AN")) active%end;"
               data-bs-toggle="dropdown" role="button" href="#" aria-expanded="false" title="[*relationship]">%nn;
               <i class="fa fa-user-group" aria-hidden="true"></i>%nn;
               <span class="visually-hidden">[*relationship]</span></a>
@@ -431,6 +431,7 @@
               %end;
               <a class="dropdown-item" href="%prefix;m=C&%access;&v=5"
                 title="[*relationship link/relationship links]0 [with] [close family]"><i class="fa fa-elevator fa-fw me-2" aria-hidden="true"></i>[*relationship]</a>
+              <a class="dropdown-item" href="%prefix;%access;&m=LIFELINES"><i class="fa fa-chart-gantt fa-fw me-2" aria-hidden="true"></i>[*family time line]</a>
               <div class="dropdown-divider"></div>
               <a class="dropdown-item" %nn;
                 href="%prefix;m=F&%access;%if;(e.im=0)&im=0%end;" title="[*family/families]0">

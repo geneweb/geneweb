@@ -9608,6 +9608,24 @@ sl: opis
 sv: beskrivning
 tr: açıklama
 
+    details
+ca: detalls
+cs: podrobnosti
+da: detaljer
+de: Einzelheiten
+en: details
+es: detalles
+fi: tiedot
+fr: détails
+it: dettagli
+nl: details
+no: detaljer
+pl: szczegóły
+pt: detalhes
+ro: detalii
+ru: подробности
+sv: detaljer
+
     died
 af: oorlede
 ar: توفي
@@ -11013,6 +11031,24 @@ de: auf einen nahen Vorfahren erweitern
 en: extend to a near ancestor
 es: extender a un antepasado cercano
 fr: étendre à un ancêtre proche
+
+    extended time line/table
+ca: cronologia ampliada/taula
+cs: rozšířená časová osa/tabulka
+da: udvidet tidslinje/tabel
+de: erweiterte Zeitleiste/Tabelle
+en: extended time line/table
+es: cronología ampliada/tabla
+fi: laajennettu aikajana/taulukko
+fr: chronologie étendue/tableau
+it: cronologia estesa/tabella
+nl: uitgebreide tijdlijn/tabel
+no: utvidet tidslinje/tabell
+pl: rozszerzona oś czasu/tabela
+pt: cronologia ampliada/tabela
+ro: cronologie extinsă/tabel
+ru: расширенная хронология/таблица
+sv: utökad tidslinje/tabell
 
     F (column)
 de: F/Inzuchtkoeffizient
@@ -14505,6 +14541,60 @@ it: lettera/lettere
 nl: letter/letters
 pt: letra/letras
 sv: bokstav/bokstäver
+
+    lifelines hidden
+ca: amagar aquesta persona/tornar a mostrar la persona amagada/tornar a mostrar les %s persones amagades
+cs: skrýt tuto osobu/znovu zobrazit skrytou osobu/znovu zobrazit skryté osoby: %s
+da: skjul denne person/vis den skjulte person/vis de %s skjulte personer
+de: diese Person ausblenden/ausgeblendete Person einblenden/%s ausgeblendete Personen einblenden
+en: hide this person/show the hidden person/show the %s hidden persons
+es: ocultar esta persona/volver a mostrar la persona ocultada/volver a mostrar las %s personas ocultadas
+fi: piilota tämä henkilö/näytä piilotettu henkilö/näytä %s piilotettua henkilöä
+fr: masquer cette personne/réafficher la personne masquée/réafficher les %s personnes masquées
+it: nascondere questa persona/mostrare di nuovo la persona nascosta/mostrare di nuovo le %s persone nascoste
+nl: deze persoon verbergen/de verborgen persoon tonen/de %s verborgen personen tonen
+no: skjul denne personen/vis den skjulte personen/vis de %s skjulte personene
+pl: ukryj tę osobę/pokaż ukrytą osobę/pokaż ukryte osoby: %s
+pt: ocultar esta pessoa/voltar a mostrar a pessoa ocultada/voltar a mostrar as %s pessoas ocultadas
+ro: ascunde această persoană/afișează din nou persoana ascunsă/afișează din nou cele %s persoane ascunse
+ru: скрыть этого человека/снова показать скрытого человека/снова показать скрытых: %s
+sv: dölj den här personen/visa den dolda personen/visa de %s dolda personerna
+
+    lifelines legend
+ca: home/dona/dates incertes/viu/unió/data de la unió/naixement d’un fill
+cs: muž/žena/nejistá data/žijící/svazek/datum svazku/narození dítěte
+da: mand/kvinde/usikre datoer/nulevende/samliv/dato for samlivet/barns fødsel
+de: Mann/Frau/unsichere Daten/lebend/Verbindung/Datum der Verbindung/Geburt eines Kindes
+en: man/woman/uncertain dates/living/union/date of the union/birth of a child
+es: hombre/mujer/fechas inciertas/vivo/unión/fecha de la unión/nacimiento de un hijo
+fi: mies/nainen/epävarmat päivämäärät/elossa/liitto/liiton päivämäärä/lapsen syntymä
+fr: homme/femme/dates incertaines/vivant/union/date de l’union/naissance d’un enfant
+it: uomo/donna/date incerte/vivente/unione/data dell’unione/nascita di un figlio
+nl: man/vrouw/onzekere data/in leven/verbintenis/datum van de verbintenis/geboorte van een kind
+no: mann/kvinne/usikre datoer/nålevende/samliv/dato for samlivet/barns fødsel
+pl: mężczyzna/kobieta/niepewne daty/żyjący/związek/data związku/narodziny dziecka
+pt: homem/mulher/datas incertas/vivo/união/data da união/nascimento de um filho
+ro: bărbat/femeie/date nesigure/în viață/uniune/data uniunii/nașterea unui copil
+ru: мужчина/женщина/неточные даты/в живых/союз/дата союза/рождение ребёнка
+sv: man/kvinna/osäkra datum/levande/förening/föreningens datum/barns födelse
+
+    lifelines words
+ca: %s contemporani sobre %s/%s contemporanis sobre %s/%s viu sobre %s/%s vius sobre %s/%s incert/%s incerts/sense data/centrar en %s/%s anys després de la seva mort
+cs: současníci: %s z %s/současníci: %s z %s/žijící: %s z %s/žijící: %s z %s/nejistí: %s/nejistí: %s/bez data/vystředit na: %s/počet let po smrti: %s
+da: %s samtidig af %s/%s samtidige af %s/%s levende af %s/%s levende af %s/%s usikker/%s usikre/uden dato/centrer på %s/%s år efter vedkommendes død
+de: %s von %s ist Zeitgenosse/%s von %s sind Zeitgenossen/%s von %s am Leben/%s von %s am Leben/%s ungewiss/%s ungewiss/ohne Datum/auf %s zentrieren/%s Jahre nach dem Tod
+en: %s contemporary out of %s/%s contemporaries out of %s/%s living out of %s/%s living out of %s/%s uncertain/%s uncertain/without date/center on %s/%s years after the death
+es: %s contemporáneo sobre %s/%s contemporáneos sobre %s/%s vivo sobre %s/%s vivos sobre %s/%s incierto/%s inciertos/sin fecha/centrar en %s/%s años después de su muerte
+fi: aikalaisia: %s, yhteensä %s/aikalaisia: %s, yhteensä %s/elossa: %s, yhteensä %s/elossa: %s, yhteensä %s/epävarmoja: %s/epävarmoja: %s/ilman päivämäärää/keskitä henkilöön %s/%s vuotta kuoleman jälkeen
+fr: %s contemporain sur %s/%s contemporains sur %s/%s vivant sur %s/%s vivants sur %s/%s incertain/%s incertains/sans date/centrer sur %s/%s ans après son décès
+it: %s contemporaneo su %s/%s contemporanei su %s/%s vivente su %s/%s viventi su %s/%s incerto/%s incerti/senza data/centrare su %s/%s anni dopo la morte
+nl: %s van de %s is een tijdgenoot/%s van de %s zijn tijdgenoten/%s van de %s in leven/%s van de %s in leven/%s onzeker/%s onzeker/zonder datum/centreren op %s/%s jaar na het overlijden
+no: %s samtidig av %s/%s samtidige av %s/%s levende av %s/%s levende av %s/%s usikker/%s usikre/uten dato/sentrer på %s/%s år etter dødsfallet
+pl: współcześni: %s z %s/współcześni: %s z %s/żyjący: %s z %s/żyjący: %s z %s/niepewni: %s/niepewni: %s/bez daty/wyśrodkuj na: %s/liczba lat po śmierci: %s
+pt: %s contemporâneo em %s/%s contemporâneos em %s/%s vivo em %s/%s vivos em %s/%s incerto/%s incertos/sem data/centrar em %s/%s anos após a sua morte
+ro: %s contemporan din %s/%s contemporani din %s/%s în viață din %s/%s în viață din %s/%s nesigur/%s nesiguri/fără dată/centrează pe %s/%s ani după deces
+ru: современники: %s из %s/современники: %s из %s/живых: %s из %s/живых: %s из %s/неточно: %s/неточно: %s/без даты/центрировать на: %s/лет после смерти: %s
+sv: %s samtida av %s/%s samtida av %s/%s levande av %s/%s levande av %s/%s osäker/%s osäkra/utan datum/centrera på %s/%s år efter dödsfallet
 
     limit
 co: limita
@@ -19313,6 +19403,24 @@ de: veraltet
 en: outdated
 fr: périmé
 
+    overview/show the names
+ca: vista general/mostrar els noms
+cs: přehled/zobrazit jména
+da: oversigt/vis navnene
+de: Übersicht/Namen einblenden
+en: overview/show the names
+es: vista general/mostrar los nombres
+fi: yleiskuva/näytä nimet
+fr: vue d’ensemble/afficher les noms
+it: vista d’insieme/mostrare i nomi
+nl: overzicht/namen tonen
+no: oversikt/vis navnene
+pl: widok ogólny/pokaż nazwiska
+pt: visão geral/mostrar os nomes
+ro: vedere de ansamblu/afișează numele
+ru: общий вид/показать имена
+sv: översikt/visa namnen
+
     PACS
 co: PACS
 de: verfestigte Lebensgemeinschaft
@@ -22836,6 +22944,24 @@ ru: показать события без даты
 sv: visa händelser utan datum
 tr: tarihsiz olayları göster
 
+    show/hide collaterals
+ca: mostrar els col·laterals/amagar els col·laterals
+cs: zobrazit pobočné příbuzné/skrýt pobočné příbuzné
+da: vis sidelinjer/skjul sidelinjer
+de: Seitenverwandte einblenden/Seitenverwandte ausblenden
+en: show collaterals/hide collaterals
+es: mostrar los colaterales/ocultar los colaterales
+fi: näytä sivusukulaiset/piilota sivusukulaiset
+fr: afficher les collatéraux/masquer les collatéraux
+it: mostrare i collaterali/nascondere i collaterali
+nl: zijtakken tonen/zijtakken verbergen
+no: vis sidelinjer/skjul sidelinjer
+pl: pokaż krewnych bocznych/ukryj krewnych bocznych
+pt: mostrar os colaterais/ocultar os colaterais
+ro: afișează rudele colaterale/ascunde rudele colaterale
+ru: показать боковых родственников/скрыть боковых родственников
+sv: visa sidogrenar/dölj sidogrenar
+
     show/hide gaps highlighting
 de: Hervorhebung der Lücken einblenden/Hervorhebung der Lücken ausblenden
 en: show gaps highlighting/hide gaps highlighting
@@ -22847,6 +22973,24 @@ pl: pokaż podświetlenie luk/ukryj podświetlenie luk
 pt: mostrar o destaque dos vazios/esconder o destaque dos vazios
 sv: visa markering av luckor/dölj markering av luckor
 
+    show/hide kinship
+ca: mostrar el parentiu/amagar el parentiu
+cs: zobrazit příbuznost/skrýt příbuznost
+da: vis slægtskab/skjul slægtskab
+de: Verwandtschaft einblenden/Verwandtschaft ausblenden
+en: show the kinship/hide the kinship
+es: mostrar el parentesco/ocultar el parentesco
+fi: näytä sukulaisuus/piilota sukulaisuus
+fr: afficher la parenté/masquer la parenté
+it: mostrare la parentela/nascondere la parentela
+nl: verwantschap tonen/verwantschap verbergen
+no: vis slektskap/skjul slektskap
+pl: pokaż pokrewieństwo/ukryj pokrewieństwo
+pt: mostrar o parentesco/ocultar o parentesco
+ro: afișează rudenia/ascunde rudenia
+ru: показать родство/скрыть родство
+sv: visa släktskap/dölj släktskap
+
     show/hide notes and sources
 de: Notizen und Quellen einblenden/Notizen und Quellen ausblenden
 en: show notes and sources/hide notes and sources
@@ -22857,6 +23001,24 @@ nl: notities en bronnen tonen/notities en bronnen verbergen
 pl: pokaż notatki i źródła/ukryj notatki i źródła
 pt: mostrar notas e fontes/esconder notas e fontes
 sv: visa anteckningar och källor/dölj anteckningar och källor
+
+    show/hide occupations
+ca: mostrar les professions/amagar les professions
+cs: zobrazit povolání/skrýt povolání
+da: vis erhverv/skjul erhverv
+de: Berufe einblenden/Berufe ausblenden
+en: show the occupations/hide the occupations
+es: mostrar las profesiones/ocultar las profesiones
+fi: näytä ammatit/piilota ammatit
+fr: afficher les professions/masquer les professions
+it: mostrare le professioni/nascondere le professioni
+nl: beroepen tonen/beroepen verbergen
+no: vis yrker/skjul yrker
+pl: pokaż zawody/ukryj zawody
+pt: mostrar as profissões/ocultar as profissões
+ro: afișează ocupațiile/ascunde ocupațiile
+ru: показать профессии/скрыть профессии
+sv: visa yrken/dölj yrken
 
     show/hide spouses
 de: Partner einblenden/Partner ausblenden

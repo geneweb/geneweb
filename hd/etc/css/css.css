@@ -39,7 +39,8 @@
    18. Media (m=MEDIA)
    19. Notes, galleries and their editor
    20. Statistics and calendar
-   21. Vital status of the relatives (m=DEATH_STATUS) */
+   21. Vital status of the relatives (m=DEATH_STATUS)
+   22. Family time line (m=LIFELINES) */
 
 
 /* ==========================================================================
@@ -3404,4 +3405,639 @@ li:focus-within > .ps-act {
 
 .death-status .count-sure::after {
   content: counter(sure);
+}
+
+
+/* ==========================================================================
+   22. Family time line (m=LIFELINES)
+   lifelines.txt, lifelines.js; a life is drawn once in the cell of its row,
+   in a column of the table (.ll-in-table) or, extended to the whole screen
+   (.ll-wide), with the names (rows of 1.5rem) or without them (.ll-dense)
+   ========================================================================== */
+
+.lifelines {
+  --ll-row: 1.5rem;
+  --ll-bar: .875rem;
+  margin-top: .5rem;
+}
+
+.ll-degree {
+  max-width: 4.5rem;
+}
+
+.ll-status {
+  min-height: 2rem;
+}
+
+/* the options of a large screen, those of the extended time line and those of
+   the table */
+.lifelines:not(.ll-wide) .ll-if-wide,
+.ll-wide .ll-if-table,
+.ll-no-kinship .ll-rel,
+.ll-no-occupations .ll-occ {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .ll-large {
+    display: none;
+  }
+}
+
+/* --- Table --- */
+
+.ll-table > thead th {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.ll-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ll-name {
+  max-width: 30rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ll-name[scope="row"] {
+  font-weight: normal;
+}
+
+/* the icon of the button which shows the spouses or the collaterals, in a
+   column of its own before the names */
+.ll-kind {
+  display: inline-block;
+  width: 1.5em;
+  color: var(--bs-secondary-color);
+}
+
+td.ll-rel {
+  font-size: .8125rem;
+}
+
+/* cut to one line, whole in its title and in the card */
+.ll-occ {
+  width: 20%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the columns no wider than their text, the rest for the lives */
+@media print, (min-width: 992px) {
+  .ll-table > tbody > tr > * {
+    white-space: nowrap;
+  }
+
+  .ll-table > thead > tr > :not(.ll-occ) {
+    width: 1%;
+  }
+}
+
+.ll-center > *,
+.ll-table .ll-center > .ll-name {
+  font-weight: bold;
+}
+
+.ll-table > tbody > tr[data-rank] {
+  cursor: pointer;
+  scroll-margin: 5rem 0 2rem;
+}
+
+.ll-selected > * {
+  --bs-table-bg: var(--bs-primary-bg-subtle);
+}
+
+.ll-far > * > :not(.ll-links) {
+  opacity: .35;
+}
+
+/* --- Axis: the years, and those counted from the birth of the central
+   person; the thumb of the slider, 1rem wide, points at its year --- */
+
+.ll-table > tbody .ll-time {
+  position: relative;
+}
+
+.ll-table .ll-time {
+  width: 36%;
+  min-width: 8rem;
+  padding: 0;
+}
+
+.ll-table .ll-time + * {
+  padding-left: 1.25rem;
+}
+
+.ll-axis {
+  position: relative;
+  height: 2.25em;
+  font-size: .75rem;
+  font-weight: normal;
+  line-height: 1.1;
+}
+
+.ll-tick {
+  position: absolute;
+  padding-left: 2px;
+  border-left: 1px solid var(--bs-border-color);
+}
+
+.ll-year {
+  display: block;
+  width: calc(100% + 1rem);
+  margin: 0 -.5rem;
+}
+
+/* the life of the central or selected person, framed in every row, and the
+   year of the slider */
+.ll-framed > tbody .ll-time::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--ll-left);
+  width: var(--ll-width);
+  content: "";
+  pointer-events: none;
+  background-color: rgba(var(--bs-primary-rgb), .1);
+  border-right: 1px solid var(--bs-primary);
+  border-left: 1px solid var(--bs-primary);
+}
+
+.ll-has-year tbody .ll-time::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--ll-at);
+  z-index: 4;
+  content: "";
+  pointer-events: none;
+  border-left: 2px solid var(--bs-danger);
+}
+
+/* --- Lives: hatched when uncertain, thinner for a woman. From back to front
+   in a row: the years (.ll-links), the lives, the lines between the rows
+   (.ll-bridges) and the marks, the year, the ages, the name, the card --- */
+
+.ll-male {
+  --ll-color: var(--gw-male);
+}
+
+.ll-female {
+  --ll-color: var(--gw-female);
+  --ll-bar: .5625rem;
+}
+
+.ll-neuter {
+  --ll-color: var(--gw-neuter);
+  --ll-bar: .5625rem;
+}
+
+.ll-life {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  min-width: 3px;
+  height: var(--ll-bar);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0 .25rem .25rem 0;
+  transform: translateY(-50%);
+}
+
+.ll-life:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+/* a target as high as the row */
+.ll-life::after {
+  position: absolute;
+  inset: calc((var(--ll-bar) - var(--ll-row)) / 2) -2px;
+  content: "";
+}
+
+.ll-sure {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: var(--ll-color);
+  border-radius: inherit;
+}
+
+/* a living person: a square end, fading out after today */
+.ll-alive {
+  border-radius: 0;
+}
+
+.ll-alive::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: .625rem;
+  content: "";
+  background: linear-gradient(to right, var(--ll-color), transparent);
+}
+
+.ll-hatched {
+  background: repeating-linear-gradient(135deg, var(--ll-color) 0 2px, transparent 2px 5px);
+}
+
+/* no known bound: hatched for a fixed length */
+.ll-open-end:not(.ll-alive)::before,
+.ll-open-start .ll-sure::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1rem;
+  content: "";
+  background: repeating-linear-gradient(135deg, var(--ll-color) 0 2px, transparent 2px 5px);
+}
+
+.ll-open-end:not(.ll-alive)::before {
+  left: 100%;
+}
+
+.ll-open-start .ll-sure::before {
+  right: 100%;
+}
+
+.ll-open-end,
+.ll-open-end .ll-sure {
+  border-radius: 0;
+}
+
+.ll-union {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  height: calc(var(--ll-bar) + 2px);
+  pointer-events: none;
+  border-top: 2px solid var(--bs-emphasis-color);
+  border-bottom: 2px solid var(--bs-emphasis-color);
+  transform: translateY(-50%);
+}
+
+.ll-union.ll-unsure {
+  border-top-style: dotted;
+  border-bottom-style: dotted;
+}
+
+/* the age in the year of the slider */
+.ll-age {
+  position: absolute;
+  top: 50%;
+  left: var(--ll-at);
+  z-index: 5;
+  padding: 0 .25rem;
+  margin-left: 4px;
+  font-size: .75rem;
+  font-weight: bold;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: .25rem;
+  transform: translateY(-50%);
+}
+
+.ll-age:empty {
+  display: none;
+}
+
+/* --- Marks of the extended time line: a union, the birth of a child, a death,
+   another event --- */
+
+.ll-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: .625rem;
+  transform: translateX(-50%);
+}
+
+.lifelines:not(.ll-wide) td .ll-mark {
+  display: none;
+}
+
+.ll-mark::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: .375rem;
+  height: .375rem;
+  content: "";
+  background-color: var(--bs-emphasis-color);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ll-mark-u::before {
+  width: .75rem;
+  height: .75rem;
+  background-color: var(--bs-body-bg);
+  border: 2px solid var(--bs-emphasis-color);
+}
+
+.ll-mark-o::before {
+  width: 2px;
+  height: .875rem;
+  border-radius: 0;
+}
+
+.ll-mark-d::before {
+  left: 100%;
+  width: auto;
+  height: auto;
+  content: "†";
+  background: none;
+}
+
+.ll-mark-u.ll-unsure::before {
+  border-style: dotted;
+}
+
+.ll-mark-c.ll-unsure::before {
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-emphasis-color);
+}
+
+/* never under the mouse, or it would hide itself */
+.ll-tip {
+  --bs-tooltip-max-width: 26rem;
+  pointer-events: none;
+  --bs-tooltip-bg: var(--gw-tooltip-bg);
+  --bs-tooltip-color: var(--gw-tooltip-color);
+  --bs-tooltip-opacity: 1;
+}
+
+.ll-tip .tooltip-inner {
+  text-align: start;
+  border: 1px solid var(--gw-tooltip-border);
+}
+
+/* --- Card of the selected person, placed by lifelines.js --- */
+
+.ll-scroll {
+  position: relative;
+}
+
+.ll-card {
+  right: auto;
+  z-index: 9;
+  width: 28rem;
+  max-width: calc(100vw - 4rem);
+  overflow: auto;
+  margin: 0;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+}
+
+.ll-card-wide {
+  width: 58rem;
+}
+
+.ll-card-wide .ll-events {
+  columns: 2 24rem;
+}
+
+.ll-events tr {
+  break-inside: avoid;
+}
+
+.ll-events td {
+  padding-top: .125rem;
+  padding-bottom: .125rem;
+  vertical-align: top;
+}
+
+/* --- Extended time line: rows of one height, under which the lines of the
+   selected person are drawn --- */
+
+.ll-wide {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  display: flex;
+  flex-direction: column;
+  padding: .5rem;
+  margin: 0;
+  background-color: var(--bs-body-bg);
+}
+
+/* the slider and the end of a life go a little beyond the axis */
+.ll-wide .ll-scroll {
+  flex: 1;
+  min-height: 0;
+  padding-right: 1rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .ll-wide .ll-scroll {
+    scrollbar-width: thin;
+  }
+}
+
+.ll-wide .ll-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ll-wide .ll-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--bs-secondary);
+  border-radius: 3px;
+}
+
+.ll-wide .ll-in-table,
+.ll-dense .ll-not-dense {
+  display: none;
+}
+
+
+.ll-wide .ll-table > tbody > tr {
+  height: var(--ll-row);
+}
+
+.ll-wide .ll-table > tbody > tr > * {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.25;
+  white-space: nowrap;
+  border: 0;
+}
+
+.ll-wide .ll-name {
+  max-width: 22rem;
+  position: sticky;
+  left: 0;
+  z-index: 6;
+}
+
+.ll-wide .ll-table > thead .ll-name {
+  z-index: 8;
+}
+
+.ll-wide .ll-table .ll-time {
+  width: 100%;
+}
+
+.ll-zoomed .ll-table .ll-time {
+  min-width: calc(var(--ll-years) * var(--ll-px) * 1px);
+}
+
+.ll-dense {
+  --ll-row: .75rem;
+  --ll-bar: .5625rem;
+}
+
+.ll-dense :is(.ll-female, .ll-neuter) {
+  --ll-bar: .3125rem;
+}
+
+.ll-dense .ll-union {
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.ll-dense :is(.ll-mark-o, .ll-mark-d) {
+  display: none;
+}
+
+.ll-dense .ll-mark-u::before {
+  width: .5rem;
+  height: .5rem;
+  border-width: 1px;
+}
+
+.ll-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: calc(var(--ll-count) * var(--ll-row));
+  pointer-events: none;
+}
+
+.ll-grid {
+  stroke: var(--bs-border-color);
+}
+
+.ll-bridges {
+  z-index: 3;
+}
+
+.ll-link {
+  stroke: var(--bs-success);
+  stroke-width: 2;
+}
+
+/* the life passed over by a line, cut on both sides of it */
+.ll-gap {
+  stroke: var(--bs-body-bg);
+  stroke-width: 5;
+}
+
+.ll-adopted {
+  stroke-dasharray: 5 4;
+}
+
+/* --- Legend --- */
+
+.ll-swatch {
+  position: relative;
+  display: inline-block;
+  width: 2.5rem;
+  height: 1rem;
+  vertical-align: middle;
+}
+
+.ll-swatch .ll-life {
+  left: 0;
+  width: 1.75rem;
+}
+
+.ll-swatch .ll-sure,
+.ll-swatch .ll-union {
+  left: 0;
+  width: 1.75rem;
+}
+
+.ll-swatch .ll-mark {
+  left: .875rem;
+}
+
+.ll-swatch .ll-hatched .ll-sure {
+  display: none;
+}
+
+/* --- Print: the table, or the time line in landscape --- */
+
+@page lifelines {
+  size: landscape;
+}
+
+@media print {
+  .lifelines * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ll-table > thead th {
+    position: static;
+  }
+
+  .ll-year {
+    display: none;
+  }
+
+  .ll-table tr {
+    break-inside: avoid;
+  }
+
+  .ll-table .ll-time {
+    width: 24%;
+  }
+
+  /* the ticks are those of the screen, whose column is wider */
+  .lifelines:not(.ll-wide) .ll-tick:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+
+  .ll-table > tbody > tr > .ll-occ {
+    white-space: normal;
+  }
+
+  .ll-table .ll-occ {
+    width: auto;
+    max-width: none;
+  }
+
+  .ll-wide {
+    position: static;
+    display: block;
+    page: lifelines;
+  }
+
+  .ll-wide .ll-scroll {
+    overflow: visible;
+  }
+
+  .ll-wide .ll-table .ll-time {
+    min-width: 0;
+  }
 }

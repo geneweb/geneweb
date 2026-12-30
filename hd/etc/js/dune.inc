@@ -136,6 +136,15 @@
 
 (rule
   (package geneweb)
+  (targets lifelines.js.gz lifelines.js.br)
+  (deps (:input lifelines.js))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
   (targets line.js.gz line.js.br)
   (deps (:input line.js))
   (action

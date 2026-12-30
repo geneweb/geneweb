@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- $Id: lifelines.txt v7.1 27/12/2026 $ -->
+<html lang="%lang;">
+<head>
+  <title>[*family time line][:]
+    %if;(public_name!="")%public_name;%else;%first_name;%end;
+    %if;(qualifier!="") %qualifier;%end;
+    %sp;%surname;
+  </title>
+  <meta name="robots" content="none">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  %include;favicon
+  %permalink;
+  %include;css
+</head>
+<body%body_prop;>
+%include;hed
+%message_to_wizard;
+<div class="container-fluid ps-4">
+%include;perso_utils
+%include;menubar
+%( A button which switches an option: its text says what a click does %)
+%define;ll_switch(p_key,p_cls,p_icon,p_on,p_off)
+  <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap p_cls" data-switch="p_key"
+    data-on="p_on" data-off="p_off"><i class="fa p_icon fa-fw me-1" aria-hidden="true"></i><span></span></button>
+%end;
+%( The rows, the axis and the texts are written by lifelines.js, from the JSON
+   added after this template by lifelinesDisplay.ml %)
+<section id="lifelines" class="lifelines" aria-labelledby="lifelines-title">
+  <h1 class="h4 text-center" id="lifelines-title">[*family time line][:] %self; <span class="text-nowrap">%dates_notag;</span></h1>
+  <div class="d-flex flex-wrap align-items-center gap-2 d-print-none">
+    <form method="get" action="%action;">
+      %hidden;
+      %if;access_by_key;
+        <input type="hidden" name="p" value="%first_name_key_val;">
+        <input type="hidden" name="n" value="%surname_key_val;">
+        %if;(occ!=0)<input type="hidden" name="oc" value="%occ;">%end;
+      %else;
+        <input type="hidden" name="i" value="%index;">
+      %end;
+      <input type="hidden" name="m" value="LIFELINES">
+      <div class="input-group input-group-sm flex-nowrap">
+        <label class="input-group-text" for="v">[*degree of kinship]0</label>
+        <input type="number" class="form-control ll-degree" id="v" name="v" min="1">
+        <button type="submit" class="btn btn-primary">[*validate/delete]0</button>
+      </div>
+    </form>
+    %apply;ll_switch("spouses", "", "fa-user-group", [*show/hide spouses]0, [*show/hide spouses]1)
+    %apply;ll_switch("collaterals", "", "fa-people-group", [*show/hide collaterals]0, [*show/hide collaterals]1)
+    %apply;ll_switch("kinship", "ll-large ll-if-table", "fa-people-arrows", [*show/hide kinship]0, [*show/hide kinship]1)
+    %apply;ll_switch("occupations", "ll-large ll-if-table", "fa-briefcase", [*show/hide occupations]0, [*show/hide occupations]1)
+    %apply;ll_switch("wide", "ll-large", "fa-chart-gantt", [*extended time line/table]0, [*extended time line/table]1)
+    %apply;ll_switch("dense", "ll-large ll-if-wide", "fa-bars-staggered", [*overview/show the names]0, [*overview/show the names]1)
+    <div class="btn-group btn-group-sm ll-large ll-if-wide" role="group" aria-label="[*zoom/unzoom]0">
+      <button type="button" class="btn btn-outline-secondary" data-zoom="-1" title="[*zoom/unzoom]1" aria-label="[*zoom/unzoom]1"><i class="fa fa-magnifying-glass-minus" aria-hidden="true"></i></button>
+      <button type="button" class="btn btn-outline-secondary" data-zoom="1" title="[*zoom/unzoom]0" aria-label="[*zoom/unzoom]0"><i class="fa fa-magnifying-glass-plus" aria-hidden="true"></i></button>
+    </div>
+    <button type="button" id="ll-unhide" class="btn btn-sm btn-outline-primary text-nowrap" hidden></button>
+    <a id="ll-graph" class="btn btn-sm btn-outline-secondary" href="#" title="[*multi relations graph]" aria-label="[*multi relations graph]"><i class="fa fa-bezier-curve fa-fw" aria-hidden="true"></i></a>
+  </div>
+  <p class="d-flex align-items-center gap-2 my-1 ll-status">
+    <span id="ll-status" role="status"></span>
+    <button type="button" id="ll-more" class="btn btn-sm btn-outline-primary d-print-none" hidden>[*details]</button>
+    <button type="button" id="ll-hide" class="btn btn-sm btn-outline-secondary d-print-none" aria-keyshortcuts="Delete" hidden>[*lifelines hidden]0</button>
+    <button type="button" id="ll-clear" class="btn btn-sm btn-outline-secondary d-print-none" hidden>[*close]</button>
+  </p>
+  <div class="ll-scroll">
+    <table class="table table-sm table-hover align-middle ll-table">
+      <thead>
+        <tr>
+          <th scope="col" class="ll-num ll-not-dense" title="[*birth]">[*year/month/day]0</th>
+          <th scope="col" class="ll-num ll-in-table ll-large">[*age]</th>
+          <th scope="col" class="ll-num ll-in-table ll-large" title="[*death/deaths]0">%if;(bvar.death_symbol!="")%bvar.death_symbol;%else;†%end;</th>
+          <th scope="col" class="ll-name ll-not-dense"><span class="ll-kind"></span>[*person/persons]0</th>
+          <th scope="col" class="ll-rel ll-in-table ll-large">[*relationship]</th>
+          <th scope="col" class="ll-time">
+            <div class="ll-axis" aria-hidden="true"></div>
+            <input type="range" class="form-range ll-year" step="1" aria-label="[*year/month/day]0">
+          </th>
+          <th scope="col" class="ll-occ ll-in-table ll-large">[*occupation/occupations]0</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <dialog id="ll-card" class="ll-card p-3 border rounded shadow d-print-none" aria-labelledby="ll-card-name">
+      <button type="button" class="btn-close float-end ms-2" aria-label="[*close]"></button>
+      <div></div>
+    </dialog>
+  </div>
+  %define;ll_legend(p_life,p_mark,p_text)
+    <li class="list-inline-item"><span class="ll-swatch" aria-hidden="true"><span class="ll-life p_life"><span class="ll-sure"></span></span><span class="p_mark"></span></span> p_text</li>
+  %end;
+  <ul class="list-inline small my-1 ll-legend" aria-label="[*legend]">
+    %apply;ll_legend("ll-male", "", [lifelines legend]0)
+    %apply;ll_legend("ll-female", "", [lifelines legend]1)
+    %apply;ll_legend("ll-male ll-hatched", "", [lifelines legend]2)
+    %apply;ll_legend("ll-male ll-alive", "", [lifelines legend]3)
+    %apply;ll_legend("ll-male", "ll-union", [lifelines legend]4)
+    %apply;ll_legend("ll-male", "ll-mark ll-mark-u", [lifelines legend]5)
+    %apply;ll_legend("ll-male", "ll-mark ll-mark-c", [lifelines legend]6)
+  </ul>
+</section>
+%include;trl
+%include;copyr
+</div>
+%include;js
+<script defer src="%etc_prefix;js/lifelines.js?hash=%apply;hash%with;%etc_prefix;js/lifelines.js%end;"></script>
+%query_time;
+%( closing tags </body></html> are emitted by lifelinesDisplay.ml after the JSON %)
