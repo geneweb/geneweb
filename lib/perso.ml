@@ -161,12 +161,14 @@ let eval_death_age conf p p_auth sl =
     | _ -> Templ.VVstring ""
   else Templ.VVstring ""
 
-let eval_age_at_parent_event conf base ((p, _) as ep) get_parent get_target_date
-    sl =
+let eval_age_at_parent_event conf base (p, p_auth) get_parent get_target_date sl
+    =
   match Driver.get_parents p with
   | Some ifam ->
       let parent = pget conf base (get_parent (Driver.foi base ifam)) in
-      compute_age_at_event conf ep (get_target_date parent) sl
+      compute_age_at_event conf
+        (p, p_auth && authorized_age conf base parent)
+        (get_target_date parent) sl
   | None -> Templ.VVstring ""
 
 let death_date_opt p =
@@ -176,7 +178,7 @@ let death_date_opt p =
 
 let eval_age_at_child_event conf base self child get_target_date sl =
   compute_age_at_event conf
-    (self, authorized_age conf base self)
+    (self, authorized_age conf base self && authorized_age conf base child)
     (get_target_date child) sl
 
 let child_marriage base child =
@@ -2909,7 +2911,8 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
   | ([ "age_at_parent_marriage" ] | "age_at_parent_marriage" :: _) as sl -> (
       match Driver.get_parents p with
       | Some ifam ->
-          compute_age_at_event conf ep (marriage_dmy (Driver.foi base ifam)) sl
+          let fam, _, m_auth = make_efam conf base (Driver.get_iper p) ifam in
+          compute_age_at_event conf (p, p_auth && m_auth) (marriage_dmy fam) sl
       | None -> Templ.VVstring "")
   | ([ "age_at_spouse_birth" ] | "age_at_spouse_birth" :: _) as sl -> (
       match get_env "fam" env with
@@ -3259,10 +3262,10 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
   | "parent_marriage_date" :: sl -> (
       match Driver.get_parents p with
       | Some ifam when p_auth -> (
-          let fam = Driver.foi base ifam in
+          let fam, _, m_auth = make_efam conf base (Driver.get_iper p) ifam in
           match Date.od_of_cdate (Driver.get_marriage fam) with
-          | Some d -> eval_date_field_var conf d sl
-          | None -> Templ.VVstring "")
+          | Some d when m_auth -> eval_date_field_var conf d sl
+          | Some _ | None -> Templ.VVstring "")
       | _ -> Templ.VVstring "")
   | "self" :: sl -> eval_person_field_var conf base env ep loc sl
   | "sosa" :: sl -> (
