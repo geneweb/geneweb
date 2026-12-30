@@ -356,7 +356,7 @@
                       <div class="ms-2 align-self-center">
                         %apply;child_name()<br>
                         %if;(child.public_name!="" and child.public_name!=child.first_name)
-                          %if;wizard;<span data-index="%child.index;" data-updfield="first_name">%end;%child.first_name;%nn;
+                          %if;wizard;<span data-index="%child.index;" data-updfield="first_name"%if;(child.first_name_raw!=child.first_name) data-updraw="%child.first_name_raw;"%end;>%end;%child.first_name;%nn;
                           %if;wizard;</span>%end;<br>
                         %end;
                         %if;(child.birth_date!="")%if;(child.sex=0) [*born]0%else;[*born]1%end; %child.on_birth_date;%end;

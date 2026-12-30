@@ -76,3 +76,10 @@ whose keys stay the same.
   "success":true
   $ page "p=anna&n=dvorakova" | grep -o '<title>[^<]*'
   <title>Anna Dvořáková
+
+The change in place on the page of a person starts from the names with their
+declensions.
+
+  $ page "p=jan&n=novak" | grep -o 'data-updraw="[^"]*:g:[^"]*"' | LC_ALL=C sort -u
+  data-updraw="Jan:g:Jana"
+  data-updraw="Novák:g:Nováka"
