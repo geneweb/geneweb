@@ -1,5 +1,7 @@
 # Unreleased
 
+- The date of a civil marriage is checked as that of a marriage: before the
+  birth, after the death, too young or too old.
 - The sources of a person are given event by event, in the order of the dates:
   the second marriage of a couple, a contract or a licence have theirs too, in
   the ancestor and descendant lists as well. That of the person comes first,
