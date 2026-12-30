@@ -163,7 +163,7 @@ let print conf base =
           List.fold_left (fun c u -> c + List.length down.(u)) 0 down.(v)
         in
         Output.printf conf
-          {|<div class="position-absolute border%s rounded bg-body small lh-sm text-center overflow-hidden px-1" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx">%s</div>|}
+          {|<div class="position-absolute border%s rounded bg-body small lh-sm text-center overflow-hidden px-1" style="left:%dpx;top:%dpx;width:%dpx;min-height:%dpx">%s</div>|}
           (if down.(v) = [] then " border-primary border-2"
            else if children > 1 then " border-danger border-2"
            else "")
