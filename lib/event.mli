@@ -102,7 +102,9 @@ val sorted_events :
 (** [sorted_events conf base p] is the list of [p]'s events sorted by
     {!compare}, an undated event being sorted with the date of the event before
     it in its own list (the personal events, or the events of one family), so
-    that it keeps its stored place among dated events. *)
+    that it keeps its stored place among dated events. The first event that
+    {!attests_death}, when undated, is sorted with the first dated one of them,
+    or else after all the other events: the death comes after a marriage. *)
 
 val any_baptism :
   Geneweb_db.Driver.person -> Adef.cdate * Geneweb_db.Driver.istr

@@ -281,7 +281,27 @@ let events conf base p =
     in
     pevents @ fevents
 
+let last_day =
+  Date.cdate_of_date
+    (Adef.Dgreg
+       ( { Adef.day = 31; month = 12; year = 9999; prec = Sure; delta = 0 },
+         Dgregorian ))
+
 let sorted_events conf base p =
+  let events = events conf base p in
+  let ends_life = function Pevent n -> attests_death n | Fevent _ -> false in
+  let life_end =
+    List.fold_left
+      (fun first (name, date, _, _, _, _, _) ->
+        match Date.cdate_to_gregorian_dmy_opt date with
+        | Some d when ends_life name -> (
+            match first with
+            | Some (_, d0) when Date.compare_dmy_period d0 d <= 0 -> first
+            | Some _ | None -> Some (date, d))
+        | Some _ | None -> first)
+      None events
+    |> Option.fold ~none:last_day ~some:fst
+  in
   let birth = Driver.get_birth p in
   let birth_dmy = Date.cdate_to_gregorian_dmy_opt birth in
   (* An end-of-life event can never precede the birth: clamp its sort key to
@@ -299,18 +319,19 @@ let sorted_events conf base p =
         birth
     | _ -> d
   in
-  let anchored, _, _ =
+  let anchored, _, _, _ =
     List.fold_left
-      (fun (l, src, prev) ((name, date, _, _, _, _, isp) as e) ->
+      (fun (l, src, prev, ended) ((name, date, _, _, _, _, isp) as e) ->
         let prev = if src = Some isp then prev else Date.cdate_None in
         let d =
           match Date.cdate_to_gregorian_dmy_opt date with
           | Some _ -> date
+          | None when ends_life name && not ended -> life_end
           | None -> prev
         in
-        ((clamp name d, e) :: l, Some isp, d))
-      ([], None, Date.cdate_None)
-      (events conf base p)
+        ((clamp name d, e) :: l, Some isp, d, ended || ends_life name))
+      ([], None, Date.cdate_None, false)
+      events
   in
   List.rev anchored
   |> List.stable_sort (compare (fun (_, (n, _, _, _, _, _, _)) -> n) fst)
