@@ -552,7 +552,11 @@ let rgpd_access fn sn occ l =
     match access with
     | Public | Private -> access
     | SemiPublic | IfTitles ->
-        let key = Name.lower (Printf.sprintf "%s.%d.%s" fn occ sn) in
+        let key =
+          Printf.sprintf "%s.%d.%s" (Name.strip_declension fn) occ
+            (Name.strip_declension sn)
+          |> Name.lower
+        in
         if Hashtbl.mem (Lazy.force rgpd_consents) key then SemiPublic
         else IfTitles
   in

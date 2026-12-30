@@ -119,6 +119,43 @@ let test_lexicon () =
       (czech, "add", "", "Přidat");
     ]
 
+let test_strip () =
+  List.iter
+    (fun (s, expected) -> (check string) s expected (Name.strip_declension s))
+    [
+      ("Jan", "Jan");
+      ("Jan:g:Jana", "Jan");
+      (vladana, "Vladana");
+      ("Jan:g:Jana Karel:g:Karla", "Jan Karel");
+      ("Jan:g:Jana Novák", "Jan Novák");
+      ("<b>Jan:g:Jana</b>", "<b>Jan</b>");
+      (* other cases than those of the Slavic languages *)
+      ("sunnuntai:e:+na", "sunnuntai");
+      ("Foo: bar", "Foo: bar");
+      ("Foo:Bar", "Foo:Bar");
+      ("s:21", "s:21");
+      (":", ":");
+      ("Jan:g:", "Jan:g:");
+      ("", "");
+    ];
+  (check string) "key" "jan karel" (Name.lower "Jan:g:Jana Karel:g:Karla");
+  (check string) "key, other colon" "foo bar" (Name.lower "Foo:Bar")
+
+let test_forbidden_char () =
+  List.iter
+    (fun (s, expected) ->
+      (check string) s expected (Name.purge s);
+      (check bool) s (s <> expected) (Name.contains_forbidden_char s))
+    [
+      ("Jan Novák", "Jan Novák");
+      ("Jan:g:Jana", "Jan:g:Jana");
+      (vladana, vladana);
+      ("Jan:g:Jana@", "Jan:g:Jana");
+      ("Foo:Bar", "FooBar");
+      ("Jan:g", "Jang");
+      ("Jan:g: Jana", "Jang Jana");
+    ]
+
 let v =
   [
     ( "declension",
@@ -126,5 +163,7 @@ let v =
         test_case "decline" `Quick test_decline;
         test_case "transl_decline" `Quick test_transl_decline;
         test_case "lexicon of the templates" `Quick test_lexicon;
+        test_case "names without declensions" `Quick test_strip;
+        test_case "colons allowed in a name" `Quick test_forbidden_char;
       ] );
   ]

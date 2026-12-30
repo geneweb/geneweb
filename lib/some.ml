@@ -333,7 +333,7 @@ let persons_of_absolute base_strings_of persons_of get_field conf base x =
   let istrl = base_strings_of base x in
   List.fold_right
     (fun istr l ->
-      let str = Driver.sou base istr in
+      let str = Mutil.nominative (Driver.sou base istr) in
       if str = x then
         let iperl = Driver.spi_find (persons_of base) istr in
         let iperl =
@@ -548,7 +548,7 @@ let surname_distance base query =
   let q = Name.lower query in
   let particles = Driver.base_particles base in
   fun p ->
-    let sn = Driver.sou base (Driver.get_surname p) in
+    let sn = Driver.p_surname base p in
     List.fold_left
       (fun d s -> min d (edit_distance q (Name.lower s)))
       max_int
@@ -608,7 +608,7 @@ let print_elem conf base alias_cache is_surname ?(rev = false) (p, xl) =
         (acces conf base x :> string)
         (Driver.Iper.to_string iper :> string);
       if is_surname then
-        let fn = escape_html @@ Driver.sou base (Driver.get_first_name x) in
+        let fn = escape_html @@ Driver.p_first_name base x in
         let sn_particle =
           if rev then
             escape_html @@ surname_particle base (Driver.p_surname base x)
@@ -906,7 +906,7 @@ let insert_at_position_in_family children ip ipl =
 let select_ancestors conf base names ipl =
   let absolute = p_getenv conf.env "t" = Some "A" in
   let is_known p =
-    let stored = Driver.sou base (Driver.get_surname p) in
+    let stored = Driver.p_surname base p in
     if absolute then List.mem stored names
     else List.mem (Name.lower stored) names
   in

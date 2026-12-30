@@ -359,8 +359,8 @@ let nobility_titles_list conf base p =
       personne a été modifiée, Faux sinon. [Rem] : Exporté en clair hors de ce
       module. *)
 let has_history conf base p p_auth =
-  let fn = Driver.sou base (Driver.get_first_name p) in
-  let sn = Driver.sou base (Driver.get_surname p) in
+  let fn = Driver.p_first_name base p in
+  let sn = Driver.p_surname base p in
   let occ = Driver.get_occ p in
   let person_file = HistoryDiff.history_file fn sn occ in
   p_auth && Sys.file_exists (HistoryDiff.history_path conf person_file)
@@ -2314,10 +2314,7 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       in
       str_val
         ((Util.commd ~excl:[ "iz"; "nz"; "pz"; "ocz" ] conf :> string)
-        ^ "pz="
-        ^ Driver.sou base (Driver.get_first_name p)
-        ^ "&nz="
-        ^ Driver.sou base (Driver.get_surname p)
+        ^ "pz=" ^ Driver.p_first_name base p ^ "&nz=" ^ Driver.p_surname base p
         ^ (if Driver.get_occ p <> 0 then
              "&ocz=" ^ string_of_int (Driver.get_occ p)
            else "")
@@ -3124,8 +3121,8 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
         match get_env "nldb" env with
         | Vnldb db ->
             let key =
-              let fn = Name.lower (Driver.sou base (Driver.get_first_name p)) in
-              let sn = Name.lower (Driver.sou base (Driver.get_surname p)) in
+              let fn = Name.lower (Driver.p_first_name base p) in
+              let sn = Name.lower (Driver.p_surname base p) in
               (fn, sn, Driver.get_occ p)
             in
             let r =
@@ -3158,8 +3155,8 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
         match get_env "nldb" env with
         | Vnldb db ->
             let key =
-              let fn = Name.lower (Driver.sou base (Driver.get_first_name p)) in
-              let sn = Name.lower (Driver.sou base (Driver.get_surname p)) in
+              let fn = Name.lower (Driver.p_first_name base p) in
+              let sn = Name.lower (Driver.p_surname base p) in
               (fn, sn, Driver.get_occ p)
             in
             VVbool (Notes.links_to_ind conf base db key None <> [])
@@ -3173,10 +3170,8 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
           let r =
             if p_auth then
               let key =
-                let fn =
-                  Name.lower (Driver.sou base (Driver.get_first_name p))
-                in
-                let sn = Name.lower (Driver.sou base (Driver.get_surname p)) in
+                let fn = Name.lower (Driver.p_first_name base p) in
+                let sn = Name.lower (Driver.p_surname base p) in
                 (fn, sn, Driver.get_occ p)
               in
               string_of_int
@@ -3194,10 +3189,8 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
           let n =
             if p_auth then
               let key =
-                let fn =
-                  Name.lower (Driver.sou base (Driver.get_first_name p))
-                in
-                let sn = Name.lower (Driver.sou base (Driver.get_surname p)) in
+                let fn = Name.lower (Driver.p_first_name base p) in
+                let sn = Name.lower (Driver.p_surname base p) in
                 (fn, sn, Driver.get_occ p)
               in
               List.length (Notes.links_to_ind conf base db key (Some s))
@@ -3220,8 +3213,8 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
       match get_env "nldb" env with
       | Vnldb db ->
           let key =
-            let fn = Name.lower (Driver.sou base (Driver.get_first_name p)) in
-            let sn = Name.lower (Driver.sou base (Driver.get_surname p)) in
+            let fn = Name.lower (Driver.p_first_name base p) in
+            let sn = Name.lower (Driver.p_surname base p) in
             (fn, sn, Driver.get_occ p)
           in
           List.fold_left (linked_page_text conf base p s key) (Adef.safe "") db
@@ -4110,6 +4103,10 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       if GWPARAM.p_auth_sp conf base p then
         Driver.p_first_name base p |> Util.escape_html |> safe_val
       else str_val (Util.private_txt conf "p")
+  | "first_name_raw" ->
+      if GWPARAM.p_auth_sp conf base p then
+        Driver.p_first_name_raw base p |> Util.escape_html |> safe_val
+      else str_val (Util.private_txt conf "p")
   | "first_name_key" ->
       if not (is_name_visible conf base p) then null_val
       else Driver.p_first_name base p |> Name.lower |> Mutil.encode |> safe_val
@@ -4124,8 +4121,8 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "history_file" ->
       if not p_auth then null_val
       else
-        let fn = Driver.sou base (Driver.get_first_name p) in
-        let sn = Driver.sou base (Driver.get_surname p) in
+        let fn = Driver.p_first_name base p in
+        let sn = Driver.p_surname base p in
         let occ = Driver.get_occ p in
         HistoryDiff.history_file fn sn occ |> str_val
   | "image" | "portrait" -> (
@@ -4486,6 +4483,10 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "surname" ->
       if GWPARAM.p_auth_sp conf base p then
         Driver.p_surname base p |> Util.escape_html |> safe_val
+      else str_val (Util.private_txt conf "n")
+  | "surname_raw" ->
+      if GWPARAM.p_auth_sp conf base p then
+        Driver.p_surname_raw base p |> Util.escape_html |> safe_val
       else str_val (Util.private_txt conf "n")
   | "surname_begin" ->
       if GWPARAM.p_auth_sp conf base p then
@@ -6260,10 +6261,8 @@ let print_isolated conf base =
   List.iter
     (fun iper ->
       let p = Driver.poi base iper in
-      if
-        Driver.sou base (Driver.get_first_name p) = "?"
-        && Driver.sou base (Driver.get_surname p) = "?"
-      then ()
+      if Driver.p_first_name base p = "?" && Driver.p_surname base p = "?" then
+        ()
       else
         let rp = Driver.get_rparents p in
         let rl = Driver.get_related p in
@@ -6285,8 +6284,8 @@ let print_isolated conf base =
               by_wit.(0) <- p :: by_wit.(0))
     candidates;
   let cmp p1 p2 =
-    let sn p = Name.lower (Driver.sou base (Driver.get_surname p)) in
-    let fn p = Name.lower (Driver.sou base (Driver.get_first_name p)) in
+    let sn p = Name.lower (Driver.p_surname base p) in
+    let fn p = Name.lower (Driver.p_first_name base p) in
     match String.compare (sn p1) (sn p2) with
     | 0 -> String.compare (fn p1) (fn p2)
     | c -> c

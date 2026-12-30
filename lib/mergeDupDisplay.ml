@@ -10,13 +10,11 @@ let print_link conf base p =
   Output.print_string conf (commd conf);
   Output.print_string conf (acces conf base p);
   Output.print_sstring conf "\">";
-  Output.print_string conf
-    (Driver.get_first_name p |> Driver.sou base |> escape_html);
+  Output.print_string conf (Driver.p_first_name base p |> escape_html);
   Output.print_sstring conf ".";
   Output.print_sstring conf (Driver.get_occ p |> string_of_int);
   Output.print_sstring conf " ";
-  Output.print_string conf
-    (Driver.get_surname p |> Driver.sou base |> escape_html);
+  Output.print_string conf (Driver.p_surname base p |> escape_html);
   Output.print_sstring conf "</a>";
   Output.print_string conf (DateDisplay.short_dates_text conf base p);
   match main_title conf base p with

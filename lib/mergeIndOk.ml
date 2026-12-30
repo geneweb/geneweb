@@ -214,11 +214,11 @@ let reconstitute conf base p1 p2 =
     {
       first_name =
         field "first_name"
-          (fun p -> Driver.p_first_name base p)
+          (fun p -> Driver.p_first_name_raw base p)
           (fun x -> x = "" || x = "?");
       surname =
         field "surname"
-          (fun p -> Driver.p_surname base p)
+          (fun p -> Driver.p_surname_raw base p)
           (fun x -> x = "" || x = "?");
       occ = field "number" Driver.get_occ (( = ) 0);
       image =

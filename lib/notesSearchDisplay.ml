@@ -442,10 +442,9 @@ let person_link conf base hl p =
 
 (* as in the "modify" titles of the templates *)
 let key_text base p =
-  Driver.sou base (Driver.get_first_name p)
+  Driver.p_first_name base p
   ^ (match Driver.get_occ p with 0 -> "" | n -> "." ^ string_of_int n)
-  ^ " "
-  ^ Driver.sou base (Driver.get_surname p)
+  ^ " " ^ Driver.p_surname base p
 
 let edit_dates conf href title text =
   if conf.wizard && text <> "" then

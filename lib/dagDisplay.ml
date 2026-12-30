@@ -701,11 +701,9 @@ let rec eval_var conf base env _xx _loc = function
 
 and eval_person_field_var _conf base _env (p, pauth) = function
   | "surname" when pauth ->
-      VVstring
-        (Util.escape_html (Driver.sou base (Driver.get_surname p)) :> string)
+      VVstring (Util.escape_html (Driver.p_surname base p) :> string)
   | "first_name" when pauth ->
-      VVstring
-        (Util.escape_html (Driver.sou base (Driver.get_first_name p)) :> string)
+      VVstring (Util.escape_html (Driver.p_first_name base p) :> string)
   | _ -> raise Not_found
 
 and eval_dag_cell_var conf base env (colspan, align, td) sl =

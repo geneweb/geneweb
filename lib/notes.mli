@@ -108,11 +108,11 @@ val update_ind_key :
 (** [update_ind_key conf base pgl oldk newk] rewrites the links to [oldk] in
     every page of [pgl] so they designate [newk]. [oldk] is lower-cased (as
     built by [Util.make_key]); [newk] carries the case-preserved first name and
-    surname, since it is written back into the notes. Returns the pages of [pgl]
-    whose text, as displayed, still contains the old full name: in the plain
-    text, which is never rewritten, or in a link to the person whose display
-    text could not be rewritten (see {!rename_in_text}), so that the user can
-    check them. *)
+    surname, since it is written back into the notes, without their declensions.
+    Returns the pages of [pgl] whose text, as displayed, still contains the old
+    full name: in the plain text, which is never rewritten, or in a link to the
+    person whose display text could not be rewritten (see {!rename_in_text}), so
+    that the user can check them. *)
 
 val name_term : string -> string -> string
 (** [name_term fn sn] is the [m=NOTES_SEARCH] term (word mode) for the full name
