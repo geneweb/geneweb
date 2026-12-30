@@ -1,0 +1,34 @@
+The ages at the events of the time line. The marriage has a partial date of the
+French Republican calendar, Marie has a date of baptism and none of birth.
+
+  $ cat > ages.gw <<EOT
+  > encoding: utf-8
+  > gwplus 2
+  > 
+  > fam Martin Jean 10/5/1770 3/4/1840 +3/8F Durand Marie 0 !5/6/1772 0
+  > beg
+  > - h Paul 1800
+  > - f Anne 5/2/1802
+  > end
+  > EOT
+  $ gwc -bd . ages.gw > /dev/null 2>&1
+  $ page () { ./gwd-cgi.sh "b=ages&p=$1&n=$2&p_mod=$3"; }
+  $ ages () { grep -oE 'title="(~ )?(−)?[0-9]+ (year|month|day)[^"]*"'; }
+  $ echo "has_events=always" >> ages.gwf
+
+An age counted from a date without its day is approximate.
+
+  $ page jean martin c1 | ages
+  title="~ 29 years, 7 months"
+  title="~ 30 years"
+  title="31 years, 8 months, 26 days"
+  title="69 years, 10 months, 24 days"
+
+Those of Marie are counted from her baptism, Jean was born before.
+
+  $ page marie durand c1 | ages
+  title="−2 years, 26 days"
+  title="~ 27 years, 6 months"
+  title="~ 28 years"
+  title="29 years, 8 months"
+  title="67 years, 9 months, 28 days"

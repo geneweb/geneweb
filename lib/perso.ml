@@ -29,7 +29,7 @@ let person_living_age conf p p_auth =
   | true, Some d, NotDead -> Some (elapsed_age d conf.today)
   | _ -> None
 
-let format_age conf age =
+let format_age ?(before_birth = false) conf age =
   let y = age.Adef.year in
   let m = age.month in
   let d = age.day in
@@ -58,7 +58,11 @@ let format_age conf age =
   in
   let formatted = String.concat ", " parts in
   let result =
-    if prec_str = "" then formatted else prec_str ^ " " ^ formatted
+    if formatted = "" then ""
+    else
+      (if prec_str = "" then "" else prec_str ^ " ")
+      ^ (if before_birth then "−" else "")
+      ^ formatted
   in
   Adef.safe result
 
@@ -102,38 +106,41 @@ let eval_age_field_var conf ?(before_birth = false) age = function
   | _ -> raise Not_found
 
 let compare_dmy d1 d2 =
+  let known a b = if a = 0 || b = 0 then 0 else compare a b in
   match compare d1.Adef.year d2.Adef.year with
   | 0 -> (
-      match compare d1.Adef.month d2.Adef.month with
-      | 0 -> compare d1.Adef.day d2.Adef.day
-      | c -> c)
+      match known d1.month d2.month with 0 -> known d1.day d2.day | c -> c)
   | c -> c
 
+let p_birth p = Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p)
+
+let birth_or_baptism p =
+  match p_birth p with
+  | None -> Date.cdate_to_gregorian_dmy_opt (Driver.get_baptism p)
+  | birth -> birth
+
+let marriage_dmy fam = Date.cdate_to_gregorian_dmy_opt (Driver.get_marriage fam)
+
 let eval_marriage_age conf p fam sl =
-  match
-    ( Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p),
-      Date.cdate_to_gregorian_dmy_opt (Driver.get_marriage fam) )
-  with
+  match (p_birth p, marriage_dmy fam) with
   | ( Some ({ prec = Sure | About | Maybe; _ } as d1),
       Some ({ prec = Sure | About | Maybe; _ } as d2) ) -> (
-      let age = Date.time_elapsed d1 d2 in
+      let age = elapsed_age d1 d2 in
       match sl with
       | [] -> Templ.VVstring (format_age conf age :> string)
       | _ -> eval_age_field_var conf age sl)
   | _ -> Templ.VVstring ""
 
-let compute_age_at_event conf p_auth birth_opt event_date_opt sl =
-  match (p_auth, birth_opt, event_date_opt) with
+let compute_age_at_event conf (p, p_auth) event_date_opt sl =
+  match (p_auth, birth_or_baptism p, event_date_opt) with
   | true, Some birth_dmy, Some event_dmy -> (
       let before_birth = compare_dmy event_dmy birth_dmy < 0 in
       let age =
-        if before_birth then Date.time_elapsed event_dmy birth_dmy
-        else Date.time_elapsed birth_dmy event_dmy
+        if before_birth then elapsed_age event_dmy birth_dmy
+        else elapsed_age birth_dmy event_dmy
       in
       match sl with
-      | [ _ ] ->
-          let s = (format_age conf age :> string) in
-          Templ.VVstring (if before_birth then "−" ^ s else s)
+      | [ _ ] -> Templ.VVstring (format_age ~before_birth conf age :> string)
       | _ :: rest -> eval_age_field_var conf ~before_birth age rest
       | [] -> assert false)
   | _ -> Templ.VVstring ""
@@ -154,17 +161,13 @@ let eval_death_age conf p p_auth sl =
     | _ -> Templ.VVstring ""
   else Templ.VVstring ""
 
-let eval_age_at_parent_event conf base p p_auth get_parent get_target_date sl =
+let eval_age_at_parent_event conf base ((p, _) as ep) get_parent get_target_date
+    sl =
   match Driver.get_parents p with
   | Some ifam ->
       let parent = pget conf base (get_parent (Driver.foi base ifam)) in
-      let target = get_target_date parent in
-      compute_age_at_event conf p_auth
-        (Date.cdate_to_dmy_opt (Driver.get_birth p))
-        target sl
+      compute_age_at_event conf ep (get_target_date parent) sl
   | None -> Templ.VVstring ""
-
-let p_birth p = Date.cdate_to_gregorian_dmy_opt (Driver.get_birth p)
 
 let death_date_opt p =
   match Date.date_of_death (Driver.get_death p) with
@@ -172,16 +175,14 @@ let death_date_opt p =
   | _ -> None
 
 let eval_age_at_child_event conf base self child get_target_date sl =
-  let self_auth = authorized_age conf base self in
-  let target = get_target_date child in
-  compute_age_at_event conf self_auth
-    (Date.cdate_to_dmy_opt (Driver.get_birth self))
-    target sl
+  compute_age_at_event conf
+    (self, authorized_age conf base self)
+    (get_target_date child) sl
 
 let child_marriage base child =
   let fams = Driver.get_family child in
   if Array.length fams = 0 then None
-  else Date.cdate_to_dmy_opt (Driver.get_marriage (Driver.foi base fams.(0)))
+  else marriage_dmy (Driver.foi base fams.(0))
 
 let get_cousins_sparse =
   let cache = ref None in
@@ -2898,40 +2899,33 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
   | [ "death_age" ] -> eval_death_age conf p p_auth []
   | "death_age" :: sl -> eval_death_age conf p p_auth sl
   | ([ "age_at_father_birth" ] | "age_at_father_birth" :: _) as sl ->
-      eval_age_at_parent_event conf base p p_auth Driver.get_father p_birth sl
+      eval_age_at_parent_event conf base ep Driver.get_father p_birth sl
   | ([ "age_at_father_death" ] | "age_at_father_death" :: _) as sl ->
-      eval_age_at_parent_event conf base p p_auth Driver.get_father
-        death_date_opt sl
+      eval_age_at_parent_event conf base ep Driver.get_father death_date_opt sl
   | ([ "age_at_mother_birth" ] | "age_at_mother_birth" :: _) as sl ->
-      eval_age_at_parent_event conf base p p_auth Driver.get_mother p_birth sl
+      eval_age_at_parent_event conf base ep Driver.get_mother p_birth sl
   | ([ "age_at_mother_death" ] | "age_at_mother_death" :: _) as sl ->
-      eval_age_at_parent_event conf base p p_auth Driver.get_mother
-        death_date_opt sl
+      eval_age_at_parent_event conf base ep Driver.get_mother death_date_opt sl
   | ([ "age_at_parent_marriage" ] | "age_at_parent_marriage" :: _) as sl -> (
       match Driver.get_parents p with
       | Some ifam ->
-          let fam = Driver.foi base ifam in
-          let target = Date.cdate_to_dmy_opt (Driver.get_marriage fam) in
-          compute_age_at_event conf p_auth
-            (Date.cdate_to_dmy_opt (Driver.get_birth p))
-            target sl
+          compute_age_at_event conf ep (marriage_dmy (Driver.foi base ifam)) sl
       | None -> Templ.VVstring "")
   | ([ "age_at_spouse_birth" ] | "age_at_spouse_birth" :: _) as sl -> (
       match get_env "fam" env with
       | Vfam (_, _, (_, _, ispouse), m_auth) ->
-          let spouse = pget conf base ispouse in
-          compute_age_at_event conf (p_auth && m_auth)
-            (Date.cdate_to_dmy_opt (Driver.get_birth p))
-            (p_birth spouse) sl
+          compute_age_at_event conf
+            (p, p_auth && m_auth)
+            (p_birth (pget conf base ispouse))
+            sl
       | _ -> null_val)
   | ([ "age_at_spouse_death" ] | "age_at_spouse_death" :: _) as sl -> (
       match get_env "fam" env with
       | Vfam (_, _, (_, _, ispouse), m_auth) ->
-          let spouse = pget conf base ispouse in
-          let target = death_date_opt spouse in
-          compute_age_at_event conf (p_auth && m_auth)
-            (Date.cdate_to_dmy_opt (Driver.get_birth p))
-            target sl
+          compute_age_at_event conf
+            (p, p_auth && m_auth)
+            (death_date_opt (pget conf base ispouse))
+            sl
       | _ -> null_val)
   | ([ "age_at_child_birth" ] | "age_at_child_birth" :: _) as sl -> (
       match (get_env "p" env, get_env "child" env) with
@@ -2951,19 +2945,17 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
   | ([ "age_at_related_baptism" ] | "age_at_related_baptism" :: _) as sl -> (
       match (get_env "p" env, get_env "rel" env) with
       | Vind self, Vrel (_, Some related) ->
-          let self_auth = authorized_age conf base self in
-          let target = Date.cdate_to_dmy_opt (Driver.get_baptism related) in
-          compute_age_at_event conf self_auth
-            (Date.cdate_to_dmy_opt (Driver.get_birth self))
-            target sl
+          compute_age_at_event conf
+            (self, authorized_age conf base self)
+            (Date.cdate_to_gregorian_dmy_opt (Driver.get_baptism related))
+            sl
       | _ -> Templ.VVstring "")
   | ([ "age_at_witnessed_event" ] | "age_at_witnessed_event" :: _) as sl -> (
       match (get_env "p" env, get_env "event_witness_relation" env) with
       | Vind self, Vevent (_, (_, date, _, _, _, _, _)) ->
           compute_age_at_event conf
-            (authorized_age conf base self)
-            (Date.cdate_to_dmy_opt (Driver.get_birth self))
-            (Date.cdate_to_dmy_opt date)
+            (self, authorized_age conf base self)
+            (Date.cdate_to_gregorian_dmy_opt date)
             sl
       | _ -> Templ.VVstring "")
   | "anc1" :: sl -> (
@@ -3454,25 +3446,6 @@ and eval_bool_event_field conf base (p, p_auth)
 
 and eval_str_event_field conf base (p, p_auth)
     (name, date, place, note, src, _, _) = function
-  | "age" ->
-      if p_auth then
-        let birth_date, approx =
-          match Date.cdate_to_dmy_opt (Driver.get_birth p) with
-          | None -> (Date.cdate_to_dmy_opt (Driver.get_baptism p), true)
-          | x -> (x, false)
-        in
-        match (birth_date, Date.cdate_to_dmy_opt date) with
-        | ( Some ({ prec = Sure | About | Maybe; _ } as d1),
-            Some ({ prec = Sure | About | Maybe; _ } as d2) )
-          when d1 <> d2 ->
-            let a = Date.time_elapsed d1 d2 in
-            let s =
-              if (not approx) && d1.prec = Sure && d2.prec = Sure then ""
-              else transl_decline conf "possibly (date)" "" ^ " "
-            in
-            safe_val (s ^<^ format_age conf a)
-        | _ -> null_val
-      else null_val
   | "name" -> (
       if not p_auth then null_val
       else
@@ -3516,30 +3489,10 @@ and eval_event_field_var conf base env (p, p_auth)
       match (p_auth, Date.od_of_cdate date) with
       | true, Some d -> eval_date_field_var conf d sl
       | _ -> null_val)
-  | [ "age" ] -> (
-      if not p_auth then null_val
-      else
-        let birth_date =
-          match Date.cdate_to_dmy_opt (Driver.get_birth p) with
-          | None -> Date.cdate_to_dmy_opt (Driver.get_baptism p)
-          | x -> x
-        in
-        match (birth_date, Date.cdate_to_dmy_opt date) with
-        | Some d1, Some d2 when d1 <> d2 ->
-            VVstring (format_age conf (Date.time_elapsed d1 d2) :> string)
-        | _ -> null_val)
-  | "age" :: sl -> (
-      if not p_auth then null_val
-      else
-        let birth_date =
-          match Date.cdate_to_dmy_opt (Driver.get_birth p) with
-          | None -> Date.cdate_to_dmy_opt (Driver.get_baptism p)
-          | x -> x
-        in
-        match (birth_date, Date.cdate_to_dmy_opt date) with
-        | Some d1, Some d2 when d1 <> d2 ->
-            eval_age_field_var conf (Date.time_elapsed d1 d2) sl
-        | _ -> null_val)
+  | "age" :: _ as sl ->
+      let target = Date.cdate_to_gregorian_dmy_opt date in
+      if target = birth_or_baptism p then null_val
+      else compute_age_at_event conf (p, p_auth) target sl
   | "spouse" :: sl -> (
       match isp with
       | Some isp ->
@@ -4232,10 +4185,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       match get_env "fam" env with
       | Vfam (_, fam, _, m_auth) ->
           if m_auth then
-            match
-              ( Date.cdate_to_dmy_opt (Driver.get_birth p),
-                Date.cdate_to_dmy_opt (Driver.get_marriage fam) )
-            with
+            match (p_birth p, marriage_dmy fam) with
             | ( Some ({ prec = Sure | About | Maybe; _ } as d1),
                 Some ({ prec = Sure | About | Maybe; _ } as d2) ) ->
                 (Date.time_elapsed d1 d2).year |> string_of_int |> str_val
@@ -4708,10 +4658,7 @@ and string_of_parent_age conf base (p, p_auth) parent : Adef.safe_string =
       let cpl = Driver.foi base ifam in
       let pp = pget conf base (parent cpl) in
       if p_auth && authorized_age conf base pp then
-        match
-          ( Date.cdate_to_dmy_opt (Driver.get_birth pp),
-            Date.cdate_to_dmy_opt (Driver.get_birth p) )
-        with
+        match (birth_or_baptism pp, birth_or_baptism p) with
         | Some d1, Some d2 ->
             Date.time_elapsed d1 d2 |> DateDisplay.string_of_age conf
         | _ -> Adef.safe ""
