@@ -66,12 +66,21 @@ module PQ_oldest = Pqueue.Make (struct
   let leq (_, x, _) (_, y, _) = Date.compare_dmy y x <= 0
 end)
 
-let select_person conf base get_date find_oldest =
+type view = Allowed | Latest
+
+let is_listed view conf base d p =
+  authorized_age conf base p
+  || view = Latest
+     && GWPARAM.p_auth_sp conf base p
+     &&
+     match d with
+     | Adef.Dgreg (d, _) -> (Date.time_elapsed d conf.today).Adef.year < 1
+     | Dtext _ -> false
+
+let select_person ?(view = Allowed) conf base get_date find_oldest =
   let get_date p =
     match get_date p with
-    (* Consenting friends see SemiPublic persons listed (name and the
-       selected date); their other dates stay hidden at display time. *)
-    | Some d when GWPARAM.p_auth_sp conf base p -> Some (0, d)
+    | Some d when is_listed view conf base d p -> Some (0, d)
     | Some _ | None -> None
   in
   (select
@@ -91,21 +100,22 @@ module FQ_oldest = Pqueue.Make (struct
   let leq (_, x, _) (_, y, _) = Date.compare_dmy y x <= 0
 end)
 
-let select_families conf base limits get_date find_oldest =
-  let auth ip = GWPARAM.p_auth_sp conf base (Driver.poi base ip) in
+let select_families ?(view = Allowed) conf base limits get_date find_oldest =
   let get_date fam =
     match get_date fam with
-    | Some _ as d
-      when auth (Driver.get_father fam) && auth (Driver.get_mother fam) ->
-        d
+    | Some (_, d) as r
+      when List.for_all
+             (fun ip -> is_listed view conf base d (Driver.poi base ip))
+             [ Driver.get_father fam; Driver.get_mother fam ] ->
+        r
     | Some _ | None -> None
   in
   select
     (if find_oldest then (module FQ_oldest) else (module FQ))
     limits Driver.nb_of_families Driver.ifams Driver.foi get_date conf base
 
-let select_family conf base get_date find_oldest =
-  (select_families conf base
+let select_family ?view conf base get_date find_oldest =
+  (select_families ?view conf base
      [| get_k conf |]
      (fun fam -> Option.map (fun d -> (0, d)) (get_date fam))
      find_oldest).(0)

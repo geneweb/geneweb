@@ -435,9 +435,9 @@ let p_auth ?(view = As_is) conf base p =
   || conf.Config.private_years <= -1
   || old_enough conf base p
 
-(** special p_auth case for fn and sn which are always visible for consenting
-    friends unless private *)
 let p_auth_sp conf base p =
-  conf.Config.friend && conf.Config.consent
-  && Driver.get_access p <> Def.Private
+  (conf.Config.friend && Driver.get_access p <> Def.Private)
   || p_auth conf base p
+
+let p_auth_src conf base p =
+  (conf.Config.consent && p_auth_sp conf base p) || p_auth conf base p

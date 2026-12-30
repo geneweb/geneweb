@@ -95,12 +95,18 @@ es: Los <span class="text-success">amigos</span> que dieron su consentimiento ve
 ].<br>
 
 [
-en: Data for persons who have not (yet) given their consent is limited to first name,
-    surname and marriages for other <span class="text-success">friends</span>
-fr: Pour les personne n'ayant pas (encore) donné leur consentement, seuls les nom,
-    prénom et alliances sont affichés pour les autres <span class="text-success">amis</span>
-es: De las personas que (aún) no dieron su consentimiento, los demás
-    <span class="text-success">amigos</span> solo ven nombre, apellido y matrimonios
+en: In all other cases, <span class="text-success">friends</span>, whether they have given
+    their consent or not, see only the first name, surname and marriages of living persons,
+    and the date of a birth, death or marriage of the last twelve months in the lists of the
+    latest ones. Those who have given their consent also see their sources
+fr: Dans tous les autres cas, les <span class="text-success">amis</span>, consentants ou non,
+    ne voient que les nom, prénom et alliances des personnes vivantes, et la date d'une
+    naissance, d'un décès ou d'un mariage des douze derniers mois dans les listes des
+    derniers. Ceux qui ont donné leur consentement voient aussi leurs sources
+es: En todos los demás casos, los <span class="text-success">amigos</span>, hayan dado o no su
+    consentimiento, solo ven nombre, apellido y matrimonios de las personas vivas, y la fecha
+    de un nacimiento, defunción o matrimonio de los últimos doce meses en las listas de los
+    últimos. Los que dieron su consentimiento ven también sus fuentes
 ].<br>
 
 [
@@ -139,11 +145,11 @@ es: Código de colores
   <ul>
     <li><i class="fa fa-person fa-fw text-body-secondary me-2"></i>[*iftitles/public/semipublic/private]0[:]
 [
-en: Public if has titles, if <code>public_if_title=yes</code> (parameter in gwf, default yes),
+en: Public if has titles, if <code>public_if_titles=yes</code> (parameter in gwf, default no),
     otherwise private
-fr: Publique si titré, si <code>public_if_title=yes</code> (paramètre dans .gwf, défaut yes),
+fr: Publique si titré, si <code>public_if_titles=yes</code> (paramètre dans .gwf, défaut no),
     sinon privé
-es: Público si tiene títulos, si <code>public_if_title=yes</code> (parámetro del .gwf, por defecto yes);
+es: Público si tiene títulos, si <code>public_if_titles=yes</code> (parámetro del .gwf, por defecto no);
     si no, privado
 ];
     <li><i class="fa fa-person fa-fw text-success me-2"></i>[*iftitles/public/semipublic/private]1[:]
@@ -158,7 +164,7 @@ es: Visible para todos
 en: Visible for <span class="text-success">friends</span> having HalfPublic status
     (consenting), other <span class="text-success">friends</span> see only firstname and surname
 fr: Visible pour les <span class="text-success">amis</span> consentants (marqués SemiPublic),
-    les autre <span class="text-success">amis</span> ne voient que nom et prénom
+    les autres <span class="text-success">amis</span> ne voient que nom et prénom
 es: Visible para los <span class="text-success">amigos</span> con estado SemiPúblico (consentientes);
     los demás <span class="text-success">amigos</span> solo ven nombre y apellido
 ];

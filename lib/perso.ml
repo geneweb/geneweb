@@ -3443,7 +3443,7 @@ and eval_bool_event_field conf base (p, p_auth)
   | "has_date" -> p_auth && date <> Date.cdate_None
   | "has_place" -> p_auth && Driver.sou base place <> ""
   | "has_note" -> p_auth && Driver.sou base note <> ""
-  | "has_src" -> GWPARAM.p_auth_sp conf base p && Driver.sou base src <> ""
+  | "has_src" -> GWPARAM.p_auth_src conf base p && Driver.sou base src <> ""
   | "has_witnesses" -> p_auth && Array.length w > 0
   | "has_spouse" -> p_auth && isp <> None
   | "computable_age" ->
@@ -3512,7 +3512,7 @@ and eval_str_event_field conf base (p, p_auth)
   | "note" -> note |> get_note conf base ~p p_auth
   | "src" ->
       src
-      |> get_note_or_source conf base ~p (GWPARAM.p_auth_sp conf base p) false
+      |> get_note_or_source conf base ~p (GWPARAM.p_auth_src conf base p) false
   | _ -> raise Not_found
 
 and eval_event_field_var conf base env (p, p_auth)
@@ -3678,7 +3678,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "has_baptism_place" ->
       p_auth && Driver.sou base (Driver.get_baptism_place p) <> ""
   | "has_baptism_source" ->
-      GWPARAM.p_auth_sp conf base p
+      GWPARAM.p_auth_src conf base p
       && Driver.sou base (Driver.get_baptism_src p) <> ""
   | "has_baptism_note" ->
       p_auth && (not conf.no_note)
@@ -3689,7 +3689,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "has_birth_place" ->
       p_auth && Driver.sou base (Driver.get_birth_place p) <> ""
   | "has_birth_source" ->
-      GWPARAM.p_auth_sp conf base p
+      GWPARAM.p_auth_src conf base p
       && Driver.sou base (Driver.get_birth_src p) <> ""
   | "has_birth_note" ->
       p_auth && (not conf.no_note)
@@ -3705,7 +3705,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "has_burial_place" ->
       p_auth && Driver.sou base (Driver.get_burial_place p) <> ""
   | "has_burial_source" ->
-      GWPARAM.p_auth_sp conf base p
+      GWPARAM.p_auth_src conf base p
       && Driver.sou base (Driver.get_burial_src p) <> ""
   | "has_burial_note" ->
       p_auth && (not conf.no_note)
@@ -3746,7 +3746,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "has_death_place" ->
       p_auth && Driver.sou base (Driver.get_death_place p) <> ""
   | "has_death_source" ->
-      GWPARAM.p_auth_sp conf base p
+      GWPARAM.p_auth_src conf base p
       && Driver.sou base (Driver.get_death_src p) <> ""
   | "has_death_note" ->
       p_auth && (not conf.no_note)
@@ -3871,7 +3871,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
   | "has_parents" -> Driver.get_parents p <> None
   | "has_possible_duplications" -> has_possible_duplications conf base p
   | "has_psources" ->
-      GWPARAM.p_auth_sp conf base p
+      GWPARAM.p_auth_src conf base p
       && Driver.sou base (Driver.get_psources p) <> ""
   | "has_public_name" ->
       if hide_person conf base p then false
@@ -3896,7 +3896,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       | None -> false)
   | "has_sources" ->
       (* consenting friends see the sources of persons whose names they see *)
-      GWPARAM.p_auth_sp conf base p
+      GWPARAM.p_auth_src conf base p
       && (Driver.sou base (Driver.get_psources p) <> ""
          || Driver.sou base (Driver.get_birth_src p) <> ""
          || Driver.sou base (Driver.get_baptism_src p) <> ""
@@ -3907,7 +3907,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
                 let fam = Driver.foi base ifam in
                 let isp = Gutil.spouse (Driver.get_iper p) fam in
                 let sp = Driver.poi base isp in
-                let m_auth = GWPARAM.p_auth_sp conf base sp in
+                let m_auth = GWPARAM.p_auth_src conf base sp in
                 m_auth
                 && (Driver.sou base (Driver.get_marriage_src fam) <> ""
                    || Driver.sou base (Driver.get_fsources fam) <> ""))
@@ -4005,7 +4005,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "birth_note" -> Driver.get_birth_note p |> get_note conf base ~p p_auth
   | "birth_source" ->
       Driver.get_birth_src p
-      |> get_note_or_source conf base ~p (GWPARAM.p_auth_sp conf base p) false
+      |> get_note_or_source conf base ~p (GWPARAM.p_auth_src conf base p) false
   | "baptism_place" ->
       if p_auth then
         Driver.get_baptism_place p |> Driver.sou base
@@ -4024,7 +4024,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "baptism_note" -> Driver.get_baptism_note p |> get_note conf base ~p p_auth
   | "baptism_source" ->
       Driver.get_baptism_src p
-      |> get_note_or_source conf base ~p (GWPARAM.p_auth_sp conf base p) false
+      |> get_note_or_source conf base ~p (GWPARAM.p_auth_src conf base p) false
   | "burial_place" ->
       if p_auth then
         Driver.get_burial_place p |> Driver.sou base
@@ -4040,7 +4040,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "burial_note" -> Driver.get_burial_note p |> get_note conf base ~p p_auth
   | "burial_source" ->
       Driver.get_burial_src p
-      |> get_note_or_source conf base ~p (GWPARAM.p_auth_sp conf base p) false
+      |> get_note_or_source conf base ~p (GWPARAM.p_auth_src conf base p) false
   | "child_name" ->
       let force_surname =
         match Driver.get_parents p with
@@ -4104,7 +4104,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
   | "death_note" -> Driver.get_death_note p |> get_note conf base ~p p_auth
   | "death_source" ->
       Driver.get_death_src p
-      |> get_note_or_source conf base ~p (GWPARAM.p_auth_sp conf base p) false
+      |> get_note_or_source conf base ~p (GWPARAM.p_auth_src conf base p) false
   | "died" -> string_of_died conf p p_auth |> safe_val
   | "father_age_at_birth" ->
       string_of_parent_age conf base ep Driver.get_father |> safe_val
@@ -4383,7 +4383,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       | Cremated _ | UnknownBurial -> raise Not_found)
   | "psources" ->
       Driver.get_psources p
-      |> get_note_or_source conf base ~p (GWPARAM.p_auth_sp conf base p) false
+      |> get_note_or_source conf base ~p (GWPARAM.p_auth_src conf base p) false
   | "slash_burial_date" ->
       if p_auth then
         match Driver.get_burial p with
@@ -5682,7 +5682,7 @@ let print_foreach conf base print_ast eval_expr =
     in
     let srcl =
       (* consenting friends see the sources of persons whose names they see *)
-      if GWPARAM.p_auth_sp conf base p then
+      if GWPARAM.p_auth_src conf base p then
         let srcl = [] in
         let srcl =
           insert
@@ -5711,7 +5711,7 @@ let print_foreach conf base print_ast eval_expr =
               let fam = Driver.foi base ifam in
               let isp = Gutil.spouse (Driver.get_iper p) fam in
               let sp = Driver.poi base isp in
-              let m_auth = GWPARAM.p_auth_sp conf base sp in
+              let m_auth = GWPARAM.p_auth_src conf base sp in
               if m_auth then
                 let lab =
                   if Array.length (Driver.get_family p) = 1 then ""

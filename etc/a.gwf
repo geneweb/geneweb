@@ -52,9 +52,9 @@
 
 # Specify the number of years for the visibility of personal informations
 # in normal access (except for wizards, friends and public persons).
-# If dates of person whose age < this value, then informations not displayed.
-# Warning: The first-name and surname ARE NOT hidden.
-# For a complete hide of person refer to hide_private_names and use_restrict
+# If dates of person whose age < this value, then informations not displayed,
+# nor the first name and surname.
+# For a complete hide of person refer to use_restrict
 #private_years=150
 
 # A person dead, or buried, more than private_months_death months ago is
@@ -134,6 +134,18 @@
 # Alternative way for friend entry: authorization file.
 # The file must hold lines of the form “user:password”.
 #friend_passwd_file=
+
+# Without this variable, the friends see all the data. With it, they see only
+# the first names, surnames and marriages of the persons hidden to the visitors,
+# nothing of the private ones, and the dates of the last twelve months in the
+# lists of the latest births, deaths and marriages. A friend who has given
+# consent (whose own person has the access SemiPublic) also sees all the data of
+# the others who have, the sources, and with the “family mode” the data of his
+# or her spouses, descendants and ancestors, up to is_semi_public_max + 1
+# generations (2: up to the great-grandparents).
+# The access SemiPublic is set in the form of the person, or by “gwc -rgpd”.
+#semi_public=yes
+#is_semi_public_max=2
 
 # Wizards access password.
 # Form: "wizard_id:password" or just "password".
