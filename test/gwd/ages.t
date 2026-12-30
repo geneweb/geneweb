@@ -119,6 +119,25 @@ his death. A dagger stands for those who died before.
   &dagger;
   ~ 68 years
 
+Those of the marriage are also in the tooltip that opens the form of the family,
+when the page has no time line. The father of Jean was dead.
+
+  $ wrench () {
+  >   ./gwd-cgi.sh "b=kin&p=$1&n=$2&p_mod=$3" |
+  >     grep -oE '<br>(<b>|—)[^<]*' | sed 's/<[^>]*>//g'
+  > }
+  $ wrench jean martin u2
+  Him 29 years, 3 months, 2 days
+  — mother 54 years, 4 months, 9 days
+  Her ~ 27 years
+  — father ~ 49 years
+  $ wrench marie durand u2
+  Her ~ 27 years
+  — father ~ 49 years
+  Him 29 years, 3 months, 2 days
+  — mother 54 years, 4 months, 9 days
+  $ wrench jean martin c1u2
+
 A visitor does not see the birth of Lea, who is alive: the age of her father at
 that time would tell it.
 
