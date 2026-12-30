@@ -534,14 +534,22 @@ val check_format : ('a, 'b) format2 -> string -> ('a, 'b) format2 option
 
 val transl : config -> string -> string
 (** Find translation of given keyword in [conf.lexicon]. Keywords used to be its
-    english translation but can be any string. *)
+    english translation but can be any string. The mark at the end of a
+    translation for its object, [" +before"] or a case ([" :a:"]), is left out:
+    see {!transl_decline}. *)
 
 val transl_nth : config -> string -> int -> string
 (** [transl_nth conf w n] translate word [w] and returns [n]'th field of its
     translation (with [nth_field]). *)
 
 val simple_decline : config -> string -> string
+
 val transl_decline : config -> string -> string -> string
+(** [transl_decline conf w s] is the translation of [w] with its object [s]:
+    after it, or before it when the translation ends with [" +before"] ([add]:
+    "Bild hinzufügen" in German), and in the case that ends the translation, if
+    any ([:a:]). *)
+
 val ftransl : config -> ('a, 'b) format2 -> ('a, 'b) format2
 val ftransl_nth : config -> ('a, 'b) format2 -> int -> ('a, 'b) format2
 val fcapitale : ('a, 'b) format2 -> ('a, 'b) format2

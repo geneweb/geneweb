@@ -266,7 +266,7 @@ li.in { background-color: #FFE8CC; }
   </div>
   <div class="d-flex mt-3 ms-5 gap-3">
     <button type="submit" form="form" class="btn btn-primary" title="[*validate/delete]0">OK</button>
-    <a class="btn btn-outline-primary" href="%apply;url_set%with;m%and;MOD_NOTES%end;">[*modify] [note/notes]0</a>
+    <a class="btn btn-outline-primary" href="%apply;url_set%with;m%and;MOD_NOTES%end;">[*modify::note/notes]0</a>
     <button type="button" class="btn btn-danger ms-2" id="clear-all" title="[*reset imap]1">[*reset imap]0</button>
   </div>
   %hidden;

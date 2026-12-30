@@ -274,7 +274,7 @@
   "days_old":         "[days old]",
   "one_day":          "[one day old]",
   "ymd0":             "[year/month/day]2",
-  "modify":           "[modify] [person/persons]0",
+  "modify":           "[modify::person/persons]0",
   "navigation":       "[navigation] [with]…",
   "degree_kinship_s": "[degree of kinship]0",
   "degree_kinship_p": "[degree of kinship]1",

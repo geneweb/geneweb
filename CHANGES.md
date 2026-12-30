@@ -1,5 +1,8 @@
 # Unreleased
 
+- The mark of a translation for its object, `+before` in German and Dutch, a
+  case (`:a:`) in other languages, is no longer shown when there is none, as in
+  the button "Modify" of `m=DAG` (#3342).
 - Lexicon: the case marks of an entry are applied to its arguments
   (`ze strany :g:%s`), in the brackets of the templates too, where such an entry
   lost its argument. The syntax `[key::|text|]`, that no template used, is

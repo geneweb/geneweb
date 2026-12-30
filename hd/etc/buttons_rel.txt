@@ -90,11 +90,11 @@
     </a>
     %if;(e.i!="" and e.ei!="")
       <a class="%btn;" href="%apply;url_set%with;i/ei%and;%e.ei;/%e.i;%end;">%nn;
-        <i class="fa fa-people-arrows fa-fw"></i> [*invert] [person/persons]1%nn;
+        <i class="fa fa-people-arrows fa-fw"></i> [*invert::person/persons]1%nn;
       </a>
     %elseif;(evar.i1!="" and evar.i2!="")
       <a class="%btn;" href="%apply;url_set%with;i1/i2/pn%and;%evar.i2;/%evar.i1;%end;">%nn;
-        <i class="fa fa-people-arrows fa-fw"></i> [*invert] [person/persons]1%nn;
+        <i class="fa fa-people-arrows fa-fw"></i> [*invert::person/persons]1%nn;
       </a>
     %end;
     <a class="%btn;" href="%url_set.cgl.on;" target="_blank">%nn;
