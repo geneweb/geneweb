@@ -1,5 +1,11 @@
 # Unreleased
 
+- `gwc` no longer makes SemiPublic, even when Private, the persons whose key is
+  in the `friend_passwd_file`: an account is not a consent. Without `-rgpd`, the
+  access rights are those of the `.gw` file. With it, the names of the consent
+  files are compared as the keys of the base: a hyphen or a straight apostrophe
+  may be a space. A base that relied on its file of friends has to be built with
+  `-rgpd`, or to have these accesses in its `.gw` files.
 - gwd tells at its start, and in the configuration page (`m=H&v=conf`), whether
   it is an optimized build (`release`) or not (`dev`). Only `make distrib` makes
   an optimized one: install a server from `distribution/`, not from `_build`.
