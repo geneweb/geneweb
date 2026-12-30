@@ -69,8 +69,8 @@ val proven_dead : t -> Geneweb_db.Driver.person -> bool
 *)
 
 val proven_dead_nearby : t -> Geneweb_db.Driver.person -> bool
-(** Same as {!proven_dead}, going no further than the dates of the parents, the
-    spouses and the children of the person. *)
+(** Same as {!proven_dead}, going no further than two generations: down to the
+    grandchildren, up to the grandparents, brothers and sisters included. *)
 
 val bare_death : Geneweb_db.Driver.person -> bool
 (** [bare_death p] tells whether [p] is dead and nothing else is known of it:

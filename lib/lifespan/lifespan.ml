@@ -177,12 +177,23 @@ let rec above t p =
 
 let proven_dead t p = above t p < max_int
 
-let proven_dead_nearby t p =
-  if dated_birth p < max_int then dated t p < max_int
+(* Same as [below] and [above], without table, on a number of generations: the
+   search is short, but grows fast with them. *)
+let rec below_nearby t generations p =
+  if generations = 0 || dated_birth p < max_int then dated t p
   else
     proof t p max_active_age
-      (min (from_unions t p (dated t)) (from_parents t p (dated t)))
-    < max_int
+      (from_unions t p (below_nearby t (generations - 1)))
+
+let rec above_nearby t generations p =
+  if generations = 0 || dated_birth p < max_int then dated t p
+  else
+    proof t p max_active_age
+      (min
+         (from_unions t p (below_nearby t (generations - 1)))
+         (from_parents t p (above_nearby t (generations - 1))))
+
+let proven_dead_nearby t p = above_nearby t 2 p < max_int
 
 let bare_death p =
   let blank = Driver.Istr.is_empty in

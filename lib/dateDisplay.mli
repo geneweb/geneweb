@@ -65,8 +65,7 @@ val silent_death :
 (** [silent_death conf base p] tells whether the death of [p] is not written:
     nothing else is known of it and [p] is born, according to its dates or its
     family, more than {!certainly_dead_age} years ago. Without [lives], the
-    search stops at its parents, spouses and children
-    ({!Lifespan.proven_dead_nearby}). *)
+    search stops two generations away ({!Lifespan.proven_dead_nearby}). *)
 
 val short_dates_text :
   ?lives:Lifespan.t ->

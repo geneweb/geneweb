@@ -17,6 +17,21 @@ when nothing else is known of the death (certainly_dead_age).
   > - f Anne 1870 0 #buri
   > end
   > 
+  > fam Noel Abel 0 0 + Faure Ines 0 0
+  > beg
+  > - m Basile 0 0
+  > end
+  > 
+  > fam Noel Basile + Morel Jeanne 0 0
+  > beg
+  > - m Cyrille 0 0
+  > end
+  > 
+  > fam Noel Cyrille + Gay Louise 0 0
+  > beg
+  > - f Diane 1870 1900
+  > end
+  > 
   > fam Leroy Yves 0 0 + Blanc Zoe 0 0
   > beg
   > - m Tom 1960
@@ -92,14 +107,24 @@ So do the branches of a surname.
   <bdo dir=ltr>†</bdo>
   <bdo dir=ltr>1960</bdo>
 
-So does the numbered list of the descendants, which only looks at the parents,
-spouses and children of each person.
+So does the numbered list of the descendants, which only looks two generations
+away: Basile has a grandchild born in 1870, for Abel it is a great-grandchild.
+The search on his page goes further.
 
   $ ./gwd-cgi.sh "b=old&w=w&m=D&t=N&v=2&p=marc&n=durand" | grep -c '†'
   0
   [1]
   $ ./gwd-cgi.sh "b=old&w=w&m=D&t=N&v=2&p=yves&n=leroy" | grep -c '†'
   1
+  $ numbered () { ./gwd-cgi.sh "b=old&w=w&m=D&t=N&v=1&p=$1&n=noel" | grep -c '†'; }
+  $ numbered abel
+  1
+  $ numbered basile
+  0
+  [1]
+  $ page abel noel > page.html
+  $ dates
+  [1]
 
 An empty death is not in the timeline either, that of Paul or of his father. The
 one of his mother, whose place is known, stays.
