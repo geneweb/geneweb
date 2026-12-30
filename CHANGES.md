@@ -1,5 +1,7 @@
 # Unreleased
 
+- The timeline of a person dead at an unknown date shows the dated deaths and
+  marriages of the children, that it left out.
 - The graph `m=RLM` with `only=on` has the listed persons and no other one,
   instead of the shortest paths between them. In the graphs of a set of persons
   (`m=DAG`), the children of a remarried person are no longer attached to all
