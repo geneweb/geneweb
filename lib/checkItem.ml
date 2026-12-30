@@ -820,7 +820,12 @@ let check_witness_fevents base warning fam =
 let check_parent_marriage_age warning fam p =
   let rec loop = function
     | [] -> ()
-    | { efam_name = Efam_Marriage | Efam_PACS; efam_date; _ } :: list -> (
+    | {
+        efam_name = Efam_Marriage | Efam_CivilMarriage | Efam_PACS;
+        efam_date;
+        _;
+      }
+      :: list -> (
         match od_of_cdate efam_date with
         | Some (Dgreg (g2, _) as d2) -> (
             match date_of_death (Driver.get_death p) with
