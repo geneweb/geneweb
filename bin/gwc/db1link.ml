@@ -1629,7 +1629,7 @@ let complete_person_and_pevents p =
 let infer_death gen ~today p =
   match p.death with
   | (NotDead | DontKnowIfDead | OfCourseDead)
-    when Lifespan.dead_by_dates ~today ~birth:p.birth ~baptism:p.baptism ->
+    when Lifespan.dead_by_dates ~today ~birth:p.birth ~baptism:p.baptism () ->
       Lifespan.count gen.g_deaths p.death;
       { p with death = DeadDontKnowWhen }
   | NotDead | DontKnowIfDead | Death _ | DeadYoung | DeadDontKnowWhen

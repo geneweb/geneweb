@@ -1162,7 +1162,7 @@ let infer_death conf base p =
       let pevents = List.filter (fun e -> not (is_bare_death e)) p.pevents in
       if
         presumed_alive pevents
-        && (Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism
+        && (Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism ()
            || proven ~birth ~baptism)
       then { p with death = NotDead; pevents }
       else p

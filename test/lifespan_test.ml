@@ -14,10 +14,12 @@ let died year = Death (Unspecified, date year)
 
 let test_dead_by_dates () =
   let chk msg ?(baptism = none) birth expected =
-    (check bool) msg expected (Lifespan.dead_by_dates ~today ~birth ~baptism)
+    (check bool) msg expected (Lifespan.dead_by_dates ~today ~birth ~baptism ())
   in
   chk "1900" (date 1900) true;
   chk "1902" (date 1902) false;
+  (check bool) "1902, 100 years" true
+    (Lifespan.dead_by_dates ~age:100 ~today ~birth:(date 1902) ~baptism:none ());
   chk "no date" none false;
   chk "text date" (Date.cdate_of_date (Dtext "vers 1700")) false;
   chk "year 0, refused by the calendars" (date 0) false;

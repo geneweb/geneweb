@@ -15,11 +15,17 @@ val older_than : today:Adef.dmy -> int -> Adef.cdate -> bool
     [years] years ago; [false] without date. *)
 
 val dead_by_dates :
-  today:Adef.dmy -> birth:Adef.cdate -> baptism:Adef.cdate -> bool
-(** [dead_by_dates ~today ~birth ~baptism] tells whether a person born and
-    baptised at these dates is certainly more than {!max_age} years old. Dates
-    that contradict each other (a baptism more than a year before the birth, or
-    more than 80 years after it) prove nothing. *)
+  ?age:int ->
+  today:Adef.dmy ->
+  birth:Adef.cdate ->
+  baptism:Adef.cdate ->
+  unit ->
+  bool
+(** [dead_by_dates ~today ~birth ~baptism ()] tells whether a person born and
+    baptised at these dates is certainly more than [age] years old
+    ({!val:max_age} by default). Dates that contradict each other (a baptism
+    more than a year before the birth, or more than 80 years after it) prove
+    nothing. *)
 
 val presumed_alive :
   today:Adef.dmy ->
@@ -34,11 +40,13 @@ val presumed_alive :
 type t
 (** A base and the results already computed on its persons. *)
 
-val make : today:Adef.dmy -> Geneweb_db.Driver.base -> t
+val make : ?age:int -> today:Adef.dmy -> Geneweb_db.Driver.base -> t
+(** [make ~today base] is used by {!proven_dead}, [age] being the number of
+    years beyond which a person is dead ({!val:max_age} by default). *)
 
 val proven_dead : t -> Geneweb_db.Driver.person -> bool
 (** [proven_dead t p] tells whether [p] is certainly born more than {!max_age}
-    years ago.
+    years ago, or the [age] given to {!make}.
 
     The birth or baptism date of [p] decides when it has a latest day, and [p]
     is then never dead because of its family. Otherwise [p] is born at the
@@ -59,6 +67,10 @@ val proven_dead : t -> Geneweb_db.Driver.person -> bool
     parent more than 80 years after its birth, or a year after its death. A loop
     in the base proves nothing. The death statuses are not read, only the dates.
 *)
+
+val bare_death : Geneweb_db.Driver.person -> bool
+(** [bare_death p] tells whether [p] is dead and nothing else is known of it:
+    neither date, place, note, source nor witness of its death, nor burial. *)
 
 (** {2 Statistics of the tools}
 

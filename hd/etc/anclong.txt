@@ -30,7 +30,7 @@
     %if;xx.has_baptism_date; %xx.on_baptism_date;%end;
     %if;xx.has_baptism_place;, %xx.baptism_place;%end;
   %end;
-  %if;xx.is_dead;, %xx.died;
+  %if;(xx.is_dead and not xx.is_certainly_dead), %xx.died;
     %if;(xx.has_death_date) %xx.on_death_date;%end;
     %if;(xx.has_death_place), %xx.death_place;%end;
   %end;

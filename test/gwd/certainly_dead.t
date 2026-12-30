@@ -1,0 +1,98 @@
+"Died" is not written for a person dead for so long that it goes without saying,
+when nothing else is known of the death (certainly_dead_age).
+
+  $ cat > old.gw <<EOT
+  > encoding: utf-8
+  > gwplus 2
+  > 
+  > fam Martin Jean 1850 0 + Petit Rose 1852 0 #dp Granville
+  > beg
+  > - m Paul 1880 0
+  > - f Lea 1910 0
+  > - m Luc 1882 1950
+  > end
+  > 
+  > fam Durand Marc 0 0 + Roux Eve 0 0
+  > beg
+  > - f Anne 1870 0 #buri
+  > end
+  > 
+  > fam Leroy Yves 0 0 + Blanc Zoe 0 0
+  > beg
+  > - m Tom 1960
+  > end
+  > EOT
+  $ gwc -bd . old.gw > /dev/null 2>&1
+  $ page () { ./gwd-cgi.sh "b=old&w=w&p=$1&n=$2$3"; }
+  $ died () {
+  >   for k in jean/martin rose/petit paul/martin lea/martin luc/martin \
+  >     marc/durand anne/durand yves/leroy; do
+  >     printf '%s: ' $k
+  >     page ${k%/*} ${k#*/} > page.html
+  >     grep -c '</span>Died' page.html || true
+  >   done
+  > }
+
+By default, it is always written.
+
+  $ died
+  jean/martin: 1
+  rose/petit: 1
+  paul/martin: 1
+  lea/martin: 1
+  luc/martin: 1
+  marc/durand: 1
+  anne/durand: 1
+  yves/leroy: 1
+
+"yes" is the age beyond which a person is recorded as dead, 125 years. Jean and
+Paul are born long ago, Marc has a child born in 1870. Something is
+known of the death of Rose, Luc and Anne; Lea is born in 1910; nothing tells when
+Yves lived.
+
+  $ echo "certainly_dead_age=yes" >> old.gwf
+  $ died
+  jean/martin: 0
+  rose/petit: 1
+  paul/martin: 0
+  lea/martin: 1
+  luc/martin: 1
+  marc/durand: 0
+  anne/durand: 1
+  yves/leroy: 1
+
+The short dates follow, except those of Marc, without birth date.
+
+  $ dates () { grep -oE 'title="Occurence number"[^/]*</bdo>' page.html | grep -oE '[^>]*</bdo>'; }
+  $ for k in jean/martin lea/martin marc/durand; do
+  >   page ${k%/*} ${k#*/} > page.html
+  >   echo "$k: $(dates)"
+  > done
+  jean/martin: 1850</bdo>
+  lea/martin: 1910–</bdo>
+  marc/durand: †</bdo>
+
+An empty death is not in the timeline either, that of Paul or of his father. The
+one of his mother, whose place is known, stays.
+
+  $ echo "has_events=always" >> old.gwf
+  $ deaths () { page paul martin "&p_mod=c1" | grep -oE '^ *Death( of the (father|mother))?( |</td>)'; }
+  $ deaths
+  Death of the mother 
+  $ sed -i.bak 's/^certainly_dead_age=.*/certainly_dead_age=0/' old.gwf
+  $ deaths
+  Death of the father 
+  Death of the mother 
+  Death</td>
+
+The age is a setting; 0, or anything but a number, is as good as none.
+
+  $ sed -i.bak 's/^certainly_dead_age=.*/certainly_dead_age=100/' old.gwf
+  $ died | grep lea
+  lea/martin: 0
+  $ sed -i.bak 's/^certainly_dead_age=.*/certainly_dead_age=0/' old.gwf
+  $ died | grep jean
+  jean/martin: 1
+  $ sed -i.bak 's/^certainly_dead_age=.*/certainly_dead_age=no/' old.gwf
+  $ died | grep jean
+  jean/martin: 1

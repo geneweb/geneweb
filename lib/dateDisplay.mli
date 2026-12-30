@@ -45,6 +45,13 @@ val month_text : Adef.dmy -> string
 val year_text : config -> Adef.dmy -> string
 (** Returns textual representation of date's year. *)
 
+val certainly_dead_age : config -> int option
+(** Base variable [certainly_dead_age]: number of years after the birth of a
+    person beyond which its death is not written when nothing else is known of
+    it ({!Lifespan.bare_death}). ["yes"] stands for {!Lifespan.max_age}, the age
+    beyond which a person is recorded as dead. [None], always written, when
+    unset, not positive or anything else. *)
+
 val short_dates_text :
   config ->
   Geneweb_db.Driver.base ->
@@ -54,8 +61,9 @@ val short_dates_text :
     Precision is mentionned for each date. For example :
 
     * 1700-1780 (birth - death) * 1700- (birth - death but don't know when) *
-    1700 (birth - alive) * †1780 (unknown birth date - death) * † (unknown birth
-    date - death but don't know when) *)
+    1700 (birth - alive, or dead without other data when its birth or baptism is
+    older than {!certainly_dead_age}) * †1780 (unknown birth date - death) * †
+    (unknown birth date - death but don't know when) *)
 
 val short_dates_text_notag :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> string

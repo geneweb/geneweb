@@ -352,7 +352,7 @@
       %if;xx.has_baptism_place;, %apply;nth([baptized],xx.sex) - %xx.baptism_place;%end;
     %end;
     %if;xx.computable_age;, [age][:] %xx.age;%end;
-    %if;xx.is_dead;, %xx.died;
+    %if;(xx.is_dead and not xx.is_certainly_dead), %xx.died;
       %if;xx.has_death_date; %xx.on_death_date;%end;
       %if;xx.has_death_place; - %xx.death_place;%end;
       %if;xx.computable_death_age; [aged] %xx.death_age;%end;
@@ -425,7 +425,8 @@
           %end;
         %end;
       %end;
-      %if;xx.is_dead;
+      %if;(xx.is_dead and (not xx.is_certainly_dead or
+           (xx.has_linked_page.DEATH and xx.linked_page.DEATH!="")))
         <li>%apply;capitalize(xx.died)
         %if;xx.has_death_date; %xx.on_death_date;%end;
         %if;xx.has_death_place; - %xx.death_place;%end;

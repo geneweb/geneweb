@@ -1339,6 +1339,7 @@ type 'a env =
   | Vtitle of Driver.person * title_item
   | Vvars of (string * string) list ref
   | Vevent of Driver.person * Driver.istr Event.event_item
+  | Vlives of Lifespan.t
   | Vlazyp of string option ref
   | Vlazy of 'a env Lazy.t
   | Vother of 'a
@@ -1356,6 +1357,24 @@ let has_witness_for_event conf base p event_name =
 let get_env v env =
   try match Templ.Env.find v env with Vlazy l -> Lazy.force l | x -> x
   with Not_found -> Vnone
+
+(* Dead at an unknown date, so long ago that its death goes without saying. The
+   results on the family are shared by the persons of the page. *)
+let is_certainly_dead conf base env p =
+  match (Driver.get_death p, DateDisplay.certainly_dead_age conf) with
+  | OfCourseDead, _ -> true
+  | DeadDontKnowWhen, Some age ->
+      Lifespan.bare_death p
+      &&
+      let lives =
+        match get_env "lives" env with
+        | Vlives lives -> lives
+        | _ -> Lifespan.make ~age ~today:conf.today base
+      in
+      Lifespan.proven_dead lives p
+  | DeadDontKnowWhen, None
+  | (Death _ | DeadYoung | NotDead | DontKnowIfDead), (Some _ | None) ->
+      false
 
 let adopted_children_env base env =
   match get_env "fam" env with
@@ -3918,12 +3937,7 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       match Driver.get_death p with
       | Death _ | DeadYoung | DeadDontKnowWhen -> p_auth
       | NotDead | DontKnowIfDead | OfCourseDead -> false)
-  | "is_certainly_dead" -> (
-      match Driver.get_death p with
-      | OfCourseDead -> p_auth
-      (* TODOWHY : why not: | Death _ | DeadYoung -> true *)
-      | Death _ | DeadYoung | DeadDontKnowWhen | NotDead | DontKnowIfDead ->
-          false)
+  | "is_certainly_dead" -> p_auth && is_certainly_dead conf base env p
   | "is_descendant" -> (
       match get_env "desc_mark" env with
       | Vdmark tab -> Hashtbl.mem tab (Driver.get_iper p)
@@ -5143,6 +5157,18 @@ let print_foreach conf base print_ast eval_expr =
     loop 0
   in
   let print_foreach_event env al ((p, _) as ep) =
+    let events = Event.sorted_events conf base p in
+    let events =
+      if
+        Driver.get_death p = DeadDontKnowWhen
+        && is_certainly_dead conf base env p
+      then
+        List.filter
+          (fun ((name, _, _, _, _, _, _) : Driver.istr Event.event_item) ->
+            name <> Event.Pevent Epers_Death)
+          events
+      else events
+    in
     Mutil.list_iter_first
       (fun first evt ->
         let env =
@@ -5150,7 +5176,7 @@ let print_foreach conf base print_ast eval_expr =
             env |> add "event" (Vevent (p, evt)) |> add "first" (Vbool first))
         in
         List.iter (print_ast env ep) al)
-      (Event.sorted_events conf base p)
+      events
   in
   let print_foreach_pevent env al ((p, _) as ep) =
     List.iter
@@ -6110,6 +6136,10 @@ let interp_templ templ_fname conf base p =
       Vnldb db
     in
     let all_gp () = Vallgp (get_all_generations conf base p) in
+    let lives () =
+      let age = DateDisplay.certainly_dead_age conf in
+      Vlives (Lifespan.make ?age ~today:conf.today base)
+    in
     Templ.Env.empty |> Templ.Env.add "p" (Vind p)
     |> Templ.Env.add "p_auth" (Vbool (authorized_age conf base p))
     |> Templ.Env.add "count" (Vcnt (ref 0))
@@ -6136,6 +6166,7 @@ let interp_templ templ_fname conf base p =
          (Vdesclevtab desc_level_table_l_save)
     |> Templ.Env.add "nldb" (Vlazy (Lazy.from_fun nldb))
     |> Templ.Env.add "all_gp" (Vlazy (Lazy.from_fun all_gp))
+    |> Templ.Env.add "lives" (Vlazy (Lazy.from_fun lives))
   in
   let ifun =
     {

@@ -676,6 +676,24 @@ let prec_year_text_cal conf d = function
       | _ -> wrap_year_prec conf d (french_year_text conf d))
   | _ -> prec_year_text conf d
 
+let certainly_dead_age conf =
+  match List.assoc_opt "certainly_dead_age" conf.base_env with
+  | Some "yes" -> Some Lifespan.max_age
+  | Some v -> (
+      match int_of_string_opt v with
+      | Some age when age > 0 -> Some age
+      | Some _ | None -> None)
+  | None -> None
+
+(* The family is not searched: these dates are written in long lists. *)
+let silent_death conf p =
+  match certainly_dead_age conf with
+  | None -> false
+  | Some age ->
+      Lifespan.bare_death p
+      && Lifespan.dead_by_dates ~age ~today:conf.today
+           ~birth:(Driver.get_birth p) ~baptism:(Driver.get_baptism p) ()
+
 (* ********************************************************************** *)
 (*  [Fonc] short_dates_text : config -> base -> person -> string          *)
 
@@ -700,14 +718,17 @@ let short_dates_text_notag conf base p =
           prec_year_text_cal conf b cb ^ "–" ^ prec_year_text_cal conf d cd
       | Some (Dgreg (b, cb)), _ -> (
           match Driver.get_death p with
-          | Death (_, _) | DeadDontKnowWhen | DeadYoung ->
+          | (Death (_, _) | DeadDontKnowWhen | DeadYoung)
+            when not (silent_death conf p) ->
               prec_year_text_cal conf b cb ^ "–"
           | _ -> prec_year_text_cal conf b cb)
       | _, Some (Dgreg (d, cd)) ->
           death_symbol conf ^ prec_year_text_cal conf d cd
       | _, _ -> (
           match Driver.get_death p with
-          | Death (_, _) | DeadDontKnowWhen | DeadYoung -> death_symbol conf
+          | (Death (_, _) | DeadDontKnowWhen | DeadYoung)
+            when not (silent_death conf p) ->
+              death_symbol conf
           | _ -> "")
     in
     s

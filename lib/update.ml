@@ -67,7 +67,7 @@ let presumed_alive conf ~birth ~baptism =
   Lifespan.presumed_alive ~today:conf.today ~max_age ~birth ~baptism
 
 let infer_death conf ~birth ~baptism =
-  if Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism then
+  if Lifespan.dead_by_dates ~today:conf.today ~birth ~baptism () then
     DeadDontKnowWhen
   else if presumed_alive conf ~birth ~baptism then NotDead
   else DontKnowIfDead

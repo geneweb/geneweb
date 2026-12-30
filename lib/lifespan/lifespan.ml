@@ -28,11 +28,11 @@ let earliest cd = fst (interval cd)
 let latest cd = snd (interval cd)
 let older_than ~today years cd = latest cd < ago today years
 
-let dead_by_dates ~today ~birth ~baptism =
+let dead_by_dates ?(age = max_age) ~today ~birth ~baptism () =
   let born, by = interval birth in
   let baptised, by' = interval baptism in
   let by = min by by' in
-  by < ago today max_age
+  by < ago today age
   && born <= by + days 1
   && baptised <= by + days max_active_age
 
@@ -49,10 +49,10 @@ type t = {
   above : int Table.t;
 }
 
-let make ~today base =
+let make ?(age = max_age) ~today base =
   {
     base;
-    limit = ago today max_age;
+    limit = ago today age;
     below = Table.create 64;
     above = Table.create 64;
   }
@@ -170,6 +170,22 @@ let rec above t p =
         proof t p max_active_age (min by (min father mother))
 
 let proven_dead t p = above t p < max_int
+
+let bare_death p =
+  let blank = Driver.Istr.is_empty in
+  Driver.get_death p = DeadDontKnowWhen
+  && blank (Driver.get_death_place p)
+  && blank (Driver.get_death_note p)
+  && blank (Driver.get_death_src p)
+  && Driver.get_burial p = UnknownBurial
+  && List.for_all
+       (fun e ->
+         e.epers_name <> Epers_Death
+         || Date.od_of_cdate e.epers_date = None
+            && blank e.epers_place && blank e.epers_reason && blank e.epers_note
+            && blank e.epers_src
+            && Array.length e.epers_witnesses = 0)
+       (Driver.get_pevents p)
 
 type tally = {
   mutable alive : int;

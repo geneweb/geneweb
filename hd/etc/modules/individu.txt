@@ -272,7 +272,9 @@
         %end;
       </li>%nl;
     %end;
-    %if;is_dead;
+    %( certainly_dead_age: a death nothing is known of is not written %)
+    %if;(is_dead and (not is_certainly_dead or
+         (has_linked_page.DEATH and linked_page.DEATH!="")))
       <li class="mt-1" %apply;getvar%with;ns[death]%end;>
         %if;(not roglo)<span class="fa-li"><i class="fas fa-skull-crossbones"></i></span>%end;
         %apply;capitalize(died)

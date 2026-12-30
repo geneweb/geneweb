@@ -167,7 +167,7 @@
   %let;his_death_date_day;%if;(ccc.death_date.day!="")%if;(ccc.death_date.day<=9)0%end;%ccc.death_date.day;%else;00%end;%in;
   %let;his_death_date;%his_death_date_year;%his_death_date_month;%his_death_date_day%in;
   %( what happens if date.year is yyy1..yyy2 ? %)
-  %if;(ccc.is_dead and his_death_date<=my_death_date)
+  %if;(ccc.is_dead and not ccc.is_certainly_dead and his_death_date<=my_death_date)
     %apply;add_in_sorted_list%with;%apply;sort_key("ccc.death_date")
       %and;%count2;
       %and;%ccc.death_date;
@@ -350,7 +350,7 @@
         %and;%and;allevt%nn;
       %end;
     %end;
-    %if;father.is_dead;
+    %if;(father.is_dead and not father.is_certainly_dead)
       %apply;add_in_sorted_list%with;%apply;sort_key("father.death_date")
         %and;%count2;
         %and;%father.death_date;%nn;
@@ -361,7 +361,7 @@
         %and;%and;allevt%nn;
       %end;
     %end;
-    %if;mother.is_dead;
+    %if;(mother.is_dead and not mother.is_certainly_dead)
       %apply;add_in_sorted_list%with;%apply;sort_key("mother.death_date")
         %and;%count2;
         %and;%mother.death_date;
@@ -396,7 +396,7 @@
           %and;%apply;age_marker("age_at_spouse_birth")
         %end;
       %end;
-      %if;(spouse.is_dead)
+      %if;(spouse.is_dead and not spouse.is_certainly_dead)
         %apply;add_in_sorted_list%with;%apply;sort_key("spouse.death_date")
           %and;%count2;
           %and;%spouse.death_date;%nn;
