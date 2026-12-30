@@ -469,8 +469,8 @@ let subject_html conf base hl subject =
       ^ (if dates = "" then "" else " ")
       ^ edit_dates conf
           ("m=MOD_IND&" ^ (Util.acces conf base p :> string))
-          (Utf8.capitalize_fst (Util.transl conf "modify")
-          ^ " " ^ key_text base p)
+          (Utf8.capitalize_fst
+             (Util.transl_decline conf "modify" (key_text base p)))
           dates
   | Of_family (ifam, fam, fath, moth) ->
       let amp =

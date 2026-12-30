@@ -372,7 +372,27 @@ let nb_fields s =
   loop 1 0
 
 let tnf s = "[" ^ s ^ "]"
-let transl conf w = try Hashtbl.find conf.lexicon w with Not_found -> tnf w
+
+let transl_raw conf w =
+  try Hashtbl.find conf.lexicon w with Not_found -> tnf w
+
+let before = " +before"
+
+let ends_with_case_mark w =
+  let len = String.length w in
+  len >= 3
+  && w.[len - 3] = ':'
+  && w.[len - 1] = ':'
+  && match w.[len - 2] with 'a' .. 'z' -> true | _ -> false
+
+let without_object_mark w =
+  let len = String.length w in
+  if String.ends_with ~suffix:before w then
+    String.sub w 0 (len - String.length before)
+  else if ends_with_case_mark w then String.trim (String.sub w 0 (len - 3))
+  else w
+
+let transl conf w = without_object_mark (transl_raw conf w)
 
 let transl_nth conf w n =
   let len = String.length w in
@@ -381,36 +401,22 @@ let transl_nth conf w n =
     then String.sub w 0 (len - 3)
     else w
   in
-  try nth_field (Hashtbl.find conf.lexicon w) n
+  try without_object_mark (nth_field (Hashtbl.find conf.lexicon w) n)
   with Not_found -> tnf (nth_field w n)
 
-let gen_decline_basic wt s =
-  let s1 = if s = "" then "" else if wt = "" then s else " " ^ s in
-  let len = String.length wt in
-  if len >= 3 && wt.[len - 3] = ':' && wt.[len - 1] = ':' then
-    let start = String.sub wt 0 (len - 3) in
-    start ^ Mutil.decline wt.[len - 2] s
-  else
-    match String.rindex_opt wt '+' with
-    | Some i ->
-        if
-          i > 0
-          && wt.[i - 1] = ' '
-          && String.length wt - i = 7
-          && String.get wt (i + 1) = 'b'
-          && String.get wt (i + 2) = 'e'
-          && String.get wt (i + 3) = 'f'
-          && String.get wt (i + 4) = 'o'
-          && String.get wt (i + 5) = 'r'
-          && String.get wt (i + 6) = 'e'
-        then
-          let start = String.sub wt 0 (i - 1) in
-          if s = "" then start else Mutil.decline 'n' s ^ " " ^ start
-        else wt ^ Mutil.decline 'n' s1
-    | None -> wt ^ Mutil.decline 'n' s1
-
 let transl_decline conf w s =
-  Translate.eval (gen_decline_basic (transl conf w) s)
+  let wt = transl_raw conf w in
+  let r =
+    if s = "" then without_object_mark wt
+    else if ends_with_case_mark wt then
+      let len = String.length wt in
+      String.sub wt 0 (len - 3) ^ Mutil.decline wt.[len - 2] s
+    else if String.ends_with ~suffix:before wt then
+      Mutil.decline 'n' s ^ " " ^ without_object_mark wt
+    else if wt = "" then Mutil.decline 'n' s
+    else wt ^ " " ^ Mutil.decline 'n' s
+  in
+  Translate.eval r
 
 (* in string s, handle xxx[aa|bb]Xcc according to X status (vowel) *)
 let simple_decline conf wt =

@@ -21,13 +21,20 @@ let english =
   conf "en"
     [
       ("add", "add");
-      ("merge", "merge +before");
       ("family/families", "family/families");
       ("on %s's side", "on %s's side");
       ("married%t to", "married%t to");
     ]
 
-let german = conf "de" [ ("cousin", "ein:d:+em %sCousin/eine:d:+r Cousine") ]
+let german =
+  conf "de"
+    [
+      ("cousin", "ein:d:+em %sCousin/eine:d:+r Cousine");
+      ("delete", "löschen +before");
+      ("image/images", "Bild/Bilder");
+    ]
+
+let french = conf "fr" [ (":", " :") ]
 let vladana = "Vladana:a:-u:g:-y:d:-ě:i:-ou:l:+ě"
 
 let test_decline () =
@@ -64,11 +71,16 @@ let test_transl_decline () =
     [
       (czech, "add", vladana, "přidat Vladanu");
       (czech, "add", "Marie", "přidat Marie");
-      (czech, "add", "", "přidat ");
+      (czech, "add", "", "přidat");
       (czech, "with", "Marie:i:-í", "s Marií");
       (english, "add", vladana, "add Vladana");
-      (english, "merge", "Jan", "Jan merge");
+      (german, "delete", "Bild", "Bild löschen");
+      (german, "delete", "", "löschen");
     ];
+  (* without an object, the entry has no mark *)
+  (check string) "German" "löschen" (Util.transl german "delete");
+  (check string) "Czech" "přidat" (Util.transl czech "add");
+  (check string) "a colon alone" " :" (Util.transl french ":");
   (check string) "a of b" "syn Vladany"
     (Translate.eval (Util.transl_a_of_b czech "syn" vladana "Vladana"));
   (check string) "two cases" "Janem a Petra"
@@ -100,6 +112,11 @@ let test_lexicon () =
       (english, "married%t to::: in 1900", "", "Married in 1900 to");
       (german, "cousin:::Groß", "0", "Ein GroßCousin");
       (german, "cousin", "1", "Eine Cousine");
+      (german, "delete", "", "Löschen");
+      (german, "delete", "0", "Löschen");
+      (german, "delete::", "", "Löschen");
+      (german, "delete::image/images", "1", "Bilder löschen");
+      (czech, "add", "", "Přidat");
     ]
 
 let v =

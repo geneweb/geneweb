@@ -10,6 +10,10 @@ let page_size = 100
 
 let tr conf key = Util.transl conf key
 let ctr conf key = Utf8.capitalize_fst (Util.transl conf key)
+
+let modify_title conf s =
+  Utf8.capitalize_fst (Util.transl_decline conf "modify" s)
+
 let kind_label conf k = ctr conf ("ANOMALY " ^ kind_name k)
 let esc s = (Util.escape_html s :> string)
 let config_dir conf = GWPARAM.base_config_dir conf.bname
@@ -313,7 +317,7 @@ let edit_person conf base resolve p =
       Printf.sprintf {|<a class="ms-2" href="%sm=MOD_IND&%s" title="%s">%s</a>|}
         (Util.commd conf :> string)
         (Util.acces conf base dp :> string)
-        (esc (ctr conf "modify" ^ " " ^ person_key p))
+        (esc (modify_title conf (person_key p)))
         wrench
   | None -> ""
 
@@ -339,8 +343,8 @@ let edit_couple conf base resolve c =
                       ("ip", Driver.Iper.to_string ip_f);
                     ])
                  (esc
-                    (ctr conf "modify" ^ " " ^ person_key c.father ^ " & "
-                   ^ person_key c.mother))
+                    (modify_title conf
+                       (person_key c.father ^ " & " ^ person_key c.mother)))
                  wrench)
           else None)
       |> String.concat ""
