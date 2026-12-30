@@ -156,6 +156,16 @@
   %set_var.chrono_key.kkk;
 %end;
 
+%define;set_end_key(kkk)
+  %set_var.end_key.kkk;
+%end;
+
+%( 1 for an event that follows the death %)
+%define;after_death_event()
+  %if;(event.name=[funeral] or event.name=[cremation] or event.name=[burial]
+    or event.name=[exhumation] or event.name=[urn deposit] or event.name=[scattering of ashes])1%end;
+%end;
+
 %define;one_child(ccc,evm,labl,p_cat)
   %( no test for his_birth_date <= my_death_date here %)
   %apply;add_in_sorted_list%with;%apply;sort_key("ccc.birth_date")
@@ -259,20 +269,27 @@
   %reset_count2;
   %let;after_birth;%apply;date_key("birth_date")4%in;
   %let;after_death;%apply;date_key("death_date")4%in;
-  %( events of self: an undated event takes the key of the event before it,
-     an undated death the last key %)
+  %( events of self: an undated event takes the key of the event before it, an
+     undated death that of the first dated event after death, else the last
+     key; no baptism before the birth, no burial before the death %)
+  %apply;set_end_key("999999999")
+  %foreach;event;
+    %let;ek;%apply;sort_key("event.date")%in;
+    %let;end_evt;%apply;after_death_event()%in;
+    %if;(end_evt=1 and event.has_date and ek<get_var.end_key)%apply;set_end_key(ek)%end;
+  %end;
   %apply;set_chrono_key("0")
   %foreach;event;
     %incr_count2;
     %let;ek;%apply;sort_key("event.date")%in;
+    %let;end_evt;%apply;after_death_event()%in;
     %let;sk;%nn;
       %if;(event.name=[baptism] and ek<after_birth)%after_birth;%nn;
-      %elseif;((event.name=[burial/burials]0 or event.name=[incineration/incinerations]0)
-        and ek<after_death)%after_death;%nn;
+      %elseif;(end_evt=1 and ek<after_death)%after_death;%nn;
       %else;%ek;%end;%nn;
     %in;
     %if;event.has_date;%apply;set_chrono_key(sk)
-    %elseif;(event.name=[death])%apply;set_chrono_key("999999999")%end;
+    %elseif;(event.name=[death])%apply;set_chrono_key(get_var.end_key)%end;
     %apply;add_in_sorted_list%with;%get_var.chrono_key;%nn;
       %and;%count2;%nn;
       %and;%if;event.has_date;%event.date;%end;%nn;
@@ -280,7 +297,7 @@
       %and;%event.place;%nn;
       %and;%event.note;%nn;
       %and;%if;(event.name=[birth/births]0)<span class="age-muted">0</span>%nn;
-           %elseif;(event.name=[burial/burials]0 or event.name=[incineration/incinerations]0)%nn;
+           %elseif;(end_evt=1)%nn;
            %else;%apply;age_marker("event.age")%end;
       %and;%if;event.has_spouse;f%event.spouse.index;%end;
     %end;
