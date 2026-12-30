@@ -176,21 +176,40 @@ let change_entry conf base ~ajax new_input =
       in
       print_changed conf ~old_url ~url:(url new_ini) nb
 
-(* What to confirm before the change, if anything *)
-let to_confirm conf base =
+(* What to confirm before the change, if anything: many records, or
+   semi-public persons, who are listed, renamed *)
+let to_confirm conf base new_input =
   let nb =
     records conf base
       (Driver.Istr.of_string (List.assoc "key" conf.env :> string))
   in
-  if nb <= book_bulk_confirm conf then None
+  let bulk = nb > book_bulk_confirm conf in
+  let lost = lost_consents conf base new_input in
+  if (not bulk) && lost = [] then None
   else
+    let messages =
+      (if lost = [] then [] else [ lost_consents_text conf lost ])
+      @ [
+          (if bulk then Printf.sprintf (ftransl conf "book bulk change %d") nb
+           else
+             Utf8.capitalize_fst (transl conf "validate again to confirm") ^ ".");
+        ]
+    in
+    let person p =
+      `Assoc
+        [
+          ("name", `String (Gutil.designation base p));
+          ( "url",
+            `String (Adef.(commd conf ^^^ Util.acces conf base p) :> string) );
+        ]
+    in
     Some
       (`Assoc
          [
            ("success", `Bool false);
            ("confirm", `Int nb);
-           ( "message",
-             `String (Printf.sprintf (ftransl conf "book bulk change %d") nb) );
+           ("message", `String (String.concat " " messages));
+           ("persons", `List (List.map person lost));
          ])
 
 let print_mod_ok conf base =
@@ -204,7 +223,9 @@ let print_mod_ok conf base =
     && replaced_in_place conf base new_input
   then Util.commit_patches conf base
   else
-    match if ajax && not confirmed then to_confirm conf base else None with
+    match
+      if ajax && not confirmed then to_confirm conf base new_input else None
+    with
     | Some json -> print_json conf json
     | None -> change_entry conf base ~ajax new_input
 

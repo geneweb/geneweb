@@ -1,5 +1,7 @@
 open Config
 module Server = Geneweb_http.Server
+module Driver = Geneweb_db.Driver
+module Gutil = Geneweb_db.Gutil
 
 let t conf ?(c = 1) l =
   let s = Util.transl conf l in
@@ -588,9 +590,25 @@ type chk_success = {
   after : string;
   nb_modified : int option;
   elapsed : float option;
+  warning : string option;
 }
 
 type chk_result = Success of chk_success | Error of string
+
+let lost_consents_warning conf base new_input =
+  match UpdateData.lost_consents conf base new_input with
+  | [] -> None
+  | persons ->
+      let link p =
+        Printf.sprintf {|<a href="%si=%s">%s</a>|}
+          (Util.commd conf :> string)
+          (Driver.Iper.to_string (Driver.get_iper p))
+          (Util.escape_html (Gutil.designation base p) :> string)
+      in
+      Some
+        (UpdateData.lost_consents_text conf persons
+        ^ "<br>"
+        ^ String.concat ", " (List.map link persons))
 
 let perform_check_modification conf base =
   let esc v = (Util.escape_html v :> string) in
@@ -607,7 +625,13 @@ let perform_check_modification conf base =
     let current_val = Geneweb_db.Driver.sou base k in
     if current_val = s2 then
       Success
-        { before = s; after = s2; nb_modified = Some 0; elapsed = Some 0.0 }
+        {
+          before = s;
+          after = s2;
+          nb_modified = Some 0;
+          elapsed = Some 0.0;
+          warning = None;
+        }
     else if current_val <> s then
       Error
         (Printf.sprintf "%s (%s → %s, %s: %s)"
@@ -660,6 +684,7 @@ let perform_check_modification conf base =
           in
           if nb_pers = 0 then Error (t conf "no modification")
           else
+            let warning = lost_consents_warning conf_tmp base s2 in
             let nb_modified =
               UpdateData.update_person_list conf_tmp base s2 list
             in
@@ -670,6 +695,7 @@ let perform_check_modification conf base =
                 after = s2;
                 nb_modified = Some nb_modified;
                 elapsed = Some elapsed;
+                warning;
               }
   with
   | Not_found -> Error (t conf "modification failed")
@@ -690,40 +716,39 @@ let build_success_message conf r =
       Printf.sprintf "%s<br><br>%d %s – %.1f s" base_msg n modif_word time
   | _ -> base_msg
 
+let json_of_result conf result : Yojson.Basic.t =
+  let opt f = Option.fold ~none:`Null ~some:f in
+  match result with
+  | Success r ->
+      `Assoc
+        [
+          ("success", `Bool true);
+          ("message", `String (build_success_message conf r));
+          ("before", `String r.before);
+          ("after", `String r.after);
+          ("validated_title", `String (t conf "validated"));
+          ("nb_modified", opt (fun n -> `Int n) r.nb_modified);
+          ("elapsed_time", opt (fun t -> `Float t) r.elapsed);
+          ("warning", opt (fun s -> `String s) r.warning);
+        ]
+  | Error msg ->
+      `Assoc
+        [
+          ("success", `Bool false);
+          ("message", `String msg);
+          ("before", `String "");
+          ("after", `String "");
+        ]
+
 let print_result_as_json conf result =
-  let json =
-    match result with
-    | Success r ->
-        let msg = build_success_message conf r in
-        `Assoc
-          [
-            ("success", `Bool true);
-            ("message", `String msg);
-            ("before", `String r.before);
-            ("after", `String r.after);
-            ("validated_title", `String (t conf "validated"));
-            ( "nb_modified",
-              match r.nb_modified with Some n -> `Int n | None -> `Null );
-            ( "elapsed_time",
-              match r.elapsed with Some t -> `Float t | None -> `Null );
-          ]
-    | Error msg ->
-        `Assoc
-          [
-            ("success", `Bool false);
-            ("message", `String msg);
-            ("before", `String "");
-            ("after", `String "");
-          ]
-  in
   Output.header conf "Content-type: application/json";
   Output.header conf "Connection: close";
-  Output.print_sstring conf (Yojson.Basic.to_string json);
+  Output.print_sstring conf
+    (Yojson.Basic.to_string (json_of_result conf result));
   Output.flush conf
 
-let print_status_message conf ~success ~content =
-  let alert_class = if success then "alert-success" else "alert-danger" in
-  Output.printf conf {|<div class="alert %s">%s</div>|} alert_class content
+let print_status_message conf kind content =
+  Output.printf conf {|<div class="alert alert-%s">%s</div>|} kind content
 
 let send_validation_result_to_opener conf result =
   let json_for_script j =
@@ -733,22 +758,6 @@ let send_validation_result_to_opener conf result =
   let s = Option.value ~default:"" (Util.p_getenv_notrim conf.env "s") in
   let s2 = Option.value ~default:"" (Util.p_getenv_notrim conf.env "s2") in
   let validation_key = Printf.sprintf "chk_validation_%s_%s_%s" k s s2 in
-  let json_data =
-    match result with
-    | Success r ->
-        let msg = build_success_message conf r in
-        `Assoc
-          [
-            ("success", `Bool true);
-            ("message", `String msg);
-            ("after", `String r.after);
-            ( "nb_modified",
-              match r.nb_modified with Some n -> `Int n | None -> `Null );
-            ( "elapsed_time",
-              match r.elapsed with Some t -> `Float t | None -> `Null );
-          ]
-    | Error msg -> `Assoc [ ("success", `Bool false); ("message", `String msg) ]
-  in
   Output.printf conf
     {|<script>
 (function() {
@@ -762,7 +771,7 @@ let send_validation_result_to_opener conf result =
 })();
 </script>|}
     (json_for_script (`String validation_key))
-    (json_for_script json_data)
+    (json_for_script (json_of_result conf result))
 
 let print_result_as_html conf result =
   match result with
@@ -771,8 +780,8 @@ let print_result_as_html conf result =
           Output.print_sstring conf
             ("✓ " ^ t conf ~c:0 "modification successful"));
 
-      print_status_message conf ~success:true
-        ~content:(t conf "modification successful");
+      print_status_message conf "success" (t conf "modification successful");
+      Option.iter (print_status_message conf "warning") r.warning;
       (match (r.nb_modified, r.elapsed) with
       | Some n, Some time when n > 1 ->
           let modif_word =
@@ -788,7 +797,7 @@ let print_result_as_html conf result =
       Hutil.header conf (fun _ ->
           Output.print_sstring conf ("✗ " ^ t conf ~c:0 "modification failed"));
 
-      print_status_message conf ~success:false ~content:msg;
+      print_status_message conf "danger" msg;
       send_validation_result_to_opener conf result;
       Hutil.trailer conf
 

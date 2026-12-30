@@ -15001,6 +15001,17 @@ sl: glavni naziv
 sv: huvudtitel
 tr: ana başlık
 
+    make this change anyway
+de: diese Änderung trotzdem vornehmen?
+en: make this change anyway?
+es: ¿hacer esta modificación de todos modos?
+fr: faire quand même cette modification ?
+it: effettuare comunque questa modifica?
+nl: deze wijziging toch uitvoeren?
+pl: czy mimo to wprowadzić tę zmianę?
+pt: fazer esta alteração mesmo assim?
+sv: göra ändringen ändå?
+
     male line/female line
 af: manlike lyn/vroulike lyn
 bg: мъжка линия/женска линия
@@ -22363,6 +22374,28 @@ en: select an event/delete the event
 es: elegir un evento/eliminar el evento
 fr: choisir un évènement/supprimer l’évènement
 
+    semi-public key warning
+de: diese Person hat ihr Einverständnis gegeben (SemiPublic). Ändert sich der Vorname, der Nachname oder die Nummer, abgesehen von Groß- und Kleinschreibung und Akzenten, erkennt die Datenbank weder dieses Einverständnis noch das Konto dieses Freundes wieder: Bitte den Administrator benachrichtigen, der die Einverständnisdatei umbenennen und das Konto berichtigen muss
+en: this person has given consent (SemiPublic). If the first name, the surname or the number changes, apart from case and accents, the base no longer recognizes this consent nor the account of this friend: tell the administrator, who has to rename the consent file and correct the account
+es: esta persona dio su consentimiento (SemiPúblico). Si cambia el nombre, el apellido o el número, salvo mayúsculas y acentos, la base ya no reconoce este consentimiento ni la cuenta de este amigo: avise al administrador, que debe renombrar el archivo de consentimiento y corregir la cuenta
+fr: cette personne a donné son consentement (SemiPublic). Si le prénom, le nom ou le numéro change, hors casse et accents, la base ne reconnaît plus ce consentement ni le compte de cet ami : prévenez l’administrateur, qui doit renommer le fichier de consentement et corriger le compte
+it: questa persona ha dato il suo consenso (SemiPublic). Se cambia il nome, il cognome o il numero, a parte maiuscole e accenti, la base non riconosce più questo consenso né l’account di questo amico: avvisare l’amministratore, che deve rinominare il file del consenso e correggere l’account
+nl: deze persoon heeft toestemming gegeven (SemiPublic). Als de voornaam, de achternaam of het nummer verandert, afgezien van hoofdletters en accenten, herkent de database deze toestemming en het account van deze vriend niet meer: waarschuw de beheerder, die het toestemmingsbestand moet hernoemen en het account moet verbeteren
+pl: ta osoba wyraziła zgodę (SemiPublic). Jeśli zmieni się imię, nazwisko lub numer, poza wielkością liter i akcentami, baza nie rozpozna już tej zgody ani konta tego przyjaciela: powiadom administratora, który musi zmienić nazwę pliku zgody i poprawić konto
+pt: esta pessoa deu o seu consentimento (SemiPublic). Se o nome próprio, o apelido ou o número mudar, exceto maiúsculas e acentos, a base deixa de reconhecer este consentimento e a conta deste amigo: avise o administrador, que deve renomear o ficheiro de consentimento e corrigir a conta
+sv: den här personen har gett sitt samtycke (SemiPublic). Om förnamnet, efternamnet eller numret ändras, bortsett från skiftläge och accenter, känner databasen inte längre igen samtycket eller den här vännens konto: meddela administratören, som måste byta namn på samtyckesfilen och rätta kontot
+
+    semi-public keys changed %d
+de: Personen, die ihr Einverständnis gegeben haben (SemiPublic) und umbenannt werden: %d. Die Datenbank erkennt weder ihr Einverständnis noch ihr Konto wieder: Bitte den Administrator benachrichtigen, der die Einverständnisdateien umbenennen und die Konten berichtigen muss.
+en: persons who have given consent (SemiPublic) and are renamed: %d. The base will no longer recognize their consent nor their account: tell the administrator, who has to rename the consent files and correct the accounts.
+es: personas que dieron su consentimiento (SemiPúblico) y cambian de nombre: %d. La base ya no reconocerá su consentimiento ni su cuenta: avise al administrador, que debe renombrar los archivos de consentimiento y corregir las cuentas.
+fr: personnes ayant donné leur consentement (SemiPublic) et renommées : %d. La base ne reconnaîtra plus leur consentement ni leur compte : prévenez l’administrateur, qui doit renommer les fichiers de consentement et corriger les comptes.
+it: persone che hanno dato il loro consenso (SemiPublic) e vengono rinominate: %d. La base non riconoscerà più il loro consenso né il loro account: avvisare l’amministratore, che deve rinominare i file dei consensi e correggere gli account.
+nl: personen die toestemming hebben gegeven (SemiPublic) en hernoemd worden: %d. De database herkent hun toestemming en hun account niet meer: waarschuw de beheerder, die de toestemmingsbestanden moet hernoemen en de accounts moet verbeteren.
+pl: osoby, które wyraziły zgodę (SemiPublic) i zmieniają nazwę: %d. Baza nie rozpozna już ich zgody ani konta: powiadom administratora, który musi zmienić nazwy plików zgody i poprawić konta.
+pt: pessoas que deram o seu consentimento (SemiPublic) e mudam de nome: %d. A base deixará de reconhecer o seu consentimento e a sua conta: avise o administrador, que deve renomear os ficheiros de consentimento e corrigir as contas.
+sv: personer som har gett sitt samtycke (SemiPublic) och byter namn: %d. Databasen känner inte längre igen deras samtycke eller deras konto: meddela administratören, som måste byta namn på samtyckesfilerna och rätta kontona.
+
     send
 af: stuur
 bg: да се изпрати
@@ -26197,6 +26230,17 @@ de: Liste zu lang (versuche einen genaueren Filter)
 en: list too long (try increasing filter value)
 es: lista demasiado larga (pruebe aumentar el valor del filtro)
 fr: liste trop longue (augmentez la valeur du filtre)
+
+    validate again to confirm
+de: zum Bestätigen erneut bestätigen
+en: validate again to confirm
+es: valide de nuevo para confirmar
+fr: validez à nouveau pour confirmer
+it: convalidare di nuovo per confermare
+nl: bevestig opnieuw om door te gaan
+pl: zatwierdź ponownie, aby potwierdzić
+pt: valide de novo para confirmar
+sv: bekräfta igen för att fortsätta
 
     validate form
 de: die Formularänderungen speichern

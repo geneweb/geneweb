@@ -319,6 +319,10 @@
 
     notify('success', `✓ ${result.message}`);
     completeValidation(errEl, s2, result.after || val);
+    if (result.warning) {
+      errEl.insertAdjacentHTML('afterend',
+        `<div class="alert alert-warning my-1" role="alert">${result.warning}</div>`);
+    }
 
     if (Number.isFinite(result.nb_modified) &&
         Number.isFinite(result.elapsed_time)) {

@@ -112,7 +112,7 @@ let add_escaped_string buf (s : Adef.escaped_string) =
 let print_person_parents_and_spouses conf base ?(alias = None) ?(snalias = None)
     p =
   (* Same visibility test as Util.visible_in_search: the name is shown to
-     consenting friends (p_auth_sp); dates stay under p_auth
+     friends (p_auth_sp); dates stay under p_auth
      (short_dates_text, relation_date). *)
   if not (GWPARAM.p_auth_sp conf base p) then ()
   else
@@ -469,6 +469,18 @@ let print_err_unknown conf (f, s, o) =
   prerr conf err @@ fun () ->
   Output.print_string conf (string_of_error conf err);
   print_return conf
+
+let consent_key_warning conf p =
+  if conf.semi_public && GWPARAM.is_semi_public p then
+    Some (Utf8.capitalize_fst (transl conf "semi-public key warning") ^ ".")
+  else None
+
+let loses_consent conf base p (fn, sn, occ) =
+  conf.semi_public && GWPARAM.is_semi_public p
+  && not
+       (occ = Driver.get_occ p
+       && Name.lower fn = Name.lower (Driver.p_first_name base p)
+       && Name.lower sn = Name.lower (Driver.p_surname base p))
 
 let delete_topological_sort_v conf _base =
   let bpath = GWPARAM.bpath conf.bname in

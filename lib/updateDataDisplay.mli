@@ -16,9 +16,11 @@ val print_list :
 val print_mod_ok : Config.config -> Geneweb_db.Driver.base -> unit
 (** Updates persons linked to the updated data. With [ajax], answers in JSON
     instead of a page. When more than [book_bulk_confirm] records (150 by
-    default) use the entry and the request has no [confirm=on], nothing is
-    updated: [success] is [false], [confirm] gives that number of records and
-    [message] asks to validate again. Otherwise [success], and on success the
+    default) use the entry, or when semi-public persons lose their consent
+    ({!Update.loses_consent}), and the request has no [confirm=on], nothing is
+    updated: [success] is [false], [confirm] gives the number of records,
+    [message] asks to validate again and [persons] lists these semi-public
+    persons ([name] and [url]). Otherwise [success], and on success the
     notification [label], the old and new values [before] and [after], the id
     [key] of the new value, its number of records [records], [entry] (the new
     value as listed on the book page [s], [null] when it is not on that page)

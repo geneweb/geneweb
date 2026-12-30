@@ -191,7 +191,7 @@
         }
       });
     },
-    save(el, field, original, value, restore) {
+    save(el, field, original, value, restore, confirmed) {
       if (value === '' || value === original) { restore(original); return; }
       const iper = (el && el.dataset.index) || UPD.iper;
       const ifam = (el && el.dataset.ifam) || '';
@@ -201,7 +201,8 @@
       let body = henv + 'm=UPD&i=' + encodeURIComponent(iper)
         + (ifam ? '&f=' + encodeURIComponent(ifam) : '')
         + '&' + field + '=' + encodeURIComponent(value)
-        + '&prev=' + encodeURIComponent(original);
+        + '&prev=' + encodeURIComponent(original)
+        + (confirmed ? '&confirm=on' : '');
       fetch(action, {
         method: 'POST',
         headers: {
@@ -228,6 +229,8 @@
                 setTimeout(() => { window.location.href = data.reload; }, 1200);
               }
             }
+          } else if (data.confirm && !confirmed && window.confirm(data.confirm)) {
+            this.save(el, field, original, value, restore, true);
           } else {
             restore(original);
             if (data.message) notify('danger', data.message);

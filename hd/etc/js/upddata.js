@@ -353,6 +353,23 @@
       this.shift(0, 0);
       return a;
     },
+    // the semi-public persons renamed by the change
+    personList(persons) {
+      const ul = document.createElement('ul');
+      ul.className = 'mb-0 ps-3 overflow-auto';
+      ul.style.maxHeight = '10rem';
+      persons.forEach(p => {
+        const link = document.createElement('a');
+        link.href = p.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = p.name;
+        const li = document.createElement('li');
+        li.append(link);
+        ul.append(li);
+      });
+      return ul;
+    },
     save() {
       const a = this.a;
       const form = this.form;
@@ -380,6 +397,7 @@
               return;
             }
             this.warn.textContent = data.message;
+            if (data.persons?.length) this.warn.append(this.personList(data.persons));
             this.warn.hidden = false;
             this.fit();
             return;

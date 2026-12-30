@@ -115,6 +115,24 @@ val insert_person :
       death status, when not given, is inferred from its birth or baptism date.
       A new person with a known name is added to [new_persons]. *)
 
+val consent_key_warning :
+  Config.config -> Geneweb_db.Driver.person -> string option
+(** [consent_key_warning conf p] is what to tell a wizard in a form where the
+    key of [p] can be changed: when [p] is semi-public, the consent file and the
+    account of the friend no longer match a new key. [None] when [p] is not
+    semi-public, or on a base without this access. *)
+
+val loses_consent :
+  Config.config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  string * string * int ->
+  bool
+(** [loses_consent conf base p (first_name, surname, occ)] tells whether the
+    consent of [p] is no longer recognized with this new key. The keys are
+    compared by [Name.lower], as [gwc -rgpd] and the accounts of the friends do:
+    a change of case or accents only is harmless. *)
+
 val delete_topological_sort_v : config -> Geneweb_db.Driver.base -> unit
 (** [delete_topological_sort_v conf base] deletes the cached files
     [tstab_visitor] (topological sort for visitors) and [restrict] (restricted

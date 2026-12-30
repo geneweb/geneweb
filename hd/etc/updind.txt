@@ -284,6 +284,8 @@
     pour faire procéder à la correction en y joignant bien sûr tous<br>
     les éléments de la modification projetée.
   %end;
+%elseif;(b.semi_public="yes" and is_semi_public);
+  <div class="alert alert-warning" role="alert">[*semi-public key warning].</div>
 %end;
 
 %let;l_on1s;data-enter-submit%in;

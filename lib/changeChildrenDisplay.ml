@@ -83,6 +83,12 @@ let print_children conf base ipl =
         (reference conf base p (gen_person_text conf base p));
       Output.print_string conf (DateDisplay.short_dates_text conf base p);
       Output.print_sstring conf {|</span>|};
+      Option.iter
+        (fun s ->
+          Output.printf conf
+            {|<div class="alert alert-warning my-2" role="alert">%s</div>|}
+            (Util.escape_html s :> string))
+        (Update.consent_key_warning conf p);
       print_child_person conf base p;
       Output.print_sstring conf "</li>")
     ipl;
