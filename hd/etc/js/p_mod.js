@@ -13,7 +13,7 @@ const PMod = (() => {
     relations: ['simple', 'complete'],
     chronologie: ['simple', 'simple + events'],
     notes: ['simple', 'complete'],
-    sources: ['simple', 'complete'],
+    sources: ['standard'],
     arbres: ['ascendants', 'horizontal', 'compact', 'descendants'],
     htrees: ['+3-3 gen.', 'famille', '6 gen', '8 gen', 'HI'],
     gr_parents: ['standard', 'three cols'],
@@ -136,6 +136,8 @@ const PMod = (() => {
    * Construit la vue des images
    */
   function buildView() {
+    // The sources had a second option.
+    DOM.input.value = DOM.input.value.replace(/s2/g, 's1');
     const val = DOM.input.value;
     const images = [];
     let hasError = false;

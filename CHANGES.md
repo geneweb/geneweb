@@ -3,7 +3,8 @@
 - The sources of a person are given event by event, in the order of the dates:
   the second marriage of a couple, a contract or a licence have theirs too, in
   the ancestor and descendant lists as well. That of the person comes first,
-  those of its families last (#3328).
+  those of its families last (#3328). The module `sources` has no option any
+  more, `s2` in `p_mod` is the same as `s1`: nothing is left out.
 - In the compact ancestor tree (`m=A&t=T&t1=CT`), the links to the form of an
   ancestor open it again.
 - The timeline of a person dead at an unknown date shows the dated deaths and
