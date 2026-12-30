@@ -992,7 +992,7 @@ li[data-bs-toggle="tooltip"] {
 
 /* --- Timeline (modules/chronologie.txt) --- */
 
-#timeline td:nth-child(2) [title] {
+#timeline td:nth-child(2) > [title] {
   cursor: help;
 }
 
@@ -1037,6 +1037,16 @@ li[data-bs-toggle="tooltip"] {
 .age-posthumous .age-days {
   color: var(--bs-tertiary-color);
   cursor: not-allowed;
+}
+
+/* an age that opens those of the relatives */
+#timeline .btn > span {
+  cursor: pointer;
+}
+
+#timeline .tl-ages {
+  width: max-content;
+  max-width: min(32rem, 90vw);
 }
 
 /* --- Notes (modules/notes.txt) and texts added to the page by a note

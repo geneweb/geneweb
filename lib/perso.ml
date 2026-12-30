@@ -186,6 +186,32 @@ let eval_age_at_parent_event conf base (p, p_auth) get_parent get_target_date sl
         (get_target_date parent) sl
   | None -> Templ.VVstring ""
 
+let spouse_at conf base p dmy =
+  let last =
+    Array.fold_left
+      (fun last ifam ->
+        let fam = Driver.foi base ifam in
+        match marriage_dmy fam with
+        | Some d when compare_dmy d dmy <= 0 -> Some fam
+        | Some _ | None -> last)
+      None (Driver.get_family p)
+  in
+  let united = function
+    | NotDivorced | NotSeparated -> true
+    | Separated_old -> false
+    | Divorced cd | Separated cd -> (
+        match Date.cdate_to_gregorian_dmy_opt cd with
+        | Some d -> compare_dmy d dmy > 0
+        | None -> false)
+  in
+  match last with
+  | Some fam
+    when united (Driver.get_divorce fam) && united (Driver.get_separation fam)
+    ->
+      let spouse = pget conf base (Gutil.spouse (Driver.get_iper p) fam) in
+      if died_before spouse dmy then None else Some spouse
+  | Some _ | None -> None
+
 let eval_age_at_child_event conf base self child get_target_date sl =
   compute_age_at_event conf
     (self, authorized_age conf base self && authorized_age conf base child)
@@ -3514,6 +3540,20 @@ and eval_event_field_var conf base env (p, p_auth)
           let ep = (sp, authorized_age conf base sp) in
           eval_person_field_var conf base env ep loc sl
       | None -> null_val)
+  | "current_spouse" :: sl -> (
+      let spouse =
+        match isp with
+        | Some isp -> Some (pget conf base isp)
+        | None ->
+            Option.bind
+              (Date.cdate_to_gregorian_dmy_opt date)
+              (spouse_at conf base p)
+      in
+      match spouse with
+      | Some sp when p_auth ->
+          let ep = (sp, authorized_age conf base sp) in
+          eval_person_field_var conf base env ep loc sl
+      | Some _ | None -> null_val)
   | [ s ] -> (
       try
         bool_val
@@ -4672,7 +4712,7 @@ and string_of_parent_age conf base (p, p_auth) parent : Adef.safe_string =
       let pp = pget conf base (parent cpl) in
       if p_auth && authorized_age conf base pp then
         match (birth_or_baptism pp, birth_or_baptism p) with
-        | Some d1, Some d2 ->
+        | Some d1, Some d2 when not (died_before pp d2) ->
             Date.time_elapsed d1 d2 |> DateDisplay.string_of_age conf
         | _ -> Adef.safe ""
       else Adef.safe ""
