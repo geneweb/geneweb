@@ -113,7 +113,10 @@ let generation_label conf gen =
 (* Main JSON computation for ancestor menu *)
 let compute_json conf base p =
   let { Implex.generations; _ } =
-    Implex.profile base (Inbreeding.graph base (Geneweb_db.Driver.get_iper p))
+    Implex.profile
+      ~visible:(Util.authorized_age conf base)
+      base
+      (Inbreeding.graph base (Geneweb_db.Driver.get_iper p))
   in
   let data = Buffer.create 16384 in
   let count n = if n > 0 then string_of_int n else "" in

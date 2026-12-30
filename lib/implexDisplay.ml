@@ -644,7 +644,9 @@ let print_range conf root page previous first lo hi depth total =
 let print conf base p =
   let root = Driver.get_iper p in
   Inbreeding.of_ancestry base root @@ fun g coefficient ->
-  let { Implex.generations; ancestors } = Implex.profile base g in
+  let { Implex.generations; ancestors } =
+    Implex.profile ~visible:(Util.authorized_age conf base) base g
+  in
   let st = Implex.structure ~limit:(max_junctions conf) ~coefficient base g in
   let depth = List.fold_left (fun _ g -> g.Implex.gen) 0 generations in
   let n = Option.value ~default:50 (Util.p_getint conf.env "n") in

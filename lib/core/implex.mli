@@ -35,11 +35,17 @@ type ancestor = {
 
 type profile = { generations : generation list; ancestors : ancestor list }
 
-val profile : Geneweb_db.Driver.base -> Inbreeding.graph -> profile
-(** [profile base g] aggregates path counts per distinct ancestor, generation by
-    generation, without enumerating paths. The sum of [paths] minus the sum of
-    [fresh] is the number of repeated positions; the sum of [loops] is the
-    cyclomatic number of the ancestry graph. *)
+val profile :
+  ?visible:(Geneweb_db.Driver.person -> bool) ->
+  Geneweb_db.Driver.base ->
+  Inbreeding.graph ->
+  profile
+(** [profile ?visible base g] aggregates path counts per distinct ancestor,
+    generation by generation, without enumerating paths. The sum of [paths]
+    minus the sum of [fresh] is the number of repeated positions; the sum of
+    [loops] is the cyclomatic number of the ancestry graph. The years of the
+    persons who are not [visible] (default: all are) do not count in [period].
+*)
 
 type link = {
   ancestor : Geneweb_db.Driver.iper;  (** Repeated ancestor. *)

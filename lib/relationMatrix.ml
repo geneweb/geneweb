@@ -74,8 +74,7 @@ let links_count conf total =
 
 (* Fonction utilitaire pour obtenir le nom simple d'une personne *)
 let get_person_simple_name conf base person =
-  if Util.is_hide_names conf person && not (GWPARAM.p_auth_sp conf base person)
-  then Util.private_txt conf ""
+  if not (GWPARAM.p_auth_sp conf base person) then Util.private_txt conf ""
   else
     let first_name = Driver.sou base (Driver.get_first_name person) in
     let surname = Driver.sou base (Driver.get_surname person) in

@@ -258,8 +258,8 @@ val visible_in_search :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> bool
 (** Tells if a person read from a name index may appear in search results: first
     name and surname non-empty, not both ["?"] (a person with one name ["?"] is
-    found by the other one), names not hidden (see [is_hide_names]) unless
-    [authorized_age], and not restricted (see [is_restricted]). *)
+    found by the other one), names that can be shown (see [GWPARAM.p_auth_sp]),
+    and not restricted (see [is_restricted]). *)
 
 val visible_in_search_ip :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.iper -> bool
@@ -837,8 +837,9 @@ val wprint_in_columns :
     in columns (see {!columns_attrs}). *)
 
 val is_hide_names : config -> Geneweb_db.Driver.person -> bool
-(** Tells if person's names are hiden (if person's access is [Private] or if
-    mode [conf.hide_names] is enabled). *)
+(** Tells if the names of a [Private] person are hidden, with [conf.hide_names].
+    It says nothing about the other living persons: to know whether the names of
+    a person can be shown, use [GWPARAM.p_auth_sp]. *)
 
 val reduce_list : int -> 'a list -> 'a list
 (** [reduce_list n l] takes [n] first elements from the list [l] *)

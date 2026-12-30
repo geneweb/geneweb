@@ -78,3 +78,36 @@ event is of the last twelve months, the other lists do not.
   >Autre Non</a>
   >Pere Zed</a>
   >Pub Zed</a>
+
+A visitor does not find the names of the living persons in the pages of a public
+one of their family, nor in the links and the data of these pages, nor with the
+person picker. A friend finds them.
+
+  $ index () { page hg:secret "p=$1&n=$2" | grep -o 'iper: "[0-9]*' | cut -d '"' -f 2; }
+  $ pere=$(index pere zed) tiers=$(index tiers zed)
+  $ cat > family <<EOT
+  > person p=pere&n=zed
+  > cousins m=C&p=pere&n=zed
+  > matrix m=RM&i1=$pere&i2=$tiers
+  > picker m=PNOC_LOOKUP&q=zed/tiers
+  > key m=PNOC_LOOKUP&exact=1&fn=tiers&sn=zed&oc=0
+  > EOT
+  $ names () {
+  >   while read -r tool q; do
+  >     echo "$tool:" $(page "$1" "$q" < /dev/null | grep -oiwE "$2" | tr 'A-Z' 'a-z' | sort -u)
+  >   done
+  > }
+  $ names "" 'tiers|bebe|mere|truc|cachan' < family
+  person:
+  cousins:
+  matrix:
+  picker:
+  key:
+  $ names autre:b tiers < family
+  person: tiers
+  cousins: tiers
+  matrix: tiers
+  picker: tiers
+  key: tiers
+  $ page "" "m=P&v=tiers" | grep -ow Zed
+  [1]

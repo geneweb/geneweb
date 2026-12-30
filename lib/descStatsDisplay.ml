@@ -23,7 +23,11 @@ let compute_json conf base limit p =
   let period =
     List.fold_left
       (fun acc ip ->
-        match (acc, Implex.span (Driver.poi base ip)) with
+        let p = Driver.poi base ip in
+        let span =
+          if Util.authorized_age conf base p then Implex.span p else None
+        in
+        match (acc, span) with
         | Some (a1, a2), Some (b1, b2) -> Some (min a1 b1, max a2 b2)
         | x, None | None, x -> x)
       None

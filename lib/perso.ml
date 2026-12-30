@@ -4113,13 +4113,13 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
         Driver.p_first_name base p |> Util.escape_html |> safe_val
       else str_val (Util.private_txt conf "p")
   | "first_name_key" ->
-      if hide_person conf base p then null_val
+      if not (is_name_visible conf base p) then null_val
       else Driver.p_first_name base p |> Name.lower |> Mutil.encode |> safe_val
   | "first_name_key_val" ->
-      if hide_person conf base p then null_val
+      if not (is_name_visible conf base p) then null_val
       else Driver.p_first_name base p |> Name.lower |> str_val
   | "first_name_key_strip" ->
-      if hide_person conf base p then null_val
+      if not (is_name_visible conf base p) then null_val
       else
         Name.strip_c (Driver.p_first_name base p) '"'
         |> Util.escape_html |> safe_val
@@ -4205,7 +4205,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
       | None -> str_val "no_ext")
   (* end carrousel functions *)
   | "key" ->
-      if hide_person conf base p then null_val
+      if not (is_name_visible conf base p) then null_val
       else
         Format.sprintf "%s.%d %s"
           (Driver.p_first_name base p |> Name.lower)
@@ -4213,7 +4213,7 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
           (Driver.p_surname base p |> Name.lower)
         |> str_val
   | "keydir" ->
-      if is_hide_names conf p && not p_auth then null_val
+      if not (is_name_visible conf base p) then null_val
       else
         Image.default_image_filename "portraits" base p
         |> Util.escape_html |> safe_val

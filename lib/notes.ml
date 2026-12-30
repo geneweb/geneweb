@@ -1158,7 +1158,8 @@ let expand_sosa_links conf base p s =
               else Util.p_of_sosa conf base sosa p
             in
             (match anc with
-            | Some a when not (Util.is_hidden a) ->
+            | Some a
+              when (not (Util.is_hidden a)) && GWPARAM.p_auth_sp conf base a ->
                 Printf.bprintf buf "[[%s/%s/%d%s]]"
                   (Driver.p_first_name base a)
                   (Driver.p_surname base a) (Driver.get_occ a)

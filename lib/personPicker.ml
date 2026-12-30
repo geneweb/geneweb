@@ -4,10 +4,7 @@ module Dict = Geneweb_db.Dict
 module Gutil = Geneweb_db.Gutil
 
 let max_scanned = 20_000
-
-let has_visible_name conf base p =
-  (not (Util.is_hide_names conf p))
-  || conf.wizard || conf.friend || Util.is_public conf base p
+let has_visible_name = GWPARAM.p_auth_sp
 
 let pickable conf base p =
   let fn = Driver.p_first_name base p in
