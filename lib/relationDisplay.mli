@@ -17,8 +17,9 @@ val print_multi :
   Geneweb_http.Connection.t -> config -> Geneweb_db.Driver.base -> unit
 (** [print_multi conf base] entry point for the [m=RLM] route. Collects persons
     from the [i1], [i2], ... URL parameters and renders the multi-person
-    relationship DAG. Performs an HTTP redirect to a canonical URL when
-    person-pool parameters (PNOC) are detected. *)
+    relationship DAG: the shortest paths from each one to the next, or, with
+    [only=on], the listed persons and no other one. Performs an HTTP redirect to
+    a canonical URL when person-pool parameters (PNOC) are detected. *)
 
 val kinship_label : config -> Def.sex -> half:bool -> int -> int -> string
 (** [kinship_label conf sex ~half x1 x2] names, agreeing with [sex], the

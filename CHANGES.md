@@ -1,5 +1,9 @@
 # Unreleased
 
+- The graph `m=RLM` with `only=on` has the listed persons and no other one,
+  instead of the shortest paths between them. In the graphs of a set of persons
+  (`m=DAG`), the children of a remarried person are no longer attached to all
+  its spouses.
 - The names can carry their declensions again (`Jan:g:Jana`, `Novák:g:-ka`), as
   in Czech and other Slavic languages. The forms keep them, instead of removing
   their colons; the pages, the keys, the searches and the links leave them out.

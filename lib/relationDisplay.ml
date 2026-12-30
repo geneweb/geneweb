@@ -1117,6 +1117,31 @@ let print_no_relationship conf base pl =
   Output.print_sstring conf "</ul>";
   Hutil.trailer conf
 
+let multi_elem_txt assoc_txt p =
+  let content =
+    match Hashtbl.find_opt assoc_txt (Driver.get_iper p) with
+    | Some txt when txt <> "" -> "<b>(" ^<^ Util.safe_html txt ^>^ ")</b>"
+    | _ -> Adef.safe ""
+  in
+  DagDisplay.Item (p, content)
+
+let print_listed_persons conf base pl assoc_txt =
+  let ipers =
+    List.fold_left
+      (fun ipers p ->
+        let ip = Driver.get_iper p in
+        if List.mem ip ipers then ipers else ip :: ipers)
+      [] pl
+    |> List.rev
+  in
+  let vbar_txt _ = Adef.escaped "" in
+  let invert = Util.p_getenv conf.env "invert" = Some "on" in
+  let page_title =
+    Util.transl conf "relationship" |> Utf8.capitalize_fst |> Adef.safe
+  in
+  DagDisplay.make_and_print_dag conf base (multi_elem_txt assoc_txt) vbar_txt
+    invert ipers [] page_title (Adef.escaped "")
+
 let print_multi_relation conf base pl lim
     (assoc_txt : (Geneweb_db.Driver.iper, string) Hashtbl.t) =
   let pl1, pl2 =
@@ -1246,17 +1271,10 @@ let print_multi_relation conf base pl lim
   in
   if path = [] then print_no_relationship conf base pl
   else
-    let elem_txt p =
-      let content =
-        match Hashtbl.find_opt assoc_txt (Driver.get_iper p) with
-        | Some txt when txt <> "" -> "<b>(" ^<^ Util.safe_html txt ^>^ ")</b>"
-        | _ -> Adef.safe ""
-      in
-      DagDisplay.Item (p, content)
-    in
     let vbar_txt _ = Adef.escaped "" in
     let next_txt = multi_relation_next_txt conf pl2 lim assoc_txt in
-    print_relationship_dag conf base elem_txt vbar_txt ~grafts path next_txt
+    print_relationship_dag conf base (multi_elem_txt assoc_txt) vbar_txt ~grafts
+      path next_txt
 
 let print_base_loop conf base p =
   let title _ =
@@ -1305,5 +1323,8 @@ let print_multi _conn conf base =
         p)
       (Util.find_persons_in_env conf base)
   in
-  let lim = Option.value ~default:0 (Util.p_getint conf.env "lim") in
-  print_multi_relation conf base pl lim assoc_txt
+  if Util.p_getenv conf.env "only" = Some "on" then
+    print_listed_persons conf base pl assoc_txt
+  else
+    let lim = Option.value ~default:0 (Util.p_getint conf.env "lim") in
+    print_multi_relation conf base pl lim assoc_txt
