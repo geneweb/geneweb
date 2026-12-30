@@ -851,6 +851,7 @@ let treat_request =
              | "L" -> w_base @@ UpdateDataDisplay.print_list conn
              | "LB" -> w_base @@ BirthDeathDisplay.print_birth
              | "LD" -> w_base @@ BirthDeathDisplay.print_death
+             | "LIFELINES" -> w_base @@ w_person @@ LifelinesDisplay.print
              | "LINKED" -> w_base @@ w_person @@ NotesDisplay.print_what_links_p
              | "LIST_IMAGES" -> w_wizard @@ w_base @@ ListImages.print
              | "LL" -> w_base @@ BirthDeathDisplay.print_longest_lived

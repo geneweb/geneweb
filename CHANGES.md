@@ -109,6 +109,30 @@
   missing ancestors.
 - A list of at most 20 names lost those beginning with a digit.
 
+## Reading a genealogy
+
+- A family time line (`m=LIFELINES`, menu of the relationships) shows who knew
+  whom: the relatives of a person up to a degree of kinship `v` (3 by default),
+  with their spouses, the adopted children and the parents-in-law, one row per
+  person and its life drawn on a common axis. It takes up the "7 families" of
+  the templm template.
+  - In the table, the years are counted from the birth of the central person,
+    its year 0; those after its death are marked with a plus.
+  - Extended to the whole screen, each row holds the events of the person
+    (unions, births of the children, death…), told in a tooltip. The overview
+    hides the names to show twice as many rows.
+  - A slider gives the living persons in a year and their age. A click on a row
+    frames the life of a person over those of the others, shades those it could
+    not know and links it to its parents, spouses and children; a second click
+    opens its card, with its events, from which to go to these relatives.
+  - A date known within some years is hatched, an unknown birth or death stays
+    open: no length of life is assumed. A living person has a square end.
+  - The rows are sorted by birth, with or without the spouses and the
+    collaterals, each kind marked by the icon of its button; the selected person
+    can be hidden, by a button or the key Delete. The table, without its kinship
+    and occupation columns if wanted, and the extended time line can be printed,
+    and the graph of the persons shown opened (`m=RLM&only=on`).
+
 # GeneWeb version 7.1.0~beta3
 
 > [!WARNING]
