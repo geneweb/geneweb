@@ -119,71 +119,38 @@ let make_dag conf base ipers =
       arr
   in
   let nodes =
+    let have_common_child i idag =
+      let chil = nodes.(Dag2html.int_of_idag idag).Dag2html.chil in
+      List.exists (fun child -> List.mem child chil) nodes.(i).Dag2html.chil
+    in
     let rec add_spouse_nodes next_id i =
       if i >= n then next_id
       else
         match nodes.(i) with
-        | { valu = Left ip; chil; _ } ->
-            let ifams =
-              Driver.get_family (Util.pget conf base ip) |> Array.to_list
-            in
+        | { valu = Left ip; _ } ->
             let next_id =
-              List.fold_left
+              Array.fold_left
                 (fun next_id ifam ->
-                  let cpl = Driver.foi base ifam in
-                  let spouse_ip = Gutil.spouse ip cpl in
+                  let spouse_ip = Gutil.spouse ip (Driver.foi base ifam) in
                   match find_idag spouse_ip with
-                  | Some spouse_idag ->
+                  | Some spouse_idag when not (have_common_child i spouse_idag)
+                    ->
                       let j = Dag2html.int_of_idag spouse_idag in
-                      if chil = [] && nodes.(j).chil = [] then (
-                        let new_idag = Dag2html.idag_of_int next_id in
-                        nodes.(next_id) <-
-                          {
-                            pare = [ Dag2html.idag_of_int i; spouse_idag ];
-                            valu = Right next_id;
-                            chil = [];
-                          };
-                        nodes.(i) <-
-                          { (nodes.(i)) with chil = new_idag :: nodes.(i).chil };
-                        nodes.(j) <-
-                          { (nodes.(j)) with chil = new_idag :: nodes.(j).chil };
-                        next_id + 1)
-                      else if chil <> nodes.(j).chil then (
-                        List.iter
-                          (fun child_idag ->
-                            if not (List.mem child_idag nodes.(j).chil) then (
-                              let child_idx = Dag2html.int_of_idag child_idag in
-                              nodes.(j) <-
-                                {
-                                  (nodes.(j)) with
-                                  chil = child_idag :: nodes.(j).chil;
-                                };
-                              nodes.(child_idx) <-
-                                {
-                                  (nodes.(child_idx)) with
-                                  pare = spouse_idag :: nodes.(child_idx).pare;
-                                }))
-                          chil;
-                        List.iter
-                          (fun child_idag ->
-                            if not (List.mem child_idag chil) then (
-                              let self_idag = Dag2html.idag_of_int i in
-                              let child_idx = Dag2html.int_of_idag child_idag in
-                              nodes.(i) <-
-                                {
-                                  (nodes.(i)) with
-                                  chil = child_idag :: nodes.(i).chil;
-                                };
-                              nodes.(child_idx) <-
-                                {
-                                  (nodes.(child_idx)) with
-                                  pare = self_idag :: nodes.(child_idx).pare;
-                                }))
-                          nodes.(j).chil;
-                        next_id)
-                      else next_id
-                  | None -> next_id)
-                next_id ifams
+                      let new_idag = Dag2html.idag_of_int next_id in
+                      nodes.(next_id) <-
+                        {
+                          pare = [ Dag2html.idag_of_int i; spouse_idag ];
+                          valu = Right next_id;
+                          chil = [];
+                        };
+                      nodes.(i) <-
+                        { (nodes.(i)) with chil = new_idag :: nodes.(i).chil };
+                      nodes.(j) <-
+                        { (nodes.(j)) with chil = new_idag :: nodes.(j).chil };
+                      next_id + 1
+                  | Some _ | None -> next_id)
+                next_id
+                (Driver.get_family (Util.pget conf base ip))
             in
             add_spouse_nodes next_id (i + 1)
         | _ -> add_spouse_nodes next_id (i + 1)

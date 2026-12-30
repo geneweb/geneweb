@@ -136,6 +136,7 @@ Cousins and relationships: Laurent and his sister, Laurent and his wife.
   > m=R&p1=laurent&n1=geruzet&p2=marie-jeanne&n2=geruzet
   > m=RL&p=jacques&n=geruzet&l1=1&p1=laurent&n1=geruzet&l2=1&p2=marie-jeanne&n2=geruzet
   > m=RLM&p1=laurent&n1=geruzet&p2=marie&n2=dupond
+  > m=RLM&only=on&p1=laurent&n1=geruzet&p2=marie&n2=dupond&t2=*
   > m=RM&p1=laurent&n1=geruzet&p2=marie&n2=dupond
   > EOF
 
