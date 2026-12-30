@@ -69,6 +69,56 @@ Luc, but not Marc, who was already dead. On the page of Luc, Jean and Marie.
   $ page anne martin c1 | named
   69 years
 
+The ages of the relatives, opened from the one of the person: the parents at his
+birth; himself, his parents, his wife and hers at his marriage; his wife at the
+birth of their daughter; himself, his parents and his wife at a residence and at
+his death. A dagger stands for those who died before.
+
+  $ cat > kin.gw <<EOT
+  > encoding: utf-8
+  > gwplus 2
+  > 
+  > fam Martin Pierre 1740 2/1/1795 + Petit Anne 3/4/1745 1830
+  > beg
+  > - h Jean 10/5/1770 1840
+  > end
+  > 
+  > fam Durand Paul 1750 1820 + Roux Rose
+  > beg
+  > - f Marie 1772 1850
+  > end
+  > 
+  > fam Martin Jean +12/8/1799 Durand Marie
+  > beg
+  > - f Lise 5/2/1802
+  > end
+  > 
+  > pevt Martin Jean
+  > #birt 10/5/1770
+  > #resi 1/1/1805
+  > #deat 1840
+  > end pevt
+  > EOT
+  $ gwc -bd . kin.gw > /dev/null 2>&1
+  $ ./gwd-cgi.sh "b=kin&p=jean&n=martin&p_mod=c1" |
+  >   grep -oE '<td class="text-nowrap">[^<]*' | cut -d '>' -f 2
+  ~ 30 years
+  25 years, 1 month, 7 days
+  29 years, 3 months, 2 days
+  &dagger;
+  54 years, 4 months, 9 days
+  ~ 27 years
+  ~ 49 years
+  30 years
+  34 years, 7 months, 22 days
+  &dagger;
+  59 years, 8 months, 28 days
+  ~ 33 years
+  ~ 70 years
+  &dagger;
+  &dagger;
+  ~ 68 years
+
 A visitor does not see the birth of Lea, who is alive: the age of her father at
 that time would tell it.
 

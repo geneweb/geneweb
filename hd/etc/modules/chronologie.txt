@@ -19,6 +19,61 @@
   %if;(xx.event.age!="" and not xx.event.after_death)%apply;named_age("xx.event.age")%end;%nn;
 %end;
 
+%( An age that opens the ages of the relatives on a click. A question mark
+   stands for it when only theirs are known. %)
+%define;age_popup(p_age,p_rows)
+  %if;("p_rows"="")p_age%nn;
+  %else;
+    <button type="button" class="btn btn-link p-0 border-0 align-baseline" data-bs-toggle="dropdown"
+      data-bs-auto-close="outside" aria-expanded="false">%nn;
+      %if;("p_age"="")<span class="age-muted">?</span>%else;p_age%end;</button>
+    <div class="dropdown-menu tl-ages text-wrap p-2">
+      <table class="table table-sm table-borderless small mb-0">p_rows</table>
+    </div>
+  %end;
+%end;
+
+%define;age_row(xx,p_rel,p_age)
+  %if;("p_age"!="")
+    <tr>
+      <td%if;("p_rel"!="") class="ps-4"%end;>%if;("p_rel"!="")<span class="text-body-secondary">p_rel</span> %end;%apply;person_name_dates("xx")</td>
+      <td class="text-nowrap">p_age</td>
+    </tr>
+  %end;
+%end;
+
+%define;event_age_row(xx,p_rel)
+  %apply;age_row%with;xx%and;p_rel%and;%if;xx.event.after_death;%death_symbol;%else;%xx.event.age;%end;%end;
+%end;
+
+%define;event_age_parents(xx)
+  %if;xx.has_parents;
+    %apply;event_age_row%with;xx.father%and;[father/mother]0%end;
+    %apply;event_age_row%with;xx.mother%and;[father/mother]1%end;
+  %end;
+%end;
+
+%( The person, its parents and its spouse at one of its events, the parents of
+   the spouse too at an event of the family; nothing if the person is alone %)
+%define;event_age_rows()
+  %let;kin;
+    %apply;event_age_parents("self")
+    %if;(event.current_spouse!="")
+      %apply;event_age_row("event.current_spouse","")
+      %if;event.has_spouse;%apply;event_age_parents("event.current_spouse")%end;
+    %end;
+  %in;
+  %if;(kin!="")%apply;event_age_row("self","")%kin;%end;
+%end;
+
+%( The parents at the birth of xx, but the person itself %)
+%define;birth_age_rows(xx)
+  %if;xx.has_parents;
+    %if;(xx.father.index!=central_index)%apply;age_row%with;xx.father%and;%and;%xx.father_age_at_birth;%end;%end;
+    %if;(xx.mother.index!=central_index)%apply;age_row%with;xx.mother%and;%and;%xx.mother_age_at_birth;%end;%end;
+  %end;
+%end;
+
 %define;tl_toggle(p_key,p_on,p_lbl)
   <li>
     <label class="dropdown-item d-flex align-items-center gap-2">%nn;
@@ -183,7 +238,7 @@
     %and;%apply;a_of_b%with;[birth/births]0%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")
     %and;
     %and;
-    %and;%apply;age_marker("age_at_child_birth")
+    %and;%apply;age_popup%with;%apply;age_marker("age_at_child_birth")%and;%apply;birth_age_rows("ccc")%end;
     %and;%and;p_cat%nn;
   %end;
   %let;his_death_date_year;%if;(ccc.death_date.year!="")%ccc.death_date.year;%else;0%end;%in;
@@ -306,9 +361,10 @@
       %and;self_evt%nn;
       %and;%event.place;%nn;
       %and;%event.note;%nn;
-      %and;%if;(event.name=[birth/births]0)<span class="age-muted">0</span>%nn;
-           %elseif;(end_evt=1)%nn;
-           %else;%apply;age_marker("event.age")%end;
+      %and;%if;(end_evt!=1 or has_known_death=0)%nn;
+             %apply;age_popup%with;%if;(event.name=[birth/births]0)<span class="age-muted">0</span>%else;%apply;age_marker("event.age")%end;%nn;
+               %and;%apply;event_age_rows()%end;%nn;
+           %end;
       %and;%if;event.has_spouse;f%event.spouse.index;%end;
     %end;
   %end;

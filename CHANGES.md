@@ -1,5 +1,11 @@
 # Unreleased
 
+- In the time line, a click on the age of the person at one of its events opens
+  the ages of its parents and of its spouse at that time, those of the parents of
+  the spouse at an event of the couple, and that of the other parent at the birth
+  of a child: a dagger for those who died before. The age is given at the burial
+  when the death has no date. Templates: `%event.current_spouse;` inside
+  `foreach;event`.
 - The time line gives the age of the spouse, of the witnesses and of the
   godparents next to their name at each event, to compare it with the one in the
   record, unless they died before. An option of its menu hides these ages. After
