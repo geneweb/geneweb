@@ -52,7 +52,24 @@ val certainly_dead_age : config -> int option
     beyond which a person is recorded as dead. [None], always written, when
     unset, not positive or anything else. *)
 
+val lives : config -> Geneweb_db.Driver.base -> Lifespan.t
+(** What {!silent_death} finds in the families, to be shared by the persons of a
+    page: a list is to be written with a single one. *)
+
+val silent_death :
+  ?lives:Lifespan.t ->
+  config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  bool
+(** [silent_death conf base p] tells whether the death of [p] is not written:
+    nothing else is known of it and [p] is born, according to its dates or its
+    family, more than {!certainly_dead_age} years ago. Without [lives], the
+    search stops at its parents, spouses and children
+    ({!Lifespan.proven_dead_nearby}). *)
+
 val short_dates_text :
+  ?lives:Lifespan.t ->
   config ->
   Geneweb_db.Driver.base ->
   Geneweb_db.Driver.person ->
@@ -61,12 +78,15 @@ val short_dates_text :
     Precision is mentionned for each date. For example :
 
     * 1700-1780 (birth - death) * 1700- (birth - death but don't know when) *
-    1700 (birth - alive, or dead without other data when its birth or baptism is
-    older than {!certainly_dead_age}) * †1780 (unknown birth date - death) * †
-    (unknown birth date - death but don't know when) *)
+    1700 (birth - alive, or {!silent_death}) * †1780 (unknown birth date -
+    death) * † (unknown birth date - death but don't know when) *)
 
 val short_dates_text_notag :
-  config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> string
+  ?lives:Lifespan.t ->
+  config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  string
 
 val short_marriage_date_text :
   config ->

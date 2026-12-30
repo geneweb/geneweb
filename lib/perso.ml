@@ -1358,23 +1358,14 @@ let get_env v env =
   try match Templ.Env.find v env with Vlazy l -> Lazy.force l | x -> x
   with Not_found -> Vnone
 
-(* Dead at an unknown date, so long ago that its death goes without saying. The
-   results on the family are shared by the persons of the page. *)
+(* What is known of the families, shared by the persons of the page. *)
+let get_lives env =
+  match get_env "lives" env with Vlives lives -> Some lives | _ -> None
+
+(* Dead at an unknown date, so long ago that its death goes without saying. *)
 let is_certainly_dead conf base env p =
-  match (Driver.get_death p, DateDisplay.certainly_dead_age conf) with
-  | OfCourseDead, _ -> true
-  | DeadDontKnowWhen, Some age ->
-      Lifespan.bare_death p
-      &&
-      let lives =
-        match get_env "lives" env with
-        | Vlives lives -> lives
-        | _ -> Lifespan.make ~age ~today:conf.today base
-      in
-      Lifespan.proven_dead lives p
-  | DeadDontKnowWhen, None
-  | (Death _ | DeadYoung | NotDead | DontKnowIfDead), (Some _ | None) ->
-      false
+  Driver.get_death p = OfCourseDead
+  || DateDisplay.silent_death ?lives:(get_lives env) conf base p
 
 let adopted_children_env base env =
   match get_env "fam" env with
@@ -4072,10 +4063,14 @@ and eval_str_person_field conf base env ((p, p_auth) as ep) = function
             :> Adef.safe_string)
       else null_val
   | "dates" ->
-      if p_auth then DateDisplay.short_dates_text conf base p |> safe_val
+      if p_auth then
+        DateDisplay.short_dates_text ?lives:(get_lives env) conf base p
+        |> safe_val
       else null_val
   | "dates_notag" ->
-      if p_auth then DateDisplay.short_dates_text_notag conf base p |> str_val
+      if p_auth then
+        DateDisplay.short_dates_text_notag ?lives:(get_lives env) conf base p
+        |> str_val
       else null_val
   | "death_age" ->
       if p_auth then
@@ -6136,10 +6131,7 @@ let interp_templ templ_fname conf base p =
       Vnldb db
     in
     let all_gp () = Vallgp (get_all_generations conf base p) in
-    let lives () =
-      let age = DateDisplay.certainly_dead_age conf in
-      Vlives (Lifespan.make ?age ~today:conf.today base)
-    in
+    let lives () = Vlives (DateDisplay.lives conf base) in
     Templ.Env.empty |> Templ.Env.add "p" (Vind p)
     |> Templ.Env.add "p_auth" (Vbool (authorized_age conf base p))
     |> Templ.Env.add "count" (Vcnt (ref 0))

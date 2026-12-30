@@ -591,7 +591,7 @@ let first_char s =
     let len = Utf8.next s 0 in
     if len < String.length s then String.sub s 0 len else s
 
-let print_elem conf base alias_cache is_surname ?(rev = false) (p, xl) =
+let print_elem conf base ~lives alias_cache is_surname ?(rev = false) (p, xl) =
   Mutil.list_iter_first
     (fun first x ->
       let iper = Driver.get_iper x in
@@ -638,13 +638,14 @@ let print_elem conf base alias_cache is_surname ?(rev = false) (p, xl) =
       (match AliasCache.get_alias alias_cache (Driver.get_iper x) with
       | Some alias -> Printf.bprintf buf " [%s]" (escape_html alias :> string)
       | None -> ());
-      Buffer.add_string buf (DateDisplay.short_dates_text conf base x :> string);
+      Buffer.add_string buf
+        (DateDisplay.short_dates_text ~lives conf base x :> string);
       Output.print_sstring conf (Buffer.contents buf);
       specify_homonymous conf base x true)
     xl
 
-let print_person_list ?(mention = fun _ -> None) conf base alias_cache query
-    title_opt persons_with_titles =
+let print_person_list ?(mention = fun _ -> None) conf base ~lives alias_cache
+    query title_opt persons_with_titles =
   match persons_with_titles with
   | [] -> ()
   | _ ->
@@ -676,7 +677,8 @@ let print_person_list ?(mention = fun _ -> None) conf base alias_cache query
                 try Some (List.find (fun al -> Name.lower al = query) snalias)
                 with Not_found -> None)
           in
-          Update.print_person_parents_and_spouses conf base ~alias ~snalias p;
+          Update.print_person_parents_and_spouses ~lives conf base ~alias
+            ~snalias p;
           Output.print_sstring conf "</li>\n")
         persons_with_titles;
       Output.print_sstring conf "</ul>\n"
@@ -768,7 +770,7 @@ type 'a branch_head = { bh_ancestor : 'a; bh_well_named_ancestors : 'a list }
 (* Receives the names_set and primary_set already computed
    by the caller to avoid rebuilding them on each branch traversal.
    names_set and primary_set are Sets of Name.lower-normalized strings. *)
-let print_branch conf base psn ~names_set ~primary_set names =
+let print_branch conf base ~lives psn ~names_set ~primary_set names =
   let unsel_list = unselected_bullets conf in
   let absolute = p_getenv conf.env "t" = Some "A" in
   let strict_names_set =
@@ -828,7 +830,7 @@ let print_branch conf base psn ~names_set ~primary_set names =
             then gen_person_text ~sn:false conf base p
             else gen_person_text conf base p));
       Output.print_sstring conf close_tag;
-      Output.print_string conf (DateDisplay.short_dates_text conf base p);
+      Output.print_string conf (DateDisplay.short_dates_text ~lives conf base p);
       Output.print_sstring conf "\n"
     in
     Output.print_sstring conf "<li>";
@@ -871,11 +873,11 @@ let print_branch conf base psn ~names_set ~primary_set names =
 
 (* Internal helper: receives pre-computed name sets to avoid rebuilding
    them per branch traversal. *)
-let print_one_branch conf base bh psn ~names_set ~primary_set names =
+let print_one_branch conf base ~lives bh psn ~names_set ~primary_set names =
   Output.print_sstring conf "<ul>";
   let p = bh.bh_ancestor in
   if bh.bh_well_named_ancestors = [] then
-    print_branch conf base psn ~names_set ~primary_set names p
+    print_branch conf base ~lives psn ~names_set ~primary_set names p
   else (
     Output.print_sstring conf "<li>";
     if is_hidden p then Output.print_sstring conf "&lt;&lt;"
@@ -883,7 +885,8 @@ let print_one_branch conf base bh psn ~names_set ~primary_set names =
       wprint_geneweb_link conf (Util.acces conf base p) (Adef.safe "&lt;&lt;");
     Output.print_sstring conf "<ul>";
     List.iter
-      (fun p -> print_branch conf base psn ~names_set ~primary_set names p)
+      (fun p ->
+        print_branch conf base ~lives psn ~names_set ~primary_set names p)
       bh.bh_well_named_ancestors;
     Output.print_sstring conf "</ul></li>");
   Output.print_sstring conf "</ul>"
@@ -1059,6 +1062,7 @@ let specify conf base alias_cache n pl1 pl2 pl3 pl4 mention =
           anchor title (count sec))
       sections;
     Output.print_sstring conf "</div>\n");
+  let lives = DateDisplay.lives conf base in
   List.iter
     (fun ((anchor, title, lists) as sec) ->
       (* A single section of exact results keeps its former look: no title. *)
@@ -1069,7 +1073,9 @@ let specify conf base alias_cache n pl1 pl2 pl3 pl4 mention =
         if anchor = "sn-title" || anchor = "sn-other" then mention
         else fun _ -> None
       in
-      List.iter (print_person_list ~mention conf base alias_cache n None) lists)
+      List.iter
+        (print_person_list ~mention conf base ~lives alias_cache n None)
+        lists)
     sections;
   Hutil.trailer conf
 
@@ -1107,6 +1113,7 @@ let first_name_print_sections conf base alias_cache listes ~rev =
         [] l
   in
   Util.print_tips_relationship conf;
+  let lives = DateDisplay.lives conf base in
   List.iter
     (fun (str, liste) ->
       if liste <> [] then (
@@ -1133,7 +1140,7 @@ let first_name_print_sections conf base alias_cache listes ~rev =
         print_alphab_list conf ~prefix
           (fun (ord, _, _) -> first_char ord)
           (fun (_, txt, ipl) ->
-            print_elem conf base alias_cache true ~rev (txt, ipl))
+            print_elem conf base ~lives alias_cache true ~rev (txt, ipl))
           list))
     listes
 
@@ -1555,7 +1562,9 @@ let print_family_alphabetic ?(extra_names = []) ~suggestions x conf base
         ();
       print_alphab_list conf
         (fun (p, _) -> first_char p)
-        (print_elem conf base alias_cache false)
+        (print_elem conf base
+           ~lives:(DateDisplay.lives conf base)
+           alias_cache false)
         liste;
       Hutil.trailer conf
 
@@ -1637,6 +1646,7 @@ let print_one_surname_by_branch conf base x xl ~extra_names ~suggestions
       StrSet.empty primary
   in
   (* -- Branch listing -- *)
+  let lives = DateDisplay.lives conf base in
   Output.print_sstring conf {|<div id="surname_by_branch">|};
   if len > 1 && br = None then begin
     Output.print_sstring conf "<dl>";
@@ -1649,7 +1659,8 @@ let print_one_surname_by_branch conf base x xl ~extra_names ~suggestions
              (commd conf :> string)
              (Mutil.encode str :> string)
              extra_params n n;
-           print_one_branch conf base bh psn ~names_set ~primary_set names;
+           print_one_branch conf base ~lives bh psn ~names_set ~primary_set
+             names;
            Output.print_sstring conf "</dd>";
            n + 1)
          1 ancestors;
@@ -1660,7 +1671,8 @@ let print_one_surname_by_branch conf base x xl ~extra_names ~suggestions
     @@ List.fold_left
          (fun n bh ->
            if br = None || br = Some n then
-             print_one_branch conf base bh psn ~names_set ~primary_set names;
+             print_one_branch conf base ~lives bh psn ~names_set ~primary_set
+               names;
            n + 1)
          1 ancestors;
   Output.print_sstring conf "</div>";
@@ -1674,6 +1686,7 @@ let print_surname_details conf base _alias_cache query_string surnames_groups =
       (transl conf "specify")
   in
   let include_aliases = p_getenv conf.env "sna" <> None in
+  let lives = DateDisplay.lives conf base in
   Hutil.header_without_title conf;
   evar_buttons conf query_string
     [ { evar = "sna"; text = "surname alias" } ]
@@ -1838,7 +1851,7 @@ let print_surname_details conf base _alias_cache query_string surnames_groups =
               SosaCache.print_sosa conf base p true
             else Output.print_sstring conf {|<span class="bullet">•</span>|};
             Output.print_sstring conf "</span>";
-            Update.print_person_parents_and_spouses conf base
+            Update.print_person_parents_and_spouses ~lives conf base
               ~snalias:snalias_opt p;
             Output.print_sstring conf "</li>\n")
           sorted_all_persons;

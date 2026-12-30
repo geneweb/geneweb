@@ -109,8 +109,8 @@ let add_escaped_string buf (s : Adef.escaped_string) =
     - conf : configuration of the base
     - base : base
     - p : person [Retour] : unit [Rem] : Not visible. *)
-let print_person_parents_and_spouses conf base ?(alias = None) ?(snalias = None)
-    p =
+let print_person_parents_and_spouses ?lives conf base ?(alias = None)
+    ?(snalias = None) p =
   (* Same visibility test as Util.visible_in_search: the name is shown to
      friends (p_auth_sp); dates stay under p_auth
      (short_dates_text, relation_date). *)
@@ -138,7 +138,7 @@ let print_person_parents_and_spouses conf base ?(alias = None) ?(snalias = None)
     | Some sn_a ->
         Buffer.add_string buf (" [" ^ (escape_html sn_a :> string) ^ "]")
     | None -> ());
-    add_safe_string buf (DateDisplay.short_dates_text conf base p);
+    add_safe_string buf (DateDisplay.short_dates_text ?lives conf base p);
     (match alias with
     | Some alias ->
         Printf.bprintf buf " %s %s" (Util.transl conf "alias")

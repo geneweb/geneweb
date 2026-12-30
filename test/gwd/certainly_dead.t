@@ -61,16 +61,45 @@ Yves lived.
   anne/durand: 1
   yves/leroy: 1
 
-The short dates follow, except those of Marc, without birth date.
+The short dates follow, those of Marc too: no "†". Yves keeps his.
 
   $ dates () { grep -oE 'title="Occurence number"[^/]*</bdo>' page.html | grep -oE '[^>]*</bdo>'; }
-  $ for k in jean/martin lea/martin marc/durand; do
+  $ for k in jean/martin lea/martin marc/durand yves/leroy; do
   >   page ${k%/*} ${k#*/} > page.html
   >   echo "$k: $(dates)"
   > done
   jean/martin: 1850</bdo>
   lea/martin: 1910–</bdo>
-  marc/durand: †</bdo>
+  marc/durand: 
+  yves/leroy: †</bdo>
+
+So do the branches of a surname.
+
+  $ branches () {
+  >   ./gwd-cgi.sh "b=old&w=w&m=N&v=$1" | sed -n '/id="surname_by_branch"/,/^<\/div>/p' |
+  >     grep -oE '<bdo dir=ltr>[^<]*</bdo>'
+  > }
+  $ branches martin
+  <bdo dir=ltr>1850</bdo>
+  <bdo dir=ltr>1852–</bdo>
+  <bdo dir=ltr>1880</bdo>
+  <bdo dir=ltr>1910–</bdo>
+  <bdo dir=ltr>1882–1950</bdo>
+  $ branches durand
+  <bdo dir=ltr>1870–</bdo>
+  $ branches leroy
+  <bdo dir=ltr>†</bdo>
+  <bdo dir=ltr>†</bdo>
+  <bdo dir=ltr>1960</bdo>
+
+So does the numbered list of the descendants, which only looks at the parents,
+spouses and children of each person.
+
+  $ ./gwd-cgi.sh "b=old&w=w&m=D&t=N&v=2&p=marc&n=durand" | grep -c '†'
+  0
+  [1]
+  $ ./gwd-cgi.sh "b=old&w=w&m=D&t=N&v=2&p=yves&n=leroy" | grep -c '†'
+  1
 
 An empty death is not in the timeline either, that of Paul or of his father. The
 one of his mother, whose place is known, stays.

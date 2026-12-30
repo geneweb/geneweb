@@ -685,14 +685,16 @@ let certainly_dead_age conf =
       | Some _ | None -> None)
   | None -> None
 
-(* The family is not searched: these dates are written in long lists. *)
-let silent_death conf p =
-  match certainly_dead_age conf with
-  | None -> false
-  | Some age ->
-      Lifespan.bare_death p
-      && Lifespan.dead_by_dates ~age ~today:conf.today
-           ~birth:(Driver.get_birth p) ~baptism:(Driver.get_baptism p) ()
+let lives conf base =
+  Lifespan.make ?age:(certainly_dead_age conf) ~today:conf.today base
+
+let silent_death ?lives:shared conf base p =
+  certainly_dead_age conf <> None
+  && Lifespan.bare_death p
+  &&
+  match shared with
+  | Some lives -> Lifespan.proven_dead lives p
+  | None -> Lifespan.proven_dead_nearby (lives conf base) p
 
 (* ********************************************************************** *)
 (*  [Fonc] short_dates_text : config -> base -> person -> string          *)
@@ -709,7 +711,7 @@ let silent_death conf p =
     - base : base de donnée
     - p : person [Retour] : string [Rem] : Exporté en clair hors de ce module.
 *)
-let short_dates_text_notag conf base p =
+let short_dates_text_notag ?lives conf base p =
   if authorized_age conf base p then
     let birth_date, death_date, _ = Gutil.get_birth_death_date p in
     let s =
@@ -719,7 +721,7 @@ let short_dates_text_notag conf base p =
       | Some (Dgreg (b, cb)), _ -> (
           match Driver.get_death p with
           | (Death (_, _) | DeadDontKnowWhen | DeadYoung)
-            when not (silent_death conf p) ->
+            when not (silent_death ?lives conf base p) ->
               prec_year_text_cal conf b cb ^ "–"
           | _ -> prec_year_text_cal conf b cb)
       | _, Some (Dgreg (d, cd)) ->
@@ -727,15 +729,15 @@ let short_dates_text_notag conf base p =
       | _, _ -> (
           match Driver.get_death p with
           | (Death (_, _) | DeadDontKnowWhen | DeadYoung)
-            when not (silent_death conf p) ->
+            when not (silent_death ?lives conf base p) ->
               death_symbol conf
           | _ -> "")
     in
     s
   else ""
 
-let short_dates_text conf base p =
-  let s = short_dates_text_notag conf base p in
+let short_dates_text ?lives conf base p =
+  let s = short_dates_text_notag ?lives conf base p in
   if s <> "" then Adef.safe @@ " <bdo dir=ltr>" ^ s ^ "</bdo>" else Adef.safe ""
 
 (* ********************************************************************** *)

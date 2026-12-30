@@ -78,10 +78,10 @@
 
 # Number of years after the birth of a person beyond which her death is not
 # written when nothing is known of it: neither date, place, note, source nor
-# witness, nor burial. Without birth nor baptism date, the page of the person
-# takes into account her marriages, her children and her parents. The status in
-# the base does not change. "yes" stands for the age beyond which a person is
-# recorded as dead (125 years). If not set, "died" is always written.
+# witness, nor burial. Without birth nor baptism date, her marriages, her
+# children and her parents are taken into account. The status in the base does
+# not change. "yes" stands for the age beyond which a person is recorded as dead
+# (125 years). If not set, "died" is always written.
 #certainly_dead_age=yes
 
 # Access by key, when set to "yes", generates HTML requests with

@@ -6,9 +6,10 @@
   `yes` stands for the 125 years beyond which a person is recorded as dead. The
   short dates are then `1850` instead of `1850–`, and the empty death is left
   out of the events and of the timeline. The status in the base does not change.
-  Without birth nor baptism date, the pages, but not the short dates, go by the
-  family. Templates: `%if;is_certainly_dead;` is true for these persons, as for
-  "of course dead".
+  Without birth nor baptism date, the family decides: whole on the pages of a
+  person and in the lists of a surname or a first name, only the parents,
+  spouses and children in the short dates of the other lists. Templates:
+  `%if;is_certainly_dead;` is true for these persons, as for "of course dead".
 - The names can carry their declensions again (`Jan:g:Jana`, `Novák:g:-ka`), as
   in Czech and other Slavic languages. The forms keep them, instead of removing
   their colons; the pages, the keys, the searches and the links leave them out.

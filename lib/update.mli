@@ -81,6 +81,7 @@ val print_same_name :
     date of the page. Prints nothing when [p] has no homonym. *)
 
 val print_person_parents_and_spouses :
+  ?lives:Lifespan.t ->
   Config.config ->
   Geneweb_db.Driver.base ->
   ?alias:string option ->

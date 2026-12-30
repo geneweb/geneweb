@@ -123,53 +123,66 @@ let memo table p compute =
       Table.replace table ip by;
       by
 
-(* Latest possible birth from the person, its unions and its descendants. *)
-let rec below t p =
+let dated t p =
   let by = dated_birth p in
-  if by < max_int then proof t p max_active_age by
+  if by < max_int then proof t p max_active_age by else max_int
+
+(* Latest possible birth from the death and the unions of [p], [birth] giving
+   that of a child. *)
+let from_unions t p birth =
+  let ip = Driver.get_iper p in
+  Array.fold_left
+    (fun by fam ->
+      let spouse = Driver.poi t.base (Gutil.spouse ip fam) in
+      let union = min (latest (Driver.get_marriage fam)) (died t spouse) in
+      Array.fold_left
+        (fun by ic -> min by (birth (Driver.poi t.base ic)))
+        (min by union) (Driver.get_children fam))
+    (died t p) (families t p)
+
+(* Same from the parents of [p], [birth] giving that of a parent: a child is
+   born before the death of its mother, within a year of that of its father. *)
+let from_parents t p birth =
+  match Driver.get_parents p with
+  | None -> max_int
+  | Some ifam ->
+      let fam = Driver.foi t.base ifam in
+      let child_of ip ~after_death ~max_parent_age =
+        let parent = Driver.poi t.base ip in
+        min
+          (add (died t parent) after_death)
+          (add (birth parent) max_parent_age)
+      in
+      min
+        (child_of (Driver.get_father fam) ~after_death:1
+           ~max_parent_age:max_father_age)
+        (child_of (Driver.get_mother fam) ~after_death:0
+           ~max_parent_age:max_mother_age)
+
+(* From the person, its unions and its descendants. *)
+let rec below t p =
+  if dated_birth p < max_int then dated t p
   else
     memo t.below p @@ fun () ->
-    let ip = Driver.get_iper p in
-    let by =
-      Array.fold_left
-        (fun by fam ->
-          let spouse = Driver.poi t.base (Gutil.spouse ip fam) in
-          let union = min (latest (Driver.get_marriage fam)) (died t spouse) in
-          Array.fold_left
-            (fun by ic -> min by (below t (Driver.poi t.base ic)))
-            (min by union) (Driver.get_children fam))
-        (died t p) (families t p)
-    in
-    proof t p max_active_age by
+    proof t p max_active_age (from_unions t p (below t))
 
-(* Same with its ascendants: a child is born before the death of its mother,
-   within a year of that of its father. *)
+(* Same with its ascendants. *)
 let rec above t p =
-  if dated_birth p < max_int then below t p
+  if dated_birth p < max_int then dated t p
   else
     memo t.above p @@ fun () ->
     let by = below t p in
-    match Driver.get_parents p with
-    | None -> by
-    | Some ifam ->
-        let fam = Driver.foi t.base ifam in
-        let child_of ip ~after_death ~max_parent_age =
-          let parent = Driver.poi t.base ip in
-          min
-            (add (died t parent) after_death)
-            (add (above t parent) max_parent_age)
-        in
-        let father =
-          child_of (Driver.get_father fam) ~after_death:1
-            ~max_parent_age:max_father_age
-        in
-        let mother =
-          child_of (Driver.get_mother fam) ~after_death:0
-            ~max_parent_age:max_mother_age
-        in
-        proof t p max_active_age (min by (min father mother))
+    if Driver.get_parents p = None then by
+    else proof t p max_active_age (min by (from_parents t p (above t)))
 
 let proven_dead t p = above t p < max_int
+
+let proven_dead_nearby t p =
+  if dated_birth p < max_int then dated t p < max_int
+  else
+    proof t p max_active_age
+      (min (from_unions t p (dated t)) (from_parents t p (dated t)))
+    < max_int
 
 let bare_death p =
   let blank = Driver.Istr.is_empty in
