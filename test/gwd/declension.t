@@ -83,3 +83,9 @@ declensions.
   $ page "p=jan&n=novak" | grep -o 'data-updraw="[^"]*:g:[^"]*"' | LC_ALL=C sort -u
   data-updraw="Jan:g:Jana"
   data-updraw="Novák:g:Nováka"
+
+The tool that checks the data does not take the declensions for errors.
+
+  $ page "m=CHK_DATA&d_fn=1&d_sn=1&e_bc=1&e_sc=1" | grep -c 'class="err"'
+  0
+  [1]

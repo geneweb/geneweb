@@ -1646,6 +1646,7 @@ let make_error_html conf base data istr entry error_type =
 
 (* Fonction commune pour analyser les erreurs dans une chaîne *)
 let analyze_string_errors ~roglo dict_type base s check_errors_set =
+  let s = if is_name_dict dict_type then Name.strip_declension s else s in
   let add_if test error acc =
     if ErrorSet.mem error check_errors_set && applies error dict_type && test ()
     then error :: acc
