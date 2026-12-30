@@ -23,6 +23,7 @@
   pages
   search_title
   semi_public
+  sources
   titles)
  (deps
   %{bin:gwc}

@@ -1,7 +1,6 @@
 <!-- $Id: modules/sources.txt v7.1 04/03/2026 02:42:03 $ -->
-%( op_m=1 Sources  %)
-%( op_m=2 Sources complete (events) %)
-%let;op_m;%if;(op_m!="")%op_m;%else;1%end;%in;
+%( Sources of the person, of each event in the order of the dates
+   (Event.sorted_events), then of the families. %)
 <div id="mod_sources">
 %if;(has_linked_page.BIBLIO and linked_page.BIBLIO!="")
   <h2 class="h3">[*bibliography]</h2>
@@ -16,21 +15,20 @@
   %else;%source;%end;
 %end;
 %reset_count;
-%if;has_sources;%incr_count;%end;
-%foreach;event;
-  %if;event.has_src;%incr_count;%end;
-%end;
+%foreach;source;%incr_count;%end;
 %let;marr;[marriage/marriages]0%in;
 %if;(count>0)
   <h2 class="h3 mt-2">%if;(count=1)[*source/sources]0%else;[*source/sources]1%end;
     %if;wizard;<span id="upd-wand-sources" class="ms-2"></span>%end;</h2>
   <ul class="ps-4 py-0">
   %foreach;source;
-    <li>%apply;capitalize(source_type)[:]
-      %if;(marr in source_type and has_linked_page_family.MARIAGE)
-        %linked_page_family.MARIAGE; ;%sp;
-      %end;%apply;updsource().
-    </li>
+    %if;(source_type!="special" and source_type!="special1" and source_type!="special2")
+      <li>%apply;capitalize(source_type)[:]
+        %if;(marr in source_type and has_linked_page_family.MARIAGE)
+          %linked_page_family.MARIAGE; ;%sp;
+        %end;%apply;updsource().
+      </li>
+    %end;
   %end;
   %if;(has_linked_page_family.MARIAGE)
     %reset_count
@@ -40,28 +38,12 @@
       %end;
     %end;
   %end;
-  %if;(op_m=2)
-    %reset_count;
-    %foreach;event;
-      %if;event.has_src;
-        %if;(event.name!=[birth] and
-          event.name!=[baptism] and
-          event.name!=[marriage event] and
-          event.name!=[death] and
-          event.name!=[burial] and
-          event.name!=[cremation] and
-          event.name!="special" and
-          event.name!="special1" and
-          event.name!="special2")
-          <li>%apply;capitalize(event.name)[:] %event.src;.</li>
-        %end;
-        %if;((event.name="special" or
-             event.name="special1" or
-             event.name="special2") and count=0)
-          <li>[timeline][:] %linked_page.TIMELINE;
-          %incr_count;
-        %end;
-      %end;
+  %reset_count;
+  %foreach;event;
+    %if;(event.has_src and count=0
+      and (event.name="special" or event.name="special1" or event.name="special2"))
+      %incr_count;
+      <li>[timeline][:] %linked_page.TIMELINE;</li>
     %end;
   %end;
   </ul>
