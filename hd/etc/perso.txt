@@ -134,8 +134,9 @@ function hideTimelineDuplicates() {
   });
 }
 hideTimelineDuplicates();
-%( The checkboxes of the time line menu show or hide their rows in place;
-   a row with several keys in data-tl is hidden by any of them unchecked.
+%( The checkboxes of the time line menu show or hide their rows, or the ages
+   next to the names, in place; an element with several keys in data-tl is
+   hidden by any of them unchecked.
    Their state is saved in the local storage, so that every page opens
    with it; the toggles read by the server (allmar, allevt, dup) also keep
    it in the URL, so that a reload gives the same rows. %)
@@ -144,11 +145,11 @@ function setupTimelineToggles() {
   try { saved = JSON.parse(localStorage.getItem('gw-timeline')) || {}; } catch (e) {}
   const apply = box => {
     const key = box.dataset.tlToggle;
-    document.querySelectorAll(`#timeline tr%[data-tl~="${key}"%]`).forEach(tr => {
-      tr.hidden = tr.dataset.tl.split(' ').some(k =>
+    document.querySelectorAll(`#timeline %[data-tl~="${key}"%]`).forEach(el => {
+      el.hidden = el.dataset.tl.split(' ').some(k =>
         document.querySelector(`%[data-tl-toggle="${k}"%]`)?.checked === false);
     });
-    if (key !== 'undated' && !key.startsWith('wk-')) {
+    if (%['allmar', 'allevt', 'dup'%].includes(key)) {
       const url = new URL(location.href);
       if (box.checked) url.searchParams.set(key, 'on');
       else url.searchParams.delete(key);

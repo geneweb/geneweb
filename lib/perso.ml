@@ -121,6 +121,21 @@ let birth_or_baptism p =
 
 let marriage_dmy fam = Date.cdate_to_gregorian_dmy_opt (Driver.get_marriage fam)
 
+let death_date_opt p =
+  match Date.date_of_death (Driver.get_death p) with
+  | Some (Dgreg (dmy, cal)) -> Some (Date.approx_gregorian ~from:cal dmy)
+  | _ -> None
+
+let died_before p dmy =
+  let death =
+    match (death_date_opt p, Driver.get_burial p) with
+    | None, (Buried cd | Cremated cd) -> Date.cdate_to_gregorian_dmy_opt cd
+    | death, _ -> death
+  in
+  match Option.bind death (fun d -> Date.compare_dmy_strict d dmy) with
+  | Some c -> c < 0
+  | None -> false
+
 let eval_marriage_age conf p fam sl =
   match (p_birth p, marriage_dmy fam) with
   | ( Some ({ prec = Sure | About | Maybe; _ } as d1),
@@ -170,11 +185,6 @@ let eval_age_at_parent_event conf base (p, p_auth) get_parent get_target_date sl
         (p, p_auth && authorized_age conf base parent)
         (get_target_date parent) sl
   | None -> Templ.VVstring ""
-
-let death_date_opt p =
-  match Date.date_of_death (Driver.get_death p) with
-  | Some (Dgreg (dmy, cal)) -> Some (Date.approx_gregorian ~from:cal dmy)
-  | _ -> None
 
 let eval_age_at_child_event conf base self child get_target_date sl =
   compute_age_at_event conf
@@ -3433,6 +3443,10 @@ and eval_bool_event_field conf base (p, p_auth)
   | "has_src" -> GWPARAM.p_auth_src conf base p && Driver.sou base src <> ""
   | "has_witnesses" -> p_auth && Array.length w > 0
   | "has_spouse" -> p_auth && isp <> None
+  | "after_death" ->
+      p_auth
+      && Option.fold ~none:false ~some:(died_before p)
+           (Date.cdate_to_gregorian_dmy_opt date)
   | "computable_age" ->
       if p_auth then
         match Date.cdate_to_dmy_opt (Driver.get_birth p) with
@@ -3512,13 +3526,12 @@ and eval_event_field_var conf base env (p, p_auth)
           s)
   | _ -> raise Not_found
 
-and eval_event_witness_relation_var conf base env (p, e) loc = function
-  | "event" :: sl ->
-      let ep = (p, authorized_age conf base p) in
-      eval_event_field_var conf base env ep e loc sl
-  | "person" :: sl ->
-      let ep = (p, authorized_age conf base p) in
-      eval_person_field_var conf base env ep loc sl
+and eval_event_witness_relation_var conf base env (p, e) loc sl =
+  let env = Templ.Env.add "event" (Vevent (p, e)) env in
+  let ep = (p, authorized_age conf base p) in
+  match sl with
+  | "event" :: sl -> eval_event_field_var conf base env ep e loc sl
+  | "person" :: sl -> eval_person_field_var conf base env ep loc sl
   | _ -> raise Not_found
 
 and eval_bool_person_field conf base env (p, p_auth) = function

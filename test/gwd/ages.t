@@ -6,7 +6,12 @@ son Paul is married twice.
   > encoding: utf-8
   > gwplus 2
   > 
-  > fam Martin Jean 10/5/1770 3/4/1840 +3/8F Durand Marie 0 !5/6/1772 0
+  > fam Martin Jean 10/5/1770 3/4/1840 + Durand Marie 0 !5/6/1772 0
+  > fevt
+  > #marr 3/8F
+  > wit m: Blanc Luc 4/3/1760 1820
+  > wit m: Noir Marc 1740 1790
+  > end fevt
   > beg
   > - h Paul 1800
   > - f Anne 5/2/1802
@@ -50,6 +55,19 @@ brother and the death of her father.
   title="~ −2 years, 2 months"
   title="~ −2 years"
   title="38 years, 1 month, 26 days"
+
+The spouse and the witnesses have their age next to their name: here Marie and
+Luc, but not Marc, who was already dead. On the page of Luc, Jean and Marie.
+
+  $ named () { grep -oE 'data-tl="ages"> \([^)]*' | cut -d '(' -f 2; }
+  $ page jean martin c1 | named
+  ~27 years
+  ~39 years
+  $ page luc blanc c1 | named
+  ~29 years
+  ~27 years
+  $ page anne martin c1 | named
+  69 years
 
 A visitor does not see the birth of Lea, who is alive: the age of her father at
 that time would tell it.
