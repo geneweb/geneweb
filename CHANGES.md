@@ -1,5 +1,7 @@
 # Unreleased
 
+- The person page no longer gives the age at the baptism next to its date. It is
+  in the time line.
 - The tooltip of the wrench of a union no longer gives the ages at the marriage
   when the time line, that has them, is on the page. Without it, a parent who
   was dead has none any more, and a woman is no longer called "him" on her page.

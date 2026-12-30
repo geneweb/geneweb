@@ -267,9 +267,6 @@
         %else;
           %if;has_baptism_place;[*baptized]s %in_place; %apply;updfield%with;baptism_place%and;%baptism_place;%end;%end;
         %end;
-        %foreach;event;
-          %if;(event.name=[baptism] and event.age!="") [aged] %event.age;%end;
-        %end;
       </li>%nl;
     %end;
     %if;is_dead;
