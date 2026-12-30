@@ -1,7 +1,7 @@
 <!-- $Id: modules/chronologie.txt v7.1 02/11/2026 10:26:58 $ -->
 %define;age_marker(xx)
   %if;(xx.years!="")
-    <span%if;(xx.months>0 or xx.days>0) title="%xx;"%end;
+    <span%if;(xx.months>0 or xx.days>0 or xx.prec!="") title="%xx;"%end;%sp;
       class="age-%nn;
        %if;(xx.sign!="")muted">%xx.sign;%if;(xx.years>0)%xx.years;%elseif;(xx.months>0)%xx.months;%else;%xx.days;%end;%nn;
        %elseif;(xx.years>0)years">%if;(xx.years<10 and xx.sign="") %end;%xx.sign;%xx.years;%nn;
