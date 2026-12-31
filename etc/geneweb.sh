@@ -173,7 +173,7 @@ main() {
     
     # Start gwd
     msg "start_gwd"
-    "$SCRIPT_DIR/gw/gwd" ${BASES_DIR:+-bd "$BASES_DIR"} -hd "$SCRIPT_DIR/gw" -p "$GWD_PORT" > gwd.log 2>&1 &
+    "$SCRIPT_DIR/gw/gwd" ${BASES_DIR:+-bd "$BASES_DIR"} -hd "$SCRIPT_DIR/gw" -p "$GWD_PORT" --load-all-plugins > gwd.log 2>&1 &
     GWD_PID=$!
     check_process "$GWD_PID" "gwd"
     
