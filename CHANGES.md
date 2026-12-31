@@ -83,6 +83,8 @@
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
   `-o`, neither of them empties the file any more when the base cannot be opened.
+- `gwu -all_files` is accepted again, without effect: all the pages of the notes
+  are exported since 7.1.0~beta3, which refused this option.
 
 # GeneWeb version 7.1.0~beta3
 

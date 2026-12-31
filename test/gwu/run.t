@@ -28,3 +28,8 @@ A base that cannot be opened leaves the former export as it is.
   $ gwu -bd . none -o out.gw > /dev/null 2>&1 || echo refused
   refused
   $ cmp all.gw out.gw
+
+The pages of the notes are always exported: -all_files, of the former versions,
+is accepted without effect.
+
+  $ gwu -all_files -bd . galichet | cmp all.gw -
