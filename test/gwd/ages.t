@@ -23,49 +23,71 @@ son Paul is married twice.
   > EOT
   $ gwc -bd . ages.gw > /dev/null 2>&1
   $ page () { ./gwd-cgi.sh "b=ages&p=$1&n=$2&p_mod=$3"; }
-  $ ages () { grep -oE 'title="((~|≥) )?(−)?[0-9]+ (year|month|day)[^"]*"'; }
+  $ window () {
+  >   grep -oE '<td class="(text-body-secondary( ps-4)?|ps-3)">[^<]*' |
+  >     sed 's/.*">//; s/ *$//' | paste -d ' ' - -
+  > }
+  $ ages () { window | grep -E '^(him|her) '; }
   $ echo "has_events=always" >> ages.gwf
 
-An age counted from a date without its day is approximate.
+A click on the age of the person at an event opens a table of ages, that of the
+person first. An age counted from a date without its day is approximate.
 
   $ page jean martin c1 | ages
-  title="2 years, 26 days"
-  title="~ 29 years, 7 months"
-  title="~ 30 years"
-  title="31 years, 8 months, 26 days"
-  title="50 years, 9 months, 23 days"
-  title="63 years, 25 days"
-  title="69 years, 10 months, 24 days"
+  him 2 years, 26 days
+  him ~ 29 years, 7 months
+  him ~ 30 years
+  him 31 years, 8 months, 26 days
+  him 50 years, 9 months, 23 days
+  him 63 years, 25 days
+  him 69 years, 10 months, 24 days
 
 Those of Marie are counted from her baptism, so that she is at least as old: the
 head of the column tells it. Jean was born before.
 
   $ page marie durand c1 | ages
-  title="≥ −2 years, 26 days"
-  title="~ 27 years, 6 months"
-  title="~ 28 years"
-  title="≥ 29 years, 8 months"
-  title="≥ 48 years, 8 months, 27 days"
-  title="≥ 60 years, 11 months, 29 days"
-  title="≥ 67 years, 9 months, 28 days"
-  $ page marie durand c1 | grep -c "since the baptism"
+  her ≥ −2 years, 26 days
+  her ~ 27 years, 6 months
+  her ~ 28 years
+  her ≥ 29 years, 8 months
+  her ≥ 48 years, 8 months, 27 days
+  her ≥ 60 years, 11 months, 29 days
+  her ≥ 67 years, 9 months, 28 days
+  $ page marie durand c1 | grep -c "<div [^>]*>since the baptism"
   1
-  $ page jean martin c1 | grep -c "since the baptism"
+  $ page jean martin c1 | grep -c "<div [^>]*>since the baptism"
   0
   [1]
 
 The page of Anne has the birth of her father, the baptism of her mother, whose
 birth has no date, and their marriage, the birth and the two marriages of her
-brother, and the death of her father.
+brother, and the death of her father. The table has the persons of the
+event: here those of the couple, the brother, and the parents that they share.
 
-  $ page anne martin c1 | ages
-  title="−31 years, 8 months, 26 days"
-  title="−29 years, 8 months"
-  title="~ −2 years, 2 months"
-  title="~ −2 years"
-  title="19 years, 25 days"
-  title="31 years, 3 months, 27 days"
-  title="38 years, 1 month, 26 days"
+  $ page anne martin c1 | window
+  her −31 years, 8 months, 26 days
+  father 0
+  her −29 years, 8 months
+  her ~ −2 years, 2 months
+  father ~ 29 years, 7 months
+  mother ~ 27 years, 6 months
+  her ~ −2 years
+  brother 0
+  father ~ 30 years
+  mother ~ 28 years
+  father 31 years, 8 months, 26 days
+  mother ≥ 29 years, 8 months
+  her 19 years, 25 days
+  brother ~ 21 years
+  father 50 years, 9 months, 23 days
+  mother ≥ 48 years, 8 months, 27 days
+  her 31 years, 3 months, 27 days
+  brother ~ 33 years
+  father 63 years, 25 days
+  mother ≥ 60 years, 11 months, 29 days
+  her 38 years, 1 month, 26 days
+  father 69 years, 10 months, 24 days
+  mother ≥ 67 years, 9 months, 28 days
 
 The persons named have their age next to their name: Marie and Luc at the
 marriage, but not Marc, who was already dead, and Paul at his own ones.
@@ -86,11 +108,9 @@ marriage, but not Marc, who was already dead, and Paul at his own ones.
   ~33 years
   69 years
 
-The ages of the relatives, opened from the one of the person: the parents at his
-birth; himself, his parents, his wife and hers at his marriage; his wife at the
-birth of their daughter; himself, his parents and his wife at a residence and at
-his death. Those who died before have the time since their death. The birth of
-his wife has the age of her father.
+The tables of a whole life: the parents at the birth of each person, those of the
+wife at the marriage too, the last spouse at the other events, the couple at the
+birth of a child. Those who died before have the time since their death.
 
   $ cat > kin.gw <<EOT
   > encoding: utf-8
@@ -119,25 +139,40 @@ his wife has the age of her father.
   > EOT
   $ gwc -bd . kin.gw > /dev/null 2>&1
   $ echo "has_events=always" >> kin.gwf
-  $ ./gwd-cgi.sh "b=kin&p=jean&n=martin&p_mod=c1" |
-  >   grep -oE '<td class="text-nowrap">[^<]*' | cut -d '>' -f 2
-  ~ 30 years
-  25 years, 1 month, 7 days
-  22 years
-  29 years, 3 months, 2 days
-  dead for 4 years, 7 months, 10 days
-  54 years, 4 months, 9 days
-  ~ 27 years
-  ~ 49 years
-  30 years
-  34 years, 7 months, 22 days
-  dead for 9 years, 11 months, 30 days
-  59 years, 8 months, 28 days
-  ~ 33 years
-  ~ 70 years
-  dead for ~ 45 years
-  dead for ~ 10 years
-  ~ 68 years
+  $ ./gwd-cgi.sh "b=kin&p=jean&n=martin&p_mod=c1" | window
+  him ~ −30 years
+  father 0
+  him −25 years, 1 month, 7 days
+  mother 0
+  father ~ 30 years
+  mother 25 years, 1 month, 7 days
+  him ~ 2 years
+  spouse 0
+  father ~ 22 years
+  him 24 years, 7 months, 23 days
+  father ~ 55 years
+  mother 49 years, 8 months, 29 days
+  him 29 years, 3 months, 2 days
+  father dead for 4 years, 7 months, 10 days
+  mother 54 years, 4 months, 9 days
+  spouse ~ 27 years
+  father ~ 49 years
+  him 31 years, 8 months, 26 days
+  spouse ~ 30 years
+  him 34 years, 7 months, 22 days
+  father dead for 9 years, 11 months, 30 days
+  mother 59 years, 8 months, 28 days
+  spouse ~ 33 years
+  him ~ 60 years
+  mother ~ 85 years
+  father dead for ~ 35 years
+  him ~ 70 years
+  father dead for ~ 45 years
+  mother dead for ~ 10 years
+  spouse ~ 68 years
+  him dead for ~ 10 years
+  spouse ~ 78 years
+  father dead for ~ 30 years
 
 Each event of a relative has the keys of the boxes of the menu that show it. At
 first the events of the parents and the siblings are hidden, and those of the
@@ -193,12 +228,14 @@ when the page has no time line. The father of Jean was dead.
 
 A visitor does not see the birth of Lea, who is alive: the age of her father at
 that time would tell it. Without a password for the friends, everyone is one.
+Rose is not in the table at the death of Jacques either: only that birth tells
+that they were a couple by then.
 
   $ cat > hidden.gw <<EOT
   > encoding: utf-8
   > gwplus 2
   > 
-  > fam Martin Jacques #apubl 1950 3/4/2010 + Petit Rose
+  > fam Martin Jacques #apubl 1950 3/4/2010 + Petit Rose #apubl 1952
   > beg
   > - f Lea 1990
   > end
@@ -209,5 +246,7 @@ that time would tell it. Without a password for the friends, everyone is one.
   > wizard_passwd=secret
   > friend_passwd=secret2
   > EOT
-  $ ./gwd-cgi.sh "b=hidden&p=jacques&n=martin&p_mod=c1" | ages
-  title="~ 60 years"
+  $ ./gwd-cgi.sh "b=hidden&p=jacques&n=martin&p_mod=c1" | window
+  him ~ 2 years
+  spouse 0
+  him ~ 60 years
