@@ -22,6 +22,9 @@ let parse_cmd () =
          " do not export the isolated persons (no parents, family nor \
           relation); they are exported only when the whole database is." )
     :: ("-isolated", Arg.Set isolated, " (default, kept for compatibility).")
+    :: ( "-all_files",
+         Arg.Unit (fun () -> ()),
+         " (default, kept for compatibility)." )
     :: ( "-old_gw",
          Arg.Set GwuLib.old_gw,
          " do not export additional fields (for backward compatibility: < 7.00)"
