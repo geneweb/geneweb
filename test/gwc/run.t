@@ -343,3 +343,27 @@ has too: the first one does not get this witness.
   $ gwu -bd . unions -o unions2.gw
   $ grep -c '^wit ' unions2.gw
   1
+
+A couple whose family line and events do not give the same relation gets the one
+of its events: it is listed in the note gwfixbase, once.
+
+  $ cat > relations.gw <<EOF
+  > encoding: utf-8
+  > gwplus
+  > 
+  > fam Noe Paul 1961 + #noment mf Moe Mary 1966
+  > fevt
+  > #marr 2/2/1991
+  > #nmen
+  > end fevt
+  > EOF
+  $ gwc -bd . relations.gw | grep -E 'Relations|Done' | sed 's/ *<1 s$//'
+  warn  Relations      1 couple set to the relation of its events
+  ok    Done           relations, 1 entry in m=NOTES&f=gwfixbase
+  $ tr -d '\r' < relations.gwb/notes_d/gwfixbase.txt | grep '^\* '
+  * [[Paul/Noe/0]] (1961–) and [[Mary/Moe/0]] (1966–): NoMention to Married
+  $ gwu -bd . relations -o relations2.gw
+  $ grep '^fam ' relations2.gw
+  fam Noe Paul 1961 +2/2/1991 Moe Mary 1966
+  $ gwc -bd . -f relations2.gw -o relations | grep Relations
+  [1]

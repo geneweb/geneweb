@@ -23,6 +23,7 @@ let pr_stats = ref false
 let godparents = ref false
 let folding_collision = ref false
 let duplicates = ref []
+let relations = ref []
 
 type person = (int, int, int) Def.gen_person
 (** Extended person's entry in the base *)
@@ -765,7 +766,8 @@ let fevent_name_unique_string gen = function
 (** Update family summary fields from its events, with the same rule as gwd
     ([UpdateFamOk.reconstitute_from_fevents]): a marriage wins over any other
     relation event, otherwise the latest relation event is used. When there is
-    no relation event at all, the fields given on the [fam] line are kept. *)
+    no relation event at all, the fields given on the [fam] line are kept. A
+    relation that changes is added to [relations]. *)
 let update_family_with_fevents _gen fam =
   let nsck =
     match fam.relation with
@@ -782,7 +784,9 @@ let update_family_with_fevents _gen fam =
       List.exists
         (fun e -> Event.relation_of_fevent_name e.efam_name <> None)
         fam.fevents
-    then
+    then (
+      if relation <> fam.relation then
+        relations := (fam.fam_index, fam.relation, relation) :: !relations;
       {
         fam with
         relation;
@@ -791,7 +795,7 @@ let update_family_with_fevents _gen fam =
         marriage_note;
         marriage_src;
         witnesses = Array.map (fun (ip, _, _) -> ip) witnesses;
-      }
+      })
     else fam
   in
   match divorce with NotDivorced -> fam | divorce -> { fam with divorce }
@@ -1841,6 +1845,7 @@ let link ?(no_warn = false) next_family_fun bpath =
   Console.step "Link";
   folding_collision := false;
   duplicates := [];
+  relations := [];
   let tmp_dir = Filename.concat bpath "gw_tmp" in
   Mutil.mkdir_p tmp_dir;
   let tmp_per_index = Filename.concat tmp_dir "gwc_per_index" in

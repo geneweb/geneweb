@@ -281,11 +281,11 @@ val write_note :
     per kind of entry, in their order, one item per line, except the keys
     changed by the folding, joined in one paragraph. The entries are the persons
     whose key changed with the folding, the renumbered persons, the files
-    renamed, the notes whose links were rewritten and the cases to verify, with
-    links to the persons followed by their years of birth and death (the note is
-    not public), and the paths relative to the bases folder; the other patches
-    have none. Nothing is written without entry. Returns the number of entries.
-*)
+    renamed, the notes whose links were rewritten, the couples whose relation
+    changed and the cases to verify, with links to the persons followed by their
+    years of birth and death (the note is not public), and the paths relative to
+    the bases folder; the other patches have none. Nothing is written without
+    entry. Returns the number of entries. *)
 
 val fix_key :
   ?report:(patch -> unit) ->
