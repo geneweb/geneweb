@@ -9103,6 +9103,25 @@ sl: dni star/dni stara
 sv: dagar
 tr: eski günler
 
+    dead for %s
+ca: mort des de fa %s/morta des de fa %s/mort(a) des de fa %s
+co: mortu da %s/morta da %s/mortu(a) da %s
+cs: mrtvý již %s/mrtvá již %s/mrtvý(á) již %s
+da: død for %s siden
+de: %s tot
+en: dead for %s
+es: muerto desde hace %s/muerta desde hace %s/muerto(a) desde hace %s
+fi: kuollut %s sitten
+fr: mort depuis %s/morte depuis %s/mort(e) depuis %s
+it: morto da %s/morta da %s/morto(a) da %s
+nl: %s dood
+no: død for %s siden
+pl: nie żyje od %s
+pt: morto há %s/morta há %s/morto(a) há %s
+ru: умер %s назад/умерла %s назад/умер(ла) %s назад
+sv: död för %s sedan
+tr: %s önce öldü
+
     death
 af: oorlede
 bg: смърт

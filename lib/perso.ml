@@ -123,15 +123,20 @@ let death_date_opt p =
   | Some (Dgreg (dmy, cal)) -> Some (Date.approx_gregorian ~from:cal dmy)
   | _ -> None
 
-let died_before p dmy =
-  let death =
-    match (death_date_opt p, Driver.get_burial p) with
-    | None, (Buried cd | Cremated cd) -> Date.cdate_to_gregorian_dmy_opt cd
-    | death, _ -> death
-  in
-  match Option.bind death (fun d -> Date.compare_dmy_strict d dmy) with
-  | Some c -> c < 0
-  | None -> false
+let death_or_burial p =
+  match (death_date_opt p, Driver.get_burial p) with
+  | None, (Buried cd | Cremated cd) -> Date.cdate_to_gregorian_dmy_opt cd
+  | death, _ -> death
+
+let time_since_death p dmy =
+  match death_or_burial p with
+  | Some death -> (
+      match Date.compare_dmy_strict death dmy with
+      | Some c when c < 0 -> Some (elapsed_age death dmy)
+      | Some _ | None -> None)
+  | None -> None
+
+let died_before p dmy = Option.is_some (time_since_death p dmy)
 
 let eval_marriage_age conf p fam sl =
   match (p_birth p, marriage_dmy fam) with
@@ -3535,6 +3540,17 @@ and eval_event_field_var conf base env (p, p_auth)
       let target = Date.cdate_to_gregorian_dmy_opt date in
       if p_birth p = None && target = birth_or_baptism p then null_val
       else compute_age_at_event conf (p, p_auth) target sl
+  | [ "dead_since" ] -> (
+      match
+        Option.bind (Date.cdate_to_gregorian_dmy_opt date) (time_since_death p)
+      with
+      | Some elapsed when p_auth ->
+          Printf.sprintf
+            (Util.ftransl_nth conf "dead for %s"
+               (index_of_sex (Driver.get_sex p)))
+            (format_age conf elapsed :> string)
+          |> Adef.safe |> safe_val
+      | Some _ | None -> null_val)
   | "spouse" :: sl -> (
       match isp with
       | Some isp ->

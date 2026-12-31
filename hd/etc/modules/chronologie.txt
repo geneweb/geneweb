@@ -43,7 +43,7 @@
 %end;
 
 %define;event_age_row(xx,p_rel)
-  %apply;age_row%with;xx%and;p_rel%and;%if;xx.event.after_death;%death_symbol;%else;%xx.event.age;%end;%end;
+  %apply;age_row%with;xx%and;p_rel%and;%if;xx.event.after_death;%xx.event.dead_since;%else;%xx.event.age;%end;%end;
 %end;
 
 %define;event_age_parents(xx)
