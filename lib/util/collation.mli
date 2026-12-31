@@ -17,6 +17,15 @@ val compare : string -> string -> int
     after the letters, by code point. The sort key of each string is computed
     once and kept, up to 100,000 strings, until the language changes. *)
 
+val initial : string -> string
+(** [initial s] is the letter, in uppercase, under which a list sorted by
+    [compare] shows [s]: the one of its first primary weight, so that a letter
+    never comes twice in such a list. The accents and the ligatures are not
+    letters of their own (E for Élise, A for Ægir, O for Œdipe), unless the
+    alphabet of the language set by [set_lang] says so (Å and Ä in Swedish, Ñ in
+    Spanish, Ch in Czech). It is the first character of [s] itself for a digit,
+    a symbol or another script, and "…" for an empty string. *)
+
 val set_lang : string -> unit
 (** [set_lang lang] makes [compare] follow the alphabet of the language [lang]
     (ISO 639 code, region ignored), as tailored by the Common Locale Data
