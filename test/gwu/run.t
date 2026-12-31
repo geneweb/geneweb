@@ -12,3 +12,19 @@ as with -o when there is only one.
   $ ls out
   galichet.gw
   $ cmp all.gw out/galichet.gw
+
+Without -o, the export goes to the standard output, not to a file of the bases
+folder.
+
+  $ gwu -bd . galichet > out.gw
+  $ cmp all.gw out.gw
+  $ ls *.gw
+  all.gw
+  out.gw
+  rest.gw
+
+A base that cannot be opened leaves the former export as it is.
+
+  $ gwu -bd . none -o out.gw > /dev/null 2>&1 || echo refused
+  refused
+  $ cmp all.gw out.gw

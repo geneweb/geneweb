@@ -31,10 +31,17 @@ type gwexport_opts = {
   witnesses : bool;
 }
 
-let resolve_out_file opts =
-  if Filename.is_relative !out_file then
-    Filename.concat opts.bases_dir !out_file
-  else !out_file
+let open_out_file opts =
+  if !out_file = "" then
+    { opts with oc = ("", print_string, fun () -> flush stdout) }
+  else
+    let path =
+      if Filename.is_relative !out_file then
+        Filename.concat opts.bases_dir !out_file
+      else !out_file
+    in
+    let oc = open_out path in
+    { opts with oc = (path, output_string oc, fun () -> close_out oc) }
 
 let default_opts =
   {
