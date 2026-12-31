@@ -33,14 +33,7 @@ let () =
       Arg.usage (speclist opts) usage;
       exit 2
   | Some bname ->
-      let oc, name, close =
-        if !Gwexport.out_file = "" then (stdout, "", fun () -> flush stdout)
-        else
-          let path = Gwexport.resolve_out_file !opts in
-          let oc = open_out path in
-          (oc, path, fun () -> close_out oc)
-      in
-      opts := { !opts with Gwexport.oc = (name, output_string oc, close) };
       Driver.with_database (Geneweb.GWPARAM.bpath bname) @@ fun base ->
-      let select = Gwexport.select base !opts [] in
-      Gwb2gedLib.gwb2ged base !with_indexes !opts select
+      let opts = Gwexport.open_out_file !opts in
+      let select = Gwexport.select base opts [] in
+      Gwb2gedLib.gwb2ged base !with_indexes opts select

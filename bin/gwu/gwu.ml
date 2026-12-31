@@ -66,24 +66,12 @@ let parse_cmd () =
       exit 2
   | Some bname -> (opts, bname, !old_evt_dup)
 
-let ( // ) = Filename.concat
-
 let () =
   let opts, bname, old_evt_dup = parse_cmd () in
   Secure.set_bases_dir !opts.bases_dir;
-  let name =
-    if !Gwexport.out_file = "" then !opts.bases_dir // (bname ^ ".gw")
-    else Gwexport.resolve_out_file !opts
-  in
-  let oc = open_out name in
-  opts :=
-    {
-      !opts with
-      Gwexport.oc = (name, output_string oc, fun () -> close_out oc);
-    };
-  let opts = !opts in
   let bpath = Geneweb.GWPARAM.bpath bname in
   Driver.with_database bpath @@ fun base ->
+  let opts = Gwexport.open_out_file !opts in
   let select = Gwexport.select base opts [] in
   let src_oc_ht = Hashtbl.create 1009 in
   Driver.load_ascends_array base;

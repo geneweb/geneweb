@@ -36,10 +36,12 @@ val default_opts : gwexport_opts
 (** Default set of options *)
 
 val out_file : string ref
-(** Output file name, set by [-o] ([""] means tool default). *)
+(** Output file name, set by [-o] ([""] means the standard output). *)
 
-val resolve_out_file : gwexport_opts -> string
-(** [!out_file], prefixed by [bases_dir] when relative. *)
+val open_out_file : gwexport_opts -> gwexport_opts
+(** Set [oc] to write to [!out_file], prefixed by [bases_dir] when relative, or
+    to the standard output without [-o]. An existing file is emptied: to call
+    once the base is open. *)
 
 val speclist : gwexport_opts ref -> (Arg.key * Arg.spec * Arg.doc) list
 (** Given a set of options, returns default command line arguments for selecting

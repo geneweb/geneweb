@@ -79,6 +79,10 @@
   (#3323). This is now done on all the bases: `print_advanced_title` is removed
   from the `.gwf` files. Templates: `%xx;` gives the full name,
   `%xx.titled_name;` the short one, to use before the title.
+- `gwu` without `-o` writes to the standard output again, as its help says and as
+  `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
+  written to `base.gw` in the bases folder, over the file that was there. With
+  `-o`, neither of them empties the file any more when the base cannot be opened.
 
 # GeneWeb version 7.1.0~beta3
 
