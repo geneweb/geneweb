@@ -1084,6 +1084,7 @@ let note_sections =
     "Files renamed by -unidecode-keys";
     "Links of notes rewritten by -unidecode-keys";
     "Godparents not moved to the baptism (-godparents, gwc)";
+    "Relations changed to those of the events (-marriage-divorce, gwc)";
   |]
 
 let note_entry base patch =
@@ -1142,6 +1143,15 @@ let note_entry base patch =
         ( 10,
           Printf.sprintf "%s: %s (%s)" (link ip) why
             (String.concat ", " (List.map link ws)) )
+  | Fix_MarriageDivorce (ifam, r, r', _) when r <> r' ->
+      let fam = Driver.foi base ifam in
+      Some
+        ( 11,
+          Printf.sprintf "%s and %s: %s to %s"
+            (link (Driver.get_father fam))
+            (link (Driver.get_mother fam))
+            (Def.show_relation_kind r)
+            (Def.show_relation_kind r') )
   | _ -> None
 
 let write_note conf base origin patches =

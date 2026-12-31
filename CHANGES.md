@@ -87,6 +87,10 @@
   are exported since 7.1.0~beta3, which refused this option.
 - `gwc`: when a family has the same marriage twice in its events, the second one
   alone with the witnesses, these are no longer added to the first one.
+- `gwc`: the events of a family win over the relation of its `fam` line, as in gwd
+  (`#noment` with a `#marr` event gives a married couple). It now tells the
+  number of these couples and lists them, with links, in the note `gwfixbase`
+  (`m=NOTES&f=gwfixbase`). So does `gwfixbase -marriage-divorce -apply`.
 
 # GeneWeb version 7.1.0~beta3
 

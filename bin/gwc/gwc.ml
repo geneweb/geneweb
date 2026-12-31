@@ -382,6 +382,17 @@ let finish_base bname bpath =
     Console.line Console.Warn "Names"
       (Console.plural half_unknown "person" "persons"
       ^ " with one name \"?\", listed in m=UNKNOWN");
+  List.iter
+    (fun (i, r, r') ->
+      let ifam = Driver.Ifam.of_string (string_of_int i) in
+      note (Fixbase.Fix_MarriageDivorce (ifam, r, r', [])))
+    (List.rev !Db1link.relations);
+  if !Db1link.relations <> [] then
+    Console.line Console.Warn "Relations"
+      (Console.plural
+         (List.length !Db1link.relations)
+         "couple set to the relation of its events"
+         "couples set to the relation of their events");
   Console.step "Godparents";
   let godparents = ref 0 in
   (if !Db1link.godparents then

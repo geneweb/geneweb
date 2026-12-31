@@ -41,6 +41,11 @@ val duplicates : (string * string * int * int) list ref
     (not explained by the former folding of the names), renumbered with the
     first free occurrence number. *)
 
+val relations : (int * Def.relation_kind * Def.relation_kind) list ref
+(** Set by [link]: number of each family whose events give another relation than
+    its [fam] line, relation of the line and relation of the events, which is
+    kept. *)
+
 val link :
   ?no_warn:bool ->
   (file_info -> unit -> Gwcomp.gw_syntax option) ->
