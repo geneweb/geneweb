@@ -23,51 +23,51 @@ son Paul is married twice.
   > EOT
   $ gwc -bd . ages.gw > /dev/null 2>&1
   $ page () { ./gwd-cgi.sh "b=ages&p=$1&n=$2&p_mod=$3"; }
-  $ ages () { grep -oE 'title="(~ )?(−)?[0-9]+ (year|month|day)[^"]*"'; }
+  $ ages () { grep -oE 'title="(~ )?(−)?[0-9]+ (year|month|day)[^"]*"'; }
   $ echo "has_events=always" >> ages.gwf
 
 An age counted from a date without its day is approximate.
 
   $ page jean martin c1 | ages
-  title="~ 29 years, 7 months"
-  title="~ 30 years"
-  title="31 years, 8 months, 26 days"
-  title="50 years, 9 months, 23 days"
-  title="63 years, 25 days"
-  title="69 years, 10 months, 24 days"
+  title="~ 29 years, 7 months"
+  title="~ 30 years"
+  title="31 years, 8 months, 26 days"
+  title="50 years, 9 months, 23 days"
+  title="63 years, 25 days"
+  title="69 years, 10 months, 24 days"
 
 Those of Marie are counted from her baptism, Jean was born before.
 
   $ page marie durand c1 | ages
-  title="−2 years, 26 days"
-  title="~ 27 years, 6 months"
-  title="~ 28 years"
-  title="29 years, 8 months"
-  title="48 years, 8 months, 27 days"
-  title="60 years, 11 months, 29 days"
-  title="67 years, 9 months, 28 days"
+  title="−2 years, 26 days"
+  title="~ 27 years, 6 months"
+  title="~ 28 years"
+  title="29 years, 8 months"
+  title="48 years, 8 months, 27 days"
+  title="60 years, 11 months, 29 days"
+  title="67 years, 9 months, 28 days"
 
 The page of Anne has the birth and the marriage of her parents, the birth of her
 brother and the death of her father.
 
   $ page anne martin c1 | ages
-  title="−31 years, 8 months, 26 days"
-  title="~ −2 years, 2 months"
-  title="~ −2 years"
-  title="38 years, 1 month, 26 days"
+  title="−31 years, 8 months, 26 days"
+  title="~ −2 years, 2 months"
+  title="~ −2 years"
+  title="38 years, 1 month, 26 days"
 
 The spouse and the witnesses have their age next to their name: here Marie and
 Luc, but not Marc, who was already dead. On the page of Luc, Jean and Marie.
 
   $ named () { grep -oE 'data-tl="ages"> \([^)]*' | cut -d '(' -f 2; }
   $ page jean martin c1 | named
-  ~27 years
-  ~39 years
+  ~27 years
+  ~39 years
   $ page luc blanc c1 | named
-  ~29 years
-  ~27 years
+  ~29 years
+  ~27 years
   $ page anne martin c1 | named
-  69 years
+  69 years
 
 The ages of the relatives, opened from the one of the person: the parents at his
 birth; himself, his parents, his wife and hers at his marriage; his wife at the
@@ -102,22 +102,22 @@ his death. A dagger stands for those who died before.
   $ gwc -bd . kin.gw > /dev/null 2>&1
   $ ./gwd-cgi.sh "b=kin&p=jean&n=martin&p_mod=c1" |
   >   grep -oE '<td class="text-nowrap">[^<]*' | cut -d '>' -f 2
-  ~ 30 years
-  25 years, 1 month, 7 days
-  29 years, 3 months, 2 days
+  ~ 30 years
+  25 years, 1 month, 7 days
+  29 years, 3 months, 2 days
   &dagger;
-  54 years, 4 months, 9 days
-  ~ 27 years
-  ~ 49 years
-  30 years
-  34 years, 7 months, 22 days
+  54 years, 4 months, 9 days
+  ~ 27 years
+  ~ 49 years
+  30 years
+  34 years, 7 months, 22 days
   &dagger;
-  59 years, 8 months, 28 days
-  ~ 33 years
-  ~ 70 years
+  59 years, 8 months, 28 days
+  ~ 33 years
+  ~ 70 years
   &dagger;
   &dagger;
-  ~ 68 years
+  ~ 68 years
 
 Those of the marriage are also in the tooltip that opens the form of the family,
 when the page has no time line. The father of Jean was dead.
@@ -127,19 +127,19 @@ when the page has no time line. The father of Jean was dead.
   >     grep -oE '<br>(<b>|—)[^<]*' | sed 's/<[^>]*>//g'
   > }
   $ wrench jean martin u2
-  Him 29 years, 3 months, 2 days
-  — mother 54 years, 4 months, 9 days
-  Her ~ 27 years
-  — father ~ 49 years
+  Him 29 years, 3 months, 2 days
+  — mother 54 years, 4 months, 9 days
+  Her ~ 27 years
+  — father ~ 49 years
   $ wrench marie durand u2
-  Her ~ 27 years
-  — father ~ 49 years
-  Him 29 years, 3 months, 2 days
-  — mother 54 years, 4 months, 9 days
+  Her ~ 27 years
+  — father ~ 49 years
+  Him 29 years, 3 months, 2 days
+  — mother 54 years, 4 months, 9 days
   $ wrench jean martin c1u2
 
 A visitor does not see the birth of Lea, who is alive: the age of her father at
-that time would tell it.
+that time would tell it. Without a password for the friends, everyone is one.
 
   $ cat > hidden.gw <<EOT
   > encoding: utf-8
@@ -154,6 +154,7 @@ that time would tell it.
   $ cat >> hidden.gwf <<EOT
   > has_events=always
   > wizard_passwd=secret
+  > friend_passwd=secret2
   > EOT
   $ ./gwd-cgi.sh "b=hidden&p=jacques&n=martin&p_mod=c1" | ages
-  title="~ 60 years"
+  title="~ 60 years"
