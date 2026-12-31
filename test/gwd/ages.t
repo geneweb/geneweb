@@ -78,7 +78,7 @@ Luc, but not Marc, who was already dead. On the page of Luc, Jean and Marie.
 The ages of the relatives, opened from the one of the person: the parents at his
 birth; himself, his parents, his wife and hers at his marriage; his wife at the
 birth of their daughter; himself, his parents and his wife at a residence and at
-his death. A dagger stands for those who died before.
+his death. Those who died before have the time since their death.
 
   $ cat > kin.gw <<EOT
   > encoding: utf-8
@@ -111,18 +111,18 @@ his death. A dagger stands for those who died before.
   ~ 30 years
   25 years, 1 month, 7 days
   29 years, 3 months, 2 days
-  &dagger;
+  dead for 4 years, 7 months, 10 days
   54 years, 4 months, 9 days
   ~ 27 years
   ~ 49 years
   30 years
   34 years, 7 months, 22 days
-  &dagger;
+  dead for 9 years, 11 months, 30 days
   59 years, 8 months, 28 days
   ~ 33 years
   ~ 70 years
-  &dagger;
-  &dagger;
+  dead for ~ 45 years
+  dead for ~ 10 years
   ~ 68 years
 
 Those of the marriage are also in the tooltip that opens the form of the family,
