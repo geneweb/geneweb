@@ -15167,6 +15167,38 @@ de: Elternverbindungen des Ahnengraphen, die zu einem bereits über eine andere 
 en: parent links of the ancestry graph leading to an ancestor already reached through another link: the independent loops (cyclomatic number) of the graph; an ancestor reached through k children closes k − 1 loops.
 fr: liens de filiation du graphe d’ascendance qui mènent à un ancêtre déjà atteint par un autre lien : les boucles indépendantes (nombre cyclomatique) du graphe ; un ancêtre atteint par k enfants ferme k − 1 boucles.
 
+    m/d (age)
+af: m/d
+bg: м/д
+br: m/d
+ca: m/d
+co: m/g
+cs: m/d
+da: m/d
+de: M/T
+en: m/d
+eo: m/t
+es: m/d
+et: k/p
+fi: kk/pv
+fr: m/j
+he: ח׳/י׳
+is: m/d
+it: m/g
+lt: m/d
+lv: m/d
+nl: m/d
+no: m/d
+oc: m/j
+pl: m/d
+pt: m/d
+ro: l/z
+ru: м/д
+sk: m/d
+sl: m/d
+sv: m/d
+tr: a/g
+
     M/F
 af: M/V
 bg: М/Ж

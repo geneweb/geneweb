@@ -38,6 +38,7 @@
   gregorian, as those of a complete one.
 - The time line no longer has the events of a relative whose dates are hidden
   from the user: the age of the person told the date.
+- In the time line, an age of less than a year has its unit: `7 m`, `6 d`.
 - The ages of the time line are right for an event dated by a month or a year of
   another calendar: `frimaire an VIII` counted as the year 8. As the age at
   death, they have a `~` when the day is missing. They are counted from the

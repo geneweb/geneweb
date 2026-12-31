@@ -1,13 +1,13 @@
 <!-- $Id: modules/chronologie.txt v7.1 02/11/2026 10:26:58 $ -->
-%( The age of the person at the event: its largest unit, given by its color,
-   pale before the birth and after the death %)
+%( The age of the person at the event: its largest unit, years when it is not
+   told, pale before the birth and after the death %)
 %define;age_marker(xx)
   %if;(xx.years!="")
     <span class="age-%nn;
-       %if;(xx.sign!="" or event.after_death)muted">%xx.sign;%if;(xx.years>0)%xx.years;%elseif;(xx.months>0)%xx.months;%else;%xx.days;%end;%nn;
-       %elseif;(xx.years>0)years">%if;(xx.years<10 and xx.sign="") %end;%xx.sign;%xx.years;%nn;
-       %elseif;(xx.months>0)months">%if;(xx.months<10 and xx.sign="") %end;%xx.sign;%xx.months;%nn;
-       %else;days">%if;(xx.days<10 and xx.sign="") %end;%xx.sign;%xx.days;%end;</span>
+      %if;(xx.sign!="" or event.after_death)muted%elseif;(xx.years>0)years%elseif;(xx.months>0)months%else;days%end;">%xx.sign;%nn;
+      %if;(xx.years>0)%xx.years;%nn;
+      %elseif;(xx.months>0)%xx.months;<small class="age-unit"> [m/d (age)]0</small>%nn;
+      %else;%xx.days;<small class="age-unit"> [m/d (age)]1</small>%end;</span>
   %end;
 %end;
 
@@ -519,7 +519,7 @@
         %if;(item.10!="") hidden%end;>
       %(<td class="align-middle">%item.1;</td>%)
         <td class="align-middle text-end tl-date">%item.3;</td>
-        <td class="align-middle text-center text-nowrap position-relative px-2">%item.7;</td>
+        <td class="align-middle text-center text-nowrap position-relative px-3">%item.7;</td>
         <td class="align-middle">
           %if;(item.4="self_evt")
             %reset_count2;
