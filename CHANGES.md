@@ -94,6 +94,8 @@
 - `gwd --trusted-proxy` also accepts networks (`172.20.0.0/16`), for a proxy whose
   address changes, as a Docker container. Only the proxies should reach gwd from
   such a network: with Docker, do not publish the port of gwd.
+- Docker: the index of the search in the notes (`cache_files -notes`) is built at
+  each start, while gwd already runs.
 
 # GeneWeb version 7.1.0~beta3
 

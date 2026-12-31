@@ -40,6 +40,7 @@ The format of the bases changes: an old base must be rebuilt, otherwise it is re
 1. With your **present** version, export each base to a `.gw` file and keep it: it is also your backup, in plain text.
 2. Install this version.
 3. In `gwsetup`, create the base again from the `.gw` file.
+4. To search in the notes of the persons, families and events, run `cache_files -notes <base>`, or the `cache_files` page of `gwsetup` with the box `-notes`. Do it again each time you rebuild the base.
 
 The images and the `.gwf` file of a base are not in its `.gw` file: copy them too if the folder of the bases changes. An older version cannot read a rebuilt base.
 
