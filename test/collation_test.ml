@@ -91,6 +91,47 @@ let tailorings () =
   tailored "hsb" [ "Hanka"; "Chróst"; "Ivan" ];
   tailored "fo" [ "Zakarias"; "Ærting"; "Øster"; "Aaberg" ]
 
+let initial () =
+  let check lang l =
+    Collation.set_lang lang;
+    Fun.protect ~finally:(fun () -> Collation.set_lang "") @@ fun () ->
+    ordered (List.map fst l);
+    List.iter
+      (fun (s, ini) ->
+        (Alcotest.check string) (lang ^ " " ^ s) ini (Collation.initial s))
+      l
+  in
+  check "fr"
+    [
+      ("", "…");
+      ("?", "?");
+      ("1er", "1");
+      ("Adam", "A");
+      ("Ægir", "A");
+      ("albert", "A");
+      ("Élise", "E");
+      ("Émile", "E");
+      ("Estelle", "E");
+      ("Étienne", "E");
+      ("Eugénie", "E");
+      ("Œdipe", "O");
+      ("Ørsted", "O");
+      ("Елена", "Е");
+      ("Ёлка", "Е");
+      ("Иван", "И");
+      ("Йосиф", "Й");
+      ("王", "王");
+    ];
+  check "sv"
+    [
+      ("Adam", "A"); ("Élise", "E"); ("Åke", "Å"); ("Ärla", "Ä"); ("Øster", "Ö");
+    ];
+  check "da" [ ("Adam", "A"); ("Ægir", "Æ"); ("Aage", "Å") ];
+  check "es" [ ("Nuno", "N"); ("Ñuño", "Ñ") ];
+  check "cs" [ ("Cyril", "C"); ("Čeněk", "Č"); ("Hana", "H"); ("CHEB", "Ch") ];
+  check "tr" [ ("Işık", "I"); ("ibrahim", "İ"); ("İsmail", "İ") ];
+  check "ru" [ ("Ёлка", "Е"); ("Йосиф", "Й"); ("Émile", "E") ]
+
 (* The characters followed by "a" of CollationTest_NON_IGNORABLE_SHORT.txt
    (UCA 17.0.0) that are in the table, in its order, without the spaces and
    invisible characters, ʻ ʾ ʿ (ignored by the table), l· (a contraction of the DUCET, as ŀ) and the
@@ -172,6 +213,7 @@ let v =
       [
         test_case "root" `Quick root;
         test_case "tailorings" `Quick tailorings;
+        test_case "initial" `Quick initial;
         test_case "Unicode conformance" `Quick unicode;
       ] );
   ]

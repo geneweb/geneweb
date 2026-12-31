@@ -562,6 +562,7 @@ let rules =
 
 type tailoring = {
   items : (string, int list * int list) Hashtbl.t;
+  letters : (int, string) Hashtbl.t;
   mutable contractions : string list;
   mutable upper_first : bool;
   mutable cyrillic_first : bool;
@@ -570,6 +571,7 @@ type tailoring = {
 let root =
   {
     items = Hashtbl.create 1;
+    letters = Hashtbl.create 1;
     contractions = [];
     upper_first = false;
     cyrillic_first = false;
@@ -713,6 +715,7 @@ let tailor r =
   let t =
     {
       items = Hashtbl.create 64;
+      letters = Hashtbl.create 16;
       contractions = [];
       upper_first = false;
       cyrillic_first = false;
@@ -772,7 +775,13 @@ let tailor r =
             | _ -> (cur, base, sec)
           in
           let xp, xw = weights_of t x in
-          Hashtbl.replace t.items y (p @ xp, w @ xw);
+          let weights = (p @ xp, w @ xw) in
+          Hashtbl.replace t.items y weights;
+          (match weights with
+          | [ l ], [ 0x20 ] when not (Hashtbl.mem t.letters l) ->
+              let up = Utf8.capitalize_fst y in
+              if k = 1 || up = y then Hashtbl.replace t.letters l up
+          | _ -> ());
           if Utf8.length y > 1 then t.contractions <- y :: t.contractions;
           loop i base v sec
   in
@@ -847,6 +856,49 @@ let compare a b =
         k
   in
   if a = b then 0 else String.compare (key_of a) (key_of b)
+
+(* the character of each primary weight, the one of lowest code point without
+   secondary difference: a for a, à, ª and æ *)
+let letters =
+  lazy
+    (let t = Hashtbl.create 1024 in
+     Hashtbl.iter
+       (fun c -> function
+         | [ l ], [ 0x20 ]
+           when c <= Option.value ~default:c (Hashtbl.find_opt t l) ->
+             Hashtbl.replace t l c
+         | _ -> ())
+       weights;
+     t)
+
+let initial s =
+  let t = !current in
+  let capital u =
+    let b = Buffer.create 4 in
+    Uutf.Buffer.add_utf_8 b u;
+    Utf8.cmap_utf_8 Uucp.Case.Map.to_upper (Buffer.contents b)
+  in
+  let letter l =
+    let find = Hashtbl.find_opt (Lazy.force letters) in
+    match if t.cyrillic_first then find (l + 0x8000) else None with
+    | None -> find l
+    | c -> c
+  in
+  let rec loop i =
+    if i >= String.length s then "…"
+    else
+      match char t s i with
+      | [], _, j -> loop j
+      | l :: _, _, j -> (
+          match (Hashtbl.find_opt t.letters l, letter l) with
+          | Some c, _ -> c
+          | None, Some c -> capital (Uchar.of_int c)
+          | None, None -> (
+              match decompose (String.sub s i (j - i)) with
+              | u :: _ -> capital u
+              | [] -> "…"))
+  in
+  loop 0
 
 let tailorings = Hashtbl.create 4
 
