@@ -85,6 +85,8 @@
   `-o`, neither of them empties the file any more when the base cannot be opened.
 - `gwu -all_files` is accepted again, without effect: all the pages of the notes
   are exported since 7.1.0~beta3, which refused this option.
+- `gwc`: when a family has the same marriage twice in its events, the second one
+  alone with the witnesses, these are no longer added to the first one.
 
 # GeneWeb version 7.1.0~beta3
 

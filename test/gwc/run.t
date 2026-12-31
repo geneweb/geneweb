@@ -323,3 +323,23 @@ mother born in 1710. Without -apply, nothing is written.
   - m Luc 1742 0
   $ even gwfixbase -bd . -infer-death deaths | grep Deaths | sed 's/ *<1 s$//'
   ok    Deaths         unchanged
+
+A marriage written twice, the second time with the witness that the family line
+has too: the first one does not get this witness.
+
+  $ cat > unions.gw <<EOF
+  > encoding: utf-8
+  > gwplus
+  > 
+  > fam Doe John 1960 +1/1/1990 Roe Jane 1965
+  > wit m: Poe Richard 1955
+  > fevt
+  > #marr 1/1/1990
+  > #marr 1/1/1990
+  > wit m: Poe Richard
+  > end fevt
+  > EOF
+  $ gwc -bd . unions.gw > /dev/null
+  $ gwu -bd . unions -o unions2.gw
+  $ grep -c '^wit ' unions2.gw
+  1
