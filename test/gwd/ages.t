@@ -23,7 +23,7 @@ son Paul is married twice.
   > EOT
   $ gwc -bd . ages.gw > /dev/null 2>&1
   $ page () { ./gwd-cgi.sh "b=ages&p=$1&n=$2&p_mod=$3"; }
-  $ ages () { grep -oE 'title="(~ )?(−)?[0-9]+ (year|month|day)[^"]*"'; }
+  $ ages () { grep -oE 'title="((~|≥) )?(−)?[0-9]+ (year|month|day)[^"]*"'; }
   $ echo "has_events=always" >> ages.gwf
 
 An age counted from a date without its day is approximate.
@@ -36,16 +36,22 @@ An age counted from a date without its day is approximate.
   title="63 years, 25 days"
   title="69 years, 10 months, 24 days"
 
-Those of Marie are counted from her baptism, Jean was born before.
+Those of Marie are counted from her baptism, so that she is at least as old: the
+head of the column tells it. Jean was born before.
 
   $ page marie durand c1 | ages
-  title="−2 years, 26 days"
+  title="≥ −2 years, 26 days"
   title="~ 27 years, 6 months"
   title="~ 28 years"
-  title="29 years, 8 months"
-  title="48 years, 8 months, 27 days"
-  title="60 years, 11 months, 29 days"
-  title="67 years, 9 months, 28 days"
+  title="≥ 29 years, 8 months"
+  title="≥ 48 years, 8 months, 27 days"
+  title="≥ 60 years, 11 months, 29 days"
+  title="≥ 67 years, 9 months, 28 days"
+  $ page marie durand c1 | grep -c "since the baptism"
+  1
+  $ page jean martin c1 | grep -c "since the baptism"
+  0
+  [1]
 
 The page of Anne has the birth and the marriage of her parents, the birth of her
 brother and the death of her father.

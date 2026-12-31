@@ -23130,6 +23130,26 @@ fr: signer avec
 it: firma con
 nl: ondertekenen met
 
+    since the baptism
+ca: des del bateig
+co: dapoi u battesimu
+cs: od křtu
+da: siden dåben
+de: seit der Taufe
+en: since the baptism
+es: desde el bautismo
+fi: kasteesta lähtien
+fr: depuis le baptême
+it: dal battesimo
+nl: sinds de doop
+no: siden dåpen
+pl: od chrztu
+pt: desde o baptismo
+pt-br: desde o batismo
+ru: с крещения
+sv: sedan dopet
+tr: vaftizden beri
+
     since the last click
 bg: от последното щракване
 co: dapoi l’ultimu cliccu

@@ -30,8 +30,10 @@
   of the marriage of the parents is hidden as on their own pages.
 - The ages of the time line are right for an event dated by a month or a year of
   another calendar: `frimaire an VIII` counted as the year 8. As the age at
-  death, they have a `~` when the day is missing, and are counted from the
-  baptism when the birth has no date.
+  death, they have a `~` when the day is missing. They are counted from the
+  baptism when the birth has no date, with a `≥`: the person is at least that
+  old. The head of the column tells it for the person of the page. Templates:
+  `event.age.from_baptism`.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - The sources of a person are given event by event, in the order of the dates:

@@ -504,7 +504,8 @@
       %(<td> </td>%)
       <tr>
       <th class="text-end">[*date/dates]0</th>
-      <th class="text-center">[*age]</th>
+      <th class="text-center">[*age]%nn;
+        %if;(not has_birth_date and has_baptism_date)<div class="small fw-normal text-body-secondary">[since the baptism]</div>%end;</th>
       <th>[*event/events]0</th>
       </tr>
     </thead>
