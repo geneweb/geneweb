@@ -1,103 +1,142 @@
 # Unreleased
 
-- The person page no longer gives the age at the baptism next to its date. It is
-  in the time line.
-- The tooltip of the wrench of a union no longer gives the ages at the marriage
-  when the time line, that has them, is on the page. Without it, a parent who
-  was dead has none any more, and a woman is no longer called "him" on her page.
-- In the time line, a click on the age of the person opens a table of the ages at
-  the event, the same for all of them: the exact age of the person, that was in
-  a slow tooltip, the person whose event it is, its parents and its spouse, the
-  parents of the spouse at an event of the couple. The birth of the spouse has
-  the parents-in-law, the marriage of the parents the four grandparents, the
-  events of a child the couple. For those who died before, how long ago: a
-  father dead for two days or for eighteen years. The age is given at the burial
-  when the death has no date. Templates: `%event.last_spouse;` and
-  `event.dead_since` inside `foreach;event`.
-- The time line gives the age of the spouse, of the witnesses and of the
-  godparents next to their name at each event, to compare it with the one in the
-  record, unless they died before. An option of its menu hides these ages. After
-  an idea of Nick (nick-spies). Templates: `event.age` and `event.after_death`
-  can be asked of any person inside `foreach;event`, for instance
-  `%event.spouse.event.age;`.
-- The time line has the births, baptisms, marriages, deaths and burials of the
-  parents, the brothers and sisters, the spouses and the children, and a box for
-  each kind of them in its menu, which replace its two options "marriages" and
-  "events of the parents and siblings". The other marriages of the parents and of
-  the spouses are given, and the half-brothers and half-sisters. At first it
-  shows the births, marriages and deaths of the spouses and the children. The
-  events after the death of the person have their own boxes, and a last column
-  checks a row for all the relatives. A baptism or a burial stands for a birth
-  or a death without date. Templates:
-  `foreach;kin_event` replaces the variables `age_at_father_birth`,
-  `age_at_child_death`, etc. and `parent_marriage_date` of the beta 3:
-  `%event.age;` is the age of the person at the event.
+## Family time line (`m=LIFELINES`)
+
+- This new tool, in the menu of the relationships, shows who knew whom: the
+  relatives of a person up to a degree of kinship `v` (3 by default), with their
+  spouses, the adopted children and the parents-in-law, one row per person and
+  its life drawn on a common axis. It takes up the "7 families" of the templm
+  template.
+- In the table, the years are counted from the birth of the central person, its
+  year 0; those after its death are marked with a plus.
+- Extended to the whole screen, each row holds the events of the person (unions,
+  births of the children, death…), told in a tooltip. The overview hides the
+  names to show twice as many rows.
+- A slider gives the living persons in a year and their age. A click on a row
+  frames the life of a person over those of the others, shades those it could
+  not know and links it to its parents, spouses and children; a second click
+  opens its card, with its events, from which to go to these relatives.
+- A date known within some years is hatched, an unknown birth or death stays
+  open: no length of life is assumed. A living person has a square end.
+- The rows are sorted by birth, with or without the spouses and the collaterals,
+  each kind marked by the icon of its button; the selected person can be hidden,
+  by a button or the key Delete.
+- The table, without its kinship and occupation columns if wanted, and the
+  extended time line can be printed, and the graph of the persons shown opened
+  (`m=RLM&only=on`).
+
+## Person page
+
+### Time line
+
+- It has the births, baptisms, marriages, deaths and burials of the parents, the
+  siblings, the spouses and the children, with the half-siblings and the other
+  marriages of the parents and of the spouses. A table of boxes, by kind of
+  relatives and of events, replaces the options "marriages" and "events of the
+  parents and siblings"; at first it shows the births, marriages and deaths of
+  the spouses and the children. The events after the death of the person have
+  their own boxes. A baptism or a burial stands for a birth or a death without
+  date.
+- A click on the age of the person opens a table of the exact ages at the event:
+  the person, the one whose event it is, its parents and its spouse, and the
+  parents of the spouse at an event of the couple. For those who died before, it
+  tells how long ago. It replaces a slow tooltip.
+- The spouse, the witnesses and the godparents have their age next to their
+  name, to compare it with the one in the record, unless they died before. An
+  option of the menu hides these ages. After an idea of Nick (nick-spies).
+- An age of less than a year has its unit (`7 m`, `6 d`). It has a `~` when the
+  day is missing, and a `≥` when it is counted from the baptism, the birth
+  having no date: the person is at least that old.
 - An event dated by a month or a year of the French Republican or the Hebrew
-  calendar takes its place in the time line: `frimaire an VIII` was the year 8,
-  before the birth. Templates: the `.year` and `.month` of such a date are now
-  gregorian, as those of a complete one.
-- The time line no longer has the events of a relative whose dates are hidden
-  from the user: the age of the person told the date.
-- In the time line, an age of less than a year has its unit: `7 m`, `6 d`.
-- The ages of the time line are right for an event dated by a month or a year of
-  another calendar: `frimaire an VIII` counted as the year 8. As the age at
-  death, they have a `~` when the day is missing. They are counted from the
-  baptism when the birth has no date, with a `≥`: the person is at least that
-  old. The head of the column tells it for the person of the page. Templates:
-  `event.age.from_baptism`.
-- The date of a civil marriage is checked as that of a marriage: before the
-  birth, after the death, too young or too old.
-- The sources of a person are given event by event, in the order of the dates:
-  the second marriage of a couple, a contract or a licence have theirs too, in
-  the ancestor and descendant lists as well. That of the person comes first,
-  those of its families last (#3328). The module `sources` has no option any
-  more, `s2` in `p_mod` is the same as `s1`: nothing is left out.
-- In the compact ancestor tree (`m=A&t=T&t1=CT`), the links to the form of an
-  ancestor open it again.
-- The timeline of a person dead at an unknown date shows the dated deaths and
-  marriages of the children, that it left out. The undated deaths of the
-  relatives come last, no longer before the birth of the person, and the
-  undated death of the person before its dated funeral, burial or cremation.
+  calendar takes its place and gives the right ages: `frimaire an VIII` was the
+  year 8, before the birth.
+- The undated death of the person comes before its dated funeral, burial or
+  cremation, and those of the relatives come last, no longer before its birth.
+  When the person died at an unknown date, the dated deaths and marriages of its
+  children are no longer left out.
+- The events of a relative whose dates are hidden from the user are left out: the
+  age of the person told the date.
+
+### Other modules
+
+- The sources are given event by event, in the order of the dates: the second
+  marriage of a couple, a contract or a licence have theirs too, in the ancestor
+  and descendant lists as well. That of the person comes first, those of its
+  families last. The module `sources` has no option any more: `s2` in `p_mod` is
+  the same as `s1`.
+- The tooltip of the wrench of a union only gives the ages at the marriage when
+  the time line is not on the page. A parent who was dead has none any more, and
+  a woman is no longer called "him" on her page.
+- The age at the baptism is no longer next to its date, but in the time line.
+- The surname of a person is left out before a title whose domain it is ("Jean,
+  duc de Croy"), and no longer lost where the title is not printed. This is now
+  done on all the bases: `print_advanced_title` is removed from the `.gwf` files.
+- The link with Sosa 1 names again the ancestors it passes by.
+
+## Trees, graphs and fanchart
+
 - The graph `m=RLM` with `only=on` has the listed persons and no other one,
   instead of the shortest paths between them. In the graphs of a set of persons
-  (`m=DAG`), the children of a remarried person are no longer attached to all
-  its spouses.
+  (`m=DAG`), the children of a remarried person are no longer attached to all its
+  spouses.
+- In the compact ancestor tree (`m=A&t=T&t1=CT`), the links to the form of an
+  ancestor open it again.
+- The fanchart is no longer empty when the name of a subplace holds a quote. The
+  + of the children opens the family form on a new child.
+
+## Lists
+
+- The lists cut into letters follow the alphabet they are sorted by, the one of
+  the language of the base or of `collation`, as documented: the bearers of a
+  surname no longer show É, E, É, E one after the other but a single E, whereas Å
+  in Swedish, Ñ in Spanish or Ch in Czech are letters of their own. This also
+  applies to the surnames of a first name, the surnames found by a search, the
+  titles and fiefs, the notes of the wizards and the missing ancestors.
+- A list of at most 20 names lost those beginning with a digit.
+- The list of the surnames of the ancestors by place (`m=A&t=E`) had one
+  generation less than the number asked, and never showed the oldest one.
+
+## Names and languages
+
 - The names can carry their declensions again (`Jan:g:Jana`, `Novák:g:-ka`), as
   in Czech and other Slavic languages. The forms keep them, instead of removing
   their colons; the pages, the keys, the searches and the links leave them out.
-  The other colons stay forbidden in a name. Templates: `%xx.first_name_raw;`
-  and `%xx.surname_raw;` give the names with them. The key of such a name
-  changes (`jan` instead of `jan g jana`): a base that has some is to be
-  exported by `gwu` and built again by `gwc`, the others are not concerned.
-- The mark of a translation for its object, `+before` in German and Dutch, a
-  case (`:a:`) in other languages, is no longer shown when there is none, as in
-  the button "Modify" of `m=DAG` (#3342).
-- Lexicon: the case marks of an entry are applied to its arguments
-  (`ze strany :g:%s`), in the brackets of the templates too, where such an entry
-  lost its argument. The syntax `[key::|text|]`, that no template used, is
-  removed: use `[key:::text]`.
-- With `semi_public=yes`, all the friends see the names of the living persons
-  who are not Private, and no longer only those who have given consent. The
-  latter alone see the sources. All the friends find the events of the last
-  twelve months in the lists of the latest births, deaths and marriages; the
-  other lists by date (oldest alive, longest lived, engagements) only show the
-  persons whose data they see.
+  The other colons stay forbidden in a name. The key of such a name changes
+  (`jan` instead of `jan g jana`): a base that has some is to be exported by
+  `gwu` and built again by `gwc`, the others are not concerned.
+- The mark of a translation for its object, `+before` in German and Dutch, a case
+  (`:a:`) in other languages, is no longer shown when there is none, as in the
+  button "Modify" of `m=DAG`.
+
+## Entering and checking data
+
+- The link of a person can be pasted in the fields of its key, without opening
+  the person picker: a wiki link or the URL of a page of the person. It replaces
+  the person of the line, green when the person exists, else red.
+- The person picker sorts the namesakes by date.
+- The date of a civil marriage is checked as that of a marriage: before the
+  birth, after the death, too young or too old.
+
+## Semi-public and private persons
+
+- With `semi_public=yes`, all the friends see the names of the living persons who
+  are not Private, and no longer only those who have given consent. The latter
+  alone see the sources. All the friends find the events of the last twelve
+  months in the lists of the latest births, deaths and marriages; the other lists
+  by date (oldest alive, longest lived, engagements) only show the persons whose
+  data they see.
 - The names of the living persons follow the same rule in the searches, the
-  person picker, the relationship matrix, the data of the cousins and, with
-  `access_by_key=yes`, the links, as in the pages. The periods of the
-  generations only count the dates the user can see.
-- So do the indexes of the descendants and of their spouses, the trees of the
-  descendants, and the lists of the surnames of the ancestors. The one with the
-  places (`m=A&t=E`) and the one of the branches (`m=A&t=F`) only give the dates
-  and places of the persons whose data the user can see.
-- The list of the surnames of the ancestors by place (`m=A&t=E`) had one
-  generation less than the number asked, and never showed the oldest one.
+  person picker, the relationship matrix, the data of the cousins, the indexes
+  and trees of the descendants, the surnames of the ancestors and, with
+  `access_by_key=yes`, the links. The periods of the generations and the lists of
+  the surnames of the ancestors by place (`m=A&t=E`) and by branch (`m=A&t=F`)
+  only use the dates and places that the user can see.
 - A semi-public person whose first name, surname or number changes, apart from
   case and accents, loses this access: the consent file and the account of the
   friend no longer match. The forms of a person and of the names of the children
-  warn about it, the change in place asks to confirm, the books of first names
-  and surnames too, with the list of these persons, and the tool that checks the
-  data names them after its correction.
+  warn about it, the change in place and the books of first names and surnames
+  ask to confirm, the latter with the list of these persons, and the tool that
+  checks the data names them after its correction.
 - A Private person merged with another one stays so, with or without the form of
   the merge. The form is shown for a Private person merged with a Public one, and
   when a semi-public access would be lost.
@@ -107,89 +146,70 @@
   files are compared as the keys of the base: a hyphen or a straight apostrophe
   may be a space. A base that relied on its file of friends has to be built with
   `-rgpd`, or to have these accesses in its `.gw` files.
+
+## gwd
+
+- `--trusted-proxy` also accepts networks (`172.20.0.0/16`), for a proxy whose
+  address changes, as a Docker container. Only the proxies should reach gwd from
+  such a network: with Docker, do not publish the port of gwd.
+- With `-cache-in-memory`, as in the Docker image, a base built again by `gwc`
+  while gwd runs is read on disk until gwd is started again. gwd mixed it with
+  the former one: "Internal server error", "access persons out of bounds".
 - gwd tells at its start, and in the configuration page (`m=H&v=conf`), whether
   it is an optimized build (`release`) or not (`dev`). Only `make distrib` makes
   an optimized one: install a server from `distribution/`, not from `_build`.
 - Windows: gwd no longer stops when it cannot start the process of a request,
   e.g. when `gwd.exe` is locked for a moment. Only this request is lost.
-- With `-cache-in-memory`, as in the Docker image, a base built again by `gwc`
-  while gwd runs is read on disk until gwd is started again. gwd mixed it with
-  the former one: "Internal server error", "access persons out of bounds"
-  (#3335).
-- Docker: the container stops when gwd fails, instead of going on without it.
-  The messages of gwd are in the log of the container, no longer in
-  `log/gwd.log`.
-- Docker: a new base gets a password for its wizards again, the one of
-  `GENEWEB_ADMIN_PASS`, or a random one written in the log. A base created by
-  the image of 7.1.0~beta3 has none.
-- The link with Sosa 1 on the page of a person names again the ancestors it
-  passes by.
-- Templates: the value of a `%let;` and the arguments of a macro may hold
-  `%foreach;`, `%let;` and `%define;`.
-- The bug icon under the hourglass opens for the wizards the list of the errors
-  of the templates of the page, with their template and their line: unknown
-  variables, macros and loops, values of the wrong type. `gwd --debug` logs them
-  too, even with `hide_querytime_bugs=yes`.
-- The fanchart is no longer empty when the name of a subplace holds a quote.
-- The + of the children in the fanchart opens the family form on a new child.
-- The person picker sorts the namesakes by date.
-- The link of a person can be pasted in the fields of its key, without opening
-  the person picker: a wiki link or the URL of a page of the person. It replaces
-  the person of the line, green when the person exists, else red (#3324).
-- The surname of a person is left out before a title whose domain it is
-  ("Jean, duc de Croy"), and no longer lost where the title is not printed
-  (#3323). This is now done on all the bases: `print_advanced_title` is removed
-  from the `.gwf` files. Templates: `%xx;` gives the full name,
-  `%xx.titled_name;` the short one, to use before the title.
+
+## gwc and gwu
+
+- `gwc`: the events of a family win over the relation of its `fam` line, as in
+  gwd (`#noment` with a `#marr` event gives a married couple). It now tells the
+  number of these couples and lists them, with links, in the note `gwfixbase`
+  (`m=NOTES&f=gwfixbase`). So does `gwfixbase -marriage-divorce -apply`.
+- `gwc`: when a family has the same marriage twice in its events, the second one
+  alone with the witnesses, these are no longer added to the first one.
 - `gwu` without `-o` writes to the standard output again, as its help says and as
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
   `-o`, neither of them empties the file any more when the base cannot be opened.
 - `gwu -all_files` is accepted again, without effect: all the pages of the notes
   are exported since 7.1.0~beta3, which refused this option.
-- `gwc`: when a family has the same marriage twice in its events, the second one
-  alone with the witnesses, these are no longer added to the first one.
-- `gwc`: the events of a family win over the relation of its `fam` line, as in gwd
-  (`#noment` with a `#marr` event gives a married couple). It now tells the
-  number of these couples and lists them, with links, in the note `gwfixbase`
-  (`m=NOTES&f=gwfixbase`). So does `gwfixbase -marriage-divorce -apply`.
-- `gwd --trusted-proxy` also accepts networks (`172.20.0.0/16`), for a proxy whose
-  address changes, as a Docker container. Only the proxies should reach gwd from
-  such a network: with Docker, do not publish the port of gwd.
-- Docker: the index of the search in the notes (`cache_files -notes`) is built at
-  each start, while gwd already runs.
-- The lists cut into letters follow the alphabet they are sorted by, the one of
-  the language of the base or of `collation`, as documented: the bearers of a
-  surname in alphabetical order no longer show É, E, É, E one after the other
-  but a single E, whereas Å in Swedish, Ñ in Spanish or Ch in Czech are letters
-  of their own. This also applies to the surnames of a first name, the surnames
-  found by a search, the titles and fiefs, the notes of the wizards and the
-  missing ancestors.
-- A list of at most 20 names lost those beginning with a digit.
 
-## Reading a genealogy
+## Docker
 
-- A family time line (`m=LIFELINES`, menu of the relationships) shows who knew
-  whom: the relatives of a person up to a degree of kinship `v` (3 by default),
-  with their spouses, the adopted children and the parents-in-law, one row per
-  person and its life drawn on a common axis. It takes up the "7 families" of
-  the templm template.
-  - In the table, the years are counted from the birth of the central person,
-    its year 0; those after its death are marked with a plus.
-  - Extended to the whole screen, each row holds the events of the person
-    (unions, births of the children, death…), told in a tooltip. The overview
-    hides the names to show twice as many rows.
-  - A slider gives the living persons in a year and their age. A click on a row
-    frames the life of a person over those of the others, shades those it could
-    not know and links it to its parents, spouses and children; a second click
-    opens its card, with its events, from which to go to these relatives.
-  - A date known within some years is hatched, an unknown birth or death stays
-    open: no length of life is assumed. A living person has a square end.
-  - The rows are sorted by birth, with or without the spouses and the
-    collaterals, each kind marked by the icon of its button; the selected person
-    can be hidden, by a button or the key Delete. The table, without its kinship
-    and occupation columns if wanted, and the extended time line can be printed,
-    and the graph of the persons shown opened (`m=RLM&only=on`).
+- The container stops when gwd fails, instead of going on without it. The
+  messages of gwd are in the log of the container, no longer in `log/gwd.log`.
+- A new base gets a password for its wizards again, the one of
+  `GENEWEB_ADMIN_PASS`, or a random one written in the log. A base created by the
+  image of 7.1.0~beta3 has none.
+- The index of the search in the notes (`cache_files -notes`) is built at each
+  start, while gwd already runs.
+
+## Writing templates
+
+- The bug icon under the hourglass opens for the wizards the list of the errors
+  of the templates of the page, with their template and their line: unknown
+  variables, macros and loops, values of the wrong type. `gwd --debug` logs them
+  too, even with `hide_querytime_bugs=yes`.
+- The value of a `%let;` and the arguments of a macro may hold `%foreach;`,
+  `%let;` and `%define;`.
+- Time line: `foreach;kin_event` gives the events of the relatives, and
+  `%event.age;` in it the age of the person. It replaces the variables of the
+  beta 3 `age_at_father_birth`, `age_at_child_death`, etc. and
+  `parent_marriage_date`.
+- Inside `foreach;event`, `event.age` and `event.after_death` can be asked of any
+  person, for instance `%event.spouse.event.age;`. New: `event.dead_since`,
+  `event.last_spouse` and `event.age.from_baptism`.
+- The `.year` and `.month` of a date without day of another calendar are now
+  gregorian, as those of a complete one.
+- `%xx;` gives the full name, `%xx.titled_name;` the short one, to use before the
+  title. `%xx.first_name_raw;` and `%xx.surname_raw;` give the names with their
+  declensions.
+- Lexicon: the case marks of an entry are applied to its arguments
+  (`ze strany :g:%s`), in the brackets of the templates too, where such an entry
+  lost its argument. The syntax `[key::|text|]`, that no template used, is
+  removed: use `[key:::text]`.
 
 # GeneWeb version 7.1.0~beta3
 
