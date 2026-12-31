@@ -813,7 +813,7 @@
 
 # list of plugins to activate in this base, from previously loaded gwd plugins
 # since version 7.0. Details on https://geneweb.tuxfamily.org/wiki/plugins
-#plugins=
+plugins=cgl,forum
 
 # Activates Roglo-specific template, not active by defaut.
 #roglo=yes

@@ -79,6 +79,18 @@
   (#3323). This is now done on all the bases: `print_advanced_title` is removed
   from the `.gwf` files. Templates: `%xx;` gives the full name,
   `%xx.titled_name;` the short one, to use before the title.
+- `make distrib` installs the plugins `cgl`, `export` and `forum` again: its
+  `gw/plugins` was empty, and its gwd could not load any plugin. They are in the
+  new directories `lib` and `share` of `distribution/`, next to `gw`, where gwd
+  looks for them: a server installed by copying `gw` alone has to copy the three
+  directories. The macOS bundle has them too.
+- The launch scripts of macOS and Linux (`gwd`, `geneweb`), and those of the
+  macOS bundle, load all the plugins. An option `--load-plugins` given to `gwd`,
+  or in the `GWD_OPTS` of the bundle, replaces this choice.
+- The configuration of a new base, and `a.gwf`, activate the plugins `cgl` and
+  `forum` (`plugins=cgl,forum`). The forum still needs `disable_forum=no` in a
+  base created by `gwc` or `ged2gwb`, but is open in one created by the Docker
+  image. In the other bases, add this line to the `.gwf` file.
 
 # GeneWeb version 7.1.0~beta3
 
