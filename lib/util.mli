@@ -784,8 +784,17 @@ val has_nephews_or_nieces :
 
 val doctype : Adef.safe_string
 
+val group_by_initial : ('a -> string) -> 'a list -> (string * 'a list) list
+(** [group_by_initial name list] cuts [list], sorted by [name] with
+    [Gutil.alphabetic_order], into its letters ({!Collation.initial}), in the
+    order of the list. *)
+
 val print_alphab_list :
   config -> ?prefix:string -> ('a -> string) -> ('a -> unit) -> 'a list -> unit
+(** [print_alphab_list conf ~prefix name print_elem list] prints [list], sorted
+    by [name] with [Gutil.alphabetic_order]. A list of more than 20 elements is
+    cut into its letters, with a link to each of them at the top; [prefix]
+    begins their anchors. *)
 
 val short_f_month : int -> string
 
@@ -847,9 +856,9 @@ val wide_list : 'a list -> bool
 val wprint_in_columns :
   config -> ('a -> string) -> ('a -> unit) -> 'a list -> unit
 (** [wprint_in_columns conf order wprint_elem list] prints the sorted [list]
-    with [wprint_elem]. A list longer than one column is grouped under the first
-    character of [order], each heading counting as three elements, and laid out
-    in columns (see {!columns_attrs}). *)
+    with [wprint_elem]. A list longer than one column is grouped under the
+    letters of [order] (see {!group_by_initial}), each heading counting as three
+    elements, and laid out in columns (see {!columns_attrs}). *)
 
 val is_hide_names : config -> Geneweb_db.Driver.person -> bool
 (** Tells if the names of a [Private] person are hidden, with [conf.hide_names].

@@ -156,15 +156,15 @@
   %if;(nb_ind > 100)
     <p>
       %foreach;sorted_list_item;
-        %if;(initial(prev_item.1)!=initial(item.1))
-          <a href="#a_%apply;hexa(initial(item.1))">%apply;initial(item.1)</a>
+        %if;(initial_letter(prev_item.1)!=initial_letter(item.1))
+          <a href="#a_%apply;hexa(initial_letter(item.1))">%apply;initial_letter(item.1)</a>
         %end;
       %end;
     </p>
   %end;
   <ul class="missing_ancestors_sort">
     %if;(nb_ind<=100)
-      <li id="a_%apply;hexa(initial(item.1))">%nn;
+      <li id="a_%apply;hexa(initial_letter(item.1))">%nn;
       <table class="table table-sm w-auto asc-desc-table">
         <thead>
           <tr>
@@ -182,8 +182,8 @@
         <tbody>
     %end;
     %foreach;sorted_list_item;
-      %if;(initial(prev_item.1)!=initial(item.1) and nb_ind > 100)
-        <li id="a_%apply;hexa(initial(item.1))">%nn;
+      %if;(initial_letter(prev_item.1)!=initial_letter(item.1) and nb_ind > 100)
+        <li id="a_%apply;hexa(initial_letter(item.1))">%nn;
         <table class="table table-sm w-auto asc-desc-table">
           <thead>
             <tr>
@@ -224,7 +224,7 @@
           %if;(initial(item.10)="x")%incr_count;%end;
         </td>
       </tr>
-      %if;(initial(item.1)!=initial(next_item.1) and nb_ind > 100)
+      %if;(initial_letter(item.1)!=initial_letter(next_item.1) and nb_ind > 100)
         </tbody>
         </table>
         </li>

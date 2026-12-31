@@ -584,13 +584,6 @@ let sort_by_fn_relevance_then_date base query persons_with_titles =
 (* ========================================================================= *)
 (* Section 5: Result list rendering primitives                               *)
 (* ========================================================================= *)
-let first_char s =
-  (* Si la personne n'a pas de prénom/nom, on renvoie '?' *)
-  if s = "" then "?"
-  else
-    let len = Utf8.next s 0 in
-    if len < String.length s then String.sub s 0 len else s
-
 let print_elem conf base alias_cache is_surname ?(rev = false) (p, xl) =
   Mutil.list_iter_first
     (fun first x ->
@@ -683,23 +676,8 @@ let print_person_list ?(mention = fun _ -> None) conf base alias_cache query
 
 let print_alphabetic_index conf list extract_name count_persons threshold =
   let letter_groups =
-    let group_by_letter items =
-      List.fold_left
-        (fun acc item ->
-          let name = extract_name item in
-          let first_letter =
-            if String.length name > 0 then
-              String.uppercase_ascii (String.sub name 0 1)
-            else "?"
-          in
-          match acc with
-          | (letter, entries) :: rest when letter = first_letter ->
-              (letter, item :: entries) :: rest
-          | _ -> (first_letter, [ item ]) :: acc)
-        [] items
-      |> List.rev_map (fun (letter, entries) -> (letter, List.rev entries))
-    in
-    group_by_letter list
+    group_by_initial extract_name list
+    |> List.map (fun (ini, l) -> ((escape_html ini :> string), l))
   in
   if List.length letter_groups > threshold then (
     Output.printf conf {|<div class="mb-2 ms-3">|};
@@ -1120,20 +1098,18 @@ let first_name_print_sections conf base alias_cache listes ~rev =
                   Util.surname_without_particle base sn
                   ^ Util.surname_particle base sn
               in
-              let ord = name_unaccent txt in
-              (ord, txt, ipl))
+              (txt, ipl))
             list
+          |> List.stable_sort (fun (txt1, _) (txt2, _) ->
+              Gutil.alphabetic_order txt1 txt2)
         in
-        let list = List.sort compare list in
         if str <> "" then (
           Output.print_sstring conf {|<h1 class="h3 mt-4">|};
           Output.print_sstring conf str;
           Output.print_sstring conf "</h1>\n");
         let prefix = if rev then "v-" else "" in
-        print_alphab_list conf ~prefix
-          (fun (ord, _, _) -> first_char ord)
-          (fun (_, txt, ipl) ->
-            print_elem conf base alias_cache true ~rev (txt, ipl))
+        print_alphab_list conf ~prefix fst
+          (print_elem conf base alias_cache true ~rev)
           list))
     listes
 
@@ -1413,9 +1389,8 @@ let print_several_possible_surnames x conf base _alias_cache (_, surname_groups)
     let txt =
       Util.surname_without_particle base sn ^ Util.surname_particle base sn
     in
-    let ord = name_unaccent txt in
     let count = List.length persons in
-    (ord, txt, sn, count, false)
+    (txt, txt, sn, count, false)
     (* false = pas un alias *)
   in
   let process_alias (alias, persons) =
@@ -1423,16 +1398,15 @@ let print_several_possible_surnames x conf base _alias_cache (_, surname_groups)
       Util.surname_without_particle base alias
       ^ Util.surname_particle base alias
     in
-    let ord = name_unaccent txt in
     let count = List.length persons in
-    (ord, txt ^ " [alias]", alias, count, true)
+    (txt, txt ^ " [alias]", alias, count, true)
     (* true = alias *)
   in
   let surname_list =
     List.map process_surname surname_groups
     @ List.map process_alias alias_groups
     |> List.sort (fun (ord1, _, _, _, _) (ord2, _, _, _, _) ->
-        String.compare ord1 ord2)
+        Gutil.alphabetic_order ord1 ord2)
   in
   ignore
     (print_alphabetic_index conf surname_list
@@ -1553,10 +1527,7 @@ let print_family_alphabetic ?(extra_names = []) ~suggestions x conf base
       Util.print_tips_relationship conf;
       print_nav_variant_bar conf suggestions ~current_mode:`Alphabetic ~name:x
         ();
-      print_alphab_list conf
-        (fun (p, _) -> first_char p)
-        (print_elem conf base alias_cache false)
-        liste;
+      print_alphab_list conf fst (print_elem conf base alias_cache false) liste;
       Hutil.trailer conf
 
 let print_one_surname_by_branch conf base x xl ~extra_names ~suggestions
@@ -1758,11 +1729,7 @@ let print_surname_details conf base _alias_cache query_string surnames_groups =
           else sn
         in
         let sort_key = Util.surname_without_particle base display_surname in
-        let letter =
-          if String.length sort_key > 0 then
-            String.uppercase_ascii (String.sub sort_key 0 1)
-          else "?"
-        in
+        let letter = (escape_html (Collation.initial sort_key) :> string) in
         let id_attr =
           if letter <> prev_letter then Printf.sprintf " id=\"%s\"" letter
           else ""

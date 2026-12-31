@@ -3,6 +3,7 @@ open Def
 open Util
 open Title
 module Driver = Geneweb_db.Driver
+module Gutil = Geneweb_db.Gutil
 
 let sort_by_key cmp key l =
   let l = List.rev_map (fun x -> (x, key x)) l in
@@ -224,10 +225,8 @@ let print_places_list conf base t t_equiv list =
           give_access_all_titles conf t true)
         t_equiv
   in
-  let order s =
-    Utf8.capitalize_fst (Name.lower (surname_without_particle base s))
-  in
-  let list = sort_by_key String.compare order list in
+  let order = surname_without_particle base in
+  let list = sort_by_key Gutil.alphabetic_order order list in
   let absolute = p_getenv conf.env "a" = Some "A" in
   let wprint_elem p =
     let add_absolute = absolute && p = "" in
@@ -252,7 +251,10 @@ let print_places conf base t =
 
 let print_titles conf base p =
   let l = Title.select_place conf base p in
-  let l = sort_uniq_by_key String.compare Name.lower l in
+  let l =
+    sort_uniq_by_key String.compare Name.lower l
+    |> List.sort Gutil.alphabetic_order
+  in
   let title _ =
     Output.print_sstring conf "... ";
     Output.print_string conf (escape_html p)
@@ -286,14 +288,14 @@ let print_all_titles conf base =
     let l = select_all_titles conf base in
     string_cnt_list_uniq
       (sort_by_key String.compare (fun (t, _) -> Name.lower t) l)
+    |> List.sort (fun (t1, _) (t2, _) -> Gutil.alphabetic_order t1 t2)
   in
-  let order (s, _) = Utf8.capitalize_fst (Name.lower s) in
   let wprint_elem (t, cnt) =
     give_access_all_titles conf t false;
     Output.printf conf " (%d)" cnt
   in
   Hutil.header ~fluid:(wide_list list) ~h1_class:"ms-3" conf title;
-  wprint_in_columns conf order wprint_elem list;
+  wprint_in_columns conf fst wprint_elem list;
   Hutil.trailer conf
 
 let print_all_places conf base =
@@ -304,6 +306,7 @@ let print_all_places conf base =
   let l =
     let l = select_all_places conf base in
     sort_uniq_by_key String.compare Name.lower l
+    |> List.sort Gutil.alphabetic_order
   in
   Hutil.header ~fluid:(wide_list l) ~h1_class:"ms-3" conf title;
   Output.printf conf "<ul%s>" (columns_attrs l);
