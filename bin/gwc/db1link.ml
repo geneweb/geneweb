@@ -875,7 +875,7 @@ let update_fevents_with_family gen fam =
     event is the first one of the kind of the line's relation: when missing, it
     is added if the line carries something; otherwise, if the summary rebuilt
     from the events does not match the line, its empty fields are completed from
-    the line. *)
+    the line, except the witnesses that another event of this kind has. *)
 let complete_fevents_with_family witl fo fevtl =
   let rel = Event.plain_relation fo.relation in
   let is_main (name, _, _, _, _, _, _) =
@@ -892,8 +892,19 @@ let complete_fevents_with_family witl fo fevtl =
             pk_occ = p.occ;
           }
   in
+  let event_witnesses =
+    List.concat_map
+      (fun ((_, _, _, _, _, _, ewitl) as e) ->
+        if is_main e then List.map (fun (w, _, _, _) -> reference w) ewitl
+        else [])
+      fevtl
+  in
   let fam_witnesses =
-    List.map (fun (w, sex) -> (reference w, sex, Witness, "")) witl
+    List.filter_map
+      (fun (w, sex) ->
+        let w = reference w in
+        if List.mem w event_witnesses then None else Some (w, sex, Witness, ""))
+      witl
   in
   if fevtl = [] then fevtl
   else if not (List.exists is_main fevtl) then
