@@ -29,18 +29,19 @@ let person_living_age conf p p_auth =
   | true, Some d, NotDead -> Some (elapsed_age d conf.today)
   | _ -> None
 
-let format_age ?(before_birth = false) conf age =
+let age_prec from_baptism age =
+  match age.Adef.prec with
+  | Sure -> if from_baptism then "≥" else ""
+  | About | Maybe -> "~"
+  | Before -> "<"
+  | After -> ">"
+  | OrYear _ | YearInt _ -> ""
+
+let format_age ?(before_birth = false) ?(from_baptism = false) conf age =
   let y = age.Adef.year in
   let m = age.month in
   let d = age.day in
-  let prec_str =
-    match age.prec with
-    | Sure -> ""
-    | About | Maybe -> "~"
-    | Before -> "<"
-    | After -> ">"
-    | OrYear _ | YearInt _ -> ""
-  in
+  let prec_str = age_prec from_baptism age in
   let parts =
     List.fold_left
       (fun acc (value, idx, plural_key) ->
@@ -66,7 +67,8 @@ let format_age ?(before_birth = false) conf age =
   in
   Adef.safe result
 
-let eval_age_field_var conf ?(before_birth = false) age = function
+let eval_age_field_var conf ?(before_birth = false) ?(from_baptism = false) age
+    = function
   | [ "years" ] -> Templ.VVstring (string_of_int age.Adef.year)
   | [ "months" ] -> Templ.VVstring (string_of_int age.month)
   | [ "days" ] -> Templ.VVstring (string_of_int age.day)
@@ -95,13 +97,8 @@ let eval_age_field_var conf ?(before_birth = false) age = function
       Templ.VVstring s
   | [ "sign" ] -> Templ.VVstring (if before_birth then "−" else "")
   | [ "before_birth" ] -> Templ.VVbool before_birth
-  | [ "prec" ] -> (
-      match age.prec with
-      | Sure -> Templ.VVstring ""
-      | About | Maybe -> Templ.VVstring "~"
-      | Before -> Templ.VVstring "<"
-      | After -> Templ.VVstring ">"
-      | OrYear _ | YearInt _ -> Templ.VVstring "")
+  | [ "from_baptism" ] -> Templ.VVbool from_baptism
+  | [ "prec" ] -> Templ.VVstring (age_prec from_baptism age)
   | [] -> raise Not_found
   | _ -> raise Not_found
 
@@ -151,13 +148,17 @@ let compute_age_at_event conf (p, p_auth) event_date_opt sl =
   match (p_auth, birth_or_baptism p, event_date_opt) with
   | true, Some birth_dmy, Some event_dmy -> (
       let before_birth = compare_dmy event_dmy birth_dmy < 0 in
+      let from_baptism = p_birth p = None in
       let age =
         if before_birth then elapsed_age event_dmy birth_dmy
         else elapsed_age birth_dmy event_dmy
       in
       match sl with
-      | [ _ ] -> Templ.VVstring (format_age ~before_birth conf age :> string)
-      | _ :: rest -> eval_age_field_var conf ~before_birth age rest
+      | [ _ ] ->
+          Templ.VVstring
+            (format_age ~before_birth ~from_baptism conf age :> string)
+      | _ :: rest ->
+          eval_age_field_var conf ~before_birth ~from_baptism age rest
       | [] -> assert false)
   | _ -> Templ.VVstring ""
 
@@ -3532,7 +3533,7 @@ and eval_event_field_var conf base env (p, p_auth)
       | _ -> null_val)
   | "age" :: _ as sl ->
       let target = Date.cdate_to_gregorian_dmy_opt date in
-      if target = birth_or_baptism p then null_val
+      if p_birth p = None && target = birth_or_baptism p then null_val
       else compute_age_at_event conf (p, p_auth) target sl
   | "spouse" :: sl -> (
       match isp with
