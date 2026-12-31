@@ -29,6 +29,7 @@ son Paul is married twice.
 An age counted from a date without its day is approximate.
 
   $ page jean martin c1 | ages
+  title="2 years, 26 days"
   title="~ 29 years, 7 months"
   title="~ 30 years"
   title="31 years, 8 months, 26 days"
@@ -53,32 +54,43 @@ head of the column tells it. Jean was born before.
   0
   [1]
 
-The page of Anne has the birth and the marriage of her parents, the birth of her
-brother and the death of her father.
+The page of Anne has the birth of her father, the baptism of her mother, whose
+birth has no date, and their marriage, the birth and the two marriages of her
+brother, and the death of her father.
 
   $ page anne martin c1 | ages
   title="−31 years, 8 months, 26 days"
+  title="−29 years, 8 months"
   title="~ −2 years, 2 months"
   title="~ −2 years"
+  title="19 years, 25 days"
+  title="31 years, 3 months, 27 days"
   title="38 years, 1 month, 26 days"
 
-The spouse and the witnesses have their age next to their name: here Marie and
-Luc, but not Marc, who was already dead. On the page of Luc, Jean and Marie.
+The persons named have their age next to their name: Marie and Luc at the
+marriage, but not Marc, who was already dead, and Paul at his own ones.
 
   $ named () { grep -oE 'data-tl="ages"> \([^)]*' | cut -d '(' -f 2; }
   $ page jean martin c1 | named
   ~27 years
   ~39 years
+  ~21 years
+  ~33 years
   $ page luc blanc c1 | named
   ~29 years
   ~27 years
   $ page anne martin c1 | named
+  ~29 years
+  ~27 years
+  ~21 years
+  ~33 years
   69 years
 
 The ages of the relatives, opened from the one of the person: the parents at his
 birth; himself, his parents, his wife and hers at his marriage; his wife at the
 birth of their daughter; himself, his parents and his wife at a residence and at
-his death. Those who died before have the time since their death.
+his death. Those who died before have the time since their death. The birth of
+his wife has the age of her father.
 
   $ cat > kin.gw <<EOT
   > encoding: utf-8
@@ -106,10 +118,12 @@ his death. Those who died before have the time since their death.
   > end pevt
   > EOT
   $ gwc -bd . kin.gw > /dev/null 2>&1
+  $ echo "has_events=always" >> kin.gwf
   $ ./gwd-cgi.sh "b=kin&p=jean&n=martin&p_mod=c1" |
   >   grep -oE '<td class="text-nowrap">[^<]*' | cut -d '>' -f 2
   ~ 30 years
   25 years, 1 month, 7 days
+  22 years
   29 years, 3 months, 2 days
   dead for 4 years, 7 months, 10 days
   54 years, 4 months, 9 days
@@ -124,6 +138,39 @@ his death. Those who died before have the time since their death.
   dead for ~ 45 years
   dead for ~ 10 years
   ~ 68 years
+
+Each event of a relative has the keys of the boxes of the menu that show it. At
+first the events of the parents and the siblings are hidden, and those of the
+children after the death. A baptism that stands for a birth without date has the
+keys of both. Paul and Anne are dead at an unknown date: gwc infers it from their
+birth.
+
+  $ keys () { grep -oE 'data-tl="(parent|sibling|spouse|child) [^"]*"( hidden)?'; }
+  $ page anne martin c1 | keys
+  data-tl="parent parent-n" hidden
+  data-tl="parent parent-n|parent-b" hidden
+  data-tl="parent parent-m" hidden
+  data-tl="sibling sibling-n" hidden
+  data-tl="sibling sibling-m" hidden
+  data-tl="sibling sibling-m" hidden
+  data-tl="parent parent-d" hidden
+  data-tl="parent parent-d undated" hidden
+  data-tl="sibling sibling-d undated" hidden
+  $ page jean martin c1 | keys
+  data-tl="spouse spouse-n|spouse-b"
+  data-tl="child child-n"
+  data-tl="child child-n"
+  data-tl="child child-m"
+  data-tl="child child-m"
+  data-tl="spouse spouse-d undated"
+  data-tl="child child-d undated"
+  data-tl="child child-d undated"
+  $ ./gwd-cgi.sh "b=kin&p=pierre&n=martin&p_mod=c1" | keys
+  data-tl="spouse spouse-n"
+  data-tl="child child-n"
+  data-tl="child child-m child-after" hidden
+  data-tl="spouse spouse-d spouse-after"
+  data-tl="child child-d child-after" hidden
 
 Those of the marriage are also in the tooltip that opens the form of the family,
 when the page has no time line. The father of Jean was dead.

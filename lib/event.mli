@@ -101,6 +101,34 @@ val events :
     {!Util.authorized_age} by default, refuses [p], and none of the events of a
     family when it refuses the spouse. *)
 
+val main_events :
+  Config.config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  (string * Geneweb_db.Driver.istr event_item) list
+(** [main_events conf base p] is the main events of [p], each with a letter: [n]
+    the birth, [b] the baptism, [m] the marriage or the union of each family,
+    [d] the death, [s] the burial or the cremation. A dated baptism replaces a
+    birth without date, as [nb], and a dated burial a death without date, as
+    [ds]. Only the birth, and the death of a dead person, are given without
+    date. None when {!Util.authorized_age} refuses [p], no marriage when it
+    refuses the spouse. *)
+
+val kin_events :
+  Config.config ->
+  Geneweb_db.Driver.base ->
+  Geneweb_db.Driver.person ->
+  (string
+  * string
+  * Geneweb_db.Driver.person
+  * Geneweb_db.Driver.istr event_item)
+  list
+(** [kin_events conf base p] is the {!main_events} of the relatives of [p]:
+    [(kin, letter, relative, event)] where [kin] is [parent], [sibling] (half
+    ones included), [spouse] or [child]. The marriage of the parents is given
+    once, with the father, and that of [p] and a spouse is not given. The birth
+    without date of a parent or a spouse is left out. *)
+
 val sorted_events :
   ?auth:
     (Config.config ->

@@ -2476,6 +2476,25 @@ sl: po
 sv: efter
 tr: sonra
 
+    after the death
+ca: després de la mort
+co: dopu à a morte
+cs: po smrti
+da: efter døden
+de: nach dem Tod
+en: after the death
+es: después de la muerte
+fi: kuoleman jälkeen
+fr: après le décès
+it: dopo la morte
+nl: na het overlijden
+no: etter døden
+pl: po śmierci
+pt: depois da morte
+ru: после смерти
+sv: efter döden
+tr: ölümden sonra
+
     age
 af: ouderdom
 ar: عمر
@@ -2698,11 +2717,36 @@ tr: hayatta
 zh: 在世
 
     all
+af: almal
+bg: всички
+br: an holl
+ca: tots
 co: tutti
+cs: všichni
+da: alle
 de: alle
 en: all
+eo: ĉiuj
 es: todos
+et: kõik
+fi: kaikki
 fr: tous
+he: הכל
+is: allir
+it: tutti
+lt: visi
+lv: visi
+nl: allen
+no: alle
+oc: totes
+pl: wszyscy
+pt: todos
+ro: toți
+ru: все
+sk: všetci
+sl: vsi
+sv: alla
+tr: tümü
 
     all (%s rows)
 de: alle (%s Zeilen)
@@ -4003,6 +4047,26 @@ no: til dåpen
 pl: chrztu
 ru: крещения
 
+    baptism of the father/baptism of the mother
+ca: bateig del pare/bateig de la mare
+co: battesimu di u babbu/battesimu di a mamma
+cs: křest otce/křest matky
+da: faderens dåb/moderens dåb
+de: Taufe des Vaters/Taufe der Mutter
+en: baptism of the father/baptism of the mother
+es: bautismo del padre/bautismo de la madre
+fi: isän kaste/äidin kaste
+fr: baptême du père/baptême de la mère
+it: battesimo del padre/battesimo della madre
+nl: doop van de vader/doop van de moeder
+no: farens dåp/morens dåp
+pl: chrzest ojca/chrzest matki
+pt: baptismo do pai/baptismo da mãe
+pt-br: batismo do pai/batismo da mãe
+ru: крещение отца/крещение матери
+sv: faderns dop/moderns dop
+tr: babanın vaftizi/annenin vaftizi
+
     baptism place
 co: locu di battesimu
 de: Ort der Taufe
@@ -5136,6 +5200,25 @@ it: della sepoltura
 no: til begravelsen
 pl: pogrzebu
 ru: похорон
+
+    burial of the father/burial of the mother
+ca: enterrament del pare/enterrament de la mare
+co: sepultura di u babbu/sepultura di a mamma
+cs: pohřeb otce/pohřeb matky
+da: faderens begravelse/moderens begravelse
+de: Beisetzung des Vaters/Beisetzung der Mutter
+en: burial of the father/burial of the mother
+es: entierro del padre/entierro de la madre
+fi: isän hautaus/äidin hautaus
+fr: inhumation du père/inhumation de la mère
+it: sepoltura del padre/sepoltura della madre
+nl: begrafenis van de vader/begrafenis van de moeder
+no: farens begravelse/morens begravelse
+pl: pogrzeb ojca/pogrzeb matki
+pt: enterro do pai/enterro da mãe
+ru: похороны отца/похороны матери
+sv: faderns begravning/moderns begravning
+tr: babanın defni/annenin defni
 
     burial place
 co: locu di sepultura
@@ -8743,6 +8826,25 @@ it: della cremazione
 no: til kremasjonen
 pl: kremacji
 ru: кремации
+
+    cremation of the father/cremation of the mother
+ca: incineració del pare/incineració de la mare
+co: cremazione di u babbu/cremazione di a mamma
+cs: zpopelnění otce/zpopelnění matky
+da: faderens kremering/moderens kremering
+de: Feuerbestattung des Vaters/Feuerbestattung der Mutter
+en: cremation of the father/cremation of the mother
+es: incineración del padre/incineración de la madre
+fi: isän tuhkaus/äidin tuhkaus
+fr: crémation du père/crémation de la mère
+it: cremazione del padre/cremazione della madre
+nl: crematie van de vader/crematie van de moeder
+no: farens kremasjon/morens kremasjon
+pl: kremacja ojca/kremacja matki
+pt: cremação do pai/cremação da mãe
+ru: кремация отца/кремация матери
+sv: faderns kremering/moderns kremering
+tr: babanın kremasyonu/annenin kremasyonu
 
     current value
 bg: текуща стойност
@@ -15411,6 +15513,25 @@ it: della licenza di matrimonio
 no: til vielsesattesten
 pl: zezwolenia na ślub
 ru: разрешения на брак
+
+    marriage of the father/marriage of the mother
+ca: casament del pare/casament de la mare
+co: matrimoniu di u babbu/matrimoniu di a mamma
+cs: svatba otce/svatba matky
+da: faderens giftermål/moderens giftermål
+de: Heirat des Vaters/Heirat der Mutter
+en: marriage of the father/marriage of the mother
+es: casamiento del padre/casamiento de la madre
+fi: isän avioliitto/äidin avioliitto
+fr: mariage du père/mariage de la mère
+it: matrimonio del padre/matrimonio della madre
+nl: huwelijk van de vader/huwelijk van de moeder
+no: farens ekteskap/morens ekteskap
+pl: ślub ojca/ślub matki
+pt: casamento do pai/casamento da mãe
+ru: брак отца/брак матери
+sv: faderns äktenskap/moderns äktenskap
+tr: babanın evliliği/annenin evliliği
 
     marriage of the parents
 af: huwelik van die ouers
