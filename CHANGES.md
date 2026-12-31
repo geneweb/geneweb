@@ -91,6 +91,9 @@
   (`#noment` with a `#marr` event gives a married couple). It now tells the
   number of these couples and lists them, with links, in the note `gwfixbase`
   (`m=NOTES&f=gwfixbase`). So does `gwfixbase -marriage-divorce -apply`.
+- `gwd --trusted-proxy` also accepts networks (`172.20.0.0/16`), for a proxy whose
+  address changes, as a Docker container. Only the proxies should reach gwd from
+  such a network: with Docker, do not publish the port of gwd.
 
 # GeneWeb version 7.1.0~beta3
 

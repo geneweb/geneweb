@@ -2234,7 +2234,7 @@ let parse_addr s = Ipaddr.of_string (String.trim s) |> Result.map normalize_addr
 type forwarded = Not_forwarded | Client of string | Invalid of string
 
 let is_trusted_proxy ~trusted_proxies a =
-  List.exists (fun p -> Ipaddr.compare p a = 0) trusted_proxies
+  List.exists (Ipaddr.Prefix.mem a) trusted_proxies
 
 (* Address of the real client of a request relayed by a trusted proxy.
    X-Forwarded-For is "client, proxy1, proxy2": each proxy appends the address
@@ -2784,8 +2784,8 @@ let () =
   try
     main ~plugins:opts.plugins
       ~allowed_hosts:(List.map Header.hostname opts.allowed_hosts)
-      ~trusted_proxies:(List.map normalize_addr opts.trusted_proxies)
-      ~interface:opts.interface ~port:opts.port ~daemon:opts.daemon
+      ~trusted_proxies:opts.trusted_proxies ~interface:opts.interface
+      ~port:opts.port ~daemon:opts.daemon
       ~predictable_mode:opts.predictable_mode ~cgi ()
   with
   | Unix.Unix_error (Unix.EADDRINUSE, "bind", _) ->

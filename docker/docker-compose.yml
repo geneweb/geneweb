@@ -34,5 +34,7 @@ services:
       # Name of the base, "database" by default
       # GENEWEB_DB: smith
       # More options for gwd. Behind a reverse proxy, give the address of its
-      # container, or ten failed logins block everybody for 15 minutes
-      # GWD_ARGS: --trusted-proxy 172.20.0.2
+      # container, or ten failed logins block everybody for 15 minutes. As this
+      # address may change, give the network that both containers share, once
+      # the port of gwd (2317) is no longer published above
+      # GWD_ARGS: --trusted-proxy 172.20.0.0/16
