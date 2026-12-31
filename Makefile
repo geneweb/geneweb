@@ -17,6 +17,7 @@ endif
 DISTRIB_DIR=distribution
 BUILD_DIR=_build/default
 BUILD_DISTRIB_DIR=$(BUILD_DIR)/bin/
+STAGE_DIR=$(DISTRIB_DIR)/.stage
 ODOC_DIR=$(BUILD_DIR)/_doc/_html
 
 # [BEGIN] Generated files section
@@ -134,22 +135,20 @@ endif
 	  brotli -f -q 11 "$$f"; \
 	done
 	mkdir $(DISTRIB_DIR)/gw/setup
-	@printf "\n\033[1;1m└ Copy plugins in $(DISTRIB_DIR)/gw/plugins\033[0m\n"
-	mkdir $(DISTRIB_DIR)/gw/plugins
-	@for P in $(shell ls plugins); do \
-	  if [ -f $(BUILD_DIR)/plugins/$$P/plugin_$$P.cmxs ] ; then \
-	    mkdir $(DISTRIB_DIR)/gw/plugins/$$P; \
-	    printf "cp %s %s\n" "$(BUILD_DIR)/plugins/$$P/plugin_$$P.cmxs" "$(DISTRIB_DIR)/gw/plugins/$$P/"; \
-	    cp $(BUILD_DIR)/plugins/$$P/plugin_$$P.cmxs $(DISTRIB_DIR)/gw/plugins/$$P/; \
-	    if [ -d plugins/$$P/assets ] ; then \
-	      printf "cp -R %s %s\n" "$(BUILD_DIR)/plugins/$$P/assets" "$(DISTRIB_DIR)/gw/plugins/$$P/"; \
-	      cp -R $(BUILD_DIR)/plugins/$$P/assets $(DISTRIB_DIR)/gw/plugins/$$P/; \
-	    fi; \
-	    if [ -f $(BUILD_DIR)/plugins/$$P/META ] ; then \
-	      printf "cp %s %s\n" "$(BUILD_DIR)/plugins/$$P/META" "$(DISTRIB_DIR)/gw/plugins/$$P/"; \
-	      cp $(BUILD_DIR)/plugins/$$P/META $(DISTRIB_DIR)/gw/plugins/$$P/; \
-	    fi; \
-	  fi; \
+	@printf "\n\033[1;1m└ Install gwd and its plugins in $(DISTRIB_DIR)\033[0m\n"
+	rm -rf $(STAGE_DIR)
+	dune install --release --relocatable --prefix $(STAGE_DIR) \
+	  --display=quiet geneweb geneweb-plugins
+	cp -f $(STAGE_DIR)/bin/gwd$(EXT) $(DISTRIB_DIR)/gw/gwd$(EXT)
+	mkdir $(DISTRIB_DIR)/lib $(DISTRIB_DIR)/share
+	cd $(STAGE_DIR)/lib && find geneweb geneweb-plugins \
+	  \( -name META -o -name '*.cmxs' \) -print | tar cf - -T - \
+	  | tar xf - -C $(CURDIR)/$(DISTRIB_DIR)/lib
+	cp -R $(STAGE_DIR)/share/geneweb-plugins $(DISTRIB_DIR)/share/
+	rm -rf $(STAGE_DIR)
+	@for P in $$(ls -d plugins/*/dune | xargs -n1 dirname | xargs -n1 basename); do \
+	  [ -f $(DISTRIB_DIR)/lib/geneweb/plugins/$$P/META ] || \
+	    { echo "plugin $$P missing in $(DISTRIB_DIR)"; exit 1; }; \
 	done
 	@printf "Done.\n\n\033[1;1mDistribution complete\033[0m\n"
 	@printf "You can launch Geneweb with “\033[1;1mcd $(DISTRIB_DIR)\033[0m” followed by “\033[1;1mgw/gwd$(EXT)\033[0m”.\n\n"

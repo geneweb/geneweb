@@ -66,6 +66,8 @@ mkdir -p "${BUNDLE_DIR}"/{Frameworks,Resources}
 
 echo "📦 Copie des ressources GeneWeb..."
 cp -R "${DISTRIB_DIR}/gw" "${BUNDLE_DIR}/Resources/"
+# gwd cherche ses plugins dans ../lib et ../share
+cp -R "${DISTRIB_DIR}/lib" "${DISTRIB_DIR}/share" "${BUNDLE_DIR}/Resources/"
 cp "${DISTRIB_DIR}"/*.txt "${BUNDLE_DIR}/Resources/" 2>/dev/null || true
 cp "${DISTRIB_DIR}"/*.htm "${BUNDLE_DIR}/Resources/" 2>/dev/null || true
 
@@ -466,6 +468,11 @@ port_pids() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | sort -u | tr '\n
 
 # Options supplémentaires de gwd
 GWD_OPTS="${GWD_OPTS:-}"
+# Charger tous les plugins, sauf si GWD_OPTS les choisit déjà
+case " $GWD_OPTS " in
+    *" -plugin"*|*" --load-plugins"*|*" --load-all-plugins"*) ;;
+    *) GWD_OPTS="--load-all-plugins $GWD_OPTS" ;;
+esac
 
 # Arrêter une éventuelle instance précédente de CE bundle (pas les autres gwd)
 pkill -f "$GW_DIR/gwd" 2>/dev/null || true
@@ -647,7 +654,7 @@ echo "Starting gwd..."
 pkill -f "$GW_DIR/gwd" 2>/dev/null || true
 sleep 0.5
 cd "$BASES_DIR"
-exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR" -p "$GWD_PORT"
+exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR" -p "$GWD_PORT" --load-all-plugins
 EOFGWD
 
 chmod +x "${BUNDLE_DIR}/Resources/gwd.command"
@@ -720,7 +727,7 @@ mkdir -p "$BASES_DIR"
 cd "$BASES_DIR"
 pkill -f "$GW_DIR/gwd" 2>/dev/null || true
 sleep 0.5
-exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR" -p "$GWD_PORT"
+exec "$GW_DIR/gwd" -bd "$BASES_DIR" -hd "$GW_DIR" -p "$GWD_PORT" --load-all-plugins
 EOF
 chmod +x "${BUNDLE_DIR}/Resources/Utilitaires/Lancer seulement gwd.command"
 
