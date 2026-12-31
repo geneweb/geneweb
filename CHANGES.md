@@ -96,6 +96,14 @@
   such a network: with Docker, do not publish the port of gwd.
 - Docker: the index of the search in the notes (`cache_files -notes`) is built at
   each start, while gwd already runs.
+- The lists cut into letters follow the alphabet they are sorted by, the one of
+  the language of the base or of `collation`, as documented: the bearers of a
+  surname in alphabetical order no longer show É, E, É, E one after the other
+  but a single E, whereas Å in Swedish, Ñ in Spanish or Ch in Czech are letters
+  of their own. This also applies to the surnames of a first name, the surnames
+  found by a search, the titles and fiefs, the notes of the wizards and the
+  missing ancestors.
+- A list of at most 20 names lost those beginning with a digit.
 
 # GeneWeb version 7.1.0~beta3
 

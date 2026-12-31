@@ -1954,7 +1954,6 @@ let raw_string_of_place _conf place =
 
 let string_of_place _conf place = raw_string_of_place _conf place |> escape_html
 let menu_threshold = 20
-let is_number t = t <> "" && match t.[0] with '1' .. '9' -> true | _ -> false
 
 let hexa_string s =
   let s' = Bytes.create (2 * String.length s) in
@@ -1964,60 +1963,48 @@ let hexa_string s =
   done;
   Bytes.unsafe_to_string s'
 
-let print_alphab_list conf ?(prefix = "") crit print_elem liste =
-  let len = List.length liste in
-  if liste = [] then Output.print_sstring conf "<ul></ul>\n"
-  else (
-    if len > menu_threshold then (
-      let buf = Buffer.create 512 in
-      Buffer.add_string buf "<p>\n";
-      let module StrSet = Set.Make (String) in
-      let seen = ref StrSet.empty in
-      List.iter
-        (fun e ->
-          let t = crit e in
-          if not (StrSet.mem t !seen) then (
-            seen := StrSet.add t !seen;
-            Printf.bprintf buf "<a href=\"#%sai%s\">%s</a>\n" prefix
-              (hexa_string t) t))
-        liste;
-      Buffer.add_string buf "</p>\n";
-      Output.print_sstring conf (Buffer.contents buf));
-    if len > menu_threshold then
-      Output.print_sstring conf "<ul class=\"ps-0\">\n"
-    else Output.print_sstring conf "<ul class=\"ps-4\">\n";
-    let rec process_groups current_group current_index = function
-      | [] when current_group <> [] ->
-          print_group (List.rev current_group) current_index
-      | [] -> ()
-      | e :: rest ->
-          let t = crit e in
-          if len > menu_threshold || is_number t then
-            if current_index = None || Some t <> current_index then (
-              if current_group <> [] then
-                print_group (List.rev current_group) current_index;
-              process_groups [ e ] (Some t) rest)
-            else process_groups (e :: current_group) current_index rest
-          else print_group (e :: rest) (Some "")
-    and print_group items index_opt =
-      let index = match index_opt with Some t -> t | None -> "" in
-      if len > menu_threshold && index <> "" then
-        Output.printf conf
-          "<li class=\"li-none\">\n\
-           <a id=\"%sai%s\">%s</a>\n\
-           <ul class=\"fa-ul\">\n"
-          prefix (hexa_string index) index;
-      List.iter
-        (fun e ->
-          Output.print_sstring conf "<li><span class=\"fa-li\">\n";
-          print_elem e;
-          Output.print_sstring conf "</span></li>\n")
-        items;
-      if len > menu_threshold && index <> "" then
-        Output.print_sstring conf "</ul>\n</li>\n"
-    in
-    process_groups [] None liste;
+let group_by_initial name list =
+  List.fold_left
+    (fun acc e ->
+      let ini = Collation.initial (name e) in
+      match acc with
+      | (i, l) :: tl when i = ini -> (i, e :: l) :: tl
+      | _ -> (ini, [ e ]) :: acc)
+    [] list
+  |> List.rev_map (fun (ini, l) -> (ini, List.rev l))
+
+let print_alphab_list conf ?(prefix = "") name print_elem list =
+  let print_items =
+    List.iter (fun e ->
+        Output.print_sstring conf "<li><span class=\"fa-li\">\n";
+        print_elem e;
+        Output.print_sstring conf "</span></li>\n")
+  in
+  if list = [] then Output.print_sstring conf "<ul></ul>\n"
+  else if List.compare_length_with list menu_threshold <= 0 then (
+    Output.print_sstring conf "<ul class=\"ps-4\">\n";
+    print_items list;
     Output.print_sstring conf "</ul>\n")
+  else
+    let groups =
+      group_by_initial name list
+      |> List.map (fun (ini, l) ->
+          (prefix ^ "ai" ^ hexa_string ini, (escape_html ini :> string), l))
+    in
+    Output.print_sstring conf "<p>\n";
+    List.iter
+      (fun (id, ini, _) -> Output.printf conf "<a href=\"#%s\">%s</a>\n" id ini)
+      groups;
+    Output.print_sstring conf "</p>\n<ul class=\"ps-0\">\n";
+    List.iter
+      (fun (id, ini, l) ->
+        Output.printf conf
+          "<li class=\"li-none\">\n<a id=\"%s\">%s</a>\n<ul class=\"fa-ul\">\n"
+          id ini;
+        print_items l;
+        Output.print_sstring conf "</ul>\n</li>\n")
+      groups;
+    Output.print_sstring conf "</ul>\n"
 
 let relation_txt conf sex fam =
   let is = index_of_sex sex in
@@ -3107,18 +3094,7 @@ let wprint_in_columns conf order wprint_elem list =
     print_items list;
     Output.print_sstring conf "</ul>")
   else
-    let groups =
-      List.fold_left
-        (fun acc elem ->
-          let ord = order elem in
-          let head =
-            if ord = "" then "…" else String.sub ord 0 (Utf8.next ord 0)
-          in
-          match acc with
-          | (h, l) :: tl when h = head -> (h, elem :: l) :: tl
-          | _ -> (head, [ elem ]) :: acc)
-        [] list
-    in
+    let groups = group_by_initial order list in
     Output.printf conf "<div%s>"
       (columns_style (len + (3 * List.length groups)));
     List.iter
@@ -3126,9 +3102,9 @@ let wprint_in_columns conf order wprint_elem list =
         let h = (escape_html head :> string) in
         Output.printf conf
           {|<h3 id="%s" class="subtitle pb-1 mx-3">%s</h3><ul>|} h h;
-        print_items (List.rev l);
+        print_items l;
         Output.print_sstring conf "</ul>")
-      (List.rev groups);
+      groups;
     Output.print_sstring conf "</div>"
 
 (* ********************************************************************** *)

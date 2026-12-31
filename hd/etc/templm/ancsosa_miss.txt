@@ -177,8 +177,8 @@
   %if;(count > 100)
     <p>
     %foreach;sorted_list_item;
-      %if;(initial(prev_item.1) != initial(item.1))
-        <a href="#a_%apply;hexa(initial(item.1))">%apply;initial(item.1)</a>
+      %if;(initial_letter(prev_item.1) != initial_letter(item.1))
+        <a href="#a_%apply;hexa(initial_letter(item.1))">%apply;initial_letter(item.1)</a>
       %end;
     %end;
     </p>
@@ -186,8 +186,8 @@
   <ul>
   %foreach;sorted_list_item;
     <li>%nn;
-      %if;(count > 100 and initial(prev_item.1) != initial(item.1))
-        <a id="a_%apply;hexa(initial(item.1))">%apply;initial(item.1)</a>
+      %if;(count > 100 and initial_letter(prev_item.1) != initial_letter(item.1))
+        <a id="a_%apply;hexa(initial_letter(item.1))">%apply;initial_letter(item.1)</a>
         <ul><li>%nn;
       %end;
       %if;(prev_item.1 != item.1)
@@ -202,7 +202,7 @@
     %if;(prev_item.1 = item.1 and number_of_subitems = 1 and item.1 != "")
       </ul></li>
     %end;
-    %if;(count > 100 and initial(item.1) != initial(next_item.1) and item.1 != "")
+    %if;(count > 100 and initial_letter(item.1) != initial_letter(next_item.1) and item.1 != "")
       </ul></li>
     %end;
   %end;
@@ -257,8 +257,8 @@
   %end;
   %if;(count > 100)
     %foreach;sorted_list_item;
-      %if;(initial(prev_item.1) != initial(item.1))
-        <a href="#a_%apply;hexa(initial(item.1))">%apply;initial(item.1)</a>
+      %if;(initial_letter(prev_item.1) != initial_letter(item.1))
+        <a href="#a_%apply;hexa(initial_letter(item.1))">%apply;initial_letter(item.1)</a>
       %end;
     %end;
   %end;
@@ -270,8 +270,8 @@
   <ul>
   %foreach;sorted_list_item;
     <li>%nn;
-    %if;(count > 100 and initial(prev_item.1) != initial(item.1))
-      <a id="a_%apply;hexa(initial(item.1))">%apply;initial(item.1)</a>
+    %if;(count > 100 and initial_letter(prev_item.1) != initial_letter(item.1))
+      <a id="a_%apply;hexa(initial_letter(item.1))">%apply;initial_letter(item.1)</a>
       <ul>
         <li>%nn;
     %end;
@@ -297,7 +297,7 @@
       </ul>
       </li>
     %end;
-    %if;(count > 100 and initial(item.1) != initial(next_item.1))
+    %if;(count > 100 and initial_letter(item.1) != initial_letter(next_item.1))
       </ul>
       </li>
     %end;

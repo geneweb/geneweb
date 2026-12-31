@@ -6046,6 +6046,7 @@ let eval_predefined_apply conf env f vl =
   | "hexa", [ s ] -> Util.hexa_string s
   | "initial", [ s ] ->
       if String.length s = 0 then "" else String.sub s 0 (Utf8.next s 0)
+  | "initial_letter", [ s ] -> Collation.initial s
   | "lazy_print", [ v ] -> (
       match get_env "lazy_print" env with
       | Vlazyp r ->
