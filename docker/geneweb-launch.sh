@@ -92,6 +92,12 @@ start() {
 		AUTH_ARG=""
 	fi
 
+	# Index of the search in the notes, which gwc does not write: beside gwd,
+	# as it takes time on a large base
+	gwlaunch_log "Building the index of the notes."
+	${GW}/cache_files -bd ${GENEWEB_BASE_PATH} -notes ${GENEWEB_DB} 2>&1 \
+	| sed -u "s/^/cache_files: /" &
+
 	# In the foreground: the container stops with gwd, and Docker sees it
 	gwlaunch_log "Starting gwd."
 	${GW}/gwd \
