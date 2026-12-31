@@ -992,6 +992,12 @@ li[data-bs-toggle="tooltip"] {
 
 /* --- Timeline (modules/chronologie.txt) --- */
 
+/* its menus are as wide as their content, up to the screen */
+#timeline .dropdown-menu {
+  width: max-content;
+  max-width: 90vw;
+}
+
 #timeline td:nth-child(2) > [title] {
   cursor: help;
 }

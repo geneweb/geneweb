@@ -106,11 +106,12 @@ reducePlaces();
 %( Hide what the time line already shows: an element whose data-dup key is
    also found in a visible row of #timeline is hidden (its whole list item
    inside a .dup-box), then any .dup-box left without a visible item.
-   Run again after each time line toggle; dup=on shows everything. %)
+   Run again after each choice in the menu of the time line, where a box
+   shows everything. %)
 function hideTimelineDuplicates() {
   const timeline = document.getElementById('timeline');
   if (!timeline) return;
-  const showDup = new URLSearchParams(location.search).get('dup') === 'on';
+  const showDup = timeline.querySelector('%[data-tl-toggle="dup"%]')?.checked;
   const keys = new Set();
   if (!showDup)
     timeline.querySelectorAll('%[data-dup%]').forEach(el => {
@@ -134,44 +135,62 @@ function hideTimelineDuplicates() {
   });
 }
 hideTimelineDuplicates();
-%( The checkboxes of the time line menu show or hide their rows, or the ages
-   next to the names, in place; an element with several keys in data-tl is
-   hidden by any of them unchecked.
+%( The boxes of the time line menu show or hide its rows, or the ages next to
+   the names, in place. data-tl has the keys of the boxes that must be checked
+   for an element to be shown, "a|b" for one of the two. The box of a kind of
+   relatives rules those of its events, "child" for "child-m". data-tl-all has
+   the end of the keys that a box checks for all the relatives.
    Their state is saved in the local storage, so that every page opens
-   with it; the toggles read by the server (allmar, allevt, dup) also keep
-   it in the URL, so that a reload gives the same rows. %)
+   with it. %)
 function setupTimelineToggles() {
+  const boxes = new Map();
+  document.querySelectorAll('%[data-tl-toggle%]').forEach(box => {
+    boxes.set(box.dataset.tlToggle, box);
+  });
+  const allBoxes = document.querySelectorAll('%[data-tl-all%]');
+  const keysOf = all => %['parent', 'sibling', 'spouse', 'child'%]
+    .map(kin => kin + all.dataset.tlAll);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('gw-timeline')) || {}; } catch (e) {}
-  const apply = box => {
-    const key = box.dataset.tlToggle;
-    document.querySelectorAll(`#timeline %[data-tl~="${key}"%]`).forEach(el => {
-      el.hidden = el.dataset.tl.split(' ').some(k =>
-        document.querySelector(`%[data-tl-toggle="${k}"%]`)?.checked === false);
+  const syncBoxes = () => {
+    boxes.forEach((box, key) => {
+      const group = boxes.get(key.split('-')%[0%]);
+      if (group && group !== box) box.disabled = !group.checked;
     });
-    if (%['allmar', 'allevt', 'dup'%].includes(key)) {
-      const url = new URL(location.href);
-      if (box.checked) url.searchParams.set(key, 'on');
-      else url.searchParams.delete(key);
-      history.replaceState(null, '', url);
-    }
+    allBoxes.forEach(all => {
+      const states = keysOf(all).map(key => boxes.get(key).checked);
+      all.checked = !states.includes(false);
+      all.indeterminate = !all.checked && states.includes(true);
+    });
   };
+  const isOff = keys =>
+    keys.split('|').every(key => boxes.get(key)?.checked === false);
+  const apply = () => {
+    document.querySelectorAll('#timeline %[data-tl%]').forEach(el => {
+      el.hidden = el.dataset.tl.split(' ').some(isOff);
+    });
+    syncBoxes();
+    hideTimelineDuplicates();
+  };
+  const onChange = (box, keys) => box.addEventListener('change', () => {
+    keys.forEach(key => {
+      boxes.get(key).checked = box.checked;
+      saved%[key%] = box.checked;
+    });
+    try { localStorage.setItem('gw-timeline', JSON.stringify(saved)); } catch (e) {}
+    apply();
+  });
   let restored = false;
-  document.querySelectorAll('%[data-tl-toggle%]').forEach(box => {
-    const key = box.dataset.tlToggle;
+  boxes.forEach((box, key) => {
     if (key in saved && saved%[key%] !== box.checked) {
       box.checked = saved%[key%];
-      apply(box);
       restored = true;
     }
-    box.addEventListener('change', () => {
-      apply(box);
-      saved%[key%] = box.checked;
-      try { localStorage.setItem('gw-timeline', JSON.stringify(saved)); } catch (e) {}
-      hideTimelineDuplicates();
-    });
+    onChange(box, %[key%]);
   });
-  if (restored) hideTimelineDuplicates();
+  allBoxes.forEach(all => onChange(all, keysOf(all)));
+  if (restored) apply();
+  else syncBoxes();
 }
 setupTimelineToggles();
 </script>

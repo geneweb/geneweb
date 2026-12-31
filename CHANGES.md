@@ -18,17 +18,24 @@
   an idea of Nick (nick-spies). Templates: `event.age` and `event.after_death`
   can be asked of any person inside `foreach;event`, for instance
   `%event.spouse.event.age;`.
-- The time line shows the births and the deaths of the brothers and sisters
-  again, with the events of the parents.
+- The time line has the births, baptisms, marriages, deaths and burials of the
+  parents, the brothers and sisters, the spouses and the children, and a box for
+  each kind of them in its menu, which replace its two options "marriages" and
+  "events of the parents and siblings". The other marriages of the parents and of
+  the spouses are given, and the half-brothers and half-sisters. At first it
+  shows the births, marriages and deaths of the spouses and the children. The
+  events after the death of the person have their own boxes, and a last column
+  checks a row for all the relatives. A baptism or a burial stands for a birth
+  or a death without date. Templates:
+  `foreach;kin_event` replaces the variables `age_at_father_birth`,
+  `age_at_child_death`, etc. and `parent_marriage_date` of the beta 3:
+  `%event.age;` is the age of the person at the event.
 - An event dated by a month or a year of the French Republican or the Hebrew
   calendar takes its place in the time line: `frimaire an VIII` was the year 8,
   before the birth. Templates: the `.year` and `.month` of such a date are now
   gregorian, as those of a complete one.
-- In the time line, the age at the second marriage of a child is no longer that
-  at the first one.
-- The time line no longer gives an age at the birth, the marriage or the death
-  of a relative whose dates are hidden from the user: it told the date. The date
-  of the marriage of the parents is hidden as on their own pages.
+- The time line no longer has the events of a relative whose dates are hidden
+  from the user: the age of the person told the date.
 - The ages of the time line are right for an event dated by a month or a year of
   another calendar: `frimaire an VIII` counted as the year 8. As the age at
   death, they have a `~` when the day is missing. They are counted from the

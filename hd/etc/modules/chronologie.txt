@@ -56,14 +56,14 @@
 %( The person, its parents and its spouse at one of its events, the parents of
    the spouse too at an event of the family; nothing if the person is alone %)
 %define;event_age_rows()
-  %let;kin;
+  %let;rows;
     %apply;event_age_parents("self")
     %if;(event.current_spouse!="")
       %apply;event_age_row("event.current_spouse","")
       %if;event.has_spouse;%apply;event_age_parents("event.current_spouse")%end;
     %end;
   %in;
-  %if;(kin!="")%apply;event_age_row("self","")%kin;%end;
+  %if;(rows!="")%apply;event_age_row("self","")%rows;%end;
 %end;
 
 %( The parents at the birth of xx, but the person itself %)
@@ -211,11 +211,6 @@
   %if;(xx.prec="&#60;")1%elseif;(xx.prec="&#62;")3%else;2%end;
 %end;
 
-%( An undated death of a relative comes last, before an undated death of self %)
-%define;death_sort_key(xx)
-  %if;(xx.death_date.year!="")%apply;sort_key("xx.death_date")%else;999999998%end;
-%end;
-
 %define;set_chrono_key(kkk)
   %set_var.chrono_key.kkk;
 %end;
@@ -230,59 +225,109 @@
     or event.name=[exhumation] or event.name=[urn deposit] or event.name=[scattering of ashes])1%end;
 %end;
 
-%define;one_child(ccc,evm,labl,p_cat)
-  %( no test for his_birth_date <= my_death_date here %)
-  %apply;add_in_sorted_list%with;%apply;sort_key("ccc.birth_date")
-    %and;%count2;
-    %and;%ccc.birth_date;
-    %and;%apply;a_of_b%with;[birth/births]0%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")
-    %and;
-    %and;
-    %and;%apply;age_popup%with;%apply;age_marker("age_at_child_birth")%and;%apply;birth_age_rows("ccc")%end;
-    %and;%and;p_cat%nn;
-  %end;
-  %let;his_death_date_year;%if;(ccc.death_date.year!="")%ccc.death_date.year;%else;0%end;%in;
-  %let;his_death_date_month;%if;(ccc.death_date.month!="")%if;(ccc.death_date.month<=9)0%end;%ccc.death_date.month;%else;00%end;%in;
-  %let;his_death_date_day;%if;(ccc.death_date.day!="")%if;(ccc.death_date.day<=9)0%end;%ccc.death_date.day;%else;00%end;%in;
-  %let;his_death_date;%his_death_date_year;%his_death_date_month;%his_death_date_day%in;
-  %( what happens if date.year is yyy1..yyy2 ? %)
-  %if;(ccc.is_dead and his_death_date<=my_death_date)
-    %apply;add_in_sorted_list%with;%apply;death_sort_key("ccc")
-      %and;%count2;
-      %and;%ccc.death_date;
-      %and;%apply;a_of_b%with;[death]%and;%if;ccc.is_male;[labl]0%elseif;ccc.is_female;[labl]1%else;[labl]2%end;%end;%sp;%apply;person_name_dates("ccc")%if;(ccc.computable_death_age)%apply;named_age("ccc.death_age")%end;
-      %and;
-      %and;
-      %and;%apply;age_marker("age_at_child_death")
-      %and;%and;p_cat%nn;
-    %end;
-  %end;
-  %if;(ccc.has_families and evm=1)
-    %foreach;family;
-      %let;his_marriage_date_year;%if;(ccc.marriage_date.year!="")%ccc.marriage_date.year;%else;0%end;%in;
-      %let;his_marriage_date_month;%if;(ccc.marriage_date.month!="")%if;(ccc.marriage_date.month<=9)0%end;%ccc.marriage_date.month;%else;00%end;%in;
-      %let;his_marriage_date_day;%if;(ccc.marriage_date.day!="")%if;(ccc.marriage_date.day<=9)0%end;%ccc.marriage_date.day;%else;00%end;%in;
-      %let;his_marriage_date;%his_marriage_date_year;%his_marriage_date_month;%his_marriage_date_day%in;
-      %if;(his_marriage_date<=my_death_date)
-        %apply;add_in_sorted_list%with;%apply;sort_key("ccc.marriage_date")
-          %and;%count2;
-          %and;%ccc.marriage_date;
-          %and;%apply;a_of_b%with;[marriage/marriages]0%and;%if;(ccc.public_name!="")%ccc.public_name;%else;%ccc.first_name;%end; [with] %apply;person_name_dates("ccc.spouse")%end;
-          %and;
-          %and;
-          %and;%apply;age_marker("age_at_child_marriage")
-          %and;%and;%if;("p_cat"="")allmar%else;p_cat%end;
-        %end;
-      %end;
-    %end;
-  %end;
+%( The events of the relatives, in foreach;kin_event. Their labels: %)
+%define;kin_by_sex(p_key)%if;kin.is_male;[p_key]0%elseif;kin.is_female;[p_key]1%else;[p_key]2%end;%end;
+
+%define;kin_parent(p_key)%if;(kin.index=father.index)[p_key]0%else;[p_key]1%end;%end;
+
+%define;kin_of()%nn;
+  %if;(kin_relation="spouse")%if;kin.is_male;[the spouse]0%else;[the spouse]1%end;%nn;
+  %elseif;(kin_relation="sibling")%apply;kin_by_sex("a brother/a sister/a sibling")%nn;
+  %else;%apply;kin_by_sex("a son/a daughter/a child")%end;%nn;
+%end;
+
+%define;kin_event_name()%nn;
+  %if;(event.name=[no marriage event] or event.name=[no mention])[marriage/marriages]0%nn;
+  %else;%event.name;%end;%nn;
+%end;
+
+%define;kin_label()%nn;
+  %if;(kin_relation="parent")%nn;
+    %if;(parents_marriage=1)[marriage of the parents]%nn;
+    %elseif;(kin_event="m")%apply;kin_parent("marriage of the father/marriage of the mother")%nn;
+    %elseif;(event.name=[birth/births]0)%apply;kin_parent("birth of the father/birth of the mother")%nn;
+    %elseif;(event.name=[baptism])%apply;kin_parent("baptism of the father/baptism of the mother")%nn;
+    %elseif;(event.name=[death])%apply;kin_parent("death of the father/death of the mother")%nn;
+    %elseif;(event.name=[cremation])%apply;kin_parent("cremation of the father/cremation of the mother")%nn;
+    %else;%apply;kin_parent("burial of the father/burial of the mother")%end;%nn;
+  %elseif;(kin_relation="spouse" and event.name=[birth/births]0)%nn;
+    %if;kin.is_male;[birth of the husband/birth of the wife]0%else;[birth of the husband/birth of the wife]1%end;%nn;
+  %else;%apply;a_of_b%with;%apply;kin_event_name()%and;%apply;kin_of()%end;%end;%nn;
+%end;
+
+%( The keys of data-tl for the boxes of kin_options: the relative, its kind of
+   event, two of them for a baptism or a burial that stands for a birth or a
+   death without date, and the time after the death of the person. %)
+%define;kin_keys()%nn;
+  %kin_relation; %nn;
+  %if;(kin_event="nb")%kin_relation;-n|%kin_relation;-b%nn;
+  %elseif;(kin_event="ds")%kin_relation;-d|%kin_relation;-s%nn;
+  %else;%kin_relation;-%kin_event;%end;%nn;
+  %if;(after_self=1) %kin_relation;-after%end;%nn;
+%end;
+
+%( The boxes, a column for each kind of relatives. Before any choice p_on lists
+   the relatives whose box is checked: the rows of foreach;kin_event are hidden
+   accordingly. The last column checks a whole row. %)
+%define;kin_box(p_kin,p_evt,p_lbl,p_on)
+  <td><input class="form-check-input d-block mx-auto my-0" type="checkbox" data-tl-toggle="p_kin-p_evt" aria-label="p_lbl"%nn;
+    %if;("p_kin" in "p_on") checked%end;%if;("p_kin"="parent" or "p_kin"="sibling") disabled%end;></td>
+%end;
+
+%define;kin_all(p_suffix,p_lbl)
+  <td><input class="form-check-input d-block mx-auto my-0" type="checkbox" data-tl-all="p_suffix" aria-label="p_lbl, [all]"></td>
+%end;
+
+%define;kin_boxes(p_evt,p_lbl,p_on)
+  <tr>
+    <th scope="row" class="fw-normal text-start">p_lbl</th>
+    %apply;kin_box%with;parent%and;p_evt%and;p_lbl, [parents]%and;p_on%end;
+    %apply;kin_box%with;sibling%and;p_evt%and;p_lbl, [full siblings]%and;p_on%end;
+    %apply;kin_box%with;spouse%and;p_evt%and;p_lbl, [spouse/spouses]1%and;p_on%end;
+    %apply;kin_box%with;child%and;p_evt%and;p_lbl, [child/children]1%and;p_on%end;
+    %apply;kin_all%with;-p_evt%and;p_lbl%end;
+  </tr>
+%end;
+
+%define;kin_switch(p_kin,p_lbl,p_on)
+  <td class="form-switch p-1"><input class="form-check-input d-block mx-auto my-0" type="checkbox" role="switch" data-tl-toggle="p_kin" aria-label="p_lbl"%if;("p_on"="on") checked%end;></td>
+%end;
+
+%define;kin_options()
+  <table class="table table-sm table-borderless align-middle text-center mb-0">
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col" class="px-2">[*parents]</th>
+        <th scope="col" class="px-2">[*full siblings]</th>
+        <th scope="col" class="px-2">[*spouse/spouses]1</th>
+        <th scope="col" class="px-2">[*child/children]1</th>
+        <th scope="col" class="px-2">[*all]</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-bottom">
+        <th scope="row" class="text-start">[*visualize/show/hide/summary]1</th>
+        %apply;kin_switch%with;parent%and;[*parents]%and;%end;
+        %apply;kin_switch%with;sibling%and;[*full siblings]%and;%end;
+        %apply;kin_switch%with;spouse%and;[*spouse/spouses]1%and;on%end;
+        %apply;kin_switch%with;child%and;[*child/children]1%and;on%end;
+        %apply;kin_all%with;%and;[*visualize/show/hide/summary]1%end;
+      </tr>
+      %apply;kin_boxes%with;n%and;[*birth/births]1%and;parent sibling spouse child%end;
+      %apply;kin_boxes%with;b%and;[*baptism/baptisms]1%and;%end;
+      %apply;kin_boxes%with;m%and;[*marriage/marriages]1%and;parent sibling spouse child%end;
+      %apply;kin_boxes%with;d%and;[*death/deaths]1%and;parent sibling spouse child%end;
+      %apply;kin_boxes%with;s%and;[*burial/burials]1%and;%end;
+      %apply;kin_boxes%with;after%and;[*after the death]%and;parent spouse%end;
+    </tbody>
+  </table>
 %end;
 
 %reset_count;
 %foreach;event_witness_relation;%incr_count;%end;
 %let;nb_witnessed;%count;%in;
 %if;(has_event or (nb_witnessed>0 and b.has_events!="never"))
-  %let;evarmas;%if;(e.ma_s!="" and e.ma_s="on")1%else;0%end;%in; %(marriage siblings %)
   <div id="timeline">
   <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
     <h2 class="h3 mb-0" id="c">[*time line]%nn;
@@ -301,9 +346,9 @@
           <i class="fa fa-sliders fa-fw"></i>%nn;
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
-          %apply;tl_toggle%with;allmar%and;%e.allmar;%and;[*visualize/show/hide/summary]1 [marriage/marriages]1 [spouse/spouses]1 & [child/children]1%end;
-          %apply;tl_toggle%with;allevt%and;%e.allevt;%and;[*visualize/show/hide/summary]1 [event/events]1 [parents] & [siblings]%end;
-          %apply;tl_toggle%with;dup%and;%e.dup;%and;[*visualize/show/hide/summary]1 [duplicates shown in the time line]%end;
+          <li class="table-responsive px-3 py-1">%apply;kin_options()</li>
+          <li><hr class="dropdown-divider"></li>
+          %apply;tl_toggle%with;dup%and;%and;[*visualize/show/hide/summary]1 [duplicates shown in the time line]%end;
           %apply;tl_toggle%with;undated%and;on%and;[*show undated events]%end;
           %apply;tl_toggle%with;ages%and;on%and;[*show the ages of the persons named]%end;
           %if;(nb_witnessed>0)
@@ -378,7 +423,7 @@
         %and;%related_type;[:]%sp;%apply;person_name_dates("related")%nn;
         %and;%related.baptism_place;%nn;
         %and;%nn;
-        %and;%apply;age_marker("age_at_related_baptism")
+        %and;%apply;age_marker("event.age")
         %and;c%related.index;
       %end;
     %end;
@@ -401,101 +446,30 @@
         %end;
       %and;%event_witness_relation.event.place;
       %and;%event_witness_relation_note;
-      %and;%apply;age_marker("age_at_witnessed_event")
+      %and;%apply;age_marker("event.age")
       %and;w%event_witness_relation.person.index;
       %and;wk-%witness_kind;
     %end;
   %end;
 
-  %if;has_parents;
-    %apply;add_in_sorted_list%with;%apply;sort_key("father.birth_date")
+  %foreach;kin_event;
+    %incr_count2;
+    %let;after_self;%if;(self.event.after_death and (kin_relation!="child" or (kin_event!="n" and kin_event!="nb")))1%end;%in;
+    %let;parents_marriage;%if;(kin_relation="parent" and kin_event="m" and event.spouse.index=mother.index)1%end;%in;
+    %apply;add_in_sorted_list%with;%nn;
+      %if;(kin_event="d" and event.date="")999999998%else;%apply;sort_key("event.date")%end;
       %and;%count2;
-      %and;%father.birth_date;%nn;
-      %and;[birth of the father/birth of the mother]0 %apply;person_name_dates("father")
+      %and;%event.date;
+      %and;%apply;kin_label()%sp;%apply;person_name_dates("kin")%apply;age_at_event("kin")
+        %if;event.has_spouse;%sp;%if;(parents_marriage=1)[and]%else;[with]%end;%sp;%nn;
+          %apply;person_name_dates("event.spouse")%apply;age_at_event("event.spouse")%end;
       %and;
       %and;
-      %and;%apply;age_marker("age_at_father_birth")
-      %and;%and;allevt%nn;
-    %end;
-    %apply;add_in_sorted_list%with;%apply;sort_key("mother.birth_date")
-      %and;%count2;
-      %and;%mother.birth_date;%nn;
-      %and;[birth of the father/birth of the mother]1 %apply;person_name_dates("mother")
+      %and;%apply;age_popup%with;%apply;age_marker("event.age")%and;%if;(kin_event="n")%apply;birth_age_rows("kin")%end;%end;
       %and;
-      %and;
-      %and;%apply;age_marker("age_at_mother_birth")
-      %and;%and;allevt%nn;
-    %end;
-    %if;(parent_marriage_date!="")
-      %apply;add_in_sorted_list%with;%apply;sort_key("parent_marriage_date")
-        %and;%count2;
-        %and;%parent_marriage_date;
-        %and;[marriage of the parents] %apply;person_name_dates("father") [and] %apply;person_name_dates("mother")
-        %and;
-        %and;
-        %and;%apply;age_marker("age_at_parent_marriage")
-        %and;%and;allevt%nn;
-      %end;
-    %end;
-    %if;father.is_dead;
-      %apply;add_in_sorted_list%with;%apply;death_sort_key("father")
-        %and;%count2;
-        %and;%father.death_date;%nn;
-        %and;[death of the father/death of the mother]0 %apply;person_name_dates("father")%if;(father.computable_death_age)%apply;named_age("father.death_age")%end;
-        %and;
-        %and;
-        %and;%apply;age_marker("age_at_father_death")
-        %and;%and;allevt%nn;
-      %end;
-    %end;
-    %if;mother.is_dead;
-      %apply;add_in_sorted_list%with;%apply;death_sort_key("mother")
-        %and;%count2;
-        %and;%mother.death_date;
-        %and;[death of the father/death of the mother]1 %apply;person_name_dates("mother")%if;(mother.computable_death_age)%apply;named_age("mother.death_age")%end;
-        %and;
-        %and;
-        %and;%apply;age_marker("age_at_mother_death")
-        %and;%and;allevt%nn;
-      %end;
-    %end;
-  %end;
-
-  %if;has_siblings;
-    %foreach;mother.family;
-      %foreach;child;
-        %if;(child.index!=central_index)
-          %apply;one_child("child","evarmas","a brother/a sister/a sibling","allevt")
-        %end;
-      %end;
-    %end;
-  %end;
-
-  %if;has_families;
-    %foreach;family;
-      %if;(spouse.birth_date!="")
-        %apply;add_in_sorted_list%with;%apply;sort_key("spouse.birth_date")
-          %and;%count2;
-          %and;%spouse.birth_date;
-          %and;%if;spouse.is_male;[birth of the husband/birth of the wife]0%else;[birth of the husband/birth of the wife]1%end; %apply;person_name_dates("spouse")
-          %and;
-          %and;
-          %and;%apply;age_marker("age_at_spouse_birth")
-        %end;
-      %end;
-      %if;(spouse.is_dead)
-        %apply;add_in_sorted_list%with;%apply;death_sort_key("spouse")
-          %and;%count2;
-          %and;%spouse.death_date;%nn;
-          %and;%apply;a_of_b%with;[death]%and;%if;spouse.is_male;[the spouse]0%else;[the spouse]1%end;%end; %apply;person_name_dates("spouse")%if;(spouse.computable_death_age)%apply;named_age("spouse.death_age")%end;%nn;
-          %and;%nn;
-          %and;%nn;
-          %and;%apply;age_marker("age_at_spouse_death")
-        %end;
-      %end;
-      %foreach;child;
-        %apply;one_child("child","1","a son/a daughter/a child","")
-      %end;
+      %and;%apply;kin_keys()
+      %and;%if;(kin_relation="parent" or kin_relation="sibling" or kin_event="b" or kin_event="s"
+        or (after_self=1 and kin_relation="child"))hidden%end;
     %end;
   %end;
 
@@ -512,7 +486,7 @@
     %foreach;sorted_list_item;
       <tr class="align-top%if;(item.4!="self_evt")%if;(item.8!="") tl-role%else; tl-kin%end;%end;"%if;(item.8!="") data-dup="%item.8;"%end;%nn;
         %if;(item.9!="" or item.3="") data-tl="%item.9;%if;(item.3="") undated%end;"%end;%nn;
-        %if;((item.9="allmar" and e.allmar!="on") or (item.9="allevt" and e.allevt!="on")) hidden%end;>
+        %if;(item.10!="") hidden%end;>
       %(<td class="align-middle">%item.1;</td>%)
         <td class="align-middle text-end tl-date">%item.3;</td>
         <td class="align-middle text-center text-nowrap px-2%nn;

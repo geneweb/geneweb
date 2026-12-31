@@ -279,6 +279,115 @@ let events ?(auth = Util.authorized_age) conf base p =
     in
     pevents @ fevents
 
+let is_dated (_, date, _, _, _, _, _) = Option.is_some (Date.od_of_cdate date)
+
+let main_events conf base p =
+  let events = events conf base p in
+  let main kind =
+    List.find_opt
+      (function
+        | Pevent name, _, _, _, _, _, _ -> main_pevent_kind name = Some kind
+        | Fevent _, _, _, _, _, _, _ -> false)
+      events
+  in
+  let dated kind =
+    match main kind with Some e when is_dated e -> Some e | _ -> None
+  in
+  let undated name =
+    let empty = Driver.Istr.empty in
+    (Pevent name, Date.cdate_None, empty, empty, empty, [||], None)
+  in
+  let birth = Option.value ~default:(undated Epers_Birth) (main 0) in
+  let births =
+    match dated 1 with
+    | None -> [ ("n", birth) ]
+    | Some baptism when is_dated birth -> [ ("n", birth); ("b", baptism) ]
+    | Some baptism -> [ ("nb", baptism) ]
+  in
+  let marriages =
+    Array.to_list (Driver.get_family p)
+    |> List.filter_map (fun ifam ->
+        let fam = Driver.foi base ifam in
+        let spouse = Some (Gutil.spouse (Driver.get_iper p) fam) in
+        let date = Driver.get_marriage fam in
+        List.find_opt
+          (function
+            | Fevent name, d, _, _, _, _, isp ->
+                isp = spouse && d = date
+                && Option.is_some (relation_of_fevent_name name)
+            | Pevent _, _, _, _, _, _, _ -> false)
+          events)
+    |> List.filter is_dated
+    |> List.map (fun e -> ("m", e))
+  in
+  let death =
+    match (main 2, Driver.get_death p) with
+    | None, (Death _ | DeadYoung | DeadDontKnowWhen) ->
+        Some (undated Epers_Death)
+    | death, _ -> death
+  in
+  let deaths =
+    match (death, dated 3) with
+    | None, None -> []
+    | Some death, None -> [ ("d", death) ]
+    | Some death, Some burial when is_dated death ->
+        [ ("d", death); ("s", burial) ]
+    | _, Some burial -> [ ("ds", burial) ]
+  in
+  if Util.authorized_age conf base p then
+    List.concat [ births; marriages; deaths ]
+  else []
+
+let kin_events conf base p =
+  let self = Driver.get_iper p in
+  let families ip = Array.to_list (Driver.get_family (Driver.poi base ip)) in
+  let children ifam =
+    Array.to_list (Driver.get_children (Driver.foi base ifam))
+  in
+  let events ?but kin ip =
+    let relative = Util.pget conf base ip in
+    main_events conf base relative
+    |> List.filter_map (fun (kind, ((_, _, _, _, _, _, isp) as e)) ->
+        let blood = kin = "sibling" || kin = "child" in
+        if
+          (Option.is_some isp && isp = but)
+          || (kind = "n" && (not blood) && not (is_dated e))
+        then None
+        else Some (kin, kind, relative, e))
+  in
+  let of_parents =
+    match Driver.get_parents p with
+    | None -> []
+    | Some ifam ->
+        let fam = Driver.foi base ifam in
+        let father = Driver.get_father fam in
+        let mother = Driver.get_mother fam in
+        let siblings =
+          List.rev_append (families father) (families mother)
+          |> List.sort_uniq Stdlib.compare
+          |> List.concat_map children
+          |> List.filter (fun ip -> ip <> self)
+        in
+        List.concat
+          [
+            events "parent" father;
+            events ~but:father "parent" mother;
+            List.concat_map (events "sibling") siblings;
+          ]
+  in
+  let spouses =
+    families self
+    |> List.map (fun ifam -> Gutil.spouse self (Driver.foi base ifam))
+    |> List.sort_uniq Stdlib.compare
+  in
+  List.concat
+    [
+      of_parents;
+      List.concat_map (events ~but:self "spouse") spouses;
+      List.concat_map (events "child")
+        (List.concat_map children (families self));
+    ]
+
 let last_day =
   Date.cdate_of_date
     (Adef.Dgreg

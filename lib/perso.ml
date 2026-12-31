@@ -183,16 +183,6 @@ let eval_death_age conf p p_auth sl =
     | _ -> Templ.VVstring ""
   else Templ.VVstring ""
 
-let eval_age_at_parent_event conf base (p, p_auth) get_parent get_target_date sl
-    =
-  match Driver.get_parents p with
-  | Some ifam ->
-      let parent = pget conf base (get_parent (Driver.foi base ifam)) in
-      compute_age_at_event conf
-        (p, p_auth && authorized_age conf base parent)
-        (get_target_date parent) sl
-  | None -> Templ.VVstring ""
-
 let spouse_at conf base p dmy =
   let last =
     Array.fold_left
@@ -218,11 +208,6 @@ let spouse_at conf base p dmy =
       let spouse = pget conf base (Gutil.spouse (Driver.get_iper p) fam) in
       if died_before spouse dmy then None else Some spouse
   | Some _ | None -> None
-
-let eval_age_at_child_event conf base self child get_target_date sl =
-  compute_age_at_event conf
-    (self, authorized_age conf base self && authorized_age conf base child)
-    (get_target_date child) sl
 
 let get_cousins_sparse =
   let cache = ref None in
@@ -2192,7 +2177,8 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
   | ("burial_witness" as s) :: sl
   | ("cremation_witness" as s) :: sl
   | ("death_witness" as s) :: sl
-  | ("event_witness" as s) :: sl -> (
+  | ("event_witness" as s) :: sl
+  | ("kin" as s) :: sl -> (
       match get_env s env with
       | Vind p ->
           let ep = (p, authorized_age conf base p) in
@@ -2236,6 +2222,8 @@ and eval_compound_var conf base env ((a, _) as ep) loc = function
       match get_env "event_witness_relation_note" env with
       | Vstring s -> VVstring s
       | _ -> raise Not_found)
+  | [ (("kin_relation" | "kin_event") as s) ] -> (
+      match get_env s env with Vstring s -> VVstring s | _ -> raise Not_found)
   | "event_witness_kind" :: _ -> (
       match get_env "event_witness_kind" env with
       | Vstring s -> VVstring s
@@ -2938,69 +2926,6 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
       | _ -> null_val)
   | [ "death_age" ] -> eval_death_age conf p p_auth []
   | "death_age" :: sl -> eval_death_age conf p p_auth sl
-  | ([ "age_at_father_birth" ] | "age_at_father_birth" :: _) as sl ->
-      eval_age_at_parent_event conf base ep Driver.get_father p_birth sl
-  | ([ "age_at_father_death" ] | "age_at_father_death" :: _) as sl ->
-      eval_age_at_parent_event conf base ep Driver.get_father death_date_opt sl
-  | ([ "age_at_mother_birth" ] | "age_at_mother_birth" :: _) as sl ->
-      eval_age_at_parent_event conf base ep Driver.get_mother p_birth sl
-  | ([ "age_at_mother_death" ] | "age_at_mother_death" :: _) as sl ->
-      eval_age_at_parent_event conf base ep Driver.get_mother death_date_opt sl
-  | ([ "age_at_parent_marriage" ] | "age_at_parent_marriage" :: _) as sl -> (
-      match Driver.get_parents p with
-      | Some ifam ->
-          let fam, _, m_auth = make_efam conf base (Driver.get_iper p) ifam in
-          compute_age_at_event conf (p, p_auth && m_auth) (marriage_dmy fam) sl
-      | None -> Templ.VVstring "")
-  | ([ "age_at_spouse_birth" ] | "age_at_spouse_birth" :: _) as sl -> (
-      match get_env "fam" env with
-      | Vfam (_, _, (_, _, ispouse), m_auth) ->
-          compute_age_at_event conf
-            (p, p_auth && m_auth)
-            (p_birth (pget conf base ispouse))
-            sl
-      | _ -> null_val)
-  | ([ "age_at_spouse_death" ] | "age_at_spouse_death" :: _) as sl -> (
-      match get_env "fam" env with
-      | Vfam (_, _, (_, _, ispouse), m_auth) ->
-          compute_age_at_event conf
-            (p, p_auth && m_auth)
-            (death_date_opt (pget conf base ispouse))
-            sl
-      | _ -> null_val)
-  | ([ "age_at_child_birth" ] | "age_at_child_birth" :: _) as sl -> (
-      match (get_env "p" env, get_env "child" env) with
-      | Vind self, Vind child ->
-          eval_age_at_child_event conf base self child p_birth sl
-      | _ -> Templ.VVstring "")
-  | ([ "age_at_child_death" ] | "age_at_child_death" :: _) as sl -> (
-      match (get_env "p" env, get_env "child" env) with
-      | Vind self, Vind child ->
-          eval_age_at_child_event conf base self child death_date_opt sl
-      | _ -> Templ.VVstring "")
-  | ([ "age_at_child_marriage" ] | "age_at_child_marriage" :: _) as sl -> (
-      match (get_env "p" env, get_env "fam" env) with
-      | Vind self, Vfam (_, fam, _, m_auth) ->
-          compute_age_at_event conf
-            (self, m_auth && authorized_age conf base self)
-            (marriage_dmy fam) sl
-      | _ -> Templ.VVstring "")
-  | ([ "age_at_related_baptism" ] | "age_at_related_baptism" :: _) as sl -> (
-      match (get_env "p" env, get_env "rel" env) with
-      | Vind self, Vrel (_, Some related) ->
-          compute_age_at_event conf
-            (self, authorized_age conf base self)
-            (Date.cdate_to_gregorian_dmy_opt (Driver.get_baptism related))
-            sl
-      | _ -> Templ.VVstring "")
-  | ([ "age_at_witnessed_event" ] | "age_at_witnessed_event" :: _) as sl -> (
-      match (get_env "p" env, get_env "event_witness_relation" env) with
-      | Vind self, Vevent (_, (_, date, _, _, _, _, _)) ->
-          compute_age_at_event conf
-            (self, authorized_age conf base self)
-            (Date.cdate_to_gregorian_dmy_opt date)
-            sl
-      | _ -> Templ.VVstring "")
   | "anc1" :: sl -> (
       match get_env "anc1" env with
       | Vind pa ->
@@ -3291,22 +3216,6 @@ and eval_person_field_var conf base env ((p, p_auth) as ep) (loc : Loc.t) =
           let pl = Driver.sou base t.t_place in
           eval_nobility_title_field_var (id, pl) sl
       | Some _ | None -> null_val)
-  | [ "parent_marriage_date" ] -> (
-      match Driver.get_parents p with
-      | Some ifam when p_auth -> (
-          let fam = Driver.foi base ifam in
-          match Date.od_of_cdate (Driver.get_marriage fam) with
-          | Some d -> VVstring (DateDisplay.string_of_date conf d :> string)
-          | None -> Templ.VVstring "")
-      | _ -> Templ.VVstring "")
-  | "parent_marriage_date" :: sl -> (
-      match Driver.get_parents p with
-      | Some ifam when p_auth -> (
-          let fam, _, m_auth = make_efam conf base (Driver.get_iper p) ifam in
-          match Date.od_of_cdate (Driver.get_marriage fam) with
-          | Some d when m_auth -> eval_date_field_var conf d sl
-          | Some _ | None -> Templ.VVstring "")
-      | _ -> Templ.VVstring "")
   | "self" :: sl -> eval_person_field_var conf base env ep loc sl
   | "sosa" :: sl -> (
       match get_env "sosa" env with
@@ -3585,7 +3494,6 @@ and eval_event_field_var conf base env (p, p_auth)
   | _ -> raise Not_found
 
 and eval_event_witness_relation_var conf base env (p, e) loc sl =
-  let env = Templ.Env.add "event" (Vevent (p, e)) env in
   let ep = (p, authorized_age conf base p) in
   match sl with
   | "event" :: sl -> eval_event_field_var conf base env ep e loc sl
@@ -5169,6 +5077,20 @@ let print_foreach conf base print_ast eval_expr =
         List.iter (print_ast env ep) al)
       (Event.sorted_events conf base p)
   in
+  let print_foreach_kin_event env al ((p, p_auth) as ep) =
+    if p_auth then
+      List.iter
+        (fun (kin, kind, relative, evt) ->
+          let env =
+            Templ.Env.(
+              env |> add "kin" (Vind relative)
+              |> add "kin_relation" (Vstring kin)
+              |> add "kin_event" (Vstring kind)
+              |> add "event" (Vevent (relative, evt)))
+          in
+          List.iter (print_ast env ep) al)
+        (Event.kin_events conf base p)
+  in
   let print_foreach_pevent env al ((p, _) as ep) =
     List.iter
       (fun e ->
@@ -5331,6 +5253,7 @@ let print_foreach conf base print_ast eval_expr =
           let env =
             Templ.Env.(
               env
+              |> add "event" (Vevent (p, evt))
               |> add "event_witness_relation" (Vevent (p, evt))
               |> add "event_witness_relation_note" (Vstring wnote)
               |> add "event_witness_relation_kind"
@@ -5661,7 +5584,22 @@ let print_foreach conf base print_ast eval_expr =
       in
       List.iter
         (fun (c, r) ->
-          let env = Templ.Env.add "rel" (Vrel (r, Some c)) env in
+          let baptism =
+            ( Event.Pevent Epers_Baptism,
+              (if authorized_age conf base c then Driver.get_baptism c
+               else Date.cdate_None),
+              Driver.get_baptism_place c,
+              Driver.get_baptism_note c,
+              Driver.get_baptism_src c,
+              [||],
+              None )
+          in
+          let env =
+            Templ.Env.(
+              env
+              |> add "rel" (Vrel (r, Some c))
+              |> add "event" (Vevent (c, baptism)))
+          in
           List.iter (print_ast env ep) al)
         l
   in
@@ -5853,6 +5791,7 @@ let print_foreach conf base print_ast eval_expr =
     | "pevent" -> print_foreach_pevent env al ep
     | "family" -> print_foreach_family env al ini_ep ep
     | "first_name_alias" -> print_foreach_first_name_alias env al ep
+    | "kin_event" -> print_foreach_kin_event env al ep
     | "img_in_carrousel" -> print_foreach_img_in_carrousel env al ep false
     | "img_in_carrousel_old" -> print_foreach_img_in_carrousel env al ep true
     | "nobility_title" -> print_foreach_nobility_title env al ep
