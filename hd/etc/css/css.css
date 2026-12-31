@@ -1019,8 +1019,8 @@ li[data-bs-toggle="tooltip"] {
   background-size: .1875rem calc(100% - .2rem);
 }
 
-/* the age of the person at the event, its unit given by its color, pale
-   before the birth and after the death */
+/* the age of the person at the event, pale before the birth and after the
+   death */
 .age-years {
   color: var(--gw-age-years);
 }
@@ -1032,6 +1032,13 @@ li[data-bs-toggle="tooltip"] {
 .age-days,
 .age-muted {
   color: var(--bs-secondary-color);
+}
+
+/* the unit takes no width: the numbers stay centered as those of the years */
+.age-unit {
+  display: inline-block;
+  width: 0;
+  font-size: .75em;
 }
 
 /* the exact ages, opened from that one: only a very long name is cut, so that
