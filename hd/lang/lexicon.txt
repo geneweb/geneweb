@@ -5084,6 +5084,25 @@ de: Zweige/verschiedene Kinder, über die der Vorfahre erreicht wird
 en: branches/distinct children through which the ancestor is reached
 fr: branches/enfants distincts par lesquels l’ancêtre est atteint
 
+    brother/sister/sibling
+ca: germà/germana/germà(na)
+co: fratellu/surella/fratellu o surella
+cs: bratr/sestra/sourozenec
+da: broder/søster/søskende
+de: Bruder/Schwester/Bruder oder Schwester
+en: brother/sister/sibling
+es: hermano/hermana/hermano(a)
+fi: veli/sisar/sisarus
+fr: frère/sœur/frère ou sœur
+it: fratello/sorella/fratello o sorella
+nl: broer/zuster/broer of zuster
+no: bror/søster/søsken
+pl: brat/siostra/brat lub siostra
+pt: irmão/irmã/irmão ou irmã
+ru: брат/сестра/брат или сестра
+sv: bror/syster/syskon
+tr: erkek kardeş/kız kardeş/kardeş
+
     brothers/sisters/siblings
 co: fratelli/surelle/fratelli o surelle
 de: Brüder/Schwestern/Geschwister

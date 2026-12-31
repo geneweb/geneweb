@@ -5,13 +5,15 @@
 - The tooltip of the wrench of a union no longer gives the ages at the marriage
   when the time line, that has them, is on the page. Without it, a parent who
   was dead has none any more, and a woman is no longer called "him" on her page.
-- In the time line, a click on the age of the person at one of its events opens
-  the ages of its parents and of its spouse at that time, those of the parents of
-  the spouse at an event of the couple, and that of the other parent at the birth
-  of a child. For those who died before, how long ago: a father dead for two
-  days or for eighteen years. The age is given at the burial when the death has
-  no date. Templates: `%event.current_spouse;` and `event.dead_since` inside
-  `foreach;event`.
+- In the time line, a click on the age of the person opens a table of the ages at
+  the event, the same for all of them: the exact age of the person, that was in
+  a slow tooltip, the person whose event it is, its parents and its spouse, the
+  parents of the spouse at an event of the couple. The birth of the spouse has
+  the parents-in-law, the marriage of the parents the four grandparents, the
+  events of a child the couple. For those who died before, how long ago: a
+  father dead for two days or for eighteen years. The age is given at the burial
+  when the death has no date. Templates: `%event.last_spouse;` and
+  `event.dead_since` inside `foreach;event`.
 - The time line gives the age of the spouse, of the witnesses and of the
   godparents next to their name at each event, to compare it with the one in the
   record, unless they died before. An option of its menu hides these ages. After

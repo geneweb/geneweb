@@ -183,12 +183,22 @@ let eval_death_age conf p p_auth sl =
     | _ -> Templ.VVstring ""
   else Templ.VVstring ""
 
-let spouse_at conf base p dmy =
+let union_dmy conf base fam =
+  match marriage_dmy fam with
+  | None ->
+      Array.to_list (Driver.get_children fam)
+      |> List.find_map (fun ip ->
+          let child = pget conf base ip in
+          if authorized_age conf base child then birth_or_baptism child
+          else None)
+  | marriage -> marriage
+
+let last_spouse conf base p dmy =
   let last =
     Array.fold_left
       (fun last ifam ->
         let fam = Driver.foi base ifam in
-        match marriage_dmy fam with
+        match union_dmy conf base fam with
         | Some d when compare_dmy d dmy <= 0 -> Some fam
         | Some _ | None -> last)
       None (Driver.get_family p)
@@ -205,8 +215,7 @@ let spouse_at conf base p dmy =
   | Some fam
     when united (Driver.get_divorce fam) && united (Driver.get_separation fam)
     ->
-      let spouse = pget conf base (Gutil.spouse (Driver.get_iper p) fam) in
-      if died_before spouse dmy then None else Some spouse
+      Some (pget conf base (Gutil.spouse (Driver.get_iper p) fam))
   | Some _ | None -> None
 
 let get_cousins_sparse =
@@ -3467,14 +3476,14 @@ and eval_event_field_var conf base env (p, p_auth)
           let ep = (sp, authorized_age conf base sp) in
           eval_person_field_var conf base env ep loc sl
       | None -> null_val)
-  | "current_spouse" :: sl -> (
+  | "last_spouse" :: sl -> (
       let spouse =
         match isp with
         | Some isp -> Some (pget conf base isp)
         | None ->
             Option.bind
               (Date.cdate_to_gregorian_dmy_opt date)
-              (spouse_at conf base p)
+              (last_spouse conf base p)
       in
       match spouse with
       | Some sp when p_auth ->

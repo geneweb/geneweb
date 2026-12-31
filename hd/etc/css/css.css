@@ -998,10 +998,6 @@ li[data-bs-toggle="tooltip"] {
   max-width: 90vw;
 }
 
-#timeline td:nth-child(2) > [title] {
-  cursor: help;
-}
-
 /* a date of another calendar gives its gregorian date on a second line */
 #timeline .tl-date {
   white-space: nowrap;
@@ -1024,7 +1020,7 @@ li[data-bs-toggle="tooltip"] {
 }
 
 /* the age of the person at the event, its unit given by its color, pale
-   after the death */
+   before the birth and after the death */
 .age-years {
   color: var(--gw-age-years);
 }
@@ -1038,21 +1034,10 @@ li[data-bs-toggle="tooltip"] {
   color: var(--bs-secondary-color);
 }
 
-.age-posthumous .age-years,
-.age-posthumous .age-months,
-.age-posthumous .age-days {
-  color: var(--bs-tertiary-color);
-  cursor: not-allowed;
-}
-
-/* an age that opens those of the relatives */
-#timeline .btn > span {
-  cursor: pointer;
-}
-
-#timeline .tl-ages {
-  width: max-content;
-  max-width: min(32rem, 90vw);
+/* the exact ages, opened from that one: only a very long name is cut, so that
+   it does not push the ages far from the others */
+#timeline .tl-ages td > div {
+  max-width: 22rem;
 }
 
 /* --- Notes (modules/notes.txt) and texts added to the page by a note
