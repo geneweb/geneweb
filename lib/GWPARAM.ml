@@ -70,6 +70,7 @@ let create_default_gwf config_path =
       "full_siblings=yes";
       "hide_advanced_request=no";
       "p_mod=";
+      "plugins=cgl,forum";
     ]
   in
   let oc = open_out config_path in

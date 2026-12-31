@@ -154,7 +154,7 @@ let default_bases_dir = Secure.default_bases_dir
 
 let default_gw_prefix =
   match Sites.Sites.hd with
-  | s :: _ -> s
+  | s :: _ when Sys.file_exists s -> s
   | _ ->
       (* This case occurs if gwd hasn't been installed with dune. *)
       Filename.current_dir_name // "gw"
