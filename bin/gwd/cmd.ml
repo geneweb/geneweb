@@ -33,7 +33,7 @@ type t = {
   allowed_tags_file : string option;
   allowed_addresses : string list;
   allowed_hosts : string list;
-  trusted_proxies : Ipaddr.t list;
+  trusted_proxies : Ipaddr.Prefix.t list;
   ban_threshold : (int * int) option;
   (* HTTP server *)
   interface : string;
@@ -134,11 +134,14 @@ let log_pp ppf l =
 
 let log_conv = C.Arg.Conv.make ~docv:"LOG" ~parser:log_parser ~pp:log_pp ()
 
-let ipaddr_parser s =
-  Ipaddr.of_string (String.trim s) |> Result.map_error (fun (`Msg m) -> m)
+let network_parser s =
+  let s = String.trim s in
+  (if String.contains s '/' then Ipaddr.Prefix.of_string s
+   else Result.map Ipaddr.Prefix.of_addr (Ipaddr.of_string s))
+  |> Result.map_error (fun (`Msg m) -> m)
 
-let ipaddr_conv =
-  C.Arg.Conv.make ~docv:"ADDR" ~parser:ipaddr_parser ~pp:Ipaddr.pp ()
+let network_conv =
+  C.Arg.Conv.make ~docv:"ADDR" ~parser:network_parser ~pp:Ipaddr.Prefix.pp ()
 
 let bname_parser s =
   match GWPARAM.bname_of_string s with
@@ -382,11 +385,13 @@ let trusted_proxies =
      server. For requests relayed by these proxies, the client address is read \
      from the X-Forwarded-For header, so that access logs, address \
      restrictions and robot detection apply to the actual visitor. Each proxy \
-     must set or append to this header itself, otherwise clients can forge it."
+     must set or append to this header itself, otherwise clients can forge it. \
+     A network such as 172.20.0.0/16 stands for all its addresses: use it only \
+     if nothing but the proxies can reach the server from it."
   in
   C.Arg.(
     value
-    & opt (list ipaddr_conv) []
+    & opt (list network_conv) []
     & info [ "trusted-proxy" ] ~docs:security_section ~docv:"ADDR,..." ~doc)
 
 let ban_threshold =
