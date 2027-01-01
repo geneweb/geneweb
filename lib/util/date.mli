@@ -125,7 +125,8 @@ val approx_gregorian : from:Adef.calendar -> Adef.dmy -> Adef.dmy
 (** [approx_gregorian ~from d] ensures [d] contains meaningful Gregorian values.
     For complete non-Gregorian dates, returns [d] unchanged (already converted
     at import). For partial non-Gregorian dates (day=0 or month=0), converts via
-    SDN midpoint of the period preserving partial fields. *)
+    SDN midpoint of the period preserving partial fields. A date the calendars
+    refuse (year 0, month 13) is returned unchanged. *)
 
 val sdn_bounds : from:Adef.calendar -> Adef.dmy -> int * int
 (** [sdn_bounds ~from d] is the inclusive SDN interval covered by the
@@ -141,10 +142,12 @@ val gregorian_bounds : from:Adef.calendar -> Adef.dmy -> Adef.dmy
 val gregorian_interval : Adef.dmy -> int * int
 (** [gregorian_interval d] is the inclusive SDN interval in which a Gregorian
     date [d] may lie, taking its precision into account ([Before]/[After] are
-    open-ended, [OrYear]/[YearInt] cover both dates). *)
+    open-ended, [OrYear]/[YearInt] cover both dates).
+    @raise Failure on a date the calendars refuse (year 0, month 13). *)
 
 val date_to_gregorian_bounds : Adef.date -> Adef.date
-(** [gregorian_bounds] applied to a [Dgreg] date, tagged [Dgregorian]. *)
+(** [gregorian_bounds] applied to a [Dgreg] date, tagged [Dgregorian]. The
+    fields of a date the calendars refuse (year 0, month 13) are kept. *)
 
 val cdate_to_gregorian_dmy_opt : Adef.cdate -> Adef.dmy option
 (** Like [cdate_to_dmy_opt] but ensures the returned [dmy] contains Gregorian

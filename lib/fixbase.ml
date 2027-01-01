@@ -290,12 +290,13 @@ let check_families_children ?report progress base =
 
 (* Inclusive SDN interval of the birth date of [p], or of its baptism date
    when there is no birth date; [None] when neither is a Gregorian-comparable
-   date (no date, or text date). Partial non-Gregorian dates are normalized
+   date (no date, text date, or year 0). Partial non-Gregorian dates are normalized
    first, as in [CheckItem]. *)
 let child_date_interval p =
   let interval cd =
     match Option.map Date.date_to_gregorian_bounds (Date.od_of_cdate cd) with
-    | Some (Adef.Dgreg (d, _)) -> Some (Date.gregorian_interval d)
+    | Some (Adef.Dgreg (d, _)) -> (
+        try Some (Date.gregorian_interval d) with Failure _ -> None)
     | Some (Adef.Dtext _) | None -> None
   in
   match interval (Driver.get_birth p) with

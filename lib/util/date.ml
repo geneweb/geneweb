@@ -246,10 +246,11 @@ let max_month_of = function
   | Dfrench | Dhebrew -> 13
 
 let partial_date_upper_bound ~from ~day ~month ~year =
+  let next_year = if year = -1 then 1 else year + 1 in
   match (day, month) with
-  | 0, 0 | _, 0 -> (1, 1, year + 1)
+  | 0, 0 | _, 0 -> (1, 1, next_year)
   | 0, month ->
-      if month = max_month_of from then (1, 1, year + 1)
+      if month = max_month_of from then (1, 1, next_year)
       else (1, month + 1, year)
   | day, month -> (day, month, year)
 
@@ -278,15 +279,17 @@ let approx_gregorian ~from d =
   if from = Adef.Dgregorian then d
   else if d.Adef.day > 0 && d.month > 0 then d
   else
-    let sdn_lo = to_sdn ~from ~lower:true d in
-    let sdn_hi = to_sdn ~from ~lower:false d - 1 in
-    let sdn = sdn_lo + ((sdn_hi - sdn_lo) / 2) in
-    let g = Calendar.gregorian_of_sdn d.prec sdn in
-    {
-      g with
-      day = (if d.day = 0 then 0 else g.day);
-      month = (if d.month = 0 then 0 else g.month);
-    }
+    try
+      let sdn_lo = to_sdn ~from ~lower:true d in
+      let sdn_hi = to_sdn ~from ~lower:false d - 1 in
+      let sdn = sdn_lo + ((sdn_hi - sdn_lo) / 2) in
+      let g = Calendar.gregorian_of_sdn d.prec sdn in
+      {
+        g with
+        day = (if d.day = 0 then 0 else g.day);
+        month = (if d.month = 0 then 0 else g.month);
+      }
+    with Failure _ -> d
 
 let is_complete d = d.Adef.day > 0 && d.Adef.month > 0
 
@@ -332,7 +335,8 @@ let gregorian_interval d =
 
 let date_to_gregorian_bounds = function
   | Adef.Dgreg (d, cal) ->
-      Adef.Dgreg (gregorian_bounds ~from:cal d, Adef.Dgregorian)
+      let d = try gregorian_bounds ~from:cal d with Failure _ -> d in
+      Adef.Dgreg (d, Adef.Dgregorian)
   | Dtext _ as d -> d
 
 let cdate_to_gregorian_dmy_opt cdate =

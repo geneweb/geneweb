@@ -32,11 +32,14 @@ let max_siblings_gap = 50
 (* Dates are compared as SDN intervals so that a partial date is only
    strictly before/after another one when every day it may denote is.
    Partial non-Gregorian dates (e.g. « an X ») are normalized beforehand
-   by [Date.gregorian_bounds], see [od_of_cdate] below. *)
+   by [Date.gregorian_bounds], see [od_of_cdate] below. A date the calendars
+   refuse (year 0, month 13) is neither before nor after another one. *)
 let strictly_before_dmy d1 d2 =
-  let _, hi1 = Date.gregorian_interval d1 in
-  let lo2, _ = Date.gregorian_interval d2 in
-  hi1 < lo2
+  try
+    let _, hi1 = Date.gregorian_interval d1 in
+    let lo2, _ = Date.gregorian_interval d2 in
+    hi1 < lo2
+  with Failure _ -> false
 
 let strictly_before d1 d2 =
   match (d1, d2) with
