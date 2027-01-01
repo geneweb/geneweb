@@ -50,24 +50,23 @@ let replaced_in_place conf base new_input =
   && Driver.Istr.equal old_istr
        (Driver.replace_string base (Driver.sou base old_istr) new_input)
 
-(* The beginning of [new_input], as long as [ini]: two letters at least *)
+(* The first letters of [new_input], as many as in [ini]: two at least *)
 let initial_of conf base ini new_input =
-  let text = nav_text conf base new_input in
-  let len = Utf8.length ini in
-  let len = if len = 1 then len + 1 else len in
-  let len = min len (Utf8.length text) in
-  let rec loop i j = if i = len then j else loop (i + 1) (Utf8.next text j) in
-  String.sub text 0 (loop 0 0)
+  let n = List.length (nav_letters conf ini) in
+  let n = if n = 1 then 2 else n in
+  nav_letters conf (nav_text conf base new_input)
+  |> List.filteri (fun i _ -> i < n)
 
 let records conf base istr =
   Option.fold ~none:0 ~some:(fun d -> entry_count base d istr) (dict conf)
 
 let book_url conf data ini =
-  Printf.sprintf "%sm=MOD_DATA&data=%s&s=%s%s"
+  Printf.sprintf "%sm=MOD_DATA&data=%s&s=%s%s%s"
     (commd conf :> string)
     (Mutil.encode data :> string)
     (Mutil.encode ini :> string)
     (if rev_param conf then "&o=r" else "")
+    (if split_param conf then "&split=on" else "")
 
 let modifications conf nb =
   transl_nth conf "modification/modifications" (if nb > 1 then 1 else 0)
@@ -86,10 +85,7 @@ let json_of_change conf base ~before ~after ~url new_istr nb : Yojson.Basic.t =
       ("after", `String after);
       ("key", key new_istr);
       ("records", `Int (records conf base new_istr));
-      ( "entry",
-        match book_entry conf base new_istr with
-        | Some (_, s) -> `String s
-        | None -> `Null );
+      ("entry", `String (book_entry conf base new_istr));
       ( "place",
         match book_place conf base new_istr with
         | Some (ini, prev, head) ->
@@ -158,17 +154,18 @@ let change_entry conf base ~ajax new_input =
   then refuse "no modification"
   else
     let nb = update_person_list conf base new_input list in
+    let url = url (of_letters conf new_ini) in
     if ajax then
       let before = match list with (s, _) :: _ -> s | [] -> "" in
       print_json conf
-        (json_of_change conf base ~before ~after:new_input ~url:(url new_ini)
-           new_istr nb)
+        (json_of_change conf base ~before ~after:new_input ~url new_istr nb)
     else
       let old_url =
-        if String.starts_with ~prefix:ini new_ini then None
-        else Some (book_url conf data ini)
+        match group_of (nav_letters conf ini) new_ini with
+        | Some _ -> None
+        | None -> Some (book_url conf data ini)
       in
-      print_changed conf ~old_url ~url:(url new_ini) nb
+      print_changed conf ~old_url ~url nb
 
 (* What to confirm before the change, if anything: many records, or
    semi-public persons, who are listed, renamed *)
@@ -487,6 +484,7 @@ let rec eval_var conf base env xx _loc sl =
 
 and eval_simple_var conf base env xx = function
   | [ "rev_order" ] -> Templ.VVbool (rev_order conf base)
+  | [ "split" ] -> Templ.VVbool (split_param conf)
   | [ "permalink" ] ->
       Templ.VVstring
         (Permalink.script conf (Permalink.query conf base) :> string)
@@ -523,7 +521,9 @@ and eval_simple_str_var conf base env _xx = function
           | "" -> {| class="book-single"|}
           | s -> s)
       | _ -> "")
-  | "current_s" -> Option.value ~default:"" (p_getenv_notrim conf.env "s")
+  | "current_s" -> book_prefix conf
+  | "current_s_letters" ->
+      string_of_int (List.length (nav_letters conf (book_prefix conf)))
   | "entry_page" -> eval_string_env "entry_page" env
   | "range_from" -> Option.fold ~none:"" ~some:fst (book_range conf)
   | "range_to" -> Option.fold ~none:"" ~some:snd (book_range conf)
@@ -583,19 +583,19 @@ and eval_simple_str_var conf base env _xx = function
         Printf.sprintf "<span>%s</span>"
           (visual_spaces_html (Util.escape_html s :> string))
       in
-      match (book_range conf, p_getenv_notrim conf.env "s") with
+      match (book_range conf, book_prefix conf) with
       | Some (a, b), _ ->
           Printf.sprintf
             (ftransl conf "%s %s from %s to %s")
             len2 book_name (span a) (span b)
-      | None, Some ini when ini <> "" ->
+      | None, "" -> Printf.sprintf "%s %s" len2 book_name
+      | None, ini ->
           let fmt_str =
             if rev_order conf base then
               ftransl conf "%s %s whose last term starts with %s"
             else ftransl conf "%s %s starting with %s"
           in
-          Printf.sprintf fmt_str len2 book_name (span ini)
-      | None, (Some _ | None) -> Printf.sprintf "%s %s" len2 book_name)
+          Printf.sprintf fmt_str len2 book_name (span ini))
   | _ -> raise Not_found
 
 and eval_compound_var conf base env xx sl =
@@ -655,7 +655,7 @@ let print_foreach conf base print_ast _eval_expr =
       | _ -> ([], false)
     in
     let max = List.length list in
-    let current_s = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
+    let current_s = book_prefix conf in
     (* the words of the prefix ended by a space or a punctuation, left out of
        the initials shown *)
     let acquired =
@@ -747,17 +747,19 @@ let print_foreach conf base print_ast _eval_expr =
         List.iter (print_ast env xx) al)
       list
   and print_foreach_substring env xx _el al evar n =
-    let evar =
-      match p_getenv_notrim conf.env evar with Some s -> s | None -> ""
+    let letters =
+      nav_letters conf
+        (Option.value ~default:"" (p_getenv_notrim conf.env evar))
     in
-    let limit = match int_of_string_opt n with Some i -> i | None -> 12 in
-    let rec build_substrings i acc =
-      if i >= Utf8.length evar || i > limit then List.rev acc
-      else
-        let substr = Utf8.sub evar 0 i in
-        build_substrings (i + 1) (substr :: acc)
+    let limit = Option.value ~default:12 (int_of_string_opt n) in
+    let rec build_substrings i before l =
+      match l with
+      | c :: (_ :: _ as l) when i < limit ->
+          let before = c :: before in
+          of_letters conf (List.rev before) :: build_substrings (i + 1) before l
+      | _ :: _ | [] -> []
     in
-    let substrings = build_substrings 1 [] in
+    let substrings = build_substrings 0 [] letters in
     let max = List.length substrings in
     let rec process_items idx = function
       | [] -> ()

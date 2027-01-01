@@ -51,20 +51,51 @@ let get_person_from_data conf base =
    the book stays in the alphabetic order until "gwc -reindex" writes it. *)
 let rev_param conf = p_getenv conf.env "o" = Some "r"
 
+(* The entries grouped by character, É, E, é and e apart, no longer by letter,
+   asked by [split=on] *)
+let split_param conf = p_getenv conf.env "split" <> None
+
 let rev_order conf base =
   p_getenv conf.env "data" = Some "place"
   && rev_param conf
   && Driver.dict_has base Dict.Place_last
 
-(* the text the navigation by 1, 2... characters runs on *)
-let nav_key conf base =
-  if rev_order conf base then Dict.last_key else Place.without_suburb
-
-(* the text of an entry it runs on: a surname or an estate has no particle *)
+(* The text of an entry the navigation by 1, 2... letters runs on: a surname or
+   an estate without its particle, a place without its suburb or read from its
+   last term *)
 let nav_text conf base s =
   match p_getenv conf.env "data" with
   | Some ("sn" | "domain") -> Util.surname_without_particle base s
-  | Some _ | None -> nav_key conf base s
+  | Some "place" ->
+      if rev_order conf base then Dict.last_key s else Place.without_suburb s
+  | Some _ | None -> s
+
+(* The characters of [s] from the byte [i], cut as the index cuts them *)
+let rec chars s i =
+  if i >= String.length s then []
+  else
+    let n = Uchar.utf_decode_length (String.get_utf_8_uchar s i) in
+    String.sub s i n :: chars s (i + n)
+
+(* The letters of [s], those of the alphabet of the language: É is E. With
+   [split], its characters. *)
+let letters conf s = if split_param conf then chars s 0 else Collation.letters s
+
+(* The same, a text of invisible characters, which has no letter, being one of
+   its own *)
+let nav_letters conf s =
+  match letters conf s with [] when s <> "" -> [ s ] | l -> l
+
+let of_letters conf l =
+  if split_param conf then String.concat "" l else Collation.of_letters l
+
+(* The beginning [x] of the entries given in the URL (s, from, to), written as
+   in the groups: "Et" for "ét" *)
+let book_param conf x =
+  p_getenv_notrim conf.env x
+  |> Option.map (fun s -> of_letters conf (nav_letters conf s))
+
+let book_prefix conf = Option.value ~default:"" (book_param conf "s")
 
 let rec compare_terms l1 l2 =
   match (l1, l2) with
@@ -75,14 +106,57 @@ let rec compare_terms l1 l2 =
       let c = Gutil.alphabetic_order t1 t2 in
       if c <> 0 then c else compare_terms l1 l2
 
-let combine_by_ini key ini list =
-  let len = Utf8.length ini + 1 in
-  Mutil.groupby
-    ~key:(fun (_, s) ->
-      let s = key s in
-      if Utf8.length s >= len then Utf8.sub s 0 len else s)
-    ~value:(fun x -> x)
-    list
+type next = Letter of string | Shorter | Other
+
+(* What comes in [l] after the letters [prefix]: [Shorter] when [l] ends before
+   or with them, [Other] when it does not begin with them *)
+let rec next_letter prefix l =
+  match (prefix, l) with
+  | _, [] -> Shorter
+  | [], c :: _ -> Letter c
+  | c1 :: prefix, c2 :: l ->
+      if String.equal c1 c2 then next_letter prefix l else Other
+
+(* The group of an entry of letters [l] in the book of the prefix [prefix]: its
+   next letter, "" for an entry without any other letter, [None] when it is not
+   in this book *)
+let group_of prefix l =
+  if l = prefix then Some ""
+  else
+    match next_letter prefix l with
+    | Letter c -> Some c
+    | Shorter | Other -> None
+
+(* The entries of the dictionary [d] beginning with the letters [prefix], by
+   group ([group_of]): their number and the prefixes of the index they are read
+   from, each with whether it is the entry displayed as this prefix only. The
+   index tells É, é, e from E: each of them is followed, from the first letter,
+   as far as the next letter is not known. With [split], the groups are those of
+   the index. *)
+let letter_groups conf base d prefix =
+  let groups = Hashtbl.create 64 in
+  let add c n p =
+    let n', l = Option.value ~default:(0, []) (Hashtbl.find_opt groups c) in
+    Hashtbl.replace groups c (n + n', p :: l)
+  in
+  let next s = next_letter prefix (letters conf s) in
+  let rec walk p =
+    List.iter
+      (fun (g, n) ->
+        if g = p then
+          Option.iter
+            (fun c -> add c n (g, true))
+            (group_of prefix (nav_letters conf g))
+        else
+          let l = List.map next (g :: Collation.completions g) in
+          match List.sort_uniq Stdlib.compare l with
+          | [ Letter c ] -> add c n (g, false)
+          | [ Other ] -> ()
+          | [ Shorter ] | _ :: _ :: _ | [] -> walk g)
+      (Driver.dict_groups base d p)
+  in
+  walk (if split_param conf then of_letters conf prefix else "");
+  groups
 
 (* ************************************************************************** *)
 (* [Fonc] update_person : conf -> base -> string -> string -> person ->
@@ -457,21 +531,12 @@ let update_person_list conf base new_input list =
 let move_particle base s =
   Util.surname_without_particle base s ^ Util.surname_particle base s
 
-let book_entry conf base =
-  let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
-  let data_type = p_getenv conf.env "data" in
-  let has_particle = data_type = Some "sn" || data_type = Some "domain" in
-  let key = nav_key conf base in
-  fun istr ->
-    let str = Driver.sou base istr in
-    let str = if has_particle then move_particle base str else str in
-    if String.starts_with ~prefix:ini (key str) then Some (istr, str) else None
-
-let build_list_long conf base list : (string * (Driver.istr * string) list) list
-    =
-  let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
-  let list = combine_by_ini (nav_key conf base) ini list in
-  List.sort (fun (ini1, _) (ini2, _) -> Gutil.alphabetic_order ini1 ini2) list
+(* An entry as its book shows it: the particle after the name *)
+let book_entry conf base istr =
+  let s = Driver.sou base istr in
+  match p_getenv conf.env "data" with
+  | Some ("sn" | "domain") -> move_particle base s
+  | Some _ | None -> s
 
 type book = {
   count : int;
@@ -500,7 +565,7 @@ let book_bulk_confirm conf =
 (* [from] and [to]: a page of the index of the prefix [s], the groups from
    [from] to [to] listed together *)
 let book_range conf =
-  match (p_getenv_notrim conf.env "from", p_getenv_notrim conf.env "to") with
+  match (book_param conf "from", book_param conf "to") with
   | Some a, Some b -> Some (a, b)
   | _ -> None
 
@@ -527,20 +592,24 @@ let book conf base =
       let d =
         if d = Dict.Place && rev_order conf base then Dict.Place_last else d
       in
-      let p = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
+      let prefix =
+        nav_letters conf
+          (Option.value ~default:"" (p_getenv_notrim conf.env "s"))
+      in
       let quest = lazy (entry_count base d Driver.Istr.quest) in
       let hidden =
         match d with
         | Dict.First_name | Dict.Surname ->
             List.filter_map
               (fun istr ->
-                let s = Driver.sou base istr in
-                if
-                  String.starts_with ~prefix:p s
-                  && fst (Driver.dict_records base d istr) <> []
-                  && (Driver.Istr.is_empty istr || Lazy.force quest = 0)
-                then Some s
-                else None)
+                match
+                  group_of prefix (nav_letters conf (Driver.sou base istr))
+                with
+                | Some c
+                  when fst (Driver.dict_records base d istr) <> []
+                       && (Driver.Istr.is_empty istr || Lazy.force quest = 0) ->
+                    Some c
+                | Some _ | None -> None)
               [ Driver.Istr.empty; Driver.Istr.quest ]
         | Dict.(
             ( First_name_alias | Surname_alias | Public_name | Qualifier | Alias
@@ -548,38 +617,46 @@ let book conf base =
             | Surname_search )) ->
             []
       in
-      let index () =
-        List.filter_map
-          (fun (g, n) ->
-            let n = if List.mem g hidden then n - 1 else n in
-            if n > 0 then Some (g, n, []) else None)
-          (Driver.dict_groups base d p)
+      let label c =
+        of_letters conf
+          (if c = "" then prefix else List.rev (c :: List.rev prefix))
+      in
+      let groups =
+        Hashtbl.fold
+          (fun c (n, l) acc ->
+            let n = if List.mem c hidden then n - 1 else n in
+            if n > 0 then (label c, n, l) :: acc else acc)
+          (letter_groups conf base d prefix)
+          []
         |> List.sort (fun (g1, _, _) (g2, _, _) -> Gutil.alphabetic_order g1 g2)
       in
-      let listed entries =
-        let entry = book_entry conf base in
-        let records = Hashtbl.create 256 in
-        let list =
-          List.filter_map
-            (fun (istr, n) ->
-              let n =
-                if Driver.Istr.is_quest istr then Lazy.force quest else n
-              in
-              if Driver.Istr.is_empty istr || n = 0 then None
-              else (
-                Hashtbl.replace records istr n;
-                entry istr))
-            entries
-        in
-        {
-          count = List.length list;
-          groups =
-            List.map
-              (fun (ini, l) -> (ini, List.length l, l))
-              (build_list_long conf base list);
-          records;
-        }
+      let size groups =
+        List.fold_left (fun acc (_, n, _) -> acc + n) 0 groups
       in
+      let listed groups =
+        let records = Hashtbl.create 256 in
+        let entry (istr, n) =
+          let n = if Driver.Istr.is_quest istr then Lazy.force quest else n in
+          if Driver.Istr.is_empty istr || n = 0 then None
+          else (
+            Hashtbl.replace records istr n;
+            Some (istr, book_entry conf base istr))
+        in
+        let entries (p, exact) =
+          if exact then Driver.dict_exact_count base d p
+          else Driver.dict_entries_count base d p
+        in
+        let groups =
+          List.filter_map
+            (fun (g, _, l) ->
+              match List.filter_map entry (List.concat_map entries l) with
+              | [] -> None
+              | l -> Some (g, List.length l, l))
+            groups
+        in
+        { count = size groups; groups; records }
+      in
+      let max = book_max_results conf in
       match book_range conf with
       | Some (a, b) ->
           let rec from = function
@@ -592,19 +669,19 @@ let book conf base =
                 if g = b then List.rev (x :: acc) else until (x :: acc) l
             | [] -> List.rev acc
           in
-          let max = book_max_results conf in
           listed
-            (List.concat_map
-               (fun (g, n, _) ->
-                 if a <> b && n >= max then []
-                 else if g = p then Driver.dict_exact_count base d p
-                 else Driver.dict_entries_count base d g)
-               (until [] (from (index ()))))
+            (List.filter
+               (fun (_, n, _) -> a = b || n < max)
+               (until [] (from groups)))
       | None ->
-          let count = Driver.dict_size base d p - List.length hidden in
-          if count < book_max_results conf then
-            listed (Driver.dict_entries_count base d p)
-          else { count; groups = index (); records = Hashtbl.create 1 })
+          let count = size groups in
+          if count < max then listed groups
+          else
+            {
+              count;
+              groups = List.map (fun (g, n, _) -> (g, n, [])) groups;
+              records = Hashtbl.create 1;
+            })
 
 (* The entries of a group in the order of the page, each with the last term
    heading it in the order from the last term ("" otherwise) *)

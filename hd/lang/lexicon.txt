@@ -22749,6 +22749,16 @@ pt: o envio de ficheiros está desativado nesta base
 ru: отправка файлов отключена для этой базы
 sv: sändning av filer är avstängd för den här basen
 
+    separate accents and case
+de: Akzente und Großschreibung trennen
+en: separate accents and case
+es: separar acentos y mayúsculas
+fr: séparer accents et casse
+it: separare accenti e maiuscole
+nl: accenten en hoofdletters scheiden
+pt: separar acentos e maiúsculas
+sv: skilj på accenter och versaler
+
     separate event
 co: staccanza
 de: Trennung

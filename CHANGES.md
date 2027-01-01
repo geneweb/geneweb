@@ -98,6 +98,15 @@
 
 ## Books of names, places and sources (`m=MOD_DATA`)
 
+- The entries are grouped by the letters of the alphabet of the language, as in
+  the lists, at any depth: E has É, È and e, Et has Ét and et, so that Beziers
+  and Béziers are side by side and no longer on different pages. The beginning
+  typed in the search field finds them whatever its accents and its case. Å in
+  Swedish, Ñ in Spanish or Ch in Czech stay letters of their own; Œ is found at
+  OE and Æ at AE. The links with an accent (`s=É`) open the page of the letter.
+- A button separates the accents and the case again, for the books of large bases
+  (`split=on` in the URL): É, E, é and e have their own pages, and the beginning
+  typed in the search field is the one of the entries as they are written.
 - The data checks and the list of the persons of a surname or a fief with a
   particle ("de Foy"), or of a place with a subplace, open its entry again in the
   book, instead of an empty page. The correction of a surname no longer fails

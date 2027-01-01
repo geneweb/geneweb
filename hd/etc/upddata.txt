@@ -18,7 +18,7 @@
 %include;home
 %define;book(xx,yy,zz)
   <li><a class="%if;(e.data="")btn btn-outline-primary w-100 text-start%else;dropdown-item%end;%if;(e.data="xx") active%end;"
-    href="%prefix;m=MOD_DATA&data=xx"><i class="fa fa-zz fa-fw me-2"></i>[*book of %s:::yy]</a></li>
+    href="%prefix;m=MOD_DATA&data=xx%if;split;&split=on%end;"><i class="fa fa-zz fa-fw me-2"></i>[*book of %s:::yy]</a></li>
 %end;
 %define;books()
   %apply;book("fn",[first name/first names]1,"child")
@@ -35,11 +35,10 @@
   %apply;book("domain",[domain/domains]1,"chess-rook")
 %end;
 <div class="container-fluid px-4">
-  %let;len_s;%if;(e.s!="")%e.length.s;%else;0%end;%in;
   %let;nb_max;%if;(b.book_max_results!="" and b.book_max_results>0)%b.book_max_results;%else;500%end;%in;
-  %( rv: book of places in the order from the last term, carried by every
-     MOD_DATA link %)
-  %let;rv;%if;(e.data="place" and e.o="r")&o=r%end;%in;
+  %( rv: book of places in the order from the last term, accents and case
+     apart (split), carried by every MOD_DATA link %)
+  %let;rv;%if;(e.data="place" and e.o="r")&o=r%end;%if;split;&split=on%end;%in;
   %if;(e.data="")
     <h1 class="h3 mt-3">[*book/books]1</h1>
     <ul class="list-unstyled row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-2">
@@ -60,7 +59,8 @@
           %hidden;
           <input type="hidden" name="m" value="MOD_DATA">
           <input type="hidden" name="data" value="%escape.e.data;">
-          %if;(rv!="")<input type="hidden" name="o" value="r">%end;
+          %if;(e.o="r")<input type="hidden" name="o" value="r">%end;
+          %if;split;<input type="hidden" name="split" value="on">%end;
           <input type="text" class="form-control font-monospace" name="s" id="book-filter"
             accesskey="R" autocomplete="off" value="%escape.current_s;"
             placeholder="[*search/case sensitive]0" aria-label="[*search/case sensitive]0">
@@ -88,10 +88,13 @@
             </template>
           %end;
           %if;(e.data="place")
-            <a class="btn btn-sm btn-outline-secondary text-nowrap%if;(rv!="") active%end;" role="button"
-              href="%prefix;m=MOD_DATA&data=place%if;(rv="")&o=r%end;" aria-pressed="%if;(rv!="")true%else;false%end;">%nn;
+            <a class="btn btn-sm btn-outline-secondary text-nowrap%if;(e.o="r") active%end;" role="button"
+              href="%prefix;m=MOD_DATA&data=place%if;(e.o!="r")&o=r%end;%if;split;&split=on%end;" aria-pressed="%if;(e.o="r")true%else;false%end;">%nn;
               <i class="fa fa-arrow-left-long fa-fw me-1"></i>[*order from the last term]</a>
           %end;
+          <a class="btn btn-sm btn-outline-secondary text-nowrap%if;split; active%end;" role="button"
+            href="%prefix;m=MOD_DATA&data=%escape.e.data;%if;(e.o="r")&o=r%end;%if;(not split)&split=on%end;" aria-pressed="%if;split;true%else;false%end;">%nn;
+            <i class="fa fa-object-ungroup fa-fw me-1"></i>[*separate accents and case]</a>
           %if;(not wizard)
           %elseif;(e.data="place")
             <a class="btn btn-sm btn-outline-primary text-nowrap" href="%prefix;m=PLACE_TERMS">%nn;
@@ -119,7 +122,7 @@
                   href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.substr;%rv;">%visual_spaces.escape.substr;</a>
               </li>
             %end;
-            %if;(len_s>6)<li class="breadcrumb-item">…</li>%end;
+            %if;(current_s_letters>7)<li class="breadcrumb-item">…</li>%end;
           %end;
           %if;(range_from!="")
             <li class="breadcrumb-item">
@@ -138,7 +141,7 @@
         %if;(nb_results<nb_max)
         <div class="d-flex flex-nowrap flex-sm-wrap overflow-x-auto gap-1 p-1">
           %foreach;entry;
-            %if;(entry_ini!=e.s)
+            %if;(entry_ini!=current_s)
               <a class="sup-char btn btn-sm fs-6 text-nowrap%if;script; %script_class;%end;"
                 href="#_%escape.entry_ini;"
                 title="%entry_label;%if;script; (%script_title;)%end;" aria-label="%entry_label;">%nn;
@@ -165,10 +168,10 @@
       %foreach;entry;
         <h3 class="subtitle d-flex align-items-center fs-5 pb-1 mx-3 mt-2" id="_%escape.entry_ini;">
           <span class="font-monospace">%nn;
-            %if;(entry_ini!=e.s)<a href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.entry_ini;%rv;"
+            %if;(entry_ini!=current_s)<a href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.entry_ini;%rv;"
               title="%entry_label;">%end;%nn;
             %visual_spaces.escape.entry_ini;%nn;
-            %if;(entry_ini!=e.s)</a>%end;
+            %if;(entry_ini!=current_s)</a>%end;
           </span>
           <a class="ms-auto text-body-secondary" href="#top" title="[*return to top]"
             aria-label="[*return to top]"><i class="fa-solid fa-arrow-up fa-xs"></i></a>
@@ -215,7 +218,8 @@
       %hidden;
       <input type="hidden" name="m" value="MOD_DATA_OK">
       <input type="hidden" name="data" value="%escape.e.data;">
-      %if;(rv!="")<input type="hidden" name="o" value="r">%end;
+      %if;(e.o="r")<input type="hidden" name="o" value="r">%end;
+      %if;split;<input type="hidden" name="split" value="on">%end;
       <input type="hidden" name="key">
       <input type="hidden" name="s" value="%escape.current_s;">
       %if;(range_from!="")

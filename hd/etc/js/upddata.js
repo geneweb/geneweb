@@ -4,6 +4,8 @@
   // At once: the smooth scrolling of Bootstrap is stopped where it is by
   // autosize, which puts the page back at each update of the field
   const NEAREST = { block: 'nearest', behavior: 'instant' };
+  // The characters grouped with others that have no accent to remove
+  const LETTERS = { œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd', '’': "'" };
   const BookEdit = {
     a: null,
     column: null,
@@ -562,7 +564,8 @@
     filter(q) {
       this.close();
       this.still();
-      const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+      const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+        .replace(/[œæßøłđ’]/g, c => LETTERS[c]);
       const n = norm(q.trim());
       const base = norm(this.prefix ?? '');
       for (const ul of document.querySelectorAll('#main-content ul')) {

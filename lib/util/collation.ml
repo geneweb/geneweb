@@ -859,7 +859,7 @@ let compare a b =
 
 (* the character of each primary weight, the one of lowest code point without
    secondary difference: a for a, à, ª and æ *)
-let letters =
+let weight_chars =
   lazy
     (let t = Hashtbl.create 1024 in
      Hashtbl.iter
@@ -871,34 +871,88 @@ let letters =
        weights;
      t)
 
-let initial s =
-  let t = !current in
+(* the letters, in uppercase, of the character at [i] in [s], one for each
+   primary weight, none for an ignored character, and the position of the next
+   one *)
+let char_letters t s i =
   let capital u =
     let b = Buffer.create 4 in
     Uutf.Buffer.add_utf_8 b u;
     Utf8.cmap_utf_8 Uucp.Case.Map.to_upper (Buffer.contents b)
   in
   let letter l =
-    let find = Hashtbl.find_opt (Lazy.force letters) in
-    match if t.cyrillic_first then find (l + 0x8000) else None with
-    | None -> find l
-    | c -> c
+    match Hashtbl.find_opt t.letters l with
+    | Some _ as c -> c
+    | None ->
+        let find = Hashtbl.find_opt (Lazy.force weight_chars) in
+        let c =
+          match if t.cyrillic_first then find (l + 0x8000) else None with
+          | None -> find l
+          | Some _ as c -> c
+        in
+        Option.map (fun c -> capital (Uchar.of_int c)) c
   in
+  let p, _, j = char t s i in
+  let l =
+    match p with
+    | [] -> []
+    | l :: _ when Option.is_some (letter l) -> List.filter_map letter p
+    | _ :: _ ->
+        decompose (String.sub s i (j - i))
+        |> List.filter (fun u -> Uunf.ccc u = 0)
+        |> List.map capital
+  in
+  (l, j)
+
+let initial s =
   let rec loop i =
     if i >= String.length s then "…"
-    else
-      match char t s i with
-      | [], _, j -> loop j
-      | l :: _, _, j -> (
-          match (Hashtbl.find_opt t.letters l, letter l) with
-          | Some c, _ -> c
-          | None, Some c -> capital (Uchar.of_int c)
-          | None, None -> (
-              match decompose (String.sub s i (j - i)) with
-              | u :: _ -> capital u
-              | [] -> "…"))
+    else match char_letters !current s i with c :: _, _ -> c | [], j -> loop j
   in
   loop 0
+
+let letters s =
+  let rec loop i acc =
+    if i >= String.length s then List.rev acc
+    else
+      let l, j = char_letters !current s i in
+      loop j (List.rev_append l acc)
+  in
+  loop 0 []
+
+let of_letters l =
+  (* only İ has a lowercase of two characters, i and its dot *)
+  let small =
+    Utf8.cmap_utf_8 (fun u ->
+        match Uucp.Case.Map.to_lower u with
+        | `Uchars (u :: _) -> `Uchars [ u ]
+        | `Uchars [] | `Self -> `Self)
+  in
+  let b = Buffer.create 16 in
+  let add in_word c =
+    let low = small c in
+    (* the letters of a script without capitals in its titles (Georgian) too *)
+    let lowered = in_word || Utf8.cmap_utf_8 Uucp.Case.Map.to_title low = low in
+    Buffer.add_string b (if lowered && letters low = [ c ] then low else c);
+    low <> c
+  in
+  ignore (List.fold_left add false l : bool);
+  Buffer.contents b
+
+let completions s =
+  let complete k =
+    let rec loop i acc =
+      if i >= String.length k then acc
+      else
+        let rest = String.sub k i (String.length k - i) in
+        loop (next k i)
+          (if String.ends_with ~suffix:(String.sub k 0 i) s then
+             (s ^ rest) :: acc
+           else acc)
+    in
+    loop (next k 0) []
+  in
+  List.concat_map complete !current.contractions
 
 let tailorings = Hashtbl.create 4
 
