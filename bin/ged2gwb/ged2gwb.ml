@@ -705,15 +705,50 @@ let p_year_fren toks =
   | exception Stream.Failure -> (
       match toks with ID "AN" :: r -> p_roman r | _ -> p_roman toks)
 
-let p_date_greg toks =
-  let toks = list0_syms [ '.' ] toks in
+(* In England the year began on 25 March until 1751: GEDCOM writes the first
+   months of a year with both numbers, [11 FEB 1699/00], the second one being
+   the year as it is counted now. *)
+let p_second_year y toks =
+  match toks with
+  | SYM '/' :: INT s :: r
+    when y >= 100 && y <= 1751
+         && String.ends_with ~suffix:s (string_of_int (y + 1)) ->
+      (y + 1, r)
+  | _ -> raise Stream.Failure
+
+let p_two_years toks =
+  let y, toks = p_int toks in
+  let y2, toks = p_second_year y toks in
+  let dmy2 = { Adef.day2 = 0; month2 = 0; year2 = y2; delta2 = 0 } in
+  ({ Adef.day = 0; month = 0; year = y; prec = OrYear dmy2; delta = 0 }, toks)
+
+(* Such a year alone is one or the other, [1699/00] may be 1699 or 1700. After
+   [ABT], [BEF]… and at the end of a range, it is the second one. After [AFT]
+   and at the start of a range, it is the first one. *)
+let with_prec prec d =
+  match d.Adef.prec with
+  | OrYear { year2; _ } -> { d with year = year2; prec }
+  | _ -> { d with prec }
+
+let p_day_month_year toks =
   let n1, toks = opt p_int toks in
   let toks = list0_syms [ '.'; '/' ] toks in
   let n2, toks = opt p_gen_month toks in
   let toks = list0_syms [ '.'; '/' ] toks in
   let n3, toks = opt p_int toks in
+  let d = make_date n1 n2 n3 in
+  if d.month < 1 || d.month > 3 then (d, toks)
+  else
+    match opt (p_second_year d.year) toks with
+    | Some year, toks -> ({ d with year }, toks)
+    | None, _ -> (d, toks)
+
+let p_date_greg toks =
   let toks = list0_syms [ '.' ] toks in
-  (make_date n1 n2 n3, toks)
+  let d, toks =
+    try p_two_years toks with Stream.Failure -> p_day_month_year toks
+  in
+  (d, list0_syms [ '.' ] toks)
 
 let p_date_hebr toks =
   let toks = list0_syms [ '.' ] toks in
@@ -771,10 +806,11 @@ let p_date_calendar ?(cal = Adef.Dgregorian) toks =
 let p_date ?cal toks =
   let withp p r =
     let (d, cal), r = p_date_calendar ?cal r in
-    (({ d with prec = p }, cal), r)
+    ((with_prec p d, cal), r)
   in
   match toks with
   | ID "ABT" :: r -> withp Adef.About r
+  | ID "CAL" :: r -> withp Adef.About r
   | ID "ENV" :: r -> withp Adef.About r
   | ID "EST" :: r -> withp Adef.Maybe r
   | ID "AFT" :: r -> withp Adef.Before r
@@ -817,8 +853,9 @@ let p_date_or_text ?cal toks =
           let d =
             match dr with
             | Begin (d, cal) -> Adef.Dgreg ({ d with prec = Adef.After }, cal)
-            | End (d, cal) -> Adef.Dgreg ({ d with prec = Adef.Before }, cal)
+            | End (d, cal) -> Adef.Dgreg (with_prec Adef.Before d, cal)
             | BeginEnd ((d1, cal1), (d2, cal2)) ->
+                let d2 = with_prec Adef.Sure d2 in
                 let dmy2 =
                   match cal2 with
                   | Dgregorian ->

@@ -23,3 +23,24 @@ its GEDCOM export has the same lines, cross-references and header aside.
   >     -e '/^1 FILE /d' -e '/^2 DATA /d' $b.ged | LC_ALL=C sort > $b.txt
   > done
   $ diff galichet.txt copy.txt
+
+Dates with two years, written in England while the year began in March, and
+calculated dates are read as dates. The other ones stay texts.
+
+  $ ged2gwb -bd . dates.ged -o dates > /dev/null 2>&1
+  $ gwb2ged -bd . dates -o dates-copy.ged > /dev/null 2>&1
+  $ grep '^2 DATE' dates-copy.ged
+  2 DATE 11 FEB 1700
+  2 DATE MAR 1649
+  2 DATE @#DJULIAN@ 02 JAN 1711
+  2 DATE BET 11 FEB 1700 AND 05 MAR 1711
+  2 DATE BET 1693 AND 1694
+  2 DATE BEF 1694
+  2 DATE (11 OCT 1699/00)
+  2 DATE (11 FEB 1699/03)
+  2 DATE (11 FEB 1859/60)
+  2 DATE ABT 1850
+  2 DATE ABT 12 MAR 1850
+  2 DATE BET 1693 AND 1700
+  2 DATE AFT 1693
+  2 DATE (15 APR 1699/00)

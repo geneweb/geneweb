@@ -185,6 +185,14 @@
 - `gwu -all_files` is accepted again, without effect: all the pages of the notes
   are exported since 7.1.0~beta3, which refused this option.
 
+## GEDCOM
+
+- `ged2gwb` reads the dates with two years, written in England while the year
+  began in March: `11 FEB 1699/00` is 11 February 1700, and `1693/94` is 1693 or
+  1694. It reads a calculated date (`CAL 1850`) as `about 1850`. They were kept
+  as texts: no age, no place in the sorted lists, and a person born in
+  `CAL 1700` was not known to be dead.
+
 ## Docker
 
 - The container stops when gwd fails, instead of going on without it. The

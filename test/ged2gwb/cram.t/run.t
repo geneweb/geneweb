@@ -13,11 +13,7 @@
   Not implemented typ = SUBN
   Not implemented typ = This
   *** Trailer ok
-  given name.0 surname's benediction before his/her birth
-  
   given name.0 surname's death before his/her bat mitzvah
-  
-  given name.0 surname's benediction before his/her birth
   
   given name.0 surname's death before his/her bat mitzvah
   
