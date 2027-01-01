@@ -93,6 +93,8 @@
   spouses.
 - In the compact ancestor tree (`m=A&t=T&t1=CT`), the links to the form of an
   ancestor open it again.
+- In the tables of the ancestors and of the descendants, a second click on a cell
+  closes its notes and sources, which hide a part of the table.
 - The fanchart is no longer empty when the name of a subplace holds a quote. The
   + of the children opens the family form on a new child.
 

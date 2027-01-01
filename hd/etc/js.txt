@@ -598,7 +598,7 @@ document.addEventListener('click', function(event) {
 %if;((e.m="A" and e.t="Z") or (e.m="D" and (e.t="H" or e.t="I")))
 <script>
 document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => {
-  new bootstrap.Popover(el, {
+  const popover = new bootstrap.Popover(el, {
     html: true,
     trigger: 'focus',
     delay: { hide: 250 },
@@ -608,6 +608,13 @@ document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => {
       dt: [],
       dd: []
     }
+  });
+  %( A second click closes it, without giving the focus back to the cell. %)
+  el.addEventListener('mousedown', ev => {
+    if (ev.button || !el.hasAttribute('aria-describedby')) return;
+    ev.preventDefault();
+    popover.hide();
+    el.blur();
   });
 });
 %( BS5 moves title= to data-bs-original-title on popovers; restore it as a native hover tooltip. %)
