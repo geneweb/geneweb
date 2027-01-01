@@ -552,7 +552,6 @@ and eval_simple_str_var conf base env _xx = function
   | "entry_value_rev" -> eval_string_env "entry_value_rev" env
   | "rev_head" -> eval_string_env "rev_head" env
   | "entry_key" -> eval_string_env "entry_key" env
-  | "ini" -> eval_string_env "ini" env
   | "max" -> eval_int_env "max" env
   | "nb_results" -> (
       match get_env "list" env with
@@ -645,7 +644,6 @@ and eval_int_env s env =
 let print_foreach conf base print_ast _eval_expr =
   let rec print_foreach env xx _loc s sl el al =
     match s :: sl with
-    | [ "initial" ] -> print_foreach_initial env xx al
     | [ "entry" ] -> print_foreach_entry env xx el al
     | [ "substring"; e; n ] -> print_foreach_substring env xx el al e n
     | [ "value" ] -> print_foreach_value env xx al
@@ -806,24 +804,6 @@ let print_foreach conf base print_ast _eval_expr =
           loop (i + 1) l (Place.without_suburb s) head
     in
     loop 0 l "" ""
-  and print_foreach_initial env xx al =
-    let ini_l =
-      match get_env "list" env with
-      | Vlist_data b -> (
-          match
-            List.fold_left
-              (fun acc (_, _, l) -> List.rev_append l acc)
-              [] b.groups
-          with
-          | [] -> List.map (fun (ini, _, _) -> ini) b.groups
-          | l -> build_list_short conf base l)
-      | _ -> []
-    in
-    List.iter
-      (fun ini ->
-        let env = Templ.Env.add "ini" (Vstring ini) env in
-        List.iter (print_ast env xx) al)
-      ini_l
   in
   print_foreach
 
