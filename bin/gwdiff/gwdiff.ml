@@ -128,33 +128,7 @@ let compatible_str_field istr1 istr2 =
     b is an optional lower bound (None => no bound), and b' an optional upper
     bound. *)
 let dmy_to_sdn_range_l dmy =
-  let sdn_of_dmy dmy =
-    let sdn = Calendar.sdn_of_gregorian dmy in
-    let sdn = if dmy.month = 0 || dmy.day = 0 then sdn + 1 else sdn in
-    let sdn2 =
-      if dmy.delta != 0 then sdn + dmy.delta
-      else
-        let dmy2 =
-          {
-            Adef.year =
-              (if dmy.month = 0 || (dmy.month = 12 && dmy.day = 0) then
-                 dmy.year + 1
-               else dmy.year);
-            month =
-              (if dmy.month = 0 then 1
-               else if dmy.day = 0 then
-                 if dmy.month = 12 then 1 else dmy.month + 1
-               else dmy.month);
-            day = (if dmy.day = 0 then 1 else dmy.day);
-            prec = (if dmy.month = 0 || dmy.day = 0 then Before else Sure);
-            delta = dmy.delta;
-          }
-        in
-        let sdn2 = Calendar.sdn_of_gregorian dmy2 in
-        if dmy2.prec = Before then sdn2 - 1 else sdn2
-    in
-    (sdn, sdn2)
-  in
+  let sdn_of_dmy = Date.sdn_bounds ~from:Adef.Dgregorian in
   (* S: calls to sdn_of_dmy dmy can be factorized *)
   match dmy.Adef.prec with
   | Sure ->
@@ -216,9 +190,11 @@ let compatible_sdn_ll sdn1_l sdn2_l =
 
 (** [compatible_dmys d1 d2] Checks if `d1` is compatible with `d2`, i.e. if
     despite a potential lack of precision in the dates, d2 is more precise than
-    d1. *)
+    d1. A date the calendars refuse (year 0, month 13) is compatible with no
+    other one. *)
 let compatible_dmys dmy1 dmy2 =
-  compatible_sdn_ll (dmy_to_sdn_range_l dmy1) (dmy_to_sdn_range_l dmy2)
+  try compatible_sdn_ll (dmy_to_sdn_range_l dmy1) (dmy_to_sdn_range_l dmy2)
+  with Failure _ -> false
 
 (** [compatible_dates date1 date2] Same than before, but also checks the kind of
     date (Dgreg or Dtext) and, in the first case, if calendars are compatible.

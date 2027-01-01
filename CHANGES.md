@@ -165,6 +165,8 @@
 
 - `gwc` no longer stops with "Invalid date" when it checks a base with a date in
   the year 0, or in the year -1 without day, as 7.1.0~beta3 did.
+- `gwdiff` no longer stops on these dates, and no longer finds a difference
+  between a year and the first of January of this year.
 - `gwc`: the events of a family win over the relation of its `fam` line, as in
   gwd (`#noment` with a `#marr` event gives a married couple). It now tells the
   number of these couples and lists them, with links, in the note `gwfixbase`
