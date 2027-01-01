@@ -132,6 +132,58 @@ let initial () =
   check "tr" [ ("Işık", "I"); ("ibrahim", "İ"); ("İsmail", "İ") ];
   check "ru" [ ("Ёлка", "Е"); ("Йосиф", "Й"); ("Émile", "E") ]
 
+let letters () =
+  let check lang l =
+    Collation.set_lang lang;
+    Fun.protect ~finally:(fun () -> Collation.set_lang "") @@ fun () ->
+    List.iter
+      (fun (s, letters, text) ->
+        (Alcotest.check Alcotest.(list string))
+          (lang ^ " letters " ^ s)
+          letters (Collation.letters s);
+        (Alcotest.check string)
+          (lang ^ " text " ^ s)
+          text
+          (Collation.of_letters letters);
+        (Alcotest.check Alcotest.(list string))
+          (lang ^ " letters of the text " ^ s)
+          letters (Collation.letters text))
+      l
+  in
+  check "fr"
+    [
+      ("", [], "");
+      ("\u{200B}", [], "");
+      ("été", [ "E"; "T"; "E" ], "Ete");
+      ("E\u{301}T", [ "E"; "T" ], "Et");
+      ("Œting", [ "O"; "E"; "T"; "I"; "N"; "G" ], "Oeting");
+      ("ægir", [ "A"; "E"; "G"; "I"; "R" ], "Aegir");
+      ("L’île", [ "L"; "'"; "I"; "L"; "E" ], "L'Ile");
+      ("1er à", [ "1"; "E"; "R"; " "; "A" ], "1Er A");
+      ("Ёлка", [ "Е"; "Л"; "К"; "А" ], "Елка");
+      ("→ 王", [ "→"; " "; "王" ], "→ 王");
+    ];
+  check "sv" [ ("ÅMÅL", [ "Å"; "M"; "Å"; "L" ], "Åmål") ];
+  check "cs" [ ("CHEB", [ "Ch"; "E"; "B" ], "Cheb") ];
+  check "hu" [ ("Meggyes", [ "M"; "E"; "Gy"; "Gy"; "E"; "S" ], "Megygyes") ];
+  check "tr" [ ("Kızıl", [ "K"; "I"; "Z"; "I"; "L" ], "KIzIl") ];
+  check "tr" [ ("İzmir", [ "İ"; "Z"; "M"; "İ"; "R" ], "İzmir") ]
+
+let completions () =
+  let check lang s l =
+    Collation.set_lang lang;
+    Fun.protect ~finally:(fun () -> Collation.set_lang "") @@ fun () ->
+    (Alcotest.check Alcotest.(list string))
+      (lang ^ " " ^ s)
+      l
+      (List.sort String.compare (Collation.completions s))
+  in
+  check "fr" "C" [];
+  check "cs" "C" [ "CH"; "Ch" ];
+  check "cs" "Pec" [ "PecH"; "Pech" ];
+  check "cs" "Ch" [];
+  check "hu" "Kovac" [ "Kovaccs"; "Kovacs" ]
+
 (* The characters followed by "a" of CollationTest_NON_IGNORABLE_SHORT.txt
    (UCA 17.0.0) that are in the table, in its order, without the spaces and
    invisible characters, ʻ ʾ ʿ (ignored by the table), l· (a contraction of the DUCET, as ŀ) and the
@@ -214,6 +266,8 @@ let v =
         test_case "root" `Quick root;
         test_case "tailorings" `Quick tailorings;
         test_case "initial" `Quick initial;
+        test_case "letters" `Quick letters;
+        test_case "completions" `Quick completions;
         test_case "Unicode conformance" `Quick unicode;
       ] );
   ]

@@ -26,6 +26,27 @@ val initial : string -> string
     Spanish, Ch in Czech). It is the first character of [s] itself for a digit,
     a symbol or another script, and "…" for an empty string. *)
 
+val letters : string -> string list
+(** [letters s] lists the letters of [s], in uppercase, each as [initial] gives
+    the first one: two strings that [compare] only tells apart by their accents
+    or their case have the same letters. A ligature gives its two letters (O and
+    E for œ), a digraph of the alphabet of the language a single one (Ch in
+    Czech); spaces, punctuation and digits count as letters, the ignored
+    characters do not. *)
+
+val of_letters : string list -> string
+(** [of_letters l] writes the letters [l] in a single form, the first one of
+    each word in uppercase: ["Saint-Etienne"] for the letters of
+    ["SAINT-ÉTIENNE"]. A letter whose lowercase is another letter stays in
+    uppercase (I in Turkish), so that [letters (of_letters l)] is [l] for the
+    letters of a string. *)
+
+val completions : string -> string list
+(** [completions s] lists the strings beginning with [s] in which a digraph of
+    the alphabet of the language begins at the end of [s] and goes past it:
+    ["Ch"] and ["CH"] for ["C"] in Czech. The last letter of [s] is another one
+    there. It is empty for a language without digraphs. *)
+
 val set_lang : string -> unit
 (** [set_lang lang] makes [compare] follow the alphabet of the language [lang]
     (ISO 639 code, region ignored), as tailored by the Common Locale Data
