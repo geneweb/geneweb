@@ -189,6 +189,7 @@
   and one with `/`, as the address of a server, was no longer changed after the
   first start. The log of the container names the setting, without its value.
 - The refused passwords are no longer written in the log of the container.
+- The image has `curl`, which the login by OpenID Connect needs.
 
 ## Writing templates
 
