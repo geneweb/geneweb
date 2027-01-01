@@ -116,6 +116,11 @@
 - The person picker sorts the namesakes by date.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
+- A date known as an interval ("between 1805 and 1825", "1805 or 1825", a year
+  of the Republic) gives a warning only if all its dates are inconsistent. This
+  applies to the age of the parents, at marriage and at death, and to the gap
+  between spouses or between the first and last children. The age shown is the
+  closest to normal.
 
 ## Semi-public and private persons
 
