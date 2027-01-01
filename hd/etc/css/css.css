@@ -2821,7 +2821,7 @@ table hr.right {
   font-size: .75rem;
 }
 
-.book-ref {
+#book-edit .book-ref {
   position: absolute;
   max-height: 65vh;
   margin-top: .5rem;
