@@ -96,6 +96,13 @@
 - The list of the surnames of the ancestors by place (`m=A&t=E`) had one
   generation less than the number asked, and never showed the oldest one.
 
+## Books of names, places and sources (`m=MOD_DATA`)
+
+- The data checks and the list of the persons of a surname or a fief with a
+  particle ("de Foy"), or of a place with a subplace, open its entry again in the
+  book, instead of an empty page. The correction of a surname no longer fails
+  when the new name, without its particle, is shorter than the beginning typed.
+
 ## Names and languages
 
 - The names can carry their declensions again (`Jan:g:Jana`, `Novák:g:-ka`), as

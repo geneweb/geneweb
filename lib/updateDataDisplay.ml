@@ -52,18 +52,12 @@ let replaced_in_place conf base new_input =
 
 (* The beginning of [new_input], as long as [ini]: two letters at least *)
 let initial_of conf base ini new_input =
+  let text = nav_text conf base new_input in
   let len = Utf8.length ini in
   let len = if len = 1 then len + 1 else len in
-  let len = min len (Utf8.length new_input) in
-  let new_input =
-    if p_getenv conf.env "data" = Some "sn" then
-      Util.surname_without_particle base new_input
-    else new_input
-  in
-  let rec loop i j =
-    if i = len then j else loop (i + 1) (Utf8.next new_input j)
-  in
-  String.sub new_input 0 (loop 0 0)
+  let len = min len (Utf8.length text) in
+  let rec loop i j = if i = len then j else loop (i + 1) (Utf8.next text j) in
+  String.sub text 0 (loop 0 0)
 
 let records conf base istr =
   Option.fold ~none:0 ~some:(fun d -> entry_count base d istr) (dict conf)
@@ -140,7 +134,7 @@ let change_entry conf base ~ajax new_input =
   let data = Option.value ~default:"" (p_getenv conf.env "data") in
   let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
   let new_istr = Driver.insert_string base new_input in
-  let new_ini = initial_of conf base ini (nav_key conf base new_input) in
+  let new_ini = initial_of conf base ini new_input in
   let url ini =
     book_url conf data ini ^ "#k" ^ Driver.Istr.to_string new_istr
   in
@@ -390,6 +384,8 @@ let print_persons conf base label items =
             | [ "list_json" ] -> VVstring json
             | [ "list_label" ] -> VVstring (escape_html label :> string)
             | [ "list_label_enc" ] -> VVstring (Mutil.encode label :> string)
+            | [ "list_book_enc" ] ->
+                VVstring (Mutil.encode (nav_text conf base label) :> string)
             | [ "list_count" ] -> VVstring (string_of_int (List.length rows))
             | [ "list_rlm" ] -> VVstring rlm
             | [ "list_rlm_max" ] ->

@@ -62,6 +62,12 @@ let rev_order conf base =
 let nav_key conf base =
   if rev_order conf base then Dict.last_key else Place.without_suburb
 
+(* the text of an entry it runs on: a surname or an estate has no particle *)
+let nav_text conf base s =
+  match p_getenv conf.env "data" with
+  | Some ("sn" | "domain") -> Util.surname_without_particle base s
+  | Some _ | None -> nav_key conf base s
+
 let rec compare_terms l1 l2 =
   match (l1, l2) with
   | [], [] -> 0
