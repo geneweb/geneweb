@@ -1,4 +1,4 @@
-The places of the page of a person with the communes of France: the place
+The places of a person with the communes of France, on its page: the place
 without its subplace and the years of its date, for the card that a click opens
 (datalist_communes_fr, js.txt).
 
@@ -13,7 +13,8 @@ without its subplace and the years of its date, for the card that a click opens
   > EOT
   $ gwc -bd . metz.gw > /dev/null 2>&1
   $ echo "has_events=always" >> metz.gwf
-  $ places () { ./gwd-cgi.sh "b=metz&p=jean&n=martin&p_mod=$1" | grep -oE 'data-place="[^"]*" data-years="[^"]*"'; }
+  $ places_of () { ./gwd-cgi.sh "b=metz&n=martin&$1" | grep -oE 'data-place="[^"]*" data-years="[^"]*"'; }
+  $ places () { places_of "p=jean&p_mod=$1"; }
   $ places i3u2c1
   [1]
   $ echo "datalist_communes_fr=1" >> metz.gwf
@@ -26,3 +27,18 @@ without its subplace and the years of its date, for the card that a click opens
   data-place="Nancy" data-years="1825"
   data-place="Rouen" data-years="-1850"
   data-place="Metz" data-years="1900"
+
+In the tables of the ancestors and of the descendants.
+
+  $ columns="v=1&birth_place=on&marr_place=on&death_place=on"
+  $ places_of "m=A&t=Z&p=paul&$columns"
+  data-place="Metz" data-years="1851"
+  data-place="Nancy" data-years="1825"
+  data-place="Rouen" data-years="-1850"
+  data-place="Metz" data-years="1900"
+  data-place="Rouen" data-years="-1850"
+  $ places_of "m=D&t=I&p=jean&$columns"
+  data-place="Nancy" data-years="1825"
+  data-place="Rouen" data-years="-1850"
+  data-place="Metz" data-years="1900"
+  data-place="Metz" data-years="1851"

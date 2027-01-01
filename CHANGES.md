@@ -66,6 +66,8 @@
   which the short names (`communes_fr_short=1`) leave out, is thus one click
   away. The official name at this date comes first when it is another one, or
   those of the homonyms.
+- The places of the tables of the ancestors and of the descendants do the same.
+  A click on the background of their cells still opens the notes and sources.
 
 ### Other modules
 

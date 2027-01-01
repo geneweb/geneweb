@@ -209,7 +209,7 @@
                         %end;'
           data-bs-title="%apply;place_title("xxx","yyy",1)"
         %end;>
-      %if;xxx.has_yyy_place;%xxx.yyy_place;%end;
+      %if;xxx.has_yyy_place;%apply;place_text("xxx.yyy_place","xxx.yyy_date")%end;
     </td>
   %end;
 %end;
@@ -240,6 +240,6 @@
         %elseif;has_marriage_source;[*source/sources]1%end;
       %and;[marriage/marriages]0%end;"%nn;
     %end;>%nn;
-    %if;(marriage_place!="")%marriage_place;%else;&nbsp;%end;%nn;
+    %if;(marriage_place!="")%apply;place_text("marriage_place","marriage_date")%else;&nbsp;%end;%nn;
   </td>
 %end;
