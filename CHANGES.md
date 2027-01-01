@@ -188,6 +188,7 @@
 - A variable `GENEWEB_CONFIG_*` takes any value: one with a space or `=` was cut,
   and one with `/`, as the address of a server, was no longer changed after the
   first start. The log of the container names the setting, without its value.
+- The refused passwords are no longer written in the log of the container.
 
 ## Writing templates
 

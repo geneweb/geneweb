@@ -104,7 +104,6 @@ start() {
 	gwlaunch_log "Starting gwd."
 	${GW}/gwd \
 	--load-all-plugins \
-	--trace-failed-password \
 	--default-lang ${GENEWEB_LANG} \
 	--bd ${GENEWEB_BASE_PATH} \
 	--gw-prefix ${GW} \
