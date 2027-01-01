@@ -50,7 +50,7 @@ ENV GENEWEB_DATA_PATH=${GENEWEB_HOME}/share/data
 # Ignore the apt warning here as apt-get does not allow wildcarding versions
 # hadolint ignore=DL3027
 RUN apt-get update -q \
-  && apt install -qy --no-install-recommends openssl adduser netcat-openbsd \
+  && apt install -qy --no-install-recommends openssl adduser netcat-openbsd curl ca-certificates \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/* \
   && adduser --system --group --uid 1000 \
