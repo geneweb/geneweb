@@ -2772,8 +2772,8 @@ table hr.right {
   flex-direction: column-reverse;
 }
 
-/* set by clearinput.js for a higher field */
-#book-edit .clear-button-icon {
+/* set by clearinput.js for a higher field; centered in an input */
+#book-edit textarea + .clear-button-icon {
   top: .5rem !important;
 }
 
