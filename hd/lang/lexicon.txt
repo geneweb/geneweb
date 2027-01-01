@@ -6454,6 +6454,23 @@ de: gemeinsame Vorfahren/von den Verbindungsstellen geteilte wiederholte Vorfahr
 en: common ancestors/repeated ancestors shared by the junctions
 fr: ancêtres communs/ancêtres répétés partagés par les jonctions
 
+    commune not found
+ca: absent de les taules dels municipis de França
+co: assente da e tavule di e cumune di Francia
+cs: nenalezeno v tabulkách francouzských obcí
+da: findes ikke i tabellerne over Frankrigs kommuner
+de: in den Tabellen der Gemeinden Frankreichs nicht gefunden
+en: not found in the tables of the communes of France
+es: ausente de las tablas de los municipios de Francia
+fi: ei löydy Ranskan kuntien taulukoista
+fr: absent des tables des communes de France
+it: assente dalle tabelle dei comuni di Francia
+nl: niet gevonden in de tabellen van de gemeenten van Frankrijk
+no: finnes ikke i tabellene over Frankrikes kommuner
+pl: brak w tabelach gmin Francji
+pt: ausente das tabelas das comunas de França
+sv: finns inte i tabellerna över Frankrikes kommuner
+
     compact descendants tree
 co: arburu cumpattu di discendenza
 de: kompakter Nachkommenbaum

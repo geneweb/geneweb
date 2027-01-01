@@ -364,7 +364,8 @@
                           <span data-updfield="birth_place"
                             %if;wizard; data-index="%child.index;"
                               %if;(child.birth_place_raw!=child.birth_place) data-updraw="%child.birth_place_raw;"%end;
-                            %end;>%child.birth_place;</span>
+                            %end;%nn;
+                            %apply;place_attrs("child.birth_place","child.birth_date")>%child.birth_place;</span>
                         %end;
                       </div>
                     </div>

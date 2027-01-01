@@ -57,6 +57,16 @@
 - The events of a relative whose dates are hidden from the user are left out: the
   age of the person told the date.
 
+### Places
+
+- With `datalist_communes_fr=1`, a click on a place of the person, of its unions
+  or of the time line tells what the tables of the communes of France know of
+  it: the successive names of the commune and of its department, those of the
+  date of the event in bold, its INSEE code and its postcodes. The department,
+  which the short names (`communes_fr_short=1`) leave out, is thus one click
+  away. The official name at this date comes first when it is another one, or
+  those of the homonyms.
+
 ### Other modules
 
 - The sources are given event by event, in the order of the dates: the second
