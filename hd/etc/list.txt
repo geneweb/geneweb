@@ -67,7 +67,7 @@
         title="%apply;book_of(e.data)[:] “%list_label;”">
         <i class="fa fa-wand-magic-sparkles fa-fw ms-2" aria-hidden="true"></i></a>
     %elseif;wizard;
-      <a href="%prefix;m=MOD_DATA&data=%e.data;&key=%e.key;&s=%list_label_enc;"
+      <a href="%prefix;m=MOD_DATA&data=%e.data;&key=%e.key;&s=%list_book_enc;"
         title="%apply;book_of(e.data)[:] [modify::] “%list_label;”">
         <i class="fa fa-wand-magic-sparkles fa-fw ms-2" aria-hidden="true"></i></a>
     %end;

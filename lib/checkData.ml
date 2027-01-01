@@ -1613,7 +1613,7 @@ let make_error_html conf base data istr entry error_type =
   let prefix = (Util.prefix_base_password conf :> string) in
   let entry_modified =
     match data with
-    | "sn" | "domain" -> UpdateData.move_particle base entry
+    | "sn" | "domain" -> Util.surname_without_particle base entry
     | _ -> entry
   in
   let s' =

@@ -15,6 +15,7 @@
  (package geneweb)
  (applies_to
   ages
+  books
   cgi
   death_status
   declension
