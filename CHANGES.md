@@ -185,6 +185,9 @@
   image of 7.1.0~beta3 has none.
 - The index of the search in the notes (`cache_files -notes`) is built at each
   start, while gwd already runs.
+- A variable `GENEWEB_CONFIG_*` takes any value: one with a space or `=` was cut,
+  and one with `/`, as the address of a server, was no longer changed after the
+  first start. The log of the container names the setting, without its value.
 
 ## Writing templates
 
