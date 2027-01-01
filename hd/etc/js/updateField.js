@@ -100,6 +100,8 @@
       document.querySelectorAll('[data-updfield]').forEach(el => {
         if (this.active) el.title = UPD.editField;
         else el.removeAttribute('title');
+        // no card of a place (js.txt) over its field
+        if (el.dataset.place) el.classList.toggle('disabled', this.active);
       });
       document.querySelectorAll('.upd-occ').forEach(o =>
         o.classList.toggle('d-none', !this.active));
@@ -217,6 +219,7 @@
             restore(txt, data.after_html || '');
             if (el && !data.reload && data.raw !== undefined) {
               el.dataset.updraw = data.raw;
+              if (el.dataset.place) el.dataset.place = data.raw;
             }
             if (typeof reducePlaces === 'function') reducePlaces();
             notify('success', toast(data.label, data.before, data.raw));

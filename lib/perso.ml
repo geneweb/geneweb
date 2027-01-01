@@ -3336,6 +3336,20 @@ and eval_date_field_var conf d = function
           | OrYear dmy2 | YearInt dmy2 -> VVstring (string_of_int dmy2.year2)
           | _ -> null_val)
       | _ -> null_val)
+  | [ "years" ] -> (
+      match d with
+      | Dgreg (dmy, cal) ->
+          let year dmy =
+            string_of_int (Date.approx_gregorian ~from:cal dmy).year
+          in
+          VVstring
+            (match dmy.prec with
+            | Sure | About | Maybe -> year dmy
+            | Before -> "-" ^ year dmy
+            | After -> year dmy ^ "-"
+            | OrYear dmy2 | YearInt dmy2 ->
+                year dmy ^ "-" ^ year (Date.dmy_of_dmy2 dmy2))
+      | Dtext _ -> null_val)
   | [] ->
       DateDisplay.string_of_date_aux ~link:false conf
         ~sep:(Adef.safe "&#010;  ") d
@@ -3409,8 +3423,8 @@ and eval_bool_event_field conf base (p, p_auth)
       else false
   | _ -> raise Not_found
 
-and eval_str_event_field conf base (p, p_auth)
-    (name, date, place, note, src, _, _) = function
+and eval_str_event_field conf base (p, p_auth) (name, date, _, note, src, _, _)
+    = function
   | "name" -> (
       if not p_auth then null_val
       else
@@ -3438,10 +3452,6 @@ and eval_str_event_field conf base (p, p_auth)
         | Some d -> DateDisplay.string_of_date conf d |> safe_val
         | None -> null_val)
   | "on_date" -> date_aux conf p_auth date
-  | "place" ->
-      if p_auth then
-        Driver.sou base place |> Util.string_of_place conf |> safe_val
-      else null_val
   | "note" -> note |> get_note conf base ~p p_auth
   | "src" ->
       src
@@ -3454,6 +3464,9 @@ and eval_event_field_var conf base env (p, p_auth)
       match (p_auth, Date.od_of_cdate date) with
       | true, Some d -> eval_date_field_var conf d sl
       | _ -> null_val)
+  | "place" :: sl ->
+      if p_auth then eval_place_field conf (Driver.sou base place) sl
+      else null_val
   | "age" :: _ as sl ->
       let target = Date.cdate_to_gregorian_dmy_opt date in
       if p_birth p = None && target = birth_or_baptism p then null_val

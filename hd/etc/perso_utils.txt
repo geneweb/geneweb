@@ -7,6 +7,7 @@
 %let;central_index;%index;%in;
 %let;central_person;%first_name_key_strip;%sp;%surname_key_strip;%in;
 %let;in_place;%if;roglo;-%else;[in (place)]%end;%in;
+%let;place_cards;%if;(e.m="" and b.datalist_communes_fr=1 and not cancel_links)1%end;%in;
 
 %( ======================================================================
    Utilitaires
@@ -16,6 +17,16 @@
 %end;
 %define;getvar(nnn)
   %get_var.nnn;
+%end;
+
+%( A place, which opens on a click what the tables of the communes of France
+   tell of it at the date p_date, by the script of js.txt: the attributes of its
+   element, or the place in an element of its own %)
+%define;place_attrs(p_place,p_date)%nn;
+  %if;(place_cards=1) class="place-info" data-place="%p_place.main;" data-years="%p_date.years;"%end;%nn;
+%end;
+%define;place_text(p_place,p_date)%nn;
+  %if;(place_cards=1 and p_place!="")<span%apply;place_attrs("p_place","p_date")>%p_place;</span>%else;%p_place;%end;%nn;
 %end;
 
 %( initialise le compteur à/avec la valeur passée en paramètre %)
@@ -537,8 +548,8 @@
       %if;(on_marriage_date!="") %on_marriage_date;%end;
       %if;(marriage_place!="") %in_place;%sp;
         <span data-updfield="marriage_place"
-          %if;wizard; data-ifam="%family.index;" data-updraw="%marriage_place_raw;"%end;>%nn;
-          %marriage_place;</span>
+          %if;wizard; data-ifam="%family.index;" data-updraw="%marriage_place_raw;"%end;%nn;
+          %apply;place_attrs("marriage_place","marriage_date")>%marriage_place;</span>
       %end;
     %end;
   %in;

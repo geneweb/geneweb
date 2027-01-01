@@ -37,8 +37,9 @@
       <script src="%etc_prefix;js/dropzone-min.js?version=6.3.5"></script>
     %end;
   %end;
-  %( The communes of France, in the forms and in the book of places. %)
-  %define;communes_fr()
+  %( The communes of France, in the forms, in the book of places and on the
+     page of a person. %)
+  %define;communes_fr_conf()
     <script>
     window.COMMUNES_FR = {
       urls: %[
@@ -50,14 +51,77 @@
       official: "[*official name]",
       colon: "[:]",
       since: "[places: since %d:::0]",
-      until: "[places: until %d:::0]"
+      until: "[places: until %d:::0]",
+      none: "[*commune not found]",
+      missing: "[*the list of the communes of France is missing]"
     };
     </script>
+  %end;
+  %define;communes_fr()
+    %apply;communes_fr_conf()
     <script src="%etc_prefix;js/communes_fr.js?hash=%apply;hash%with;%etc_prefix;js/communes_fr.js%end;"></script>
   %end;
   %if;(e.m="MOD_DATA" and e.data="place" and b.datalist_communes_fr=1)
     <script src="%etc_prefix;js/autocomplete.js?hash=%apply;hash%with;%etc_prefix;js/autocomplete.js%end;"></script>
     %apply;communes_fr()
+  %end;
+  %( The card of a place (place_attrs, perso_utils.txt), a dropdown made when the
+     place is pointed at. Each page has to parse the tables again, although the
+     browser keeps them: only then too, to be ready at the click. The card opens
+     with its content. %)
+  %if;(e.m="" and not is_welcome and b.datalist_communes_fr=1)
+    %apply;communes_fr_conf()
+    <script>
+    (() => {
+      const script = src => new Promise((onload, onerror) => {
+        const s = document.createElement('script');
+        document.head.append(Object.assign(s, { src, async: false, onload, onerror }));
+      });
+      let ready, loaded, asked;
+      const read = () => ready ||= Promise.all(%[
+        script('%etc_prefix;js/autocomplete.js?hash=%apply;hash%with;%etc_prefix;js/autocomplete.js%end;'),
+        script('%etc_prefix;js/communes_fr.js?hash=%apply;hash%with;%etc_prefix;js/communes_fr.js%end;')
+      %]).then(() => CommunesFr.load()).then(() => { loaded = true; });
+      document.querySelectorAll('.place-info').forEach(el => {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
+      });
+      const prepare = e => {
+        const el = e.target.closest('.place-info');
+        if (!el) return null;
+        read();
+        if (!el.dataset.bsToggle) {
+          const menu = document.createElement('span');
+          menu.className = 'dropdown-menu place-card text-wrap fst-normal p-2';
+          el.after(menu);
+          Object.assign(el.dataset, { bsToggle: 'dropdown', bsAutoClose: 'outside' });
+        }
+        return el;
+      };
+      document.addEventListener('pointerover', prepare);
+      document.addEventListener('focusin', prepare);
+      document.addEventListener('show.bs.dropdown', e => {
+        const { target } = e;
+        const { place, years } = target.dataset;
+        asked = target;
+        if (!place) return;
+        if (loaded) {
+          target.nextElementSibling.replaceChildren(...CommunesFr.card(place, years));
+          return;
+        }
+        e.preventDefault();
+        read().then(() => {
+          if (asked === target) bootstrap.Dropdown.getInstance(target).show();
+        });
+      });
+      document.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.place-info')) {
+          e.preventDefault();
+          e.target.click();
+        }
+      });
+    })();
+    </script>
   %end;
   %( autocomplete.js serves the welcome page and form fields: from the RPC
      server with rpc_datalist=1 (self-configured by the data-* attributes),

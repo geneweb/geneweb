@@ -1224,7 +1224,8 @@ span.image_small_size {
 
 /* --- Edition of a field in place (updateField.js) --- */
 
-body.upd-edit [data-updfield] {
+body.upd-edit [data-updfield],
+.place-info:is(:hover, :focus-visible, .show) {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -1232,6 +1233,17 @@ body.upd-edit [data-updfield] {
 
 body.upd-edit [data-updfield] a {
   text-decoration: none;
+}
+
+/* what is known of the commune of a place (place_attrs, perso_utils.txt) */
+.place-card {
+  --bs-dropdown-font-size: .875rem;
+  width: max-content;
+  max-width: min(90vw, 32rem);
+}
+
+.place-card > span {
+  display: block;
 }
 
 /* the number of a person (modules/heading.txt), without spin buttons */

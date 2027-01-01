@@ -432,7 +432,7 @@
       %and;%count2;%nn;
       %and;%if;event.has_date;%event.date;%end;%nn;
       %and;self_evt%nn;
-      %and;%event.place;%nn;
+      %and;%apply;place_text("event.place","event.date")%nn;
       %and;%event.note;%nn;
       %and;%apply;age_popup%with;%nn;
              %if;(event.name=[birth/births]0)<span class="age-muted">0</span>%nn;
@@ -450,7 +450,7 @@
         %and;%count2;%nn;
         %and;%related.baptism_date;%nn;
         %and;%related_type;[:]%sp;%apply;person_name_dates("related")%nn;
-        %and;%related.baptism_place;%nn;
+        %and;%apply;place_text("related.baptism_place","related.baptism_date")%nn;
         %and;%nn;
         %and;%apply;age_popup%with;%apply;age_marker("event.age")%and;%apply;other_ages("related","","")%end;
         %and;c%related.index;
@@ -473,7 +473,7 @@
         %if;(event_witness_relation.event.spouse!="")
           %sp;[and]%sp;%apply;person_name_dates("event_witness_relation.event.spouse")%apply;age_at_event("event_witness_relation.event.spouse")
         %end;
-      %and;%event_witness_relation.event.place;
+      %and;%apply;place_text("event_witness_relation.event.place","event_witness_relation.event.date")
       %and;%event_witness_relation_note;
       %and;%apply;age_popup%with;%apply;age_marker("event.age")%nn;
              %and;%apply;other_ages%with;event_witness_relation.person%and;%and;[spouse/spouses]0%end;%end;

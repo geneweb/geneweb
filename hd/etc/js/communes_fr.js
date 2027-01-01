@@ -2,10 +2,11 @@
  * communes_fr.js — the communes of France (base variable
  * datalist_communes_fr), from the table data/communes-fr.tsv, completed before
  * 1943 by data/communes-fr-old.tsv, whose headers describe the columns:
- * window.CommunesFr, used by the book of places (upddata.js), and the place
- * fields of the update forms. For these, it completes the adapter of
- * place_input.js for autocomplete.js with suggest, mark, note and detail, and
- * colours the place typed, its subplace apart:
+ * window.CommunesFr, used by the book of places (upddata.js) and the cards of
+ * the places on the page of a person (js.txt), and the place fields of the
+ * update forms. For these, it completes the adapter of place_input.js for
+ * autocomplete.js with suggest, mark, note and detail, and colours the place
+ * typed, its subplace apart:
  *
  *   green    written as in the table, and of the year of the event if known
  *   orange   a commune written otherwise, or under a name of another time: its
@@ -502,13 +503,18 @@
         : first === last ? `${first}` : `${first}–${last}`)
     .filter(Boolean).join(', ');
 
-  /** A line of texts and names, these at its odd places. */
-  function line() {
+  /** A line of texts and names, these at its odd places; its field now has the
+      places of the names whose spans hold some of the years asked. */
+  function line(years) {
     const parts = [''];
+    parts.now = new Set();
     const text = t => { parts[parts.length - 1] += typographic(t); };
-    const name = n => { parts.push(typographic(n), ''); };
+    const name = (n, spans) => {
+      if (years && within(spans, years.first, years.last).length) parts.now.add(parts.length);
+      parts.push(typographic(n), '');
+    };
     return { parts, text, name,
-      names: (all, sep) => all.forEach((n, i) => { if (i) text(sep); name(n); }) };
+      names: (all, sep, spans) => all.forEach((n, i) => { if (i) text(sep); name(n, spans); }) };
   }
 
   /** The rows of a commune, the oldest first: its successive names, and codes
@@ -530,8 +536,8 @@
   /** The names of a commune, and of those which held it: "Maizières –1847→
       Maizières-lès-Metz", "Algrange –1811→ Angevillers –1833→ Algrange". Of a
       single one, its years: "depuis 1833". */
-  function namesLine(life) {
-    const { parts, text, name, names } = line();
+  function namesLine(life, years) {
+    const { parts, text, name, names } = line(years);
     const [first] = life;
     let last = first;
     const steps = after(first).filter(({ rows }) => {
@@ -543,16 +549,17 @@
     const year = first.since.slice(0, 4);
     const from = year > 1800 && year !== steps[0]?.date.slice(0, 4) ? since(year) : '';
     if (steps.length) {
-      name(first.name);
+      name(first.name, [[yearsIn(first)[0], lastYear(steps[0].date)]]);
       if (from) text(` (${from})`);
     } else text(from);
     steps.forEach(({ rows, date }, i) => {
+      const spans = [[+date.slice(0, 4), lastYear(steps[i + 1]?.date || '9999')]];
       text(` –${date.slice(0, 4)}→ `);
       // The place to write today
       const now = i === steps.length - 1 && !life.includes(rows[0]);
       names(now ? [...new Set(rows.flatMap(h => h.code ? today(h) : [h]))]
         .map(c => byInsee().get(c)?.at(-1) || c).map(h => h.name ? valueOf(placeOf(h)) : h)
-        : rows.map(h => h.name || h), ', ');
+        : rows.map(h => h.name || h), ', ', spans);
     });
     return parts;
   }
@@ -563,7 +570,7 @@
    * annexation after the one that they interrupt: "Moselle (Lothringen
    * 1871–1918, 1940–1944)".
    */
-  function deptsLine(life) {
+  function deptsLine(life, years) {
     const own = new Map();
     for (const code of new Set(life.map(r => r.code))) {
       const rows = life.filter(r => r.code === code);
@@ -601,11 +608,11 @@
       return [...same.values()];
     };
     const main = texts(all.filter(a => !all.some(b => inside(a, b))));
-    const { parts, text, names } = line();
+    const { parts, text, names } = line(years);
     const apart = (a, b) => a && b && b.first > a.last + 1;
     main.forEach((d, i) => {
       if (i) text(apart(main[i - 1], d) ? ', ' : ` –${d.first}→ `);
-      names(d.names, '/');
+      names(d.names, '/', d.spans);
       const held = new Map();
       for (const e of texts(all.filter(a => inside(a, d)))) {
         const key = e.names.join('/');
@@ -613,7 +620,7 @@
       }
       [...held.values()].forEach((e, k) => {
         text(k ? ', ' : ' (');
-        names(e.names, '/');
+        names(e.names, '/', e.spans);
         text(' ' + period(e.spans, d.first));
       });
       if (held.size) text(')');
@@ -634,13 +641,15 @@
    *   Paramé –1967→ Saint-Malo (Ille-et-Vilaine)
    *   Loire-Inférieure –1957→ Loire-Atlantique
    *   Insee 35213 · CP 35400
+   * without its department when it only had the one of its name, or the one
+   * given (none: "").
    */
-  function linesOf(p) {
+  function linesOf(p, years, dept = p.dept?.name ?? '') {
     const r = p.rows.find(r => !r.until) || p.rows.reduce((a, b) => b.until > a.until ? b : a);
     const life = lifeOf(r);
-    const depts = isParis(p.name) ? [''] : deptsLine(life);
+    const depts = isParis(p.name) ? [''] : deptsLine(life, years);
     const postcodes = codes(r.postcodes || insee(r) && byInsee().get(r.code).at(-1).postcodes).join(', ');
-    return [namesLine(life), depts.join('') === typographic(p.dept?.name ?? '') ? [''] : depts,
+    return [namesLine(life, years), depts.join('') === typographic(dept) ? [''] : depts,
       [joinText(' · ', insee(r), postcodes && 'CP ' + postcodes)]].filter(l => l.join(''));
   }
   const detailOf = p => linesOf(p).map(l => l.join('')).join('\n');
@@ -796,7 +805,53 @@
     return distance(x, y, maxSlips(x)) < Infinity;
   }
 
-  window.CommunesFr = { load, detail: told(detailOf), lines: told(linesOf), near, alike,
+  // ---- the places of the page of a person ----
+
+  /** The years { first, last, label } of a date, as written by the server:
+      "1850", "1850-1852", "-1850" before, "1850-" after; null without date or
+      before the departments. */
+  function spanOf(text) {
+    const [from, to = from] = text.split('-');
+    const first = from ? +from : -Infinity;
+    const last = to ? +to : Infinity;
+    return !text || last < 1790 ? null : { first, last, label: text.replace('-', '–') };
+  }
+
+  /**
+   * The card of a place at a date (spanOf): its lines (linesOf), the names of
+   * that time in bold, after the official one when the place has another, or
+   * those of its homonyms. Any spelling read by the forms is accepted, but not
+   * the slips.
+   */
+  function card(value, date) {
+    if (!groups) return [conf.missing];
+    const el = (tag, ...kids) => {
+      const e = document.createElement(tag);
+      e.append(...kids);
+      return e;
+    };
+    const place = placePart(value);
+    const years = spanOf(date);
+    const p = find(place);
+    const now = p ? dated(p, years) : proposed(place, years).map(e => e.p);
+    const terms = termsOf(straight(place));
+    const rows = [];
+    if (now.length > 1 || now.length && !terms.includes(now[0].name)) {
+      rows.push(el('span', conf.official + (years ? ` (${years.label})` : '') + conf.colon + ' '
+        + now.slice(0, MAX_OFFERED).map(o => valueOf(o, years)).join(', ')
+        + (now.length > MAX_OFFERED ? ' …' : '')));
+    }
+    const one = p || (now.length === 1 ? now[0] : null);
+    if (one) {
+      const dept = one.dept || one.rows.at(-1).depts[0];
+      const told = terms.map(words).includes(dept?.key) ? dept.name : '';
+      rows.push(...linesOf(one, years, told).map(l =>
+        el('span', ...l.map((t, i) => l.now?.has(i) ? el('b', t) : t))));
+    }
+    return rows.length ? rows : [conf.none];
+  }
+
+  window.CommunesFr = { load, detail: told(detailOf), lines: told(linesOf), near, alike, card,
     edition: () => edition };
 
   // ---- suggestions in the place fields ----
