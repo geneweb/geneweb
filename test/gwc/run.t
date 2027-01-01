@@ -367,3 +367,16 @@ of its events: it is listed in the note gwfixbase, once.
   fam Noe Paul 1961 +2/2/1991 Moe Mary 1966
   $ gwc -bd . -f relations2.gw -o relations | grep Relations
   [1]
+
+The dates of the years -1 and 0 do not stop the check of the base.
+
+  $ cat > antiquity.gw <<EOF
+  > encoding: utf-8
+  > gwplus
+  > 
+  > fam Foo John -0 !-0J 33 + Bar Mary -1 40
+  > beg
+  > - h Paul 20
+  > end
+  > EOF
+  $ gwc -bd . antiquity.gw > /dev/null

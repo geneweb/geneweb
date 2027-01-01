@@ -319,6 +319,31 @@ let french_partial_bounds () =
     (greg 23 10 1801, greg 21 11 1801)
     (bounds 2 10)
 
+let bc_partial_bounds () =
+  let sdn from d m y = Date.to_sdn ~from (mk d m y) in
+  let bounds from m =
+    Date.gregorian_interval (Date.gregorian_bounds ~from (mk 0 m (-1)))
+  in
+  List.iter
+    (fun (name, from) ->
+      let year_end = sdn from 31 12 (-1) in
+      (check (pair int int))
+        (name ^ " year -1")
+        (sdn from 1 1 (-1), year_end)
+        (bounds from 0);
+      (check (pair int int))
+        (name ^ " December of year -1")
+        (sdn from 1 12 (-1), year_end)
+        (bounds from 12))
+    [ ("gregorian", Adef.Dgregorian); ("julian", Adef.Djulian) ]
+
+let year_zero_kept () =
+  let d = mk 0 0 0 in
+  (check testable_dmy) "approx" d (Date.approx_gregorian ~from:Adef.Djulian d);
+  (check bool) "bounds" true
+    (Date.date_to_gregorian_bounds (Adef.Dgreg (d, Djulian))
+    = Adef.Dgreg (d, Dgregorian))
+
 let v =
   [
     ( "calendar-sdn",
@@ -392,6 +417,8 @@ let v =
         test_case "day=0" `Quick partial_day_zero;
         test_case "month=0" `Quick partial_month_zero;
         test_case "french partial bounds" `Quick french_partial_bounds;
+        test_case "bc partial bounds" `Quick bc_partial_bounds;
+        test_case "year 0 kept" `Quick year_zero_kept;
       ] );
     ( "calendar-properties",
       [
