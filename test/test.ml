@@ -38,6 +38,7 @@ let () =
          Typed_year_test.v;
          Update_conflict_test.v;
          Update_order_test.v;
+         Check_item_test.v;
          Unidecode_test.v;
          Userkey_test.v;
          Util_test.v;

@@ -63,6 +63,34 @@ let strictly_older age year =
   | Before -> false
   | Sure | About | Maybe | After | OrYear _ | YearInt _ -> age.year > year
 
+(* First and last dates of an interval; the two dates of [OrYear] may be
+   entered in any order. The other dates are their own bounds: [Before] and
+   [After] are handled by [strictly_younger] and [strictly_older]. *)
+let bounds d =
+  match d.Adef.prec with
+  | OrYear d2 | YearInt d2 ->
+      let d1 = { d with prec = Adef.Sure } in
+      let d2 = Date.dmy_of_dmy2 d2 in
+      if Date.compare_dmy d1 d2 <= 0 then (d1, d2) else (d2, d1)
+  | Sure | About | Maybe | Before | After -> (d, d)
+
+let earliest d = fst (bounds d)
+let latest d = snd (bounds d)
+
+(* A warning is raised only if every date of an interval is inconsistent: a
+   duration too long is checked on the shortest one, a duration too short on
+   the longest one. *)
+let min_elapsed d1 d2 = Date.time_elapsed_opt (latest d1) (earliest d2)
+let max_elapsed d1 d2 = Date.time_elapsed_opt (earliest d1) (latest d2)
+
+let too_short d1 d2 years =
+  Option.bind (max_elapsed d1 d2) @@ fun a ->
+  if strictly_younger a years then Some a else None
+
+let too_long d1 d2 years =
+  Option.bind (min_elapsed d1 d2) @@ fun a ->
+  if strictly_older a years then Some a else None
+
 (* Complete dates are stored converted to Gregorian, but partial dates of
    other calendars are stored in their own calendar: normalize every date
    before comparing it. *)
@@ -106,14 +134,14 @@ let title_dates warning p t =
 
 let check_person_age warning p =
   let aux d1 d2 =
-    Date.time_elapsed_opt d1 d2
-    |> Option.iter @@ fun a ->
-       if strictly_after_dmy d1 d2 then warning (BirthAfterDeath p)
-       else if d2.Adef.year > lim_date_death then (
-         if strictly_older a max_death_after_lim_date_death then
-           warning (DeadOld (p, a)))
-       else if strictly_older a max_death_before_lim_date_death then
-         warning (DeadOld (p, a))
+    if strictly_after_dmy d1 d2 then warning (BirthAfterDeath p)
+    else
+      let max_age =
+        if (earliest d2).Adef.year > lim_date_death then
+          max_death_after_lim_date_death
+        else max_death_before_lim_date_death
+      in
+      too_long d1 d2 max_age |> Option.iter @@ fun a -> warning (DeadOld (p, a))
   in
   (* On pourrait faire un calcul sur la descendance ou l'ascendance si  *)
   (* on ne trouve rien ... mais c'est peut être un peu trop gourmand    *)
@@ -240,11 +268,10 @@ let check_difference_age_between_cpl warning fath moth =
       match find_date moth with
       | None -> ()
       | Some d2 ->
-          (if d1.year < d2.year then Date.time_elapsed_opt d1 d2
-           else Date.time_elapsed_opt d2 d1)
+          (if d1.year < d2.year then too_long d1 d2 max_age_btw_cpl
+           else too_long d2 d1 max_age_btw_cpl)
           |> Option.iter @@ fun a ->
-             if strictly_older a max_age_btw_cpl then
-               warning (BigAgeBetweenSpouses (fath, moth, a)))
+             warning (BigAgeBetweenSpouses (fath, moth, a)))
 
 (*
  * Semi sort children by birth dates.
@@ -455,15 +482,22 @@ let born_after_his_elder_sibling warning x b np ifam des =
               if strictly_after_dmy d1 d2 then
                 warning (ChildrenNotInOrder (ifam, des, elder, x))))
 
+(* The two children whose gap is certain: the smallest upper bound and the
+   greatest lower one. A date the calendars refuse is ignored. *)
 let siblings_gap gap child = function
   | None -> gap
   | Some b -> (
-      match gap with
-      | None -> Some ((b, child), (b, child))
-      | Some ((min, minp), (max, maxp)) ->
-          Some
-            ( (if strictly_before_dmy b min then (b, child) else (min, minp)),
-              if strictly_after_dmy b max then (b, child) else (max, maxp) ))
+      match Date.gregorian_interval b with
+      | exception Failure _ -> gap
+      | lower, upper -> (
+          match gap with
+          | None -> Some ((b, child), (b, child))
+          | Some ((min, minp), (max, maxp)) ->
+              let _, upper_min = Date.gregorian_interval min in
+              let lower_max, _ = Date.gregorian_interval max in
+              Some
+                ( (if upper < upper_min then (b, child) else (min, minp)),
+                  if lower > lower_max then (b, child) else (max, maxp) )))
 
 let child_born_after_his_parent warning x parent =
   match cdate_to_dmy_opt (Driver.get_birth parent) with
@@ -477,24 +511,22 @@ let child_born_after_his_parent warning x parent =
               if strictly_after_dmy g1 g2 then
                 warning (ParentBornAfterChild (parent, x))
               else
-                Date.time_elapsed_opt g1 g2
+                too_short g1 g2 min_parent_age
                 |> Option.iter @@ fun a ->
-                   if strictly_younger a min_parent_age then
-                     warning (ParentTooYoung (parent, a, x)))
-      | Some g2 ->
+                   warning (ParentTooYoung (parent, a, x)))
+      | Some g2 -> (
           if strictly_after_dmy g1 g2 then
             warning (ParentBornAfterChild (parent, x))
           else
-            Date.time_elapsed_opt g1 g2
-            |> Option.iter @@ fun a ->
-               if strictly_younger a min_parent_age then
-                 warning (ParentTooYoung (parent, a, x))
-               else if
-                 Driver.get_sex parent = Female
-                 && strictly_older a max_mother_age
-                 || Driver.get_sex parent = Male
-                    && strictly_older a max_father_age
-               then warning (ParentTooOld (parent, a, x)))
+            match too_short g1 g2 min_parent_age with
+            | Some a -> warning (ParentTooYoung (parent, a, x))
+            | None ->
+                (match Driver.get_sex parent with
+                  | Female -> too_long g1 g2 max_mother_age
+                  | Male -> too_long g1 g2 max_father_age
+                  | Neuter -> None)
+                |> Option.iter @@ fun a -> warning (ParentTooOld (parent, a, x))
+          ))
 
 let child_born_before_mother_death warning x mother =
   match cdate_to_dmy_opt (Driver.get_birth x) with
@@ -511,13 +543,8 @@ let possible_father warning x father =
   | Some d1 when d1.prec <> Before -> (
       match dmy_of_death (Driver.get_death father) with
       | Some d2 when d2.prec <> After ->
-          let a2 =
-            match d2 with
-            | { prec = YearInt dmy2; _ } -> dmy2.year2
-            | { prec = OrYear dmy2; _ } -> dmy2.year2
-            | { year = a; _ } -> a
-          in
-          if d1.year > a2 + 1 then warning (DeadTooEarlyToBeFather (father, x))
+          if (earliest d1).year > (latest d2).year + 1 then
+            warning (DeadTooEarlyToBeFather (father, x))
       | Some _ | None -> ())
   | Some _ | None -> ()
 
@@ -742,10 +769,8 @@ let check_siblings ?(onchange = true) base warning (ifam, fam) callback =
   in
   match gap with
   | Some ((d1, p1), (d2, p2)) ->
-      Date.time_elapsed_opt d1 d2
-      |> Option.iter @@ fun e ->
-         if e.Adef.year > max_siblings_gap then
-           warning (DistantChildren (ifam, p1, p2))
+      if Option.is_some (too_long d1 d2 max_siblings_gap) then
+        warning (DistantChildren (ifam, p1, p2))
   | _ -> ()
 
 let check_children ?(onchange = true) base warning (ifam, fam) fath moth =
@@ -836,18 +861,19 @@ let check_parent_marriage_age warning fam p =
                 warning (MarriageDateAfterDeath p)
             | _ -> (
                 match od_of_cdate (Driver.get_birth p) with
-                | Some (Dgreg (g1, _) as d1) ->
+                | Some (Dgreg (g1, _) as d1) -> (
                     if strictly_before d2 d1 then
                       warning (MarriageDateBeforeBirth p)
                     else
-                      Date.time_elapsed_opt g1 g2
-                      |> Option.iter @@ fun e ->
-                         if strictly_younger e min_age_marriage then
-                           warning
-                             (YoungForMarriage (p, e, Driver.get_ifam fam))
-                         else if strictly_older e max_age_marriage then
-                           warning (OldForMarriage (p, e, Driver.get_ifam fam))
-                         else loop list
+                      match
+                        ( too_short g1 g2 min_age_marriage,
+                          too_long g1 g2 max_age_marriage )
+                      with
+                      | Some e, _ ->
+                          warning (YoungForMarriage (p, e, Driver.get_ifam fam))
+                      | None, Some e ->
+                          warning (OldForMarriage (p, e, Driver.get_ifam fam))
+                      | None, None -> loop list)
                 | Some (Dtext _) | None -> loop list))
         | _ -> loop list)
     | _ :: list -> loop list
