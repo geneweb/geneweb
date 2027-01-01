@@ -327,15 +327,22 @@
         up ? 0 : Math.max(0, under + row + lines + gap - column.bottom));
       this.spread();
     },
-    // the reference sources under the editor, across the window: their width
-    // does not change as they answer
+    // the reference sources under the editor, from its left: one column, then
+    // a second and a third one, then the whole window while they are higher
+    // than a third of it; they never get narrower as the sources answer
     spread() {
       if (this.ref.hidden) return;
       const { form, box, ref } = this;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const room = document.documentElement.clientWidth - 2 * rem;
+      const widths = [25, 50, 75].map(n => n * rem).filter(w => w < room);
+      const width = widths.concat(room).find(w => {
+        ref.style.width = w + 'px';
+        return ref.scrollHeight <= innerHeight / 3;
+      }) ?? room;
+      const { left } = form.getBoundingClientRect();
       ref.style.top = (form.classList.contains('book-up') ? form : box).offsetHeight + 'px';
-      ref.style.left = rem - form.getBoundingClientRect().left + 'px';
-      ref.style.width = document.documentElement.clientWidth - 2 * rem + 'px';
+      ref.style.left = Math.max(rem, Math.min(left, rem + room - width)) - left + 'px';
     },
     hideRef() {
       this.ref.hidden = true;
