@@ -135,24 +135,6 @@ let bench () =
             wizard = true;
           };
         ]
-      :: bench_w_base "UpdateData.build_list_short"
-           (fun base conf ->
-             UpdateData.build_list_short conf base
-             @@ List.concat_map
-                  (fun (_, _, l) -> l)
-                  (UpdateData.book conf base).groups)
-           [
-             {
-               conf with
-               Config.env = [ ("data", Adef.encoded "src") ];
-               wizard = true;
-             };
-             {
-               conf with
-               Config.env = [ ("data", Adef.encoded "place") ];
-               wizard = true;
-             };
-           ]
       :: bench_w_base
            ~load:[ Geneweb_db.Driver.load_persons_array ]
            "Util.authorized_age"

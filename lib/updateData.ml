@@ -11,8 +11,6 @@ module PersSet = Set.Make (struct
   let compare p1 p2 = compare (Driver.get_iper p1) (Driver.get_iper p2)
 end)
 
-module StringSet = Set.Make (String)
-
 (* if env parameter "all" is "on", then we should search for places
    without suburb.
    Later, we should update places values while keeping the suburb value.
@@ -468,39 +466,6 @@ let book_entry conf base =
     let str = Driver.sou base istr in
     let str = if has_particle then move_particle base str else str in
     if String.starts_with ~prefix:ini (key str) then Some (istr, str) else None
-
-let build_list_short conf base list =
-  let ini = Option.value ~default:"" (p_getenv_notrim conf.env "s") in
-  let key = nav_key conf base in
-  (* Construit la liste des string commençant par ini. *)
-  (* Pour certaines données comme les sources, on peut *)
-  (* avoir beaucoup de sources qui commencent par les  *)
-  (* mêmes lettres. On calcul alors à partir de quelle *)
-  (* lettre de ini, les sources sont différentes.      *)
-  (* ex: eta -> etat -> etat_ -> ... -> etat_civil     *)
-  let rec build_ini l i =
-    let inis =
-      List.rev_map
-        (fun (_, s) ->
-          let s = key s in
-          if String.length s > i then String.sub s 0 (Utf8.next s i) else s)
-        l
-    in
-    (* Fonction pour supprimer les doublons. *)
-    let remove_dup list =
-      StringSet.elements
-        (List.fold_left
-           (fun accu ini -> StringSet.add ini accu)
-           StringSet.empty list)
-    in
-    let inis = remove_dup inis in
-    match inis with
-    | [ ini ] ->
-        let new_i = String.length ini in
-        if new_i <= i then [ ini ] else build_ini list new_i
-    | list -> List.sort Gutil.alphabetic_order list
-  in
-  build_ini list (String.length ini)
 
 let build_list_long conf base list : (string * (Driver.istr * string) list) list
     =
