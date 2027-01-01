@@ -19,8 +19,10 @@ gwlaunch_log() {
 set_db_config() {
 	SETTING_NAME=${1,,}
 	SETTING_VALUE=$2
-	gwlaunch_log "-- Setting $SETTING_NAME to $SETTING_VALUE in database ${GENEWEB_DB}."
+	# Without the value, which may be a secret
+	gwlaunch_log "-- Setting $SETTING_NAME in database ${GENEWEB_DB}."
 	if grep -q "^$SETTING_NAME=.*$" ${GENEWEB_DB_PATH}.gwf; then
+		SETTING_VALUE=$(sed 's|[\\/&]|\\&|g' <<< "$SETTING_VALUE")
 		sed -i "s/^$SETTING_NAME=.*$/$SETTING_NAME=$SETTING_VALUE/" ${GENEWEB_DB_PATH}.gwf
 	else
 		echo "$SETTING_NAME=$SETTING_VALUE" >> ${GENEWEB_DB_PATH}.gwf
@@ -67,8 +69,8 @@ init() {
 	fi
 
 	gwlaunch_log "Configuring settings for database ${GENEWEB_DB}"...
-	for setting in $(env | grep GENEWEB_CONFIG_); do
-		set_db_config "$(echo "${setting#GENEWEB_CONFIG_}" | cut -f1 -d=)" "$(echo "${setting#GENEWEB_CONFIG_}" | cut -f2 -d=)"
+	for variable in ${!GENEWEB_CONFIG_@}; do
+		set_db_config "${variable#GENEWEB_CONFIG_}" "${!variable}"
 	done
 }
 
