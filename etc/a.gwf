@@ -423,8 +423,9 @@
 # the options above: the communes since 1943 are suggested by name, INSEE code
 # or postcode, and a place written as in the official list turns green. In the
 # book of places, the counts of these are circled and the official name of the
-# others is proposed. On the page of a person, a click on a place tells the
-# names of its commune and of its department over time. No cache file is needed.
+# others is proposed. On the page of a person and in the tables of its ancestors
+# and descendants, a click on a place tells the names of its commune and of its
+# department over time. No cache file is needed.
 #datalist_communes_fr=1
 #
 # How these names are written in the base: a text where the words commune and

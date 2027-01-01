@@ -7,7 +7,9 @@
 %let;central_index;%index;%in;
 %let;central_person;%first_name_key_strip;%sp;%surname_key_strip;%in;
 %let;in_place;%if;roglo;-%else;[in (place)]%end;%in;
-%let;place_cards;%if;(e.m="" and b.datalist_communes_fr=1 and not cancel_links)1%end;%in;
+%( the pages whose places open a card, the same as in js.txt %)
+%let;place_cards;%if;(b.datalist_communes_fr=1 and not cancel_links
+    and (e.m="" or (e.m="A" and e.t="Z") or (e.m="D" and (e.t="H" or e.t="I"))))1%end;%in;
 
 %( ======================================================================
    Utilitaires

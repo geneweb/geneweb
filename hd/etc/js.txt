@@ -87,7 +87,8 @@
      place is pointed at. Each page has to parse the tables again, although the
      browser keeps them: only then too, to be ready at the click. The card opens
      with its content. %)
-  %if;(e.m="" and not is_welcome and b.datalist_communes_fr=1)
+  %if;(b.datalist_communes_fr=1 and not is_welcome
+    and (e.m="" or (e.m="A" and e.t="Z") or (e.m="D" and (e.t="H" or e.t="I"))))
     %apply;communes_fr_conf()
     <script>
     (() => {
@@ -117,12 +118,17 @@
         return el;
       };
       document.addEventListener('pointerover', prepare);
-      document.addEventListener('focusin', prepare);
+      %( The notes and sources of a cell open when its background gets the focus,
+         not its place. %)
+      document.addEventListener('focusin', e => {
+        if (prepare(e)) e.stopPropagation();
+      }, true);
       document.addEventListener('show.bs.dropdown', e => {
         const { target } = e;
         const { place, years } = target.dataset;
         asked = target;
         if (!place) return;
+        bootstrap.Popover.getInstance(target.closest('%[data-bs-toggle="popover"%]'))?.hide();
         if (loaded) {
           target.nextElementSibling.replaceChildren(...CommunesFr.card(place, years));
           return;
