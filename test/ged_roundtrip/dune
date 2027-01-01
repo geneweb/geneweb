@@ -6,4 +6,5 @@
   %{bin:ged2gwb}
   %{bin:gwu}
   events.gw
+  dates.ged
   ../galichet.gw))
