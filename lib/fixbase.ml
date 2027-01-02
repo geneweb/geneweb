@@ -214,7 +214,7 @@ let check_not_dead ?report progress base =
     match e.epers_name with
     | Epers_Death -> e.epers_date = Date.cdate_None
     | Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
-    | Epers_AshesScattering ->
+    | Epers_AshesScattering | Epers_Probate ->
         true
     | _ -> false
   in
@@ -549,7 +549,9 @@ let fix_marriage_divorce ?report progress base =
   in
   let is_marriage_kind e =
     match e.efam_name with
-    | Efam_Divorce | Efam_Separated | Efam_Name _ -> false
+    | Efam_Divorce | Efam_Separated | Efam_MarriageDispensation | Efam_Census
+    | Efam_DivorceFiling | Efam_MarriageSettlement | Efam_Name _ ->
+        false
     | Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Annulation | Efam_MarriageBann | Efam_MarriageContract
     | Efam_MarriageLicense | Efam_PACS | Efam_Residence | Efam_CivilMarriage ->

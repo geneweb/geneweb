@@ -268,6 +268,8 @@ module Make (H : Digestif.S) = struct
     | Epers_AshesScattering -> string "Epers_AshesScattering"
     | Epers_UrnDeposit -> string "Epers_UrnDeposit"
     | Epers_Adoption -> string "Epers_Adoption"
+    | Epers_AdultBaptism -> string "Epers_AdultBaptism"
+    | Epers_Probate -> string "Epers_Probate"
     | Epers_Name s -> string "Epers_Name" <+> feed_string s
 
   let witness_kind (w : Def.witness_kind) =
@@ -402,6 +404,10 @@ module Make (H : Digestif.S) = struct
     | Efam_PACS -> string "Efam_PACS"
     | Efam_Residence -> string "Efam_Residence"
     | Efam_CivilMarriage -> string "Efam_CivilMarriage"
+    | Efam_MarriageDispensation -> string "Efam_MarriageDispensation"
+    | Efam_Census -> string "Efam_Census"
+    | Efam_DivorceFiling -> string "Efam_DivorceFiling"
+    | Efam_MarriageSettlement -> string "Efam_MarriageSettlement"
     | Efam_Name s -> string "Efam_Name" <+> feed_string s
 
   let gen_fam_event feed_pers feed_string

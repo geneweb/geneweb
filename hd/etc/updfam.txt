@@ -98,12 +98,16 @@
     <option value="#nmen" data-sort="1" %if;(event.e_name="#nmen") selected%end;>[*no mention]</option>
     <option value="#marb" data-sort="1" %if;(event.e_name="#marb") selected%end;>[*marriage bann]</option>
     <option value="#marc" data-sort="1" %if;(event.e_name="#marc") selected%end;>[*marriage contract]</option>
+    <option value="#disp" data-sort="1" %if;(event.e_name="#disp") selected%end;>[*marriage dispensation]</option>
     <option value="#marl" data-sort="1" %if;(event.e_name="#marl") selected%end;>[*marriage licence]</option>
+    <option value="#mars" data-sort="1" %if;(event.e_name="#mars") selected%end;>[*marriage settlement]</option>
     <option value="#pacs" data-sort="1" %if;(event.e_name="#pacs") selected%end;>[*PACS]</option>
+    <option value="#divf" data-sort="1" %if;(event.e_name="#divf") selected%end;>[*divorce filing]</option>
     <option value="#div" data-sort="1" %if;(event.e_name="#div") selected%end;>[*divorce event]</option>
     <option value="#sep" data-sort="1" %if;(event.e_name="#sep") selected%end;>[*separate event]</option>
     <option value="#anul" data-sort="1" %if;(event.e_name="#anul") selected%end;>[*annulation]</option>
     <option value="#resi" data-sort="1" %if;(event.e_name="#resi") selected%end;>[*residence]</option>
+    <option value="#cens" data-sort="1" %if;(event.e_name="#cens") selected%end;>[*recensement]</option>
   </select>
 %end;
 

@@ -139,6 +139,8 @@ type 'string gen_pers_event_name =
   | Epers_AshesScattering
   | Epers_UrnDeposit
   | Epers_Adoption
+  | Epers_AdultBaptism
+  | Epers_Probate
   | Epers_Name of 'string
 [@@deriving show { with_path = false }]
 
@@ -169,6 +171,10 @@ type 'string gen_fam_event_name =
   | Efam_PACS
   | Efam_Residence
   | Efam_CivilMarriage
+  | Efam_MarriageDispensation
+  | Efam_Census
+  | Efam_DivorceFiling
+  | Efam_MarriageSettlement
   | Efam_Name of 'string
 [@@deriving show { with_path = false }]
 

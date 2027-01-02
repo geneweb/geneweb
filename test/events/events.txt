@@ -1,0 +1,78 @@
+# Every event of GeneWeb but the custom ones: its block in a .gw file, its code,
+# then its GEDCOM tag, with the TYPE when this tag is not enough. Those of the
+# birth and death come in the order of a life, as gwc and the forms sort them.
+pevt #birt BIRT
+pevt #ondo EVEN Private baptism
+pevt #bapt BAPM
+pevt #cbap EVEN Civil baptism
+pevt #chra CHRA
+pevt #circ EVEN Circumcision
+pevt #bles BLES
+pevt #fcom FCOM
+pevt #conf CONF
+pevt #barm BARM
+pevt #basm BASM
+pevt #adop ADOP
+pevt #chgn EVEN Change name
+pevt #educ EDUC
+pevt #grad GRAD
+pevt #degr EVEN Degree
+pevt #occu OCCU
+pevt #mser EVEN Military service
+pevt #mobm EVEN Military mobilization
+pevt #mpro EVEN Military promotion
+pevt #mdis EVEN Military distinction
+pevt #demm EVEN Military discharge
+pevt #emig EMIG
+pevt #lpas EVEN Passenger list
+pevt #immi IMMI
+pevt #natu NATU
+pevt #resi RESI
+pevt #cens CENS
+pevt #prop PROP
+pevt #acqu EVEN Acquisition
+pevt #vteb EVEN Property sale
+pevt #elec EVEN Election
+pevt #awar EVEN Award
+pevt #dist EVEN Distinction
+pevt #acco EVEN Accomplishment
+pevt #adhe EVEN Membership
+pevt #ordn ORDN
+pevt #exco EVEN Excommunication
+pevt #hosp EVEN Hospitalization
+pevt #illn EVEN Illness
+pevt #reti RETI
+pevt #will WILL
+pevt #bapl BAPL
+pevt #conl CONL
+pevt #endl ENDL
+pevt #dotl EVEN DotationLDS
+pevt #flkl EVEN Family link LDS
+pevt #slgc SLGC
+pevt #slgp EVEN Scellent parent LDS
+pevt #slgs SLGS
+pevt #deat DEAT
+pevt #fune EVEN Funeral
+pevt #crem CREM
+pevt #buri BURI
+pevt #exhu EVEN Exhumation
+pevt #urnd EVEN Urn deposit
+pevt #scat EVEN Scattering of ashes
+pevt #prob PROB
+fevt #anul ANUL
+fevt #enga ENGA
+fevt #disp EVEN Marriage dispensation
+fevt #marb MARB
+fevt #marl MARL
+fevt #marc MARC
+fevt #mars MARS
+fevt #cmar MARR Civil
+fevt #marr MARR
+fevt #pacs EVEN pacs
+fevt #nmar EVEN unmarried
+fevt #nmen EVEN nomen
+fevt #resi EVEN residence
+fevt #cens CENS
+fevt #divf DIVF
+fevt #sep SEP
+fevt #div DIV

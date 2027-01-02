@@ -1,0 +1,11 @@
+(cram
+ (package geneweb)
+ (deps
+  %{bin:gwc}
+  %{bin:gwu}
+  %{bin:gwb2ged}
+  %{bin:ged2gwb}
+  %{bin:gwd}
+  events.txt
+  ../gwd/gwd-cgi.sh
+  (source_tree ../../hd)))

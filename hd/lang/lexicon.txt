@@ -2379,6 +2379,52 @@ sl: posvojenec/posvojenka/posvojeni otrok
 sv: adoptivson/adoptivdotter/adoptivbarn
 tr: evlat edinilen oğul/evlat edinilen kız/evlat edinilen çocuk
 
+    adult baptism
+ca: bateig d’adult
+da: voksendåb
+de: Erwachsenentaufe
+en: adult baptism
+es: bautismo de adulto
+fi: aikuiskaste
+fr: baptême d’adulte
+it: battesimo da adulto
+nl: volwassenendoop
+no: voksendåp
+pl: chrzest dorosłego
+pt: batismo de adulto
+ru: крещение взрослого
+sv: vuxendop
+
+    adult baptism (at)
+ca: al bateig d’adult
+da: ved voksendåben
+de: bei der Erwachsenentaufe
+en: at the adult baptism
+es: en el bautismo de adulto
+fr: au baptême d’adulte
+it: al battesimo da adulto
+nl: bij de volwassenendoop
+no: ved voksendåpen
+pl: przy chrzcie dorosłego
+pt: no batismo de adulto
+ru: при крещении взрослого
+sv: vid vuxendopet
+
+    adult baptism (of)
+ca: del bateig d’adult
+da: af voksendåben
+de: der Erwachsenentaufe
+en: of the adult baptism
+es: del bautismo de adulto
+fr: du baptême d’adulte
+it: del battesimo da adulto
+nl: van de volwassenendoop
+no: til voksendåpen
+pl: chrztu dorosłego
+pt: do batismo de adulto
+ru: крещения взрослого
+sv: av vuxendopet
+
     advanced request
 af: gevorderde versoek/gevorderde<br>versoek
 bg: разширена заявка/разширена<br>заявка
@@ -10296,6 +10342,52 @@ no: til skilsmissen
 pl: rozwodu
 ru: развода
 
+    divorce filing
+ca: demanda de divorci
+da: skilsmissebegæring
+de: Scheidungsantrag
+en: divorce filing
+es: demanda de divorcio
+fi: avioerohakemus
+fr: demande de divorce
+it: domanda di divorzio
+nl: echtscheidingsaanvraag
+no: skilsmissebegjæring
+pl: wniosek rozwodowy
+pt: pedido de divórcio
+ru: заявление о разводе
+sv: ansökan om skilsmässa
+
+    divorce filing (at)
+ca: a la demanda de divorci
+da: ved skilsmissebegæringen
+de: beim Scheidungsantrag
+en: at the divorce filing
+es: en la demanda de divorcio
+fr: à la demande de divorce
+it: alla domanda di divorzio
+nl: bij de echtscheidingsaanvraag
+no: ved skilsmissebegjæringen
+pl: przy wniosku rozwodowym
+pt: no pedido de divórcio
+ru: при подаче заявления о разводе
+sv: vid ansökan om skilsmässa
+
+    divorce filing (of)
+ca: de la demanda de divorci
+da: af skilsmissebegæringen
+de: des Scheidungsantrags
+en: of the divorce filing
+es: de la demanda de divorcio
+fr: de la demande de divorce
+it: della domanda di divorzio
+nl: van de echtscheidingsaanvraag
+no: til skilsmissebegjæringen
+pl: wniosku rozwodowego
+pt: do pedido de divórcio
+ru: заявления о разводе
+sv: av ansökan om skilsmässa
+
     divorced
 af: geskei
 bg: разведени
@@ -15453,6 +15545,45 @@ ru: дата бракосочетания
 sv: datum för giftermål
 tr: evlilik tarihi
 
+    marriage dispensation
+ca: dispensa matrimonial
+de: Ehedispens
+en: marriage dispensation
+es: dispensa matrimonial
+fr: dispense de mariage
+it: dispensa matrimoniale
+nl: huwelijksdispensatie
+no: ekteskapsdispensasjon
+pl: dyspensa małżeńska
+pt: dispensa matrimonial
+sv: äktenskapsdispens
+
+    marriage dispensation (at)
+ca: a la dispensa matrimonial
+de: bei der Ehedispens
+en: at the marriage dispensation
+es: en la dispensa matrimonial
+fr: à la dispense de mariage
+it: alla dispensa matrimoniale
+nl: bij de huwelijksdispensatie
+no: ved ekteskapsdispensasjonen
+pl: przy dyspensie małżeńskiej
+pt: na dispensa matrimonial
+sv: vid äktenskapsdispensen
+
+    marriage dispensation (of)
+ca: de la dispensa matrimonial
+de: der Ehedispens
+en: of the marriage dispensation
+es: de la dispensa matrimonial
+fr: de la dispense de mariage
+it: della dispensa matrimoniale
+nl: van de huwelijksdispensatie
+no: til ekteskapsdispensasjonen
+pl: dyspensy małżeńskiej
+pt: da dispensa matrimonial
+sv: av äktenskapsdispensen
+
     marriage event
 co: matrimoniu
 de: Heirat
@@ -15647,6 +15778,40 @@ pt: local de casamento
 ru: место бракосочетания
 sv: plats för giftermål
 tr: evlilik yeri
+
+    marriage settlement
+ca: acord prematrimonial
+de: Ehevereinbarung
+en: marriage settlement
+es: acuerdo prematrimonial
+fi: avioehto
+fr: convention matrimoniale
+it: convenzione matrimoniale
+pl: umowa małżeńska
+pt: pacto antenupcial
+ru: брачное соглашение
+
+    marriage settlement (at)
+ca: a l’acord prematrimonial
+de: bei der Ehevereinbarung
+en: at the marriage settlement
+es: en el acuerdo prematrimonial
+fr: à la convention matrimoniale
+it: alla convenzione matrimoniale
+pl: przy umowie małżeńskiej
+pt: no pacto antenupcial
+ru: при заключении брачного соглашения
+
+    marriage settlement (of)
+ca: de l’acord prematrimonial
+de: der Ehevereinbarung
+en: of the marriage settlement
+es: del acuerdo prematrimonial
+fr: de la convention matrimoniale
+it: della convenzione matrimoniale
+pl: umowy małżeńskiej
+pt: do pacto antenupcial
+ru: брачного соглашения
 
     marriage src
 co: fonte di matrimoniu
@@ -20579,6 +20744,49 @@ fr: de l’ondoiement
 it: del battesimo di necessità
 pl: chrztu z wody
 pt: do batismo de emergência
+
+    probate
+ca: adveració del testament
+da: skifte
+de: Testamentseröffnung
+en: probate
+es: adveración del testamento
+fi: testamentin vahvistus
+fr: homologation du testament
+it: omologazione del testamento
+no: skifte
+pl: poświadczenie testamentu
+pt: homologação do testamento
+ru: утверждение завещания
+sv: bouppteckning
+
+    probate (at)
+ca: a l’adveració del testament
+da: ved skiftet
+de: bei der Testamentseröffnung
+en: at the probate
+es: en la adveración del testamento
+fr: à l’homologation du testament
+it: all’omologazione del testamento
+no: ved skiftet
+pl: przy poświadczeniu testamentu
+pt: na homologação do testamento
+ru: при утверждении завещания
+sv: vid bouppteckningen
+
+    probate (of)
+ca: de l’adveració del testament
+da: af skiftet
+de: der Testamentseröffnung
+en: of the probate
+es: de la adveración del testamento
+fr: de l’homologation du testament
+it: dell’omologazione del testamento
+no: til skiftet
+pl: poświadczenia testamentu
+pt: da homologação do testamento
+ru: утверждения завещания
+sv: av bouppteckningen
 
     property
 co: pruprietà

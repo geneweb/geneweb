@@ -759,7 +759,8 @@ let fevent_name_unique_string gen = function
   | ( Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
     | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-    | Efam_CivilMarriage ) as evt ->
+    | Efam_CivilMarriage | Efam_MarriageDispensation | Efam_Census
+    | Efam_DivorceFiling | Efam_MarriageSettlement ) as evt ->
       evt
   | Efam_Name n -> Efam_Name (unique_string gen n)
 
@@ -1140,7 +1141,8 @@ let pevent_name_unique_string gen = function
     | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentParentLDS
     | Epers_ScellentSpouseLDS | Epers_VenteBien | Epers_Will
     | Epers_PrivateBaptism | Epers_CivilBaptism | Epers_Exhumation
-    | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption ) as evt ->
+    | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption
+    | Epers_AdultBaptism | Epers_Probate ) as evt ->
       evt
   | Epers_Name n -> Epers_Name (unique_string gen n)
 
@@ -1580,8 +1582,8 @@ let update_pevents_with_person p =
 
 (** Insert a main event missing from [pevents] at its place among the undated
     events: birth first, baptism after the births, death before the funeral
-    events, burial or cremation before the exhumation, urn deposit and ashes
-    scattering, otherwise last. *)
+    events, burial or cremation before the exhumation, urn deposit, ashes
+    scattering and probate, otherwise last. *)
 let insert_main_pevent pevents e =
   let rec insert_before pred = function
     | [] -> [ e ]
@@ -1596,7 +1598,7 @@ let insert_main_pevent pevents e =
         (fun x ->
           match x.epers_name with
           | Epers_Funeral | Epers_Burial | Epers_Cremation | Epers_Exhumation
-          | Epers_UrnDeposit | Epers_AshesScattering ->
+          | Epers_UrnDeposit | Epers_AshesScattering | Epers_Probate ->
               true
           | _ -> false)
         pevents
@@ -1605,7 +1607,9 @@ let insert_main_pevent pevents e =
       insert_before
         (fun x ->
           match x.epers_name with
-          | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering -> true
+          | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering
+          | Epers_Probate ->
+              true
           | _ -> false)
         pevents
 

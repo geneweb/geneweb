@@ -78,6 +78,10 @@ let rec reconstitute_events conf ext cnt =
         | "#pacs" -> Efam_PACS
         | "#resi" -> Efam_Residence
         | "#cmar" -> Efam_CivilMarriage
+        | "#disp" -> Efam_MarriageDispensation
+        | "#cens" -> Efam_Census
+        | "#divf" -> Efam_DivorceFiling
+        | "#mars" -> Efam_MarriageSettlement
         | n -> Efam_Name (only_printable n)
       in
       let efam_date =
@@ -257,7 +261,9 @@ let reconstitute_from_fevents (nsck : bool) (empty_string : 'string)
         | Efam_Annulation ->
             found_annulation := true;
             loop l
-        | Efam_Name _ -> loop l)
+        | Efam_MarriageDispensation | Efam_Census | Efam_DivorceFiling
+        | Efam_MarriageSettlement | Efam_Name _ ->
+            loop l)
   in
   loop (List.rev fevents);
   (* Il faut gérer le cas où l'on supprime délibérément l'évènement. *)

@@ -34,20 +34,20 @@ let compare_event_name name1 name2 =
       1
   | ( Pevent
         ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
-        | Epers_AshesScattering ),
+        | Epers_AshesScattering | Epers_Probate ),
       Pevent
         ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
-        | Epers_AshesScattering ) ) ->
+        | Epers_AshesScattering | Epers_Probate ) ) ->
       0
   | ( Pevent
         ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
-        | Epers_AshesScattering ),
+        | Epers_AshesScattering | Epers_Probate ),
       _ ) ->
       1
   | ( _,
       Pevent
         ( Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
-        | Epers_AshesScattering ) ) ->
+        | Epers_AshesScattering | Epers_Probate ) ) ->
       -1
   | Pevent Epers_Funeral, _ -> 1
   | _, Pevent Epers_Funeral -> -1
@@ -62,6 +62,7 @@ let life_events =
     Epers_PrivateBaptism;
     Epers_Baptism;
     Epers_CivilBaptism;
+    Epers_AdultBaptism;
     Epers_Death;
     Epers_Funeral;
     Epers_Cremation;
@@ -69,6 +70,7 @@ let life_events =
     Epers_Exhumation;
     Epers_UrnDeposit;
     Epers_AshesScattering;
+    Epers_Probate;
   ]
 
 let life_rank name =
@@ -196,7 +198,8 @@ let main_pevent_kind = function
 let attests_death name =
   match name with
   | Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation
-  | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering ->
+  | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering | Epers_Probate
+    ->
       true
   | _ -> false
 
@@ -210,7 +213,9 @@ let relation_of_fevent_name = function
   | Efam_MarriageLicense -> Some MarriageLicense
   | Efam_PACS -> Some Pacs
   | Efam_Residence -> Some Residence
-  | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_Name _ -> None
+  | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageDispensation
+  | Efam_Census | Efam_DivorceFiling | Efam_MarriageSettlement | Efam_Name _ ->
+      None
 
 let fevent_name_of_relation = function
   | Married | NoSexesCheckMarried -> Efam_Marriage
@@ -419,7 +424,8 @@ let sorted_events ?auth conf base p =
     match (name, birth_dmy, Date.cdate_to_gregorian_dmy_opt d) with
     | ( Pevent
           ( Epers_Death | Epers_Funeral | Epers_Burial | Epers_Cremation
-          | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering ),
+          | Epers_Exhumation | Epers_UrnDeposit | Epers_AshesScattering
+          | Epers_Probate ),
         Some b,
         Some dd )
       when Date.compare_dmy_period dd b < 0 ->

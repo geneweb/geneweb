@@ -61,6 +61,8 @@ let pevent_key (name : _ gen_pers_event_name) =
   | Epers_AshesScattering -> Key "scattering of ashes"
   | Epers_UrnDeposit -> Key "urn deposit"
   | Epers_Adoption -> Key "adoption"
+  | Epers_AdultBaptism -> Key "adult baptism"
+  | Epers_Probate -> Key "probate"
   | Epers_Name n -> Custom n
 
 let fevent_key (name : _ gen_fam_event_name) =
@@ -78,6 +80,10 @@ let fevent_key (name : _ gen_fam_event_name) =
   | Efam_PACS -> Key "PACS"
   | Efam_Residence -> Key "residence"
   | Efam_CivilMarriage -> Key "civil marriage"
+  | Efam_MarriageDispensation -> Key "marriage dispensation"
+  | Efam_Census -> Key "recensement"
+  | Efam_DivorceFiling -> Key "divorce filing"
+  | Efam_MarriageSettlement -> Key "marriage settlement"
   | Efam_Name n -> Custom n
 
 let form_key form key =

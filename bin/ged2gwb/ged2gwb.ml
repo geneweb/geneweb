@@ -1671,6 +1671,8 @@ let find_pevent_name_from_tag gen tag tagv =
   | "scattering of ashes" -> Epers_AshesScattering
   | "urn deposit" -> Epers_UrnDeposit
   | "ADOP" | "adoption" -> Epers_Adoption
+  | "CHRA" -> Epers_AdultBaptism
+  | "PROB" -> Epers_Probate
   | _ -> Epers_Name (add_string gen (strip_spaces tagv))
 
 let primary_pevents =
@@ -1678,6 +1680,7 @@ let primary_pevents =
     "ADOP";
     "BAPM";
     "CHR";
+    "CHRA";
     "BAPL";
     "BARM";
     "BASM";
@@ -1699,6 +1702,7 @@ let primary_pevents =
     "NATU";
     "OCCU";
     "ORDN";
+    "PROB";
     "PROP";
     "RETI";
     "RESI";
@@ -1771,7 +1775,7 @@ let treat_indi_pevent gen ip r =
               || witnesses <> [||] || r.rval = "Y"
             then
               if name = Epers_Occupation then
-                if r.rsons <> [] then evt :: events else events
+                if r.rsons <> [] || r.rval = "Y" then evt :: events else events
               else evt :: events
             else events)
           events
@@ -1843,16 +1847,7 @@ let treat_indi_pevent gen ip r =
                   epers_witnesses = witnesses;
                 }
               in
-              (* On ajoute que les évènements non vides, *)
-              (* sauf si évènement personnalisé !        *)
-              let has_epers_name =
-                match name with Epers_Name n -> n <> string_empty | _ -> false
-              in
-              if
-                has_epers_name || date <> None || place <> "" || note <> ""
-                || src <> "" || witnesses <> [||]
-              then evt :: events
-              else events
+              evt :: events
             else events
         | None -> events)
       []
@@ -2102,7 +2097,8 @@ let add_indi gen r =
   let occupation =
     let l =
       List.fold_right
-        (fun r l -> if r.rsons = [] then strip_spaces r.rval :: l else l)
+        (fun r l ->
+          if r.rsons = [] && r.rval <> "Y" then strip_spaces r.rval :: l else l)
         (find_all_fields "OCCU" r.rsons)
         []
     in
@@ -2462,16 +2458,30 @@ let find_fevent_name_from_tag gen tag tagv =
   | "MARB" -> Efam_MarriageBann
   | "MARC" -> Efam_MarriageContract
   | "MARL" -> Efam_MarriageLicense
+  | "MARS" -> Efam_MarriageSettlement
+  | "CENS" -> Efam_Census
+  | "DIVF" -> Efam_DivorceFiling
   | "pacs" -> Efam_PACS
   | "RESI" | "residence" -> Efam_Residence
   | "civil marriage" -> Efam_CivilMarriage
+  | "marriage dispensation" -> Efam_MarriageDispensation
   | _ -> Efam_Name (add_string gen (strip_spaces tagv))
 
 let primary_fevents =
-  [ "ANUL"; "DIV"; "ENGA"; "MARR"; "MARB"; "MARC"; "MARL"; "RESI"; "SEP" ]
-
-(* Types d'évènement présents seulement dans les tags de niveau 2 (2 TYPE). *)
-let secondary_fevent_types = [ Efam_NoMarriage; Efam_NoMention; Efam_PACS ]
+  [
+    "ANUL";
+    "CENS";
+    "DIV";
+    "DIVF";
+    "ENGA";
+    "MARR";
+    "MARB";
+    "MARC";
+    "MARL";
+    "MARS";
+    "RESI";
+    "SEP";
+  ]
 
 let treat_fam_fevent gen ifath r =
   let check_place_unmarried efam_name place r =
@@ -2541,10 +2551,11 @@ let treat_fam_fevent gen ifath r =
               match name with
               | Efam_Marriage ->
                   begin match find_field "TYPE" r.rsons with
-                  | Some r ->
-                      if String.uncapitalize_ascii r.rval = "unmarried" then
-                        (Efam_NoMarriage, place)
-                      else check_place_unmarried name place r
+                  | Some r -> (
+                      match String.lowercase_ascii r.rval with
+                      | "unmarried" -> (Efam_NoMarriage, place)
+                      | "civil" -> (Efam_CivilMarriage, place)
+                      | _ -> check_place_unmarried name place r)
                   | None -> check_place_unmarried name place r
                   end
               | _ -> (name, place)
@@ -2634,132 +2645,13 @@ let treat_fam_fevent gen ifath r =
                   efam_witnesses = witnesses;
                 }
               in
-              (* On n'ajoute que les évènements non vides,        *)
-              (* sauf si évènement personnalisé et les évènements *)
-              (* des tags de niveau 2 (qui peuvent être vides).   *)
-              let has_efam_name =
-                match name with Efam_Name n -> n <> string_empty | _ -> false
-              in
-              if
-                has_efam_name || date <> None || place <> "" || note <> ""
-                || src <> "" || witnesses <> [||]
-                || List.mem name secondary_fevent_types
-              then evt :: events
-              else events
+              evt :: events
             else events
         | None -> events)
       []
       (find_all_fields "EVEN" r.rsons)
   in
   List.rev_append prim_events second_events
-
-let reconstitute_from_fevents gen gay fevents marr witn div =
-  let found_marriage = ref false in
-  let found_divorce = ref false in
-  let found_separation = ref false in
-  (* On veut cette fois ci que ce soit le dernier évènement *)
-  (* qui soit mis dans les évènements principaux.           *)
-  let rec loop fevents marr witn div =
-    match fevents with
-    | [] -> (marr, witn, div)
-    | evt :: l -> (
-        match evt.efam_name with
-        | Efam_Engage ->
-            if !found_marriage then loop l marr witn div
-            else
-              let witn = Array.map (fun (ip, _, _) -> ip) evt.efam_witnesses in
-              let marr =
-                ( Engaged,
-                  evt.efam_date,
-                  evt.efam_place,
-                  evt.efam_note,
-                  evt.efam_src )
-              in
-              let () = found_marriage := true in
-              loop l marr witn div
-        | Efam_Marriage | Efam_CivilMarriage ->
-            let witn = Array.map (fun (ip, _, _) -> ip) evt.efam_witnesses in
-            let marr =
-              ( Married,
-                evt.efam_date,
-                evt.efam_place,
-                evt.efam_note,
-                evt.efam_src )
-            in
-            let () = found_marriage := true in
-            (marr, witn, div)
-        | Efam_MarriageContract ->
-            if !found_marriage then loop l marr witn div
-            else
-              let witn = Array.map (fun (ip, _, _) -> ip) evt.efam_witnesses in
-              (* Pour différencier le fait qu'on recopie le *)
-              (* mariage, on met une précision "vers".      *)
-              let date =
-                match Date.od_of_cdate evt.efam_date with
-                | Some (Dgreg (dmy, cal)) ->
-                    let dmy = { dmy with prec = About } in
-                    Date.cdate_of_od (Some (Dgreg (dmy, cal)))
-                | _ -> evt.efam_date
-              in
-              (* Pour différencier le fait qu'on recopie le *)
-              (* mariage, on ne met pas de lieu.            *)
-              let place = add_string gen "" in
-              let marr = (Married, date, place, evt.efam_note, evt.efam_src) in
-              let () = found_marriage := true in
-              loop l marr witn div
-        | Efam_NoMention | Efam_MarriageBann | Efam_MarriageLicense
-        | Efam_Annulation | Efam_PACS ->
-            if !found_marriage then loop l marr witn div
-            else
-              let witn = Array.map (fun (ip, _, _) -> ip) evt.efam_witnesses in
-              let marr =
-                ( NoMention,
-                  evt.efam_date,
-                  evt.efam_place,
-                  evt.efam_note,
-                  evt.efam_src )
-              in
-              let () = found_marriage := true in
-              loop l marr witn div
-        | Efam_NoMarriage ->
-            if !found_marriage then loop l marr witn div
-            else
-              let witn = Array.map (fun (ip, _, _) -> ip) evt.efam_witnesses in
-              let marr =
-                ( NotMarried,
-                  evt.efam_date,
-                  evt.efam_place,
-                  evt.efam_note,
-                  evt.efam_src )
-              in
-              let () = found_marriage := true in
-              loop l marr witn div
-        | Efam_Divorce ->
-            if !found_divorce then loop l marr witn div
-            else
-              let div = Divorced evt.efam_date in
-              let () = found_divorce := true in
-              loop l marr witn div
-        | Efam_Separated ->
-            if !found_separation then loop l marr witn div
-            else
-              let div = Separated evt.efam_date in
-              let () = found_separation := true in
-              loop l marr witn div
-        | _ -> loop l marr witn div)
-  in
-  let marr, witn, div = loop (List.rev fevents) marr witn div in
-  (* Parents de même sexe. *)
-  if gay then
-    let relation, date, place, note, src = marr in
-    let relation =
-      match relation with
-      | Married | NoSexesCheckMarried -> NoSexesCheckMarried
-      | _ -> NoSexesCheckNotMarried
-    in
-    let marr = (relation, date, place, note, src) in
-    (marr, witn, div)
-  else (marr, witn, div)
 
 let add_fam_norm gen r adop_list =
   let i = fam_index gen r.rval in
@@ -2819,89 +2711,12 @@ let add_fam_norm gen r adop_list =
       end
       rl []
   in
-  let relation, marr, marr_place, (marr_note, _), (marr_src, marr_nt), witnesses
-      =
-    let relation, sons =
-      match find_field "MARR" r.rsons with
-      | Some r ->
-          if gay then (NoSexesCheckMarried, Some r) else (Married, Some r)
-      | None -> (
-          match find_field "ENGA" r.rsons with
-          | Some r -> (Engaged, Some r)
-          | None -> (!relation_status, None))
-    in
-    match sons with
-    | Some r ->
-        let u, p =
-          match find_all_fields "PLAC" r.rsons with
-          | r :: rl ->
-              if String.uncapitalize_ascii r.rval = "unmarried" then
-                (NotMarried, "")
-              else
-                let p = strip_spaces r.rval in
-                let rec loop = function
-                  | r :: rl ->
-                      if String.uncapitalize_ascii r.rval = "unmarried" then
-                        (NotMarried, p)
-                      else loop rl
-                  | [] -> (relation, p)
-                in
-                loop rl
-          | [] -> (relation, "")
-        in
-        let u =
-          match find_field "TYPE" r.rsons with
-          | Some r ->
-              if String.uncapitalize_ascii r.rval = "gay" then
-                NoSexesCheckNotMarried
-              else u
-          | None -> u
-        in
-        let d =
-          match find_field "DATE" r.rsons with
-          | Some r -> date_of_field r.rval
-          | _ -> None
-        in
-        let rec heredis_witnesses = function
-          | [] -> []
-          | r :: asso_l ->
-              if
-                find_field_with_value "RELA" "Witness" r.rsons
-                && find_field_with_value "TYPE" "INDI" r.rsons
-              then
-                let witness = per_index gen r.rval in
-                witness :: heredis_witnesses asso_l
-              else begin
-                r.rused <- false;
-                heredis_witnesses asso_l
-              end
-        in
-        let witnesses =
-          match find_all_fields "ASSO" r.rsons with
-          | [] -> []
-          | wl -> heredis_witnesses wl
-        in
-        let note =
-          match find_all_fields "NOTE" r.rsons with
-          | [] -> ""
-          | rl -> treat_notes gen rl
-        in
-        (u, d, p, (note, []), source gen r, witnesses)
-    | None -> (relation, None, "", ("", []), ("", []), [])
-  in
-  let witnesses = Array.of_list witnesses in
-  let div =
-    match find_field "DIV" r.rsons with
-    | Some r ->
-        begin match find_field "DATE" r.rsons with
-        | Some d -> Divorced (Date.cdate_of_od (date_of_field d.rval))
-        | _ -> (
-            match find_field "PLAC" r.rsons with
-            | Some _ -> Divorced Date.cdate_None
-            | _ ->
-                if r.rval = "Y" then Divorced Date.cdate_None else NotDivorced)
-        end
-    | None -> NotDivorced
+  let marr_nt =
+    match
+      List.find_map (fun tag -> find_field tag r.rsons) [ "MARR"; "ENGA" ]
+    with
+    | Some r -> snd (source gen r)
+    | None -> []
   in
   let fevents = treat_fam_fevent gen fath r in
   let comment =
@@ -2955,13 +2770,6 @@ let add_fam_norm gen r adop_list =
       add_in_person_notes moth
     end
   in
-  (* Mise à jour des évènements principaux. *)
-  let marr, marr_place, marr_note, marr_src =
-    ( Date.cdate_of_od marr,
-      add_string gen marr_place,
-      add_string gen marr_note,
-      add_string gen marr_src )
-  in
   (* On tri les évènements pour être sûr. *)
   let fevents =
     Event.sort_events
@@ -2969,23 +2777,30 @@ let add_fam_norm gen r adop_list =
       (fun evt -> evt.efam_date)
       fevents
   in
-  let marr, witn, div =
-    reconstitute_from_fevents gen gay fevents
-      (relation, marr, marr_place, marr_note, marr_src)
-      witnesses div
+  (* Mise à jour des évènements principaux. *)
+  let ( (relation, marriage, marriage_place, marriage_note, marriage_src),
+        divorce,
+        witnesses ) =
+    UpdateFamOk.reconstitute_from_fevents gay string_empty fevents
   in
-  let relation, marr, marr_place, marr_note, marr_src = marr in
-  let witnesses = witn in
-  let div = div in
+  let relation =
+    if
+      List.exists
+        (fun evt -> Event.relation_of_fevent_name evt.efam_name <> None)
+        fevents
+    then relation
+    else if gay then Update_util.map_nosexcheck !relation_status
+    else !relation_status
+  in
   let fam =
     {
-      marriage = marr;
-      marriage_place = marr_place;
-      marriage_note = marr_note;
-      marriage_src = marr_src;
-      witnesses;
+      marriage;
+      marriage_place;
+      marriage_note;
+      marriage_src;
+      witnesses = Array.map (fun (ip, _, _) -> ip) witnesses;
       relation;
-      divorce = div;
+      divorce;
       fevents;
       comment = add_string gen comment;
       origin_file = string_empty;

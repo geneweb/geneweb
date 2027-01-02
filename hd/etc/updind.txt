@@ -108,8 +108,10 @@
     <option value="#reti" data-sort="1"%if;(event.e_name="#reti") selected%end;>[*retired]</option>
     <option value="#vteb" data-sort="1"%if;(event.e_name="#vteb") selected%end;>[*venteBien]</option>
     <option value="#will" data-sort="1"%if;(event.e_name="#will") selected%end;>[*will]</option>
+    <option value="#prob" data-sort="1"%if;(event.e_name="#prob") selected%end;>[*probate]</option>
     <option value="#ondo" data-sort="1"%if;(event.e_name="#ondo") selected%end;>[*private baptism]</option>
     <option value="#cbap" data-sort="1"%if;(event.e_name="#cbap") selected%end;>[*civil baptism]</option>
+    <option value="#chra" data-sort="1"%if;(event.e_name="#chra") selected%end;>[*adult baptism]</option>
     <option value="#exhu" data-sort="1"%if;(event.e_name="#exhu") selected%end;>[*exhumation]</option>
     <option value="#scat" data-sort="1"%if;(event.e_name="#scat") selected%end;>[*scattering of ashes]</option>
     <option value="#urnd" data-sort="1"%if;(event.e_name="#urnd") selected%end;>[*urn deposit]</option>

@@ -72,6 +72,8 @@ let string_of_epers_name base epers_name =
   | Epers_AshesScattering -> "scattering of ashes"
   | Epers_UrnDeposit -> "urn deposit"
   | Epers_Adoption -> "adoption"
+  | Epers_AdultBaptism -> "adult baptism"
+  | Epers_Probate -> "probate"
   | Epers_Name n -> Driver.sou base n
 
 let string_of_efam_name base efam_name =
@@ -89,6 +91,10 @@ let string_of_efam_name base efam_name =
   | Efam_PACS -> "PACS"
   | Efam_Residence -> "residence"
   | Efam_CivilMarriage -> "civil marriage"
+  | Efam_MarriageDispensation -> "marriage dispensation"
+  | Efam_Census -> "recensement"
+  | Efam_DivorceFiling -> "divorce filing"
+  | Efam_MarriageSettlement -> "marriage settlement"
   | Efam_Name n -> Driver.sou base n
 
 let pp_base_error base ppf = function

@@ -350,7 +350,7 @@ let print_sour opts n s = Printf.ksprintf (oc opts) "%d SOUR %s\n" n s
 
 let ged_ev_detail opts n typ d pl note src =
   (match (typ, d, pl, note, src) with
-  | "", None, "", "", "" -> Printf.ksprintf (oc opts) " Y"
+  | ("" | "Civil"), None, "", "", "" -> Printf.ksprintf (oc opts) " Y"
   | _ -> ());
   Printf.ksprintf (oc opts) "\n";
   if typ = "" then () else Printf.ksprintf (oc opts) "%d TYPE %s\n" n typ;
@@ -423,6 +423,8 @@ let ged_tag_pevent base evt =
   | Epers_AshesScattering -> "Scattering of ashes"
   | Epers_UrnDeposit -> "Urn deposit"
   | Epers_Adoption -> "ADOP"
+  | Epers_AdultBaptism -> "CHRA"
+  | Epers_Probate -> "PROB"
   | Epers_Name n -> Driver.sou base n
 
 let is_primary_pevents = function
@@ -433,7 +435,7 @@ let is_primary_pevents = function
   | Epers_Graduate | Epers_Immigration | Epers_Naturalisation | Epers_Occupation
   | Epers_Ordination | Epers_Property | Epers_Recensement | Epers_Residence
   | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentSpouseLDS
-  | Epers_Will ->
+  | Epers_Will | Epers_AdultBaptism | Epers_Probate ->
       true
   | _ -> false
 
@@ -668,7 +670,7 @@ let ged_note opts base per =
 
 let ged_tag_fevent base evt =
   match evt.efam_name with
-  | Efam_Marriage -> "MARR"
+  | Efam_Marriage | Efam_CivilMarriage -> "MARR"
   | Efam_NoMarriage -> "unmarried"
   | Efam_NoMention -> "nomen"
   | Efam_Engage -> "ENGA"
@@ -680,13 +682,17 @@ let ged_tag_fevent base evt =
   | Efam_MarriageLicense -> "MARL"
   | Efam_PACS -> "pacs"
   | Efam_Residence -> "residence"
-  | Efam_CivilMarriage -> "Civil marriage"
+  | Efam_MarriageDispensation -> "Marriage dispensation"
+  | Efam_Census -> "CENS"
+  | Efam_DivorceFiling -> "DIVF"
+  | Efam_MarriageSettlement -> "MARS"
   | Efam_Name n -> Driver.sou base n
 
 let is_primary_fevents = function
   | Efam_Marriage | Efam_Engage | Efam_Divorce | Efam_Separated
   | Efam_Annulation | Efam_MarriageBann | Efam_MarriageContract
-  | Efam_MarriageLicense ->
+  | Efam_MarriageLicense | Efam_CivilMarriage | Efam_Census | Efam_DivorceFiling
+  | Efam_MarriageSettlement ->
       true
   | _ -> false
 
@@ -695,7 +701,7 @@ let ged_fevent opts base per_sel evt =
     if is_primary_fevents evt.efam_name then (
       let tag = ged_tag_fevent base evt in
       Printf.ksprintf (oc opts) "1 %s" tag;
-      "")
+      if evt.efam_name = Efam_CivilMarriage then "Civil" else "")
     else (
       Printf.ksprintf (oc opts) "1 EVEN";
       ged_tag_fevent base evt)

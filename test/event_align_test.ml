@@ -139,7 +139,10 @@ let test_new_events () =
     (union [ fevent Efam_CivilMarriage "c" ]);
   (check (pair bool string))
     "first of the marriages" (true, "c")
-    (union [ fevent Efam_CivilMarriage "c"; fevent Efam_Marriage "r" ])
+    (union [ fevent Efam_CivilMarriage "c"; fevent Efam_Marriage "r" ]);
+  (check (pair bool string))
+    "a dispensation alone is not a union" (false, "")
+    (union [ fevent Efam_MarriageDispensation "d" ])
 
 let v =
   [

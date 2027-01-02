@@ -140,7 +140,8 @@ let pevent conf base (e : pevent) =
     | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentParentLDS
     | Epers_ScellentSpouseLDS | Epers_VenteBien | Epers_Will
     | Epers_PrivateBaptism | Epers_CivilBaptism | Epers_Exhumation
-    | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption ) as e ->
+    | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption
+    | Epers_AdultBaptism | Epers_Probate ) as e ->
       (Util.string_of_pevent_name conf base e :> string)
 
 let fevent conf base (e : fevent) =
@@ -149,7 +150,8 @@ let fevent conf base (e : fevent) =
   | ( Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
     | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-    | Efam_CivilMarriage ) as e ->
+    | Efam_CivilMarriage | Efam_MarriageDispensation | Efam_Census
+    | Efam_DivorceFiling | Efam_MarriageSettlement ) as e ->
       (Util.string_of_fevent_name conf base e :> string)
 
 (* ---- messages ------------------------------------------------------------ *)

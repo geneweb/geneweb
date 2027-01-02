@@ -793,6 +793,8 @@ let pevent_names =
     ("AshesScattering", Epers_AshesScattering);
     ("UrnDeposit", Epers_UrnDeposit);
     ("Adoption", Epers_Adoption);
+    ("AdultBaptism", Epers_AdultBaptism);
+    ("Probate", Epers_Probate);
   ]
 
 let fevent_names =
@@ -810,6 +812,10 @@ let fevent_names =
     ("PACS", Efam_PACS);
     ("Residence", Efam_Residence);
     ("CivilMarriage", Efam_CivilMarriage);
+    ("MarriageDispensation", Efam_MarriageDispensation);
+    ("Census", Efam_Census);
+    ("DivorceFiling", Efam_DivorceFiling);
+    ("MarriageSettlement", Efam_MarriageSettlement);
   ]
 
 let event_to_json names e =
@@ -835,7 +841,8 @@ let pevent_to_json (e : pevent) =
   | Epers_Residence | Epers_Retired | Epers_ScellentChildLDS
   | Epers_ScellentParentLDS | Epers_ScellentSpouseLDS | Epers_VenteBien
   | Epers_Will | Epers_PrivateBaptism | Epers_CivilBaptism | Epers_Exhumation
-  | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption ->
+  | Epers_AshesScattering | Epers_UrnDeposit | Epers_Adoption
+  | Epers_AdultBaptism | Epers_Probate ->
       event_to_json pevent_names e
 
 let fevent_to_json (e : fevent) =
@@ -844,7 +851,8 @@ let fevent_to_json (e : fevent) =
   | Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
   | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
   | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-  | Efam_CivilMarriage ->
+  | Efam_CivilMarriage | Efam_MarriageDispensation | Efam_Census
+  | Efam_DivorceFiling | Efam_MarriageSettlement ->
       event_to_json fevent_names e
 
 let event_of_json names custom (j : Yojson.Safe.t) =

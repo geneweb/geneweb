@@ -738,6 +738,8 @@ let print_pevent ?main opts base gen e =
   | Epers_AshesScattering -> Printf.ksprintf (oc opts) "#scat"
   | Epers_UrnDeposit -> Printf.ksprintf (oc opts) "#urnd"
   | Epers_Adoption -> Printf.ksprintf (oc opts) "#adop"
+  | Epers_AdultBaptism -> Printf.ksprintf (oc opts) "#chra"
+  | Epers_Probate -> Printf.ksprintf (oc opts) "#prob"
   | Epers_Name s -> Printf.ksprintf (oc opts) "#%s" (correct_string base s));
   if show_date then (
     Printf.ksprintf (oc opts) " ";
@@ -862,6 +864,10 @@ let print_fevent ?(summary = false) opts base gen in_comment e =
   | Efam_PACS -> Printf.ksprintf (oc opts) "#pacs"
   | Efam_Residence -> Printf.ksprintf (oc opts) "#resi"
   | Efam_CivilMarriage -> Printf.ksprintf (oc opts) "#cmar"
+  | Efam_MarriageDispensation -> Printf.ksprintf (oc opts) "#disp"
+  | Efam_Census -> Printf.ksprintf (oc opts) "#cens"
+  | Efam_DivorceFiling -> Printf.ksprintf (oc opts) "#divf"
+  | Efam_MarriageSettlement -> Printf.ksprintf (oc opts) "#mars"
   | Efam_Name n -> Printf.ksprintf (oc opts) "#%s" (correct_string base n));
   (if not summary then
      let efam_date = Date.od_of_cdate e.efam_date in
@@ -1096,7 +1102,8 @@ let print_family opts base gen m =
   print_comment_for_family opts base gen fam;
   (* Left out, the main union event is rebuilt by gwc from the [fam] line,
      unless this line is empty and other events are present: it is then kept as
-     a bare tag, as when another event of the same kind follows it. *)
+     a bare tag, as when another event of the same kind follows it, or when gwc
+     would rebuild another event, a marriage for a civil one. *)
   let fevents =
     let fevents = Driver.get_fevents fam in
     match summary_evt with
@@ -1124,6 +1131,7 @@ let print_family opts base gen m =
         in
         let keep =
           summary_has_witnesses || has_note || same_kind
+          || se.efam_name <> Event.fevent_name_of_relation relation
           || ((not fam_line_has_data) && List.compare_length_with fevents 1 > 0)
         in
         List.filter

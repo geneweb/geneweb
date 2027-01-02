@@ -144,6 +144,21 @@
   the person picker: a wiki link or the URL of a page of the person. It replaces
   the person of the line, green when the person exists, else red.
 - The person picker sorts the namesakes by date.
+- New family event: the marriage dispensation, granted by the Church or the State
+  to relatives by blood (consanguinity) or by marriage (affinity). Its kind and
+  its degree go in its note, since one dispensation may lift several impediments.
+  Unlike a marriage licence, it does not make a couple of two persons.
+- New family events, the last ones of GEDCOM that GeneWeb did not have: the
+  census of a couple, entered once for both, with the other members of the
+  household as witnesses; the divorce filing, which has its own date, whether
+  the divorce is granted or not; the marriage settlement, by which property is
+  put in trust for the couple, mostly in England. A contract drawn up by a
+  notary stays a marriage contract.
+- New events of a person, the last ones of GEDCOM too. The adult baptism is that
+  of a convert, or of a church that only baptizes believers. It may have
+  godparents but, unlike a baptism, it does not stand for a missing birth, which
+  gave such a person a wrong age. The probate, by which a court recognizes a
+  will, proves the death and comes after it.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - A date known as an interval ("between 1805 and 1825", "1805 or 1825", a year
@@ -208,6 +223,14 @@
   (`m=NOTES&f=gwfixbase`). So does `gwfixbase -marriage-divorce -apply`.
 - `gwc`: when a family has the same marriage twice in its events, the second one
   alone with the witnesses, these are no longer added to the first one.
+- `gwu` keeps the civil marriages: the one of 7.1.0~beta3 left out those without
+  note nor witness when the couple had no other marriage, and `gwc` made
+  marriages of them. Export these bases again.
+- The new events are written `#disp` (marriage dispensation), `#cens` (census),
+  `#divf` (divorce filing), `#mars` (marriage settlement), `#chra` (adult
+  baptism) and `#prob` (probate) in the `.gw` files. An older `gwc` and Geneanet
+  read them as custom events. A base that has one is not to be opened by gwd
+  7.1.0~beta3, which does not know them.
 - `gwu` without `-o` writes to the standard output again, as its help says and as
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
@@ -222,6 +245,24 @@
   1694. It reads a calculated date (`CAL 1850`) as `about 1850`. They were kept
   as texts: no age, no place in the sorted lists, and a person born in
   `CAL 1700` was not known to be dead.
+- `ged2gwb` keeps the events of its `EVEN` tags that have no detail. It dropped
+  those it knows, a private baptism or a funeral without date for instance, when
+  only the custom events were kept. An occupation event without detail was lost
+  too, and gave the person the occupation "Y".
+- `ged2gwb` gives a couple the same relation as `gwc` and the form do, from its
+  events. A couple with only a PACS, banns or a licence had no relation, one with
+  only a contract was married about the date of the contract, one with only a
+  residence was married; the last of two marriages stood for the couple, not the
+  first one; an annulled marriage was still its marriage.
+- A civil marriage is a `MARR` of `TYPE` `Civil`, as in the standard, and no longer
+  an `EVEN`, which the other programs did not take for a marriage. `ged2gwb` reads
+  both.
+- The marriage dispensation, which has no tag in GEDCOM, is an `EVEN` with the
+  `TYPE` `Marriage dispensation`, read back by `ged2gwb`.
+- The census, the divorce filing and the marriage settlement of a family
+  (`CENS`, `DIVF`, `MARS`), the adult christening (`CHRA`) and the probate
+  (`PROB`) of a person are read and written. `ged2gwb` dropped them, or put them
+  in the notes with `-uin`.
 
 ## Docker
 
