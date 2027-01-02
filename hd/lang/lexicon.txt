@@ -2379,6 +2379,52 @@ sl: posvojenec/posvojenka/posvojeni otrok
 sv: adoptivson/adoptivdotter/adoptivbarn
 tr: evlat edinilen oğul/evlat edinilen kız/evlat edinilen çocuk
 
+    adult baptism
+ca: bateig d’adult
+da: voksendåb
+de: Erwachsenentaufe
+en: adult baptism
+es: bautismo de adulto
+fi: aikuiskaste
+fr: baptême d’adulte
+it: battesimo da adulto
+nl: volwassenendoop
+no: voksendåp
+pl: chrzest dorosłego
+pt: batismo de adulto
+ru: крещение взрослого
+sv: vuxendop
+
+    adult baptism (at)
+ca: al bateig d’adult
+da: ved voksendåben
+de: bei der Erwachsenentaufe
+en: at the adult baptism
+es: en el bautismo de adulto
+fr: au baptême d’adulte
+it: al battesimo da adulto
+nl: bij de volwassenendoop
+no: ved voksendåpen
+pl: przy chrzcie dorosłego
+pt: no batismo de adulto
+ru: при крещении взрослого
+sv: vid vuxendopet
+
+    adult baptism (of)
+ca: del bateig d’adult
+da: af voksendåben
+de: der Erwachsenentaufe
+en: of the adult baptism
+es: del bautismo de adulto
+fr: du baptême d’adulte
+it: del battesimo da adulto
+nl: van de volwassenendoop
+no: til voksendåpen
+pl: chrztu dorosłego
+pt: do batismo de adulto
+ru: крещения взрослого
+sv: av vuxendopet
+
     advanced request
 af: gevorderde versoek/gevorderde<br>versoek
 bg: разширена заявка/разширена<br>заявка
@@ -20698,6 +20744,49 @@ fr: de l’ondoiement
 it: del battesimo di necessità
 pl: chrztu z wody
 pt: do batismo de emergência
+
+    probate
+ca: adveració del testament
+da: skifte
+de: Testamentseröffnung
+en: probate
+es: adveración del testamento
+fi: testamentin vahvistus
+fr: homologation du testament
+it: omologazione del testamento
+no: skifte
+pl: poświadczenie testamentu
+pt: homologação do testamento
+ru: утверждение завещания
+sv: bouppteckning
+
+    probate (at)
+ca: a l’adveració del testament
+da: ved skiftet
+de: bei der Testamentseröffnung
+en: at the probate
+es: en la adveración del testamento
+fr: à l’homologation du testament
+it: all’omologazione del testamento
+no: ved skiftet
+pl: przy poświadczeniu testamentu
+pt: na homologação do testamento
+ru: при утверждении завещания
+sv: vid bouppteckningen
+
+    probate (of)
+ca: de l’adveració del testament
+da: af skiftet
+de: der Testamentseröffnung
+en: of the probate
+es: de la adveración del testamento
+fr: de l’homologation du testament
+it: dell’omologazione del testamento
+no: til skiftet
+pl: poświadczenia testamentu
+pt: da homologação do testamento
+ru: утверждения завещания
+sv: av bouppteckningen
 
     property
 co: pruprietà

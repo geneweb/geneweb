@@ -1671,6 +1671,8 @@ let find_pevent_name_from_tag gen tag tagv =
   | "scattering of ashes" -> Epers_AshesScattering
   | "urn deposit" -> Epers_UrnDeposit
   | "ADOP" | "adoption" -> Epers_Adoption
+  | "CHRA" -> Epers_AdultBaptism
+  | "PROB" -> Epers_Probate
   | _ -> Epers_Name (add_string gen (strip_spaces tagv))
 
 let primary_pevents =
@@ -1678,6 +1680,7 @@ let primary_pevents =
     "ADOP";
     "BAPM";
     "CHR";
+    "CHRA";
     "BAPL";
     "BARM";
     "BASM";
@@ -1699,6 +1702,7 @@ let primary_pevents =
     "NATU";
     "OCCU";
     "ORDN";
+    "PROB";
     "PROP";
     "RETI";
     "RESI";

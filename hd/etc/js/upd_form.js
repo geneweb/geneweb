@@ -22,7 +22,7 @@
 
   const FORM = 'form#updind, form#updfam';
   // Events whose witnesses may be godparents.
-  const GODP = ['#bapt', '#ondo', '#cbap'];
+  const GODP = ['#bapt', '#ondo', '#cbap', '#chra'];
   // Types of the death sent without death event.
   const UNSET_DEATH = ['Auto', 'NotDead', 'DontKnowIfDead'];
   // Types of the death replaced by "died" once its event is filled.

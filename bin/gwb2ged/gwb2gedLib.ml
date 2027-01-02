@@ -423,6 +423,8 @@ let ged_tag_pevent base evt =
   | Epers_AshesScattering -> "Scattering of ashes"
   | Epers_UrnDeposit -> "Urn deposit"
   | Epers_Adoption -> "ADOP"
+  | Epers_AdultBaptism -> "CHRA"
+  | Epers_Probate -> "PROB"
   | Epers_Name n -> Driver.sou base n
 
 let is_primary_pevents = function
@@ -433,7 +435,7 @@ let is_primary_pevents = function
   | Epers_Graduate | Epers_Immigration | Epers_Naturalisation | Epers_Occupation
   | Epers_Ordination | Epers_Property | Epers_Recensement | Epers_Residence
   | Epers_Retired | Epers_ScellentChildLDS | Epers_ScellentSpouseLDS
-  | Epers_Will ->
+  | Epers_Will | Epers_AdultBaptism | Epers_Probate ->
       true
   | _ -> false
 

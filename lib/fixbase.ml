@@ -214,7 +214,7 @@ let check_not_dead ?report progress base =
     match e.epers_name with
     | Epers_Death -> e.epers_date = Date.cdate_None
     | Epers_Burial | Epers_Cremation | Epers_Exhumation | Epers_UrnDeposit
-    | Epers_AshesScattering ->
+    | Epers_AshesScattering | Epers_Probate ->
         true
     | _ -> false
   in

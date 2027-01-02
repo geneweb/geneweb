@@ -19,20 +19,21 @@ val compare_event_name : 'a event_name -> 'a event_name -> int
     before an event named [n2], [-1] when it must, [0] otherwise (the order
     checked by {!CheckItem}): the birth first; the private baptism before the
     baptism; the death, the funeral, then the cremation, the burial, the
-    exhumation, the urn deposit and the scattering of ashes after any other
-    event; the cremation before the burial, the urn deposit and the scattering
-    of ashes; any other pair of these last five events not ordered, so that a
-    body may be exhumed and buried again. *)
+    exhumation, the urn deposit, the scattering of ashes and the probate after
+    any other event; the cremation before the burial, the urn deposit and the
+    scattering of ashes; any other pair of these last six events not ordered, so
+    that a body may be exhumed and buried again. *)
 
 val compare : ('a -> 'b event_name) -> ('a -> Adef.cdate) -> 'a -> 'a -> int
 (** [compare get_name get_date e1 e2] is the order of {!sort_events}: by date
     when both events have one and their periods differ, otherwise by name.
-    Birth, private baptism, baptism, civil baptism, death, funeral, cremation,
-    burial, exhumation, urn deposit and scattering of ashes keep this order
-    among themselves; a family event comes after a birth and before a death, a
-    funeral, a cremation, a burial, an exhumation, an urn deposit or a
-    scattering of ashes; any other pair is not ordered ([0]), so that a personal
-    event may come before the birth or after the burial. *)
+    Birth, private baptism, baptism, civil baptism, adult baptism, death,
+    funeral, cremation, burial, exhumation, urn deposit, scattering of ashes and
+    probate keep this order among themselves; a family event comes after a birth
+    and before a death, a funeral, a cremation, a burial, an exhumation, an urn
+    deposit, a scattering of ashes or a probate; any other pair is not ordered
+    ([0]), so that a personal event may come before the birth or after the
+    burial. *)
 
 val pevent_key : Geneweb_db.Driver.pers_event -> string
 (** [pevent_key e] identifies the personal event [e] by a digest of its content.
@@ -72,8 +73,8 @@ val main_pevent_kind : 'a Def.gen_pers_event_name -> int option
 
 val attests_death : 'a Def.gen_pers_event_name -> bool
 (** [attests_death name] tells whether a person having an event named [name] is
-    dead: death, funeral, burial, cremation, exhumation, urn deposit or
-    scattering of ashes. *)
+    dead: death, funeral, burial, cremation, exhumation, urn deposit, scattering
+    of ashes or probate. *)
 
 val relation_of_fevent_name :
   'a Def.gen_fam_event_name -> Def.relation_kind option
@@ -153,4 +154,4 @@ val any_baptism :
     one of them, else those of its first private baptism (ondoiement) having
     one, else those of its first civil baptism having one, else the empty ones
     of the baptism. It stands for the baptism where a date or a place close to
-    the birth is wanted (tables, searches). *)
+    the birth is wanted (tables, searches): an adult baptism is not taken. *)

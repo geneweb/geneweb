@@ -154,6 +154,11 @@
   the divorce is granted or not; the marriage settlement, by which property is
   put in trust for the couple, mostly in England. A contract drawn up by a
   notary stays a marriage contract.
+- New events of a person, the last ones of GEDCOM too. The adult baptism is that
+  of a convert, or of a church that only baptizes believers. It may have
+  godparents but, unlike a baptism, it does not stand for a missing birth, which
+  gave such a person a wrong age. The probate, by which a court recognizes a
+  will, proves the death and comes after it.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - A date known as an interval ("between 1805 and 1825", "1805 or 1825", a year
@@ -221,10 +226,11 @@
 - `gwu` keeps the civil marriages: the one of 7.1.0~beta3 left out those without
   note nor witness when the couple had no other marriage, and `gwc` made
   marriages of them. Export these bases again.
-- The new family events are written `#disp` (marriage dispensation), `#cens`
-  (census), `#divf` (divorce filing) and `#mars` (marriage settlement) in the
-  `.gw` files. An older `gwc` and Geneanet read them as custom events. A base
-  that has one is not to be opened by gwd 7.1.0~beta3, which does not know them.
+- The new events are written `#disp` (marriage dispensation), `#cens` (census),
+  `#divf` (divorce filing), `#mars` (marriage settlement), `#chra` (adult
+  baptism) and `#prob` (probate) in the `.gw` files. An older `gwc` and Geneanet
+  read them as custom events. A base that has one is not to be opened by gwd
+  7.1.0~beta3, which does not know them.
 - `gwu` without `-o` writes to the standard output again, as its help says and as
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
@@ -248,8 +254,9 @@
 - The marriage dispensation, which has no tag in GEDCOM, is an `EVEN` with the
   `TYPE` `Marriage dispensation`, read back by `ged2gwb`.
 - The census, the divorce filing and the marriage settlement of a family
-  (`CENS`, `DIVF`, `MARS`) are read and written. `ged2gwb` dropped them, or put
-  them in the notes with `-uin`.
+  (`CENS`, `DIVF`, `MARS`), the adult christening (`CHRA`) and the probate
+  (`PROB`) of a person are read and written. `ged2gwb` dropped them, or put them
+  in the notes with `-uin`.
 
 ## Docker
 
