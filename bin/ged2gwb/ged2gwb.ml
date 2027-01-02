@@ -1843,16 +1843,7 @@ let treat_indi_pevent gen ip r =
                   epers_witnesses = witnesses;
                 }
               in
-              (* On ajoute que les évènements non vides, *)
-              (* sauf si évènement personnalisé !        *)
-              let has_epers_name =
-                match name with Epers_Name n -> n <> string_empty | _ -> false
-              in
-              if
-                has_epers_name || date <> None || place <> "" || note <> ""
-                || src <> "" || witnesses <> [||]
-              then evt :: events
-              else events
+              evt :: events
             else events
         | None -> events)
       []
@@ -2471,16 +2462,6 @@ let find_fevent_name_from_tag gen tag tagv =
 let primary_fevents =
   [ "ANUL"; "DIV"; "ENGA"; "MARR"; "MARB"; "MARC"; "MARL"; "RESI"; "SEP" ]
 
-(* Types d'évènement présents seulement dans les tags de niveau 2 (2 TYPE). *)
-let secondary_fevent_types =
-  [
-    Efam_NoMarriage;
-    Efam_NoMention;
-    Efam_PACS;
-    Efam_CivilMarriage;
-    Efam_MarriageDispensation;
-  ]
-
 let treat_fam_fevent gen ifath r =
   let check_place_unmarried efam_name place r =
     match find_all_fields "PLAC" r.rsons with
@@ -2642,18 +2623,7 @@ let treat_fam_fevent gen ifath r =
                   efam_witnesses = witnesses;
                 }
               in
-              (* On n'ajoute que les évènements non vides,        *)
-              (* sauf si évènement personnalisé et les évènements *)
-              (* des tags de niveau 2 (qui peuvent être vides).   *)
-              let has_efam_name =
-                match name with Efam_Name n -> n <> string_empty | _ -> false
-              in
-              if
-                has_efam_name || date <> None || place <> "" || note <> ""
-                || src <> "" || witnesses <> [||]
-                || List.mem name secondary_fevent_types
-              then evt :: events
-              else events
+              evt :: events
             else events
         | None -> events)
       []

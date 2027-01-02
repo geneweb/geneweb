@@ -232,7 +232,9 @@
   1694. It reads a calculated date (`CAL 1850`) as `about 1850`. They were kept
   as texts: no age, no place in the sorted lists, and a person born in
   `CAL 1700` was not known to be dead.
-- `ged2gwb` keeps a civil marriage without any detail, which it dropped.
+- `ged2gwb` keeps the events of its `EVEN` tags that have no detail. It dropped
+  those it knows, a private baptism or a funeral without date for instance, when
+  only the custom events were kept.
 - The marriage dispensation, which has no tag in GEDCOM, is an `EVEN` with the
   `TYPE` `Marriage dispensation`, read back by `ged2gwb`.
 
