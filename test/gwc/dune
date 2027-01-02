@@ -2,6 +2,7 @@
  (package geneweb)
  (deps
   %{bin:gwc}
+  %{bin:gwdiff}
   %{bin:gwu}
   %{bin:gwfixbase}
   %{bin:update_nldb}

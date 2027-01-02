@@ -700,14 +700,15 @@ let short_dates_text_notag conf base p =
           prec_year_text_cal conf b cb ^ "–" ^ prec_year_text_cal conf d cd
       | Some (Dgreg (b, cb)), _ -> (
           match Driver.get_death p with
-          | Death (_, _) | DeadDontKnowWhen | DeadYoung ->
+          | Death (_, _) | DeadDontKnowWhen | DeadYoung | OfCourseDead ->
               prec_year_text_cal conf b cb ^ "–"
           | _ -> prec_year_text_cal conf b cb)
       | _, Some (Dgreg (d, cd)) ->
           death_symbol conf ^ prec_year_text_cal conf d cd
       | _, _ -> (
           match Driver.get_death p with
-          | Death (_, _) | DeadDontKnowWhen | DeadYoung -> death_symbol conf
+          | Death (_, _) | DeadDontKnowWhen | DeadYoung | OfCourseDead ->
+              death_symbol conf
           | _ -> "")
     in
     s

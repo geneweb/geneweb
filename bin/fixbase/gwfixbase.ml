@@ -251,17 +251,17 @@ let fix_unidecode_keys ~apply conf ~v2 base cnt =
   in
   aux ~detail "Folding keys" fix ~v2 base cnt
 
-let infer_deaths base cnt =
+let infer_deaths ~death base cnt =
   Console.step "Deaths";
   let tally = Lifespan.tally () in
-  Fixbase.infer_deaths ~today:(Date.today ()) tally Console.progress base;
+  Fixbase.infer_deaths ~today:(Date.today ()) ~death tally Console.progress base;
   cnt := !cnt + Lifespan.total tally;
-  Console.finish (Lifespan.summary tally)
+  Console.finish (Lifespan.summary ~death tally)
 
 let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
     ~f_parents ~f_children ~p_parents ~p_families ~p_NBDS ~p_not_dead
     ~pevents_witnesses ~fevents_witnesses ~marriage_divorce ~invalid_utf8 ~key
-    ~children_order ~godparents ~infer_death =
+    ~children_order ~godparents ~infer_death ~of_course_dead =
   let v2 = !verbosity >= 2 in
   let fast = !fast in
   let fix = ref 0 in
@@ -284,7 +284,10 @@ let check base conf ~apply ~verbosity ~fast ~unidecode_keys ~f_spouses
   if !key then fix_key ~v2 base fix;
   if !children_order then fix_children_order ~v2 base fix;
   if !godparents then fix_godparents ~v2 base fix;
-  if !infer_death then infer_deaths base fix;
+  if !infer_death then
+    infer_deaths
+      ~death:(if !of_course_dead then OfCourseDead else DeadDontKnowWhen)
+      base fix;
   let entries =
     if not !apply then 0
     else (
@@ -324,6 +327,7 @@ let key = ref false
 let children_order = ref false
 let godparents = ref false
 let infer_death = ref false
+let of_course_dead = ref false
 let index = ref false
 let history = ref false
 let apply = ref false
@@ -388,10 +392,17 @@ let speclist =
        default set)" );
     ( "-infer-death",
       Arg.Set infer_death,
-      " set dead, at an unknown date, the persons alive, \"of course dead\" or \
-       of unknown status that their dates or their family prove born more than \
-       125 years ago; gwc does it from their own dates (only their number is \
-       shown; not included in the default set)" );
+      " set dead, at an unknown date, the persons alive or of unknown status \
+       that their dates or their family prove born more than 125 years ago; \
+       gwc does it from their own dates (only their number is shown; not \
+       included in the default set)" );
+    ( "-od",
+      Arg.Unit
+        (fun () ->
+          infer_death := true;
+          of_course_dead := true),
+      " same as -infer-death, but set them \"of course dead\" (od) instead of \
+       dead (0)" );
     ("-dump", Arg.Set dump, " dump list of persons");
     ("-o", Arg.String (fun x -> ofile := x), " dump list of persons in ofile");
     ( "-index",
@@ -477,6 +488,7 @@ let main () =
             ~f_parents ~f_children ~p_NBDS ~p_not_dead ~p_parents ~p_families
             ~pevents_witnesses ~fevents_witnesses ~marriage_divorce
             ~invalid_utf8 ~key ~children_order ~godparents ~infer_death
+            ~of_course_dead
         else (0, 0)
       in
       if !history then (

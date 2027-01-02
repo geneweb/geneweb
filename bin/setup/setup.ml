@@ -218,7 +218,8 @@ let parameters env =
             | "ot" when s <> "" -> s :: "-o" :: comm
             | "oc_a" -> loop comm env
             | "oc_b" -> loop comm env
-            | "od" -> loop comm env
+            (* "on" is the option -od of gwfixbase, "odir" the choice of gwu *)
+            | "od" when s <> "on" -> loop comm env
             | "opt" when s <> "" -> loop comm env (* ignore *)
             | "sn_a" -> loop comm env
             | "sn_b" -> loop comm env

@@ -140,6 +140,9 @@
 
 ## Entering and checking data
 
+- A death that the form infers from the dates or the family of a person, when its
+  type is left on "-" or for a person created in a form, is recorded as "of
+  course dead" (`od`) instead of dead at an unknown date (`0`).
 - The link of a person can be pasted in the fields of its key, without opening
   the person picker: a wiki link or the URL of a page of the person. It replaces
   the person of the line, green when the person exists, else red.
@@ -202,6 +205,14 @@
   the year 0, or in the year -1 without day, as 7.1.0~beta3 did.
 - `gwdiff` no longer stops on these dates, and no longer finds a difference
   between a year and the first of January of this year.
+- `gwfixbase -od` does the same as `-infer-death`, but records "of course dead"
+  (`od`) instead of dead at an unknown date (`0`). `gwc`, the form of a person
+  and `gwfixbase` keep an `od` that is recorded, which 7.1.0~beta3 replaced by
+  `0` when the dates prove the death. The death is
+  `0`, not `od`, when its place, its note, its source or a witness is known:
+  `gwc` then replaces `od`, as the form does.
+- `gwdiff` no longer tells a difference between "of course dead" and another
+  death.
 - `gwc`: the events of a family win over the relation of its `fam` line, as in
   gwd (`#noment` with a `#marr` event gives a married couple). It now tells the
   number of these couples and lists them, with links, in the note `gwfixbase`
@@ -240,6 +251,10 @@
 
 ## Writing templates
 
+- A person "of course dead" (`od`) is now dead as any other in the pages:
+  `%if;is_dead;` is true, `%died;` and the dates tell the death. It was shown as
+  a living person. `%if;is_of_course_dead;` tells it apart (`is_certainly_dead`,
+  its former name, is still accepted).
 - The bug icon under the hourglass opens for the wizards the list of the errors
   of the templates of the page, with their template and their line: unknown
   variables, macros and loops, values of the wrong type. `gwd --debug` logs them

@@ -66,7 +66,6 @@ The durations and the line ends of Windows are evened out in the outputs.
   info  Config         galichet.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
-  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
@@ -84,7 +83,6 @@ The durations and the line ends of Windows are evened out in the outputs.
   ok    Compile        1 file                                                 <1 s
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
-  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged (skipped)                                    <1 s
@@ -97,7 +95,6 @@ The durations and the line ends of Windows are evened out in the outputs.
   info  Config         foo.gwf created
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
-  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged                                              <1 s
@@ -109,7 +106,6 @@ The durations and the line ends of Windows are evened out in the outputs.
   ok    Compile        1 file                                                 <1 s
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
-  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged (skipped)                                    <1 s
@@ -121,7 +117,6 @@ The durations and the line ends of Windows are evened out in the outputs.
   ok    Compile        1 file                                                 <1 s
   ok    Link           35 persons, 15 families, 93 strings                    <1 s
   ok    Save           base and indexes                                       <1 s
-  info  Deaths         8 persons set dead (0 alive, 8 of course dead, 0 unknown until now)
   ok    Check          35 persons                                             <1 s
   ok    Notes          links                                                  <1 s
   ok    Keys           unchanged (skipped)                                    <1 s
@@ -263,12 +258,12 @@ error.
   error Failed         loop                                                   <1 s
   [2]
 
-A person whose death the .gw does not tell, alive (nothing), unknown (?) or of
-course dead (od), is dead at an unknown date (0) when its birth or baptism
-proves it born more than 125 years ago: only their number is logged. A birth
-"after 1735" or no date proves nothing here, gwc not looking at the family:
-Marc stays od. Luc, dead by his event, is not counted. The others get a death
-event, as any person marked 0.
+A person whose death the .gw does not tell, alive (nothing) or unknown (?), is
+dead at an unknown date (0) when its birth or baptism proves it born more than
+125 years ago: only their number is logged. A birth "after 1735" or no date
+proves nothing here, gwc not looking at the family. Rose and Marc, "of course
+dead" (od), stay so. Luc, dead by his event, is not counted. They all get a
+death event.
 
   $ cat > deaths.gw <<EOF
   > encoding: utf-8
@@ -289,13 +284,13 @@ event, as any person marked 0.
   > fam Petit Marc 1950 od + Roux Eve 1955
   > EOF
   $ gwc -bd . -nc deaths.gw 2>&1 | grep Deaths
-  info  Deaths         3 persons set dead (1 alive, 1 of course dead, 1 unknown until now)
+  info  Deaths         2 persons set dead (1 alive, 1 unknown until now)
   $ gwu -bd . deaths -o deaths2.gw
   $ grep -E '^(fam|- )' deaths2.gw
   fam Noir Jean 1700 0 + Blanc Marie 1710 0
   - m Paul >1735
   - f Anne
-  - f Rose !1740 0
+  - f Rose !1740 od
   - m Luc 1742 0
   fam Petit Marc 1950 od + Roux Eve 1955
   $ gwu -old_evt_dup -bd . deaths -o full.gw
@@ -308,21 +303,122 @@ The status is kept by the next rebuild, which has nothing more to set.
   [1]
 
 gwfixbase -infer-death looks at the family: Paul and Anne are children of a
-mother born in 1710. Without -apply, nothing is written.
+mother born in 1710. They are set dead (0), or "of course dead" with -od, which
+is enough by itself. Without -apply, nothing is written.
 
-  $ even gwfixbase -bd . -infer-death deaths | grep Deaths | sed 's/ *<1 s$//'
-  ok    Deaths         2 persons set dead (1 alive, 0 of course dead, 1 unknown until now)
+  $ deaths () { even gwfixbase -bd . "$@" deaths | grep Deaths | sed 's/ *<1 s$//'; }
+  $ deaths -infer-death
+  ok    Deaths         2 persons set dead (1 alive, 1 unknown until now)
+  $ deaths -od
+  ok    Deaths         2 persons set of course dead (1 alive, 1 unknown until now)
   $ gwu -bd . deaths -o deaths3.gw
   $ cmp deaths2.gw deaths3.gw
-  $ gwfixbase -bd . -infer-death -apply deaths > /dev/null 2>&1
+  $ deaths -infer-death -apply
+  ok    Deaths         2 persons set dead (1 alive, 1 unknown until now)
   $ gwu -bd . deaths -o deaths4.gw
   $ grep '^- ' deaths4.gw
   - m Paul >1735 0
   - f Anne 0 0
-  - f Rose !1740 0
+  - f Rose !1740 od
   - m Luc 1742 0
-  $ even gwfixbase -bd . -infer-death deaths | grep Deaths | sed 's/ *<1 s$//'
+  $ deaths -od
   ok    Deaths         unchanged
+  $ gwc -bd . -nc -f deaths2.gw -o deaths > /dev/null 2>&1
+  $ deaths -infer-death -od -apply
+  ok    Deaths         2 persons set of course dead (1 alive, 1 unknown until now)
+  $ gwu -bd . deaths -o deaths5.gw
+  $ grep '^- ' deaths5.gw
+  - m Paul >1735 od
+  - f Anne 0 od
+  - f Rose !1740 od
+  - m Luc 1742 0
+
+The next rebuild keeps od.
+
+  $ gwc -bd . -nc -f deaths5.gw -o deaths > /dev/null 2>&1
+  $ gwu -bd . deaths -o deaths6.gw
+  $ cmp deaths5.gw deaths6.gw
+
+But od becomes 0 when a place, a note, a source or a witness of the death is
+known, on the line of the person or by an event: the death is not only inferred.
+An empty event tells nothing.
+
+  $ cat > known.gw <<EOF
+  > encoding: utf-8
+  > gwplus
+  > 
+  > fam Brun Jean 1740 od + Vert Anne 1740 od
+  > beg
+  > - h Empty 1761 od
+  > - h Place 1762 od #dp Granville
+  > - h Source 1763 od #ds AD50
+  > - h Event 1764 od
+  > - h Note 1765 od
+  > - h Witness 1766 od
+  > - h Young 1767 mj #dp Granville
+  > end
+  > 
+  > pevt Brun Empty
+  > #deat
+  > end pevt
+  > 
+  > pevt Brun Event
+  > #deat #p Granville
+  > end pevt
+  > 
+  > pevt Brun Note
+  > #deat
+  > note seen at the cemetery
+  > end pevt
+  > 
+  > pevt Brun Witness
+  > #deat
+  > wit m: Brun Jean
+  > end pevt
+  > EOF
+  $ gwc -bd . -nc known.gw > /dev/null 2>&1
+  $ gwu -bd . known -o known2.gw
+  $ grep -E '^(fam|- )' known2.gw
+  fam Brun Jean 1740 od + Vert Anne 1740 od
+  - m Empty 1761 od
+  - m Place 1762 0 #dp Granville
+  - m Source 1763 0 #ds AD50
+  - m Event 1764 0 #dp Granville
+  - m Note 1765 0
+  - m Witness 1766 0
+  - m Young 1767 mj #dp Granville
+
+So does gwfixbase -od with a person which was not dead.
+
+  $ cat > place.gw <<EOF
+  > encoding: utf-8
+  > gwplus
+  > 
+  > fam Brun Jean 1740 0 + Vert Anne 1740 0
+  > beg
+  > - h Place 0 ? #dp Granville
+  > - h Nothing 0 ?
+  > end
+  > EOF
+  $ gwc -bd . -nc place.gw > /dev/null 2>&1
+  $ gwfixbase -bd . -od -apply place > /dev/null 2>&1
+  $ gwu -bd . place -o place2.gw
+  $ grep '^- ' place2.gw
+  - m Place 0 0 #dp Granville
+  - m Nothing 0 od
+
+gwdiff takes od as 0: neither differs from a death with a date, nor from the
+other.
+
+  $ sed -e 's/ od$/ 0/' -e 's/ od / 0 /' deaths5.gw > zero.gw
+  $ sed -e 's/^- f Rose !1740 od/- f Rose !1740 1800/' deaths5.gw > dated.gw
+  $ for b in zero dated; do gwc -bd . -nc $b.gw -o $b > /dev/null 2>&1; done
+  $ for b in zero dated; do
+  >   gwdiff -bd . -pnoc_a "Jean.0 Noir" -pnoc_b "Jean.0 Noir" deaths $b |
+  >     grep -c 'death (status or date)' || true
+  > done
+  0
+  0
 
 A marriage written twice, the second time with the witness that the family line
 has too: the first one does not get this witness.

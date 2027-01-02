@@ -5178,6 +5178,11 @@ aa: gwfix.htm
 en: infer death: set dead, at an unknown date, the persons whose dates or family prove they were born more than 125 years ago.
 fr: décès déduit : déclarer décédées, à date inconnue, les personnes que leurs dates ou leur famille font naître il y a plus de 125 ans.
 
+    gwfixbase: of course dead
+aa: gwfix.htm
+en: same as -infer-death, but set them "of course dead" (od) instead of dead (0).
+fr: comme -infer-death, mais les déclarer « certainement mortes » (od) au lieu de décédées (0).
+
     gwfixbase: unidecode keys
 aa: gwfix.htm
 en: unidecode keys: move a base built with the former folding of the names to the current one. Run it once, before any other fix and before update_nldb.

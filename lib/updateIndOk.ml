@@ -594,8 +594,8 @@ let reconstitute_person conf =
   in
   let death_place =
     match death with
-    | Death _ | DeadYoung | DeadDontKnowWhen -> death_place
-    | NotDead | DontKnowIfDead | OfCourseDead -> ""
+    | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> death_place
+    | NotDead | DontKnowIfDead -> ""
   in
   let death =
     match death with
@@ -1120,9 +1120,8 @@ let is_bare_death e =
   && e.epers_src = ""
   && Array.length e.epers_witnesses = 0
 
-(* Status of a person not recorded as dead: dead when its dates or its family
-   prove it, "of course dead" included, or else, with the type "Auto", alive
-   when young enough.
+(* Status of a person not recorded as dead: "of course dead" when its dates or
+   its family prove it, or else, with the type "Auto", alive when young enough.
    A person whose death was only proven by the dates just corrected is alive
    when the new ones make it young enough. *)
 let infer_death conf base p =
@@ -1148,14 +1147,12 @@ let infer_death conf base p =
   match p.death with
   | DontKnowIfDead ->
       let death =
-        if proven ~birth:p.birth ~baptism:p.baptism then DeadDontKnowWhen
+        if proven ~birth:p.birth ~baptism:p.baptism then OfCourseDead
         else if get conf "death" = "Auto" && presumed_alive p.pevents then
           NotDead
         else DontKnowIfDead
       in
       { p with death }
-  | OfCourseDead when proven ~birth:p.birth ~baptism:p.baptism ->
-      { p with death = DeadDontKnowWhen }
   | (DeadDontKnowWhen | OfCourseDead) when Driver.get_death stored = p.death ->
       let birth = Driver.get_birth stored in
       let baptism = Driver.get_baptism stored in
