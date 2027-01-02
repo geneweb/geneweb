@@ -97,6 +97,15 @@ let book_param conf x =
 
 let book_prefix conf = Option.value ~default:"" (book_param conf "s")
 
+let asked_letters conf =
+  nav_letters conf (Option.value ~default:"" (p_getenv_notrim conf.env "s"))
+
+(* The dictionary of the index a book is read from *)
+let book_dict conf base =
+  match dict conf with
+  | Some Dict.Place when rev_order conf base -> Some Dict.Place_last
+  | (Some _ | None) as d -> d
+
 let rec compare_terms l1 l2 =
   match (l1, l2) with
   | [], [] -> 0
@@ -117,6 +126,8 @@ let rec next_letter prefix l =
   | c1 :: prefix, c2 :: l ->
       if String.equal c1 c2 then next_letter prefix l else Other
 
+let append prefix c = List.rev (c :: List.rev prefix)
+
 (* The group of an entry of letters [l] in the book of the prefix [prefix]: its
    next letter, "" for an entry without any other letter, [None] when it is not
    in this book *)
@@ -129,34 +140,34 @@ let group_of prefix l =
 
 (* The entries of the dictionary [d] beginning with the letters [prefix], by
    group ([group_of]): their number and the prefixes of the index they are read
-   from, each with whether it is the entry displayed as this prefix only. The
-   index tells É, é, e from E: each of them is followed, from the first letter,
-   as far as the next letter is not known. With [split], the groups are those of
+   from, each with whether it is the entry displayed as this prefix only and its
+   number of entries. The index tells É, é, e from E: each of them is followed,
+   from the prefixes [from], those of a group of a shorter prefix or [root], as
+   far as the next letter is not known. With [split], the groups are those of
    the index. *)
-let letter_groups conf base d prefix =
+let letter_groups conf base d prefix from =
   let groups = Hashtbl.create 64 in
-  let add c n p =
+  let add ((_, _, n) as p) c =
     let n', l = Option.value ~default:(0, []) (Hashtbl.find_opt groups c) in
     Hashtbl.replace groups c (n + n', p :: l)
   in
   let next s = next_letter prefix (letters conf s) in
-  let rec walk p =
-    List.iter
-      (fun (g, n) ->
-        if g = p then
-          Option.iter
-            (fun c -> add c n (g, true))
-            (group_of prefix (nav_letters conf g))
-        else
-          let l = List.map next (g :: Collation.completions g) in
-          match List.sort_uniq Stdlib.compare l with
-          | [ Letter c ] -> add c n (g, false)
-          | [ Other ] -> ()
-          | [ Shorter ] | _ :: _ :: _ | [] -> walk g)
-      (Driver.dict_groups base d p)
+  let rec walk ((p, exact, _) as x) =
+    if exact then Option.iter (add x) (group_of prefix (nav_letters conf p))
+    else
+      let l = List.map next (p :: Collation.completions p) in
+      match List.sort_uniq Stdlib.compare l with
+      | [ Letter c ] -> add x c
+      | [ Other ] -> ()
+      | [ Shorter ] | _ :: _ :: _ | [] ->
+          List.iter
+            (fun (g, n) -> walk (g, g = p, n))
+            (Driver.dict_groups base d p)
   in
-  walk (if split_param conf then of_letters conf prefix else "");
+  List.iter walk from;
   groups
+
+let root = ("", false, 0)
 
 (* ************************************************************************** *)
 (* [Fonc] update_person : conf -> base -> string -> string -> person ->
@@ -585,17 +596,45 @@ let book_pages conf groups =
   in
   loop [] [] 0 groups
 
+(* The way to the page asked, from its first letter: the beginnings which leave
+   a choice of the next letter, then the one of the page. The entries of an
+   index may all go on with the same letter: with nothing to choose from, its
+   page is the one of the longer beginning, as far as there is a choice. A page
+   which lists its entries, or a part of an index ([book_range]), stays the one
+   asked. *)
+let book_path conf base =
+  let asked = asked_letters conf in
+  match book_dict conf base with
+  | Some d when asked <> [] ->
+      let max = book_max_results conf in
+      let whole = Option.is_none (book_range conf) in
+      let rec follow steps prefix from asked =
+        let groups = letter_groups conf base d prefix from in
+        match asked with
+        | c :: asked ->
+            let steps =
+              if prefix <> [] && Hashtbl.length groups > 1 then prefix :: steps
+              else steps
+            in
+            let from =
+              Option.fold ~none:[] ~some:snd (Hashtbl.find_opt groups c)
+            in
+            follow steps (append prefix c) from asked
+        | [] -> (
+            match List.of_seq (Hashtbl.to_seq groups) with
+            | [ (c, (n, from)) ] when c <> "" && n >= max && whole ->
+                follow steps (append prefix c) from []
+            | _ :: _ | [] -> (steps, prefix))
+      in
+      let steps, prefix = follow [] [] [ root ] asked in
+      (List.rev_map (of_letters conf) steps, of_letters conf prefix)
+  | Some _ | None -> ([], book_prefix conf)
+
 let book conf base =
-  match dict conf with
+  match book_dict conf base with
   | None -> { count = 0; groups = []; records = Hashtbl.create 1 }
   | Some d -> (
-      let d =
-        if d = Dict.Place && rev_order conf base then Dict.Place_last else d
-      in
-      let prefix =
-        nav_letters conf
-          (Option.value ~default:"" (p_getenv_notrim conf.env "s"))
-      in
+      let prefix = asked_letters conf in
       let quest = lazy (entry_count base d Driver.Istr.quest) in
       let hidden =
         match d with
@@ -618,15 +657,14 @@ let book conf base =
             []
       in
       let label c =
-        of_letters conf
-          (if c = "" then prefix else List.rev (c :: List.rev prefix))
+        of_letters conf (if c = "" then prefix else append prefix c)
       in
       let groups =
         Hashtbl.fold
           (fun c (n, l) acc ->
             let n = if List.mem c hidden then n - 1 else n in
             if n > 0 then (label c, n, l) :: acc else acc)
-          (letter_groups conf base d prefix)
+          (letter_groups conf base d prefix [ root ])
           []
         |> List.sort (fun (g1, _, _) (g2, _, _) -> Gutil.alphabetic_order g1 g2)
       in
@@ -642,7 +680,7 @@ let book conf base =
             Hashtbl.replace records istr n;
             Some (istr, book_entry conf base istr))
         in
-        let entries (p, exact) =
+        let entries (p, exact, _) =
           if exact then Driver.dict_exact_count base d p
           else Driver.dict_entries_count base d p
         in

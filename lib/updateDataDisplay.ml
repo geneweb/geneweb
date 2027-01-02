@@ -224,6 +224,7 @@ type 'a env =
   | Vbool of bool
   | Vint of int
   | Vlist_data of book
+  | Vlist_string of string list
   | Vlist_value of (Driver.istr * string) list
   | Vnone
   | Vother of 'a
@@ -237,6 +238,21 @@ let visual_spaces_html s =
       else Buffer.add_char buffer c)
     s;
   Buffer.contents buffer
+
+(* [s] without the words of its beginning [prefix] ended by a space or a
+   punctuation *)
+let without_words prefix s =
+  let rec loop i =
+    if i = 0 then 0
+    else
+      match prefix.[i - 1] with
+      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '\128' .. '\255' -> loop (i - 1)
+      | _ -> i
+  in
+  let n = loop (String.length prefix) in
+  if String.length s > n && String.starts_with ~prefix:(String.sub prefix 0 n) s
+  then String.sub s n (String.length s - n)
+  else s
 
 let unfold_place_long inverted s =
   let pl, sub = Place.fold_place_long inverted s in
@@ -522,8 +538,6 @@ and eval_simple_str_var conf base env _xx = function
           | s -> s)
       | _ -> "")
   | "current_s" -> book_prefix conf
-  | "current_s_letters" ->
-      string_of_int (List.length (nav_letters conf (book_prefix conf)))
   | "entry_page" -> eval_string_env "entry_page" env
   | "range_from" -> Option.fold ~none:"" ~some:fst (book_range conf)
   | "range_to" -> Option.fold ~none:"" ~some:snd (book_range conf)
@@ -567,7 +581,8 @@ and eval_simple_str_var conf base env _xx = function
       match p_getenv conf.env "data" with
       | Some "place" -> Place.only_suburb (eval_string_env "entry_value" env)
       | _ -> "")
-  | "substr" -> eval_string_env "substr" env
+  | "step" -> eval_string_env "step" env
+  | "step_display" -> eval_string_env "step_display" env
   | "tail" -> eval_string_env "tail" env
   | "title" ->
       let book_of, _ = translate_title conf 2 in
@@ -645,7 +660,7 @@ let print_foreach conf base print_ast _eval_expr =
   let rec print_foreach env xx _loc s sl el al =
     match s :: sl with
     | [ "entry" ] -> print_foreach_entry env xx el al
-    | [ "substring"; e; n ] -> print_foreach_substring env xx el al e n
+    | [ "step" ] -> print_foreach_step env xx al
     | [ "value" ] -> print_foreach_value env xx al
     | _ -> raise Not_found
   and print_foreach_entry env xx _el al =
@@ -656,19 +671,6 @@ let print_foreach conf base print_ast _eval_expr =
     in
     let max = List.length list in
     let current_s = book_prefix conf in
-    (* the words of the prefix ended by a space or a punctuation, left out of
-       the initials shown *)
-    let acquired =
-      let rec loop i =
-        if i = 0 then ""
-        else
-          match current_s.[i - 1] with
-          | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '\128' .. '\255' ->
-              loop (i - 1)
-          | _ -> String.sub current_s 0 i
-      in
-      loop (String.length current_s)
-    in
     (* in an index, the page of each group: its first and last groups *)
     let page_of = Hashtbl.create 16 in
     if index then
@@ -698,15 +700,7 @@ let print_foreach conf base print_ast _eval_expr =
     List.iteri
       (fun i (ini_k, n, list_v) ->
         let display_ini =
-          let s =
-            let a = String.length acquired in
-            if
-              a > 0
-              && String.length ini_k > a
-              && String.starts_with ~prefix:acquired ini_k
-            then String.sub ini_k a (String.length ini_k - a)
-            else ini_k
-          in
+          let s = without_words current_s ini_k in
           let len = if String.is_valid_utf_8 s then Utf8.length s else 0 in
           if len > 5 then
             let b = Utf8.get s (len - 4) in
@@ -746,34 +740,20 @@ let print_foreach conf base print_ast _eval_expr =
         in
         List.iter (print_ast env xx) al)
       list
-  and print_foreach_substring env xx _el al evar n =
-    let letters =
-      nav_letters conf
-        (Option.value ~default:"" (p_getenv_notrim conf.env evar))
-    in
-    let limit = Option.value ~default:12 (int_of_string_opt n) in
-    let rec build_substrings i before l =
-      match l with
-      | c :: (_ :: _ as l) when i < limit ->
-          let before = c :: before in
-          of_letters conf (List.rev before) :: build_substrings (i + 1) before l
-      | _ :: _ | [] -> []
-    in
-    let substrings = build_substrings 0 [] letters in
-    let max = List.length substrings in
-    let rec process_items idx = function
+  and print_foreach_step env xx al =
+    let rec loop i prev steps =
+      match steps with
       | [] -> ()
-      | s :: tail ->
+      | s :: steps ->
           let env =
             Templ.Env.(
-              env |> add "substr" (Vstring s) |> add "max" (Vint max)
-              |> add "cnt" (Vint idx))
+              env |> add "cnt" (Vint i) |> add "step" (Vstring s)
+              |> add "step_display" (Vstring (without_words prev s)))
           in
           List.iter (print_ast env xx) al;
-          process_items (idx + 1) tail
+          loop (i + 1) s steps
     in
-
-    process_items 0 substrings
+    loop 0 "" (match get_env "steps" env with Vlist_string l -> l | _ -> [])
   and print_foreach_value env xx al =
     let l =
       match get_env "list_value" env with
@@ -810,8 +790,21 @@ let print_foreach conf base print_ast _eval_expr =
   print_foreach
 
 let print_mod conf base =
+  let steps, prefix = book_path conf base in
+  let conf =
+    if prefix = book_prefix conf then conf
+    else
+      let s = Mutil.encode prefix in
+      {
+        conf with
+        env = List.map (fun (k, v) -> (k, if k = "s" then s else v)) conf.env;
+      }
+  in
   let env =
-    Templ.Env.empty |> Templ.Env.add "list" (Vlist_data (book conf base))
+    Templ.Env.(
+      empty
+      |> add "list" (Vlist_data (book conf base))
+      |> add "steps" (Vlist_string steps))
   in
   let ifun =
     Templ.
