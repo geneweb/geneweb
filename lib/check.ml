@@ -89,6 +89,7 @@ let string_of_efam_name base efam_name =
   | Efam_PACS -> "PACS"
   | Efam_Residence -> "residence"
   | Efam_CivilMarriage -> "civil marriage"
+  | Efam_MarriageDispensation -> "marriage dispensation"
   | Efam_Name n -> Driver.sou base n
 
 let pp_base_error base ppf = function

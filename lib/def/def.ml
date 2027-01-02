@@ -169,6 +169,7 @@ type 'string gen_fam_event_name =
   | Efam_PACS
   | Efam_Residence
   | Efam_CivilMarriage
+  | Efam_MarriageDispensation
   | Efam_Name of 'string
 [@@deriving show { with_path = false }]
 

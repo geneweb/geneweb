@@ -15453,6 +15453,45 @@ ru: дата бракосочетания
 sv: datum för giftermål
 tr: evlilik tarihi
 
+    marriage dispensation
+ca: dispensa matrimonial
+de: Ehedispens
+en: marriage dispensation
+es: dispensa matrimonial
+fr: dispense de mariage
+it: dispensa matrimoniale
+nl: huwelijksdispensatie
+no: ekteskapsdispensasjon
+pl: dyspensa małżeńska
+pt: dispensa matrimonial
+sv: äktenskapsdispens
+
+    marriage dispensation (at)
+ca: a la dispensa matrimonial
+de: bei der Ehedispens
+en: at the marriage dispensation
+es: en la dispensa matrimonial
+fr: à la dispense de mariage
+it: alla dispensa matrimoniale
+nl: bij de huwelijksdispensatie
+no: ved ekteskapsdispensasjonen
+pl: przy dyspensie małżeńskiej
+pt: na dispensa matrimonial
+sv: vid äktenskapsdispensen
+
+    marriage dispensation (of)
+ca: de la dispensa matrimonial
+de: der Ehedispens
+en: of the marriage dispensation
+es: de la dispensa matrimonial
+fr: de la dispense de mariage
+it: della dispensa matrimoniale
+nl: van de huwelijksdispensatie
+no: til ekteskapsdispensasjonen
+pl: dyspensy małżeńskiej
+pt: da dispensa matrimonial
+sv: av äktenskapsdispensen
+
     marriage event
 co: matrimoniu
 de: Heirat

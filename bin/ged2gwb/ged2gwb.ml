@@ -2465,6 +2465,7 @@ let find_fevent_name_from_tag gen tag tagv =
   | "pacs" -> Efam_PACS
   | "RESI" | "residence" -> Efam_Residence
   | "civil marriage" -> Efam_CivilMarriage
+  | "marriage dispensation" -> Efam_MarriageDispensation
   | _ -> Efam_Name (add_string gen (strip_spaces tagv))
 
 let primary_fevents =
@@ -2472,7 +2473,13 @@ let primary_fevents =
 
 (* Types d'évènement présents seulement dans les tags de niveau 2 (2 TYPE). *)
 let secondary_fevent_types =
-  [ Efam_NoMarriage; Efam_NoMention; Efam_PACS; Efam_CivilMarriage ]
+  [
+    Efam_NoMarriage;
+    Efam_NoMention;
+    Efam_PACS;
+    Efam_CivilMarriage;
+    Efam_MarriageDispensation;
+  ]
 
 let treat_fam_fevent gen ifath r =
   let check_place_unmarried efam_name place r =

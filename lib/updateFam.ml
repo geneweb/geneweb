@@ -345,6 +345,7 @@ and eval_event_var e = function
           | Efam_PACS -> str_val "#pacs"
           | Efam_Residence -> str_val "#resi"
           | Efam_CivilMarriage -> str_val "#cmar"
+          | Efam_MarriageDispensation -> str_val "#disp"
           | Efam_Name x -> safe_val (Util.escape_html x :> Adef.safe_string))
       | _ -> str_val "")
   | [ "e_place" ] -> (

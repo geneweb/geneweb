@@ -759,7 +759,7 @@ let fevent_name_unique_string gen = function
   | ( Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
     | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-    | Efam_CivilMarriage ) as evt ->
+    | Efam_CivilMarriage | Efam_MarriageDispensation ) as evt ->
       evt
   | Efam_Name n -> Efam_Name (unique_string gen n)
 

@@ -402,6 +402,7 @@ module Make (H : Digestif.S) = struct
     | Efam_PACS -> string "Efam_PACS"
     | Efam_Residence -> string "Efam_Residence"
     | Efam_CivilMarriage -> string "Efam_CivilMarriage"
+    | Efam_MarriageDispensation -> string "Efam_MarriageDispensation"
     | Efam_Name s -> string "Efam_Name" <+> feed_string s
 
   let gen_fam_event feed_pers feed_string

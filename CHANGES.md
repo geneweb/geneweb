@@ -144,6 +144,10 @@
   the person picker: a wiki link or the URL of a page of the person. It replaces
   the person of the line, green when the person exists, else red.
 - The person picker sorts the namesakes by date.
+- New family event: the marriage dispensation, granted by the Church or the State
+  to relatives by blood (consanguinity) or by marriage (affinity). Its kind and
+  its degree go in its note, since one dispensation may lift several impediments.
+  Unlike a marriage licence, it does not make a couple of two persons.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - A date known as an interval ("between 1805 and 1825", "1805 or 1825", a year
@@ -211,6 +215,9 @@
 - `gwu` keeps the civil marriages: the one of 7.1.0~beta3 left out those without
   note nor witness when the couple had no other marriage, and `gwc` made
   marriages of them. Export these bases again.
+- The marriage dispensation is written `#disp` in the `.gw` files. An older `gwc`
+  and Geneanet read it as a custom event. A base that has one is not to be opened
+  by gwd 7.1.0~beta3, which does not know it.
 - `gwu` without `-o` writes to the standard output again, as its help says and as
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
@@ -226,6 +233,8 @@
   as texts: no age, no place in the sorted lists, and a person born in
   `CAL 1700` was not known to be dead.
 - `ged2gwb` keeps a civil marriage without any detail, which it dropped.
+- The marriage dispensation, which has no tag in GEDCOM, is an `EVEN` with the
+  `TYPE` `Marriage dispensation`, read back by `ged2gwb`.
 
 ## Docker
 

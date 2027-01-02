@@ -681,6 +681,7 @@ let ged_tag_fevent base evt =
   | Efam_PACS -> "pacs"
   | Efam_Residence -> "residence"
   | Efam_CivilMarriage -> "Civil marriage"
+  | Efam_MarriageDispensation -> "Marriage dispensation"
   | Efam_Name n -> Driver.sou base n
 
 let is_primary_fevents = function

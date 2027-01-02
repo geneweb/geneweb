@@ -810,6 +810,7 @@ let fevent_names =
     ("PACS", Efam_PACS);
     ("Residence", Efam_Residence);
     ("CivilMarriage", Efam_CivilMarriage);
+    ("MarriageDispensation", Efam_MarriageDispensation);
   ]
 
 let event_to_json names e =
@@ -844,7 +845,7 @@ let fevent_to_json (e : fevent) =
   | Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
   | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
   | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-  | Efam_CivilMarriage ->
+  | Efam_CivilMarriage | Efam_MarriageDispensation ->
       event_to_json fevent_names e
 
 let event_of_json names custom (j : Yojson.Safe.t) =

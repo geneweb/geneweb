@@ -210,7 +210,9 @@ let relation_of_fevent_name = function
   | Efam_MarriageLicense -> Some MarriageLicense
   | Efam_PACS -> Some Pacs
   | Efam_Residence -> Some Residence
-  | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_Name _ -> None
+  | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageDispensation
+  | Efam_Name _ ->
+      None
 
 let fevent_name_of_relation = function
   | Married | NoSexesCheckMarried -> Efam_Marriage

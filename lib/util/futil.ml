@@ -78,7 +78,8 @@ let map_fam_event ?(fd = identity) fp fs e =
     | ( Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
       | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
       | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS
-      | Efam_Residence | Efam_CivilMarriage ) as evt ->
+      | Efam_Residence | Efam_CivilMarriage | Efam_MarriageDispensation ) as evt
+      ->
         evt
     | Efam_Name s -> Efam_Name (fs s)
   in

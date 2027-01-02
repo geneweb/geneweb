@@ -398,6 +398,8 @@ let string_of_efam_name conf efam_name =
   | Efam_Residence -> Adef.safe @@ Utf8.capitalize_fst (transl conf "residence")
   | Efam_CivilMarriage ->
       Adef.safe @@ Utf8.capitalize_fst (transl conf "civil marriage")
+  | Efam_MarriageDispensation ->
+      Adef.safe @@ Utf8.capitalize_fst (transl conf "marriage dispensation")
   | Efam_Name n ->
       Adef.safe
       @@ Utf8.capitalize_fst (escape_html n : Adef.safe_string :> string)
