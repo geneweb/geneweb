@@ -170,7 +170,13 @@
 </div>
 %include;overlay
 %include;js
-<script src="%etc_prefix;js/html5sortable.min.js?version=0.14.0"></script>
+%if;(b.use_cdn="yes")
+  <script src="https://cdn.jsdelivr.net/npm/html5sortable@0.14.0/dist/html5sortable.min.js"
+    integrity="sha384-cZfTSiLzVQDaBN1hjURm6ODfx0fOTGTXsYmUXLq97heMPd6gsXI/NlPgIUg4mj07"
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+%else;
+  <script src="%etc_prefix;js/html5sortable.min.js?version=0.14.0"></script>
+%end;
 %query_time;
 <script>
 (function () {
