@@ -208,6 +208,9 @@
   (`m=NOTES&f=gwfixbase`). So does `gwfixbase -marriage-divorce -apply`.
 - `gwc`: when a family has the same marriage twice in its events, the second one
   alone with the witnesses, these are no longer added to the first one.
+- `gwu` keeps the civil marriages: the one of 7.1.0~beta3 left out those without
+  note nor witness when the couple had no other marriage, and `gwc` made
+  marriages of them. Export these bases again.
 - `gwu` without `-o` writes to the standard output again, as its help says and as
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
@@ -222,6 +225,7 @@
   1694. It reads a calculated date (`CAL 1850`) as `about 1850`. They were kept
   as texts: no age, no place in the sorted lists, and a person born in
   `CAL 1700` was not known to be dead.
+- `ged2gwb` keeps a civil marriage without any detail, which it dropped.
 
 ## Docker
 

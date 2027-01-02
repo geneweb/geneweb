@@ -243,3 +243,22 @@ to nobody keeps its events (Louis).
   $ gwc -bd . -o b8 witness2.gw > /dev/null 2>&1
   $ gwu -bd . b8 -o witness3.gw
   $ kept witness3.gw | diff in.txt -
+
+A civil marriage alone with a date and a place, which gwu writes on the [fam]
+line, keeps its tag: without it, gwc would make a marriage of it.
+
+  $ cat > civil.gw <<EOF
+  > encoding: utf-8
+  > gwplus 2
+  > 
+  > fam Doe John +1900 #mp Caen Roe Jane
+  > fevt
+  > #cmar
+  > end fevt
+  > EOF
+  $ gwc -bd . -o b9 civil.gw > /dev/null 2>&1
+  $ gwu -bd . b9 -o civil2.gw
+  $ sed -n '/^fevt/,/^end fevt/p' civil2.gw
+  fevt
+  #cmar
+  end fevt

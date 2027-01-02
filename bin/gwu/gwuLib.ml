@@ -1096,7 +1096,8 @@ let print_family opts base gen m =
   print_comment_for_family opts base gen fam;
   (* Left out, the main union event is rebuilt by gwc from the [fam] line,
      unless this line is empty and other events are present: it is then kept as
-     a bare tag, as when another event of the same kind follows it. *)
+     a bare tag, as when another event of the same kind follows it, or when gwc
+     would rebuild another event, a marriage for a civil one. *)
   let fevents =
     let fevents = Driver.get_fevents fam in
     match summary_evt with
@@ -1124,6 +1125,7 @@ let print_family opts base gen m =
         in
         let keep =
           summary_has_witnesses || has_note || same_kind
+          || se.efam_name <> Event.fevent_name_of_relation relation
           || ((not fam_line_has_data) && List.compare_length_with fevents 1 > 0)
         in
         List.filter
