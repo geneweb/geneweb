@@ -85,18 +85,20 @@
   <div class="col-12 col-md-3 order-1 order-md-3 ms-md-2 px-0 mt-lg-0 align-self-center">
     <div id="gw-login" class="d-flex flex-column col-md-10 ps-1 pe-0">
       %if;not (roglo or wizard or friend)
-        <form class="d-flex" method="post" action="%action;">
-          %hidden;
-          <label for="w" class="visually-hidden">[*user/password/cancel]0:[user/password/cancel]1</label>
-          <div class="input-group mt-1">
-            <input type="password" name="w" id="w" class="form-control"
-              title="[wizard/wizards/friend/friends/exterior]2/[wizard/wizards/friend/friends/exterior]0"
-              placeholder="[user/password/cancel]0:[user/password/cancel]1">
-            <button type="submit" class="btn btn-primary">OK</button>
-          </div>
-        </form>
+        %if;(b.oidc_provider_url="")
+          <form class="d-flex" method="post" action="%action;">
+            %hidden;
+            <label for="w" class="visually-hidden">[*user/password/cancel]0:[user/password/cancel]1</label>
+            <div class="input-group mt-1">
+              <input type="password" name="w" id="w" class="form-control"
+                title="[wizard/wizards/friend/friends/exterior]2/[wizard/wizards/friend/friends/exterior]0"
+                placeholder="[user/password/cancel]0:[user/password/cancel]1">
+              <button type="submit" class="btn btn-primary">OK</button>
+            </div>
+          </form>
+        %end;
       %end;
-      %if;(b.auth_file="")
+      %if;(b.auth_file="" and b.oidc_provider_url="")
         <div class="btn-group btn-group-xs mt-1" role="group">
         %if;(b.friend_passwd!="" or b.friend_passwd_file!="")
           %if;(not friend)

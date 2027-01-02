@@ -7,6 +7,7 @@ GENEWEB_DB_PATH=${GENEWEB_BASE_PATH}/${GENEWEB_DB}
 GENEWEB_ADMIN=${GENEWEB_ADMIN:=admin}
 GENEWEB_ADMIN_PASS=${GENEWEB_ADMIN_PASS:=$(openssl rand -hex 32)}
 GENEWEB_LANG=${GENEWEB_LANG:=en}
+GENEWEB_AUTH_MODE=${GENEWEB_AUTH_MODE:=classic}
 # gwsetup has no password: 0.0.0.0 opens it to the ports published by Docker
 GWSETUP_INTERFACE=${GWSETUP_INTERFACE:=127.0.0.1}
 # More options for gwd, such as --trusted-proxy 172.20.0.2
@@ -15,6 +16,14 @@ GWD_ARGS=${GWD_ARGS:=}
 gwlaunch_log() {
 	echo "$(date +%Y-%m-%d_%H:%M:%S) geneweb-launch: $1"
 }
+
+case "$GENEWEB_AUTH_MODE" in
+	keycloak|classic) ;;
+	*)
+		echo "GENEWEB_AUTH_MODE must be keycloak or classic." >&2
+		exit 1
+		;;
+esac
 
 set_db_config() {
 	SETTING_NAME=${1,,}
@@ -72,6 +81,17 @@ init() {
 	for variable in ${!GENEWEB_CONFIG_@}; do
 		set_db_config "${variable#GENEWEB_CONFIG_}" "${!variable}"
 	done
+	if [ "$GENEWEB_AUTH_MODE" = "keycloak" ]; then
+		for setting in wizard_passwd wizard_passwd_file friend_passwd friend_passwd_file; do
+			set_db_config "$setting" ""
+		done
+	else
+		for setting in oidc_provider_url oidc_client_id oidc_client_secret \
+			oidc_client_secret_file oidc_redirect_uri oidc_user_claim \
+			oidc_role_claim oidc_wizard_role oidc_friend_role oidc_provider_name; do
+			set_db_config "$setting" ""
+		done
+	fi
 }
 
 start() {

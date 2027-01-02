@@ -343,3 +343,20 @@ With a file of passwords, the forms ask for one, and the wizards have notes.
   > EOF
   m=MOD_IND&p=laurent&n=geruzet
   Status: 401 Unauthorized
+
+The welcome page shows either classic password controls or the OIDC sign-in.
+
+  $ ./gwd-cgi.sh "b=galichet" > classic.html
+  $ grep -q 'name="w"' classic.html
+  $ grep -q 'w=w' classic.html
+  $ ! grep -q 'm=OIDC_LOGIN' classic.html
+  $ cat >> galichet.gwf <<EOF
+  > oidc_provider_url=https://identity.example/realms/geneweb
+  > oidc_client_id=geneweb
+  > oidc_client_secret=secret
+  > oidc_redirect_uri=https://example.org/galichet
+  > EOF
+  $ ./gwd-cgi.sh "b=galichet" > oidc.html
+  $ grep -q 'm=OIDC_LOGIN' oidc.html
+  $ ! grep -q 'name="w"' oidc.html
+  $ ! grep -q 'w=w' oidc.html

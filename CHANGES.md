@@ -263,6 +263,27 @@
   lost its argument. The syntax `[key::|text|]`, that no template used, is
   removed: use `[key:::text]`.
 
+# GeneWeb version 7.3.0-beta1
+
+## Keycloak authentication with TOTP
+
+- Add `docker/keycloak/`, a Docker Compose example that connects GeneWeb's
+  existing OpenID Connect support to Keycloak. Keycloak requires a password
+  and a TOTP code, enables brute-force protection, and assigns GeneWeb access
+  through the `geneweb-wizard` and `geneweb-friend` roles. Local GeneWeb
+  passwords are disabled in this example.
+- The example runs Keycloak with PostgreSQL and routes GeneWeb and Keycloak
+  through Caddy behind an HTTPS proxy. Gwsetup and the Keycloak administration
+  console are accessible only through host-loopback ports, suitable for SSH
+  tunnels.
+- Choose `GENEWEB_AUTH_MODE=keycloak` or `classic` in `.env`. Classic mode
+  leaves the existing `.gwf` authentication in use and does not start Keycloak
+  or its PostgreSQL service. With OIDC configured, the welcome page shows its
+  sign-in button instead of the classic password and role controls.
+- Set `GWSETUP_LANG` in `.env` to choose gwsetup's startup language (`de`, `en`,
+  `es`, `fr`, `it`, `lv`, or `sv`). This setting does not change GeneWeb's page
+  language.
+
 # GeneWeb version 7.1.0~beta3
 
 > [!WARNING]

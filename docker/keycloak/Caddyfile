@@ -1,0 +1,16 @@
+{
+	servers {
+		trusted_proxies static {$HTTPS_PROXY_IP}
+	}
+}
+
+http://{$GENEWEB_DOMAIN} {
+	route {
+		@keycloak_admin path /auth/admin /auth/admin/* /auth/realms/master /auth/realms/master/*
+		respond @keycloak_admin 403
+
+		@keycloak path /auth /auth/*
+		reverse_proxy @keycloak keycloak:8080
+		reverse_proxy geneweb:2317
+	}
+}
