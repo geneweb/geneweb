@@ -1,0 +1,144 @@
+services:
+  geneweb-data-init:
+    image: alpine:3.23
+    restart: "no"
+    volumes:
+      - ./bases:/bases
+    command: ["chown", "1000:1000", "/bases"]
+
+  geneweb:
+    image: ghcr.io/a2line/geneweb:7.3.0-beta1
+    restart: unless-stopped
+    environment:
+      GENEWEB_DB: ${GENEWEB_DB:-database}
+      GENEWEB_CONFIG_OIDC_PROVIDER_URL: https://${GENEWEB_DOMAIN:?Set GENEWEB_DOMAIN}/auth/realms/geneweb
+      GENEWEB_CONFIG_OIDC_CLIENT_ID: geneweb
+      GENEWEB_CONFIG_OIDC_CLIENT_SECRET_FILE: /run/oidc/oidc_client_secret
+      GENEWEB_CONFIG_OIDC_REDIRECT_URI: https://${GENEWEB_DOMAIN:?Set GENEWEB_DOMAIN}/${GENEWEB_DB:-database}
+      GENEWEB_CONFIG_OIDC_USER_CLAIM: preferred_username
+      GENEWEB_CONFIG_OIDC_ROLE_CLAIM: realm_access.roles
+      GENEWEB_CONFIG_OIDC_WIZARD_ROLE: geneweb-wizard
+      GENEWEB_CONFIG_OIDC_FRIEND_ROLE: geneweb-friend
+      GENEWEB_CONFIG_OIDC_PROVIDER_NAME: Keycloak
+      GENEWEB_CONFIG_WIZARD_PASSWD: ""
+      GENEWEB_CONFIG_WIZARD_PASSWD_FILE: ""
+      GENEWEB_CONFIG_FRIEND_PASSWD: ""
+      GENEWEB_CONFIG_FRIEND_PASSWD_FILE: ""
+      GWSETUP_INTERFACE: 0.0.0.0
+      GWD_ARGS: --trusted-proxy ${CADDY_BACKEND_IP:-172.30.0.2},${HTTPS_PROXY_IP:?Set HTTPS_PROXY_IP}
+    volumes:
+      - ./bases:/usr/local/share/geneweb/share/data
+      - oidc-client-secret:/run/oidc:ro
+    expose:
+      - "2317"
+    ports:
+      - "127.0.0.1:2316:2316"
+    networks:
+      - backend
+    depends_on:
+      geneweb-data-init:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_started
+
+  keycloak-db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - keycloak-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - backend
+
+  keycloak-realm-init:
+    image: alpine:3.23
+    restart: "no"
+    environment:
+      GENEWEB_DB: ${GENEWEB_DB:-database}
+      GENEWEB_DOMAIN: ${GENEWEB_DOMAIN:?Set GENEWEB_DOMAIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - ./realm-template.json:/template/geneweb-realm.json:ro
+      - ./render-realm.sh:/usr/local/bin/render-realm.sh:ro
+      - keycloak-realm-import:/output
+      - oidc-client-secret:/run/oidc
+    entrypoint: ["/bin/sh", "/usr/local/bin/render-realm.sh"]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-kc-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL_HOST: keycloak-db
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: https://${GENEWEB_DOMAIN:?Set GENEWEB_DOMAIN}/auth
+      KC_HOSTNAME_ADMIN: http://localhost:${KEYCLOAK_ADMIN_PORT:-8081}/auth
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME_STRICT: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - keycloak-realm-import:/opt/keycloak/data/import:ro
+    expose:
+      - "8080"
+    ports:
+      - "${KEYCLOAK_ADMIN_BIND_ADDRESS:-127.0.0.1}:${KEYCLOAK_ADMIN_PORT:-8081}:8080"
+    networks:
+      - backend
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+      keycloak-realm-init:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      GENEWEB_DOMAIN: ${GENEWEB_DOMAIN:?Set GENEWEB_DOMAIN}
+      HTTPS_PROXY_IP: ${HTTPS_PROXY_IP:?Set HTTPS_PROXY_IP}
+    ports:
+      - "${CADDY_BIND_ADDRESS:-127.0.0.1}:${CADDY_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      backend:
+        ipv4_address: ${CADDY_BACKEND_IP:-172.30.0.2}
+      proxy: {}
+    depends_on:
+      - geneweb
+      - keycloak
+
+volumes:
+  keycloak-db:
+  keycloak-realm-import:
+  oidc-client-secret:
+  caddy-data:
+  caddy-config:
+
+networks:
+  backend:
+    name: geneweb-keycloak-backend
+    ipam:
+      config:
+        - subnet: ${BACKEND_SUBNET:-172.30.0.0/24}
+  proxy:
+    name: ${PROXY_NETWORK_NAME:-geneweb-proxy}
+    external: ${PROXY_NETWORK_EXTERNAL:-false}

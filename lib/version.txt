@@ -38,7 +38,7 @@ let available_languages =
   ]
 
 let ver_short = "%VER_SHORT%"
-let ver = "7.1.0~rc1-dev"
+let ver = "7.3.0-beta1"
 let branch = "%BRANCH%"
 let src = "%SOURCE%"
 let commit_id = "%COMMIT_ID%"
