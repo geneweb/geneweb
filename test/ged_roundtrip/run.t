@@ -12,6 +12,12 @@ all come back.
   $ codes b.gw > out.txt
   $ diff in.txt out.txt
 
+The civil marriage is a marriage for the other programs.
+
+  $ grep -A1 '^1 MARR' a.ged
+  1 MARR Y
+  2 TYPE Civil
+
 The galichet database, with its notes, sources and places, through ged2gwb:
 its GEDCOM export has the same lines, cross-references and header aside.
 

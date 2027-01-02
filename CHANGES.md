@@ -235,6 +235,9 @@
 - `ged2gwb` keeps the events of its `EVEN` tags that have no detail. It dropped
   those it knows, a private baptism or a funeral without date for instance, when
   only the custom events were kept.
+- A civil marriage is a `MARR` of `TYPE` `Civil`, as in the standard, and no longer
+  an `EVEN`, which the other programs did not take for a marriage. `ged2gwb` reads
+  both.
 - The marriage dispensation, which has no tag in GEDCOM, is an `EVEN` with the
   `TYPE` `Marriage dispensation`, read back by `ged2gwb`.
 

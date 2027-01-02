@@ -2530,10 +2530,11 @@ let treat_fam_fevent gen ifath r =
               match name with
               | Efam_Marriage ->
                   begin match find_field "TYPE" r.rsons with
-                  | Some r ->
-                      if String.uncapitalize_ascii r.rval = "unmarried" then
-                        (Efam_NoMarriage, place)
-                      else check_place_unmarried name place r
+                  | Some r -> (
+                      match String.lowercase_ascii r.rval with
+                      | "unmarried" -> (Efam_NoMarriage, place)
+                      | "civil" -> (Efam_CivilMarriage, place)
+                      | _ -> check_place_unmarried name place r)
                   | None -> check_place_unmarried name place r
                   end
               | _ -> (name, place)
