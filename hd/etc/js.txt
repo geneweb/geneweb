@@ -8,29 +8,21 @@
 %if;(evar.templ="")
   %if;(bvar.use_cdn="yes")
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
-            integrity="sha256-StKtMKffH6CmFcTP6xrv++kgGajf8CYsmUZKy9Vtylw=
-                       sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu
-                       sha512-e+7khtwPXnlvjbSjbxVllU8uzgqxAQhYZ1II5AyKC8G/IGlMsYo+YaUUea4Dnfv6adjq7+dOMPXFKOPTPfHJAQ=="
+            integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <script src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js"
-              integrity="sha256-XBMV/o5ix7k0LL+CxNVFS4Orl9UHoumAPbrvckM0OLw=
-                         sha384-6MTvOa3EHHoM7xZpNAMYb7CudHNfwio+DW1LFx1HBz6Udh5eW8hJjh4HKUsg7MoO
-                         sha512-dR0t4vgiB6Ug8gozVyrON1G9TvEmbI3RkA0ihJBCR+skOij/Ji7MYdBz4KjbCIfy3941U3UX6dr7r3d2qSCnDg=="
+              integrity="sha384-6MTvOa3EHHoM7xZpNAMYb7CudHNfwio+DW1LFx1HBz6Udh5eW8hJjh4HKUsg7MoO"
               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %end;
     %if;(e.m="STATS" or e.m="GWD_STATS")
       <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
-              integrity="sha256-PyiPTyaILCa1iTH7WGqbTzA3C13jjWncAFsL0FsI4RM=
-                         sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0
-                         sha512-yimJPlA2LwcTVkyKcDs3Xa5/6NNIeyMJeqmKWu6ExzL1I2Xf/BsISw9cVQWiu4jQR2dnbYV6g2O3/jZ1qIUaKQ=="
+              integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0"
               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %end;
     %if;(e.m="MEDIA")
       <script src="https://cdn.jsdelivr.net/npm/dropzone@6.3.5/dist/dropzone-min.js"
-              integrity="sha256-3+sEImMiCQfpEG8A/MGWKSRtDQCsMqTt0/nEcVbfQ9g=
-                         sha384-wHTterC8uaPhGVKg8kmSlqcmI8CCFkOI+Mn51O3udobTBX0vQLs6a18vJqh0AnW3
-                         sha512-NZCgbh90lReD8KQDLV+lbRSO66u4strAupcLSgUW6fAvuX/9b99pokttorCT2ygzZ6T9EdQBoRve+0NSiFj6xg=="
+              integrity="sha384-wHTterC8uaPhGVKg8kmSlqcmI8CCFkOI+Mn51O3udobTBX0vQLs6a18vJqh0AnW3"
               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %end;
   %else;
@@ -271,10 +263,8 @@ document.getElementById('same-name-sort')?.addEventListener('click', (e) => {
 %if;((wizard and e.m="" and not is_welcome) or upd_form=1 or "CHK_DATA" in e.m or e.m="MEDIA"
     or upd_notes=1 or e.m="MOD_GALLERY" or (e.m="MOD_DATA" and (e.data="src" or e.data="occu" or e.data="place")))
   %if;(b.use_cdn="yes")
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/autosize.js/6.0.1/autosize.min.js"
-            integrity="sha256-VCHx3GCDnd156mCM5EM9bJTj7mhMrrwg2tAab9B1vQs=
-                       sha384-Q9KD03bmEL9H3t9KOxcdN2YplobIplv9iv7srJG5fI9U22Pw0uvKgHwtI32TTG3U
-                       sha512-OjjaC+tijryqhyPqy7jWSPCRj7fcosu1zreTX1k+OWSwu6uSqLLQ2kxaqL9UpR7xFaPsCwhMf1bQABw2rCxMbg=="
+    <script src="https://cdn.jsdelivr.net/npm/autosize@6.0.1/dist/autosize.min.js"
+            integrity="sha384-Q9KD03bmEL9H3t9KOxcdN2YplobIplv9iv7srJG5fI9U22Pw0uvKgHwtI32TTG3U"
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   %else;
      <script src="%etc_prefix;js/autosize.min.js?version=6.0.1"></script>
@@ -342,7 +332,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const box = document.getElementById('implex-chart');
   if (!box) return;
   const script = document.createElement('script');
-  script.src = '%if;(bvar.use_cdn="yes")https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js%else;%etc_prefix;js/chart.umd.min.js?version=4.6.2%end;';
+  %if;(bvar.use_cdn="yes")
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js';
+    script.integrity = 'sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0';
+    script.crossOrigin = 'anonymous';
+  %else;
+    script.src = '%etc_prefix;js/chart.umd.min.js?version=4.6.2';
+  %end;
   script.onload = () => implexCharts(box);
   document.head.appendChild(script);
 });
