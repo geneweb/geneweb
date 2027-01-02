@@ -19,28 +19,20 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     %if;(fanchart="")
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-            integrity="sha256-nKrJd6CvDCIpq9OX7uM0WJnEAg2ioaC3EcHMVD/jcZ0=
-                       sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX
-                       sha512-ZuV2yPmu5OcwTgfUHURSM2QYEMPA9UIPpMr/U9gJEdRB+1VcCJaUc/GJrO9WwZVNR3JB7mgzkRtRwor+BcaPAA=="
+            integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
             crossorigin="anonymous" referrerpolicy="no-referrer">
     %end;
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"
-          integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=
-                     sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS
-                     sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+          integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
           crossorigin="anonymous" referrerpolicy="no-referrer">
     %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.bootstrap5.min.css"
-            integrity="sha256-S4GaikZ1f1USLZO9eqLSAY26aoNGZzTFwyMiorQnA1M=
-                       sha384-dBBUUG/rOlQcpM3Jp7O/2wgpaufQnBX2k10r4kLhMxxrC0BSdQ3nPe96G5ug24R+
-                       sha512-vCtMyusd4IjT8MY+EQZPbHnV2reghhrISEkeFdH5cH6nWXNbIJxTy48LQrn5gGoBdp41DxxK2jtPPn7uhUiE8g=="
+            integrity="sha384-dBBUUG/rOlQcpM3Jp7O/2wgpaufQnBX2k10r4kLhMxxrC0BSdQ3nPe96G5ug24R+"
             crossorigin="anonymous" referrerpolicy="no-referrer">
     %end;
     %if;(e.m="MEDIA")
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dropzone@6.3.5/dist/dropzone.css"
-            integrity="sha256-ZB3j5wMxEjT6y6qA9V4AjRC9HZNNJj77y6d8uvoxkTA=
-                       sha384-asD8pW//1IYJd67ZZn/Eyo31U/YtixrhsNyn90jnZTEIgTpYfE2mkwGYVWHwg2vD
-                       sha512-McTGEdvwrOe82Wj9q44hff23SS4p7yTHioZo/k09PlKHGjs4HksDiZ7HMLzxLl1j9yXLFo4q/cmnCf1TkY6MsA=="
+            integrity="sha384-asD8pW//1IYJd67ZZn/Eyo31U/YtixrhsNyn90jnZTEIgTpYfE2mkwGYVWHwg2vD"
             crossorigin="anonymous" referrerpolicy="no-referrer">
     %end;
   %else;

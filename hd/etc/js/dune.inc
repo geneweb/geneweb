@@ -91,8 +91,26 @@
 
 (rule
   (package geneweb)
+  (targets datatables.bootstrap5.min.js.gz datatables.bootstrap5.min.js.br)
+  (deps (:input datatables.bootstrap5.min.js))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
   (targets datatables.min.js.gz datatables.min.js.br)
   (deps (:input datatables.min.js))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
+  (targets datatables.rowreorder.min.js.gz datatables.rowreorder.min.js.br)
+  (deps (:input datatables.rowreorder.min.js))
   (action
     (concurrent
       (run gzip -9 -k -f %{input})

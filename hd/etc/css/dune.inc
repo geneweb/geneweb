@@ -37,8 +37,8 @@
 
 (rule
   (package geneweb)
-  (targets datatables.min.css.gz datatables.min.css.br)
-  (deps (:input datatables.min.css))
+  (targets datatables.bootstrap5.min.css.gz datatables.bootstrap5.min.css.br)
+  (deps (:input datatables.bootstrap5.min.css))
   (action
     (concurrent
       (run gzip -9 -k -f %{input})
@@ -57,6 +57,15 @@
   (package geneweb)
   (targets fanchart.css.gz fanchart.css.br)
   (deps (:input fanchart.css))
+  (action
+    (concurrent
+      (run gzip -9 -k -f %{input})
+      (run brotli -q 11 %{input}))))
+
+(rule
+  (package geneweb)
+  (targets rowreorder.bootstrap5.min.css.gz rowreorder.bootstrap5.min.css.br)
+  (deps (:input rowreorder.bootstrap5.min.css))
   (action
     (concurrent
       (run gzip -9 -k -f %{input})

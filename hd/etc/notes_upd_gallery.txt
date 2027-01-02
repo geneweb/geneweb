@@ -11,13 +11,15 @@
   %permalink;
   %include;css
   %if;(b.use_cdn="yes")
-    <link href="https://cdn.datatables.net/v/bs5/dt-3.1.5/rr-2.1.1/datatables.min.css" rel="stylesheet"
-      integrity="sha256-Oj+/T3DHAcXwHOGcV6avfLriGnCq53XyjNg024SHl9A=
-                 sha384-QII3GEjmm6cQyuGxJtpqgqJqHZa4yQGQTt71C745WDoGBSL05LiXeLCsgEghhmgl
-                 sha512-zWAvU9bgy2uBT4K4zYqbaqw4yPQne7ALXcM/koT/33De1ho6RRYpCnVeJjck1Tgbr+RsuBW92VjiIzLbF+tD9g=="
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@3.1.5/css/dataTables.bootstrap5.min.css"
+      integrity="sha384-OZKa6QSlaaq/LGR1sBFkYhC0c/nacIFh1chsblhDUxggC9Zb0XLEEMs95i1Kydnt"
+      crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-rowreorder-bs5@2.1.1/css/rowReorder.bootstrap5.min.css"
+      integrity="sha384-DuRJHQ3yS+VNUfWLOxOfsz5P5MXlC9P5ZH//602/D+CPVWNVJ4bNNHa9acZIE0kO"
       crossorigin="anonymous" referrerpolicy="no-referrer">
   %else;
-    <link rel="stylesheet" href="%etc_prefix;css/datatables.min.css?version=dt-3.1.5+rr-2.1.1">
+    <link rel="stylesheet" href="%etc_prefix;css/datatables.bootstrap5.min.css?version=3.1.5">
+    <link rel="stylesheet" href="%etc_prefix;css/rowreorder.bootstrap5.min.css?version=2.1.1">
   %end;
   <style>
 html { scrollbar-gutter: stable; }
@@ -341,18 +343,22 @@ li.in { background-color: #FFE8CC; }
 %include;js
 %query_time;
 %if;(b.use_cdn="yes")
-  <script src="https://cdn.datatables.net/v/bs5/dt-3.1.5/rr-2.1.1/datatables.min.js"
-    integrity="sha256-1IYW2cGbCDpqdUWSKa7PQ8J1Fbjcm4xAc7qOtQuAi7o=
-               sha384-xcWkpGwQRZi/C8KxLAa5/kFOC8HkKncq1WDLRgYwa1oEmbdnudkG8BBkbYSHCcKo
-               sha512-Xahd6XuEr/jT8hiRijEQCKNL2WvCqyLPrCsefo2D5DrfAk4GOcb6vpBt1m0FNI6XPoHsVhrMGYbhSahBrVeNRQ=="
+  <script src="https://cdn.jsdelivr.net/npm/datatables.net@3.1.5/js/dataTables.min.js"
+    integrity="sha384-RhzIACKRVYIyijzmm7bA1mSofISYiTQ/KsnClfUSGSHu6ZeRsTQVWL4LqPHTrJcT"
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@3.1.5/js/dataTables.bootstrap5.min.js"
+    integrity="sha384-2JCJ65zPWIsFF9Flk2ZSwukEbtRkZygX6+sTerFFqbL7dwPDVsMf2FR3r3XDAub0"
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/datatables.net-rowreorder@2.1.1/js/dataTables.rowReorder.min.js"
+    integrity="sha384-+wjLFofv5WQ1UHMQMbDa2x4i4n0KlOe+vaeN4JFHYGONxtjJV/UWQqG86VEp/tXf"
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/html5sortable@0.14.0/dist/html5sortable.min.js"
-    integrity="sha256-Pdhnnt/Bc9u+ysgXiOXZBrGT8dwi4mZOdzMhxvWIbd8=
-               sha384-cZfTSiLzVQDaBN1hjURm6ODfx0fOTGTXsYmUXLq97heMPd6gsXI/NlPgIUg4mj07
-               sha512-B/yiMlkxhtHzzJxPa5kNOO/+8cq0Fj4ndMUxVo2kGunCCH8g8XrPnzqg+sOon3hQ8RaEY2YytH+PIseTtfstjg=="
+    integrity="sha384-cZfTSiLzVQDaBN1hjURm6ODfx0fOTGTXsYmUXLq97heMPd6gsXI/NlPgIUg4mj07"
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 %else;
-  <script src="%etc_prefix;js/datatables.min.js?version=dt-3.1.5+rr-2.1.1"></script>
+  <script src="%etc_prefix;js/datatables.min.js?version=3.1.5"></script>
+  <script src="%etc_prefix;js/datatables.bootstrap5.min.js?version=3.1.5"></script>
+  <script src="%etc_prefix;js/datatables.rowreorder.min.js?version=2.1.1"></script>
   <script src="%etc_prefix;js/html5sortable.min.js?version=0.14.0"></script>
 %end;
 <script src="%etc_prefix;js/maphilight.js?hash=%apply;hash%with;%etc_prefix;js/maphilight.js%end;"></script>
