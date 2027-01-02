@@ -19,13 +19,6 @@
                          sha512-dR0t4vgiB6Ug8gozVyrON1G9TvEmbI3RkA0ihJBCR+skOij/Ji7MYdBz4KjbCIfy3941U3UX6dr7r3d2qSCnDg=="
               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %end;
-    %if;(e.m="MOD_DATA" and e.s="")
-       <script src="https://cdn.jsdelivr.net/npm/regex@6.1.0/dist/regex.min.js"
-               integrity="sha256-4x27hX6AsffpLRm7OxygszbS1h+eAzIsncgEMcdH+9k=
-                          sha384-r08gg+8aeAdDQinzCUSEuINUGRFo1m5b7yX3DjLO1K/UoB96bk1u3S4XdGOSlF7Z
-                          sha512-jnJULRe2dV5oN2LwUy2iZBBOi+HrZEWCNlpNekNdHki5gC+GYwMzwtZkFxKK5MEte+BHfZusQDblZWqkgvNldw=="
-               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    %end;
     %if;(e.m="STATS" or e.m="GWD_STATS")
       <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
               integrity="sha256-PyiPTyaILCa1iTH7WGqbTzA3C13jjWncAFsL0FsI4RM=
@@ -44,9 +37,6 @@
     <script src="%etc_prefix;js/bootstrap.bundle.min.js?version=5.3.9"></script>
     %if;(((e.m="A" or e.m="D") and e.t="") or e.m="MOD_GALLERY")
       <script src="%etc_prefix;js/tom-select.complete.min.js?version=2.7.0"></script>
-    %end;
-    %if;(e.m="MOD_DATA" and e.s="")
-      <script src="%etc_prefix;js/regex.min.js?version=6.1.0"></script>
     %end;
     %if;(e.m="STATS" or e.m="GWD_STATS")
       <script src="%etc_prefix;js/chart.umd.min.js?version=4.6.2"></script>

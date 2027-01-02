@@ -253,15 +253,6 @@
 
 (rule
   (package geneweb)
-  (targets regex.min.js.gz regex.min.js.br)
-  (deps (:input regex.min.js))
-  (action
-    (concurrent
-      (run gzip -9 -k -f %{input})
-      (run brotli -q 11 %{input}))))
-
-(rule
-  (package geneweb)
   (targets relationmatrix.js.gz relationmatrix.js.br)
   (deps (:input relationmatrix.js))
   (action
