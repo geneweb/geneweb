@@ -940,7 +940,12 @@ function initializeLazyModules() {
       btns.forEach(btn => btn.removeEventListener('click', handler));
       urls.forEach(url => {
         const script = document.createElement('script');
-        script.src = url;
+        const %[src, integrity%] = %[%].concat(url);
+        script.src = src;
+        if (integrity) {
+          script.integrity = integrity;
+          script.crossOrigin = 'anonymous';
+        }
         script.async = false;
         document.head.appendChild(script);
       });
@@ -950,7 +955,12 @@ function initializeLazyModules() {
   loadScriptOnce('#load_once_p_mod', '%etc_prefix;js/p_mod.js?hash=%apply;hash%with;%etc_prefix;js/p_mod.js%end;');
   loadScriptOnce('#load_once_rlm_builder', '%etc_prefix;js/rlm_builder.js?hash=%apply;hash%with;%etc_prefix;js/rlm_builder.js%end;');
   loadScriptOnce('.load-update-order',
-    '%etc_prefix;js/html5sortable.min.js?version=0.14.0',
+    %if;(bvar.use_cdn="yes")
+      %['https://cdn.jsdelivr.net/npm/html5sortable@0.14.0/dist/html5sortable.min.js',
+       'sha384-cZfTSiLzVQDaBN1hjURm6ODfx0fOTGTXsYmUXLq97heMPd6gsXI/NlPgIUg4mj07'%],
+    %else;
+      '%etc_prefix;js/html5sortable.min.js?version=0.14.0',
+    %end;
     '%etc_prefix;js/updateOrder.js?hash=%apply;hash%with;%etc_prefix;js/updateOrder.js%end;');
 }
 document.addEventListener('DOMContentLoaded', initializeLazyModules);
