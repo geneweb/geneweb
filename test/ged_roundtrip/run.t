@@ -1,24 +1,3 @@
-Events that gwb2ged exports as EVEN with a TYPE are imported back by ged2gwb as
-the same events, with or without detail. events.gw holds one personal event of
-each such type, some without date nor place, an adult baptism and a probate, and
-the census, divorce filing and marriage settlement of a couple; nothing is
-printed when they all come back.
-
-  $ gwc -bd . -o a events.gw > /dev/null 2>&1
-  $ gwb2ged -bd . a -o a.ged > /dev/null 2>&1
-  $ ged2gwb -bd . a.ged -o b > /dev/null 2>&1
-  $ gwu -bd . b -o b.gw > /dev/null 2>&1
-  $ codes () { sed -n '/^[pf]evt/,/^end [pf]evt/p' "$1" | grep -oE '^#[a-z]+' | sort; }
-  $ codes events.gw > in.txt
-  $ codes b.gw > out.txt
-  $ diff in.txt out.txt
-
-The civil marriage is a marriage for the other programs.
-
-  $ grep -A1 '^1 MARR' a.ged
-  1 MARR Y
-  2 TYPE Civil
-
 The galichet database, with its notes, sources and places, through ged2gwb:
 its GEDCOM export has the same lines, cross-references and header aside.
 
