@@ -11,14 +11,14 @@
   %permalink;
   %include;css
   %if;(b.use_cdn="yes")
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@3.1.5/css/dataTables.bootstrap5.min.css"
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@3.1.8/css/dataTables.bootstrap5.min.css"
       integrity="sha384-OZKa6QSlaaq/LGR1sBFkYhC0c/nacIFh1chsblhDUxggC9Zb0XLEEMs95i1Kydnt"
       crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-rowreorder-bs5@2.1.1/css/rowReorder.bootstrap5.min.css"
       integrity="sha384-DuRJHQ3yS+VNUfWLOxOfsz5P5MXlC9P5ZH//602/D+CPVWNVJ4bNNHa9acZIE0kO"
       crossorigin="anonymous" referrerpolicy="no-referrer">
   %else;
-    <link rel="stylesheet" href="%etc_prefix;css/datatables.bootstrap5.min.css?version=3.1.5">
+    <link rel="stylesheet" href="%etc_prefix;css/datatables.bootstrap5.min.css?version=3.1.8">
     <link rel="stylesheet" href="%etc_prefix;css/rowreorder.bootstrap5.min.css?version=2.1.1">
   %end;
   <style>
@@ -343,10 +343,10 @@ li.in { background-color: #FFE8CC; }
 %include;js
 %query_time;
 %if;(b.use_cdn="yes")
-  <script src="https://cdn.jsdelivr.net/npm/datatables.net@3.1.5/js/dataTables.min.js"
-    integrity="sha384-RhzIACKRVYIyijzmm7bA1mSofISYiTQ/KsnClfUSGSHu6ZeRsTQVWL4LqPHTrJcT"
+  <script src="https://cdn.jsdelivr.net/npm/datatables.net@3.1.8/js/dataTables.min.js"
+    integrity="sha384-db9oumPM423EegB6BjeUhpz9Z4frvJn1awTYn6d+g4tWBZR2yCZJapTLThWOLHCd"
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@3.1.5/js/dataTables.bootstrap5.min.js"
+  <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@3.1.8/js/dataTables.bootstrap5.min.js"
     integrity="sha384-2JCJ65zPWIsFF9Flk2ZSwukEbtRkZygX6+sTerFFqbL7dwPDVsMf2FR3r3XDAub0"
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/datatables.net-rowreorder@2.1.1/js/dataTables.rowReorder.min.js"
@@ -356,8 +356,8 @@ li.in { background-color: #FFE8CC; }
     integrity="sha384-cZfTSiLzVQDaBN1hjURm6ODfx0fOTGTXsYmUXLq97heMPd6gsXI/NlPgIUg4mj07"
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 %else;
-  <script src="%etc_prefix;js/datatables.min.js?version=3.1.5"></script>
-  <script src="%etc_prefix;js/datatables.bootstrap5.min.js?version=3.1.5"></script>
+  <script src="%etc_prefix;js/datatables.min.js?version=3.1.8"></script>
+  <script src="%etc_prefix;js/datatables.bootstrap5.min.js?version=3.1.8"></script>
   <script src="%etc_prefix;js/datatables.rowreorder.min.js?version=2.1.1"></script>
   <script src="%etc_prefix;js/html5sortable.min.js?version=0.14.0"></script>
 %end;
