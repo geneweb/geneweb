@@ -10296,6 +10296,52 @@ no: til skilsmissen
 pl: rozwodu
 ru: развода
 
+    divorce filing
+ca: demanda de divorci
+da: skilsmissebegæring
+de: Scheidungsantrag
+en: divorce filing
+es: demanda de divorcio
+fi: avioerohakemus
+fr: demande de divorce
+it: domanda di divorzio
+nl: echtscheidingsaanvraag
+no: skilsmissebegjæring
+pl: wniosek rozwodowy
+pt: pedido de divórcio
+ru: заявление о разводе
+sv: ansökan om skilsmässa
+
+    divorce filing (at)
+ca: a la demanda de divorci
+da: ved skilsmissebegæringen
+de: beim Scheidungsantrag
+en: at the divorce filing
+es: en la demanda de divorcio
+fr: à la demande de divorce
+it: alla domanda di divorzio
+nl: bij de echtscheidingsaanvraag
+no: ved skilsmissebegjæringen
+pl: przy wniosku rozwodowym
+pt: no pedido de divórcio
+ru: при подаче заявления о разводе
+sv: vid ansökan om skilsmässa
+
+    divorce filing (of)
+ca: de la demanda de divorci
+da: af skilsmissebegæringen
+de: des Scheidungsantrags
+en: of the divorce filing
+es: de la demanda de divorcio
+fr: de la demande de divorce
+it: della domanda di divorzio
+nl: van de echtscheidingsaanvraag
+no: til skilsmissebegjæringen
+pl: wniosku rozwodowego
+pt: do pedido de divórcio
+ru: заявления о разводе
+sv: av ansökan om skilsmässa
+
     divorced
 af: geskei
 bg: разведени
@@ -15686,6 +15732,40 @@ pt: local de casamento
 ru: место бракосочетания
 sv: plats för giftermål
 tr: evlilik yeri
+
+    marriage settlement
+ca: acord prematrimonial
+de: Ehevereinbarung
+en: marriage settlement
+es: acuerdo prematrimonial
+fi: avioehto
+fr: convention matrimoniale
+it: convenzione matrimoniale
+pl: umowa małżeńska
+pt: pacto antenupcial
+ru: брачное соглашение
+
+    marriage settlement (at)
+ca: a l’acord prematrimonial
+de: bei der Ehevereinbarung
+en: at the marriage settlement
+es: en el acuerdo prematrimonial
+fr: à la convention matrimoniale
+it: alla convenzione matrimoniale
+pl: przy umowie małżeńskiej
+pt: no pacto antenupcial
+ru: при заключении брачного соглашения
+
+    marriage settlement (of)
+ca: de l’acord prematrimonial
+de: der Ehevereinbarung
+en: of the marriage settlement
+es: del acuerdo prematrimonial
+fr: de la convention matrimoniale
+it: della convenzione matrimoniale
+pl: umowy małżeńskiej
+pt: do pacto antenupcial
+ru: брачного соглашения
 
     marriage src
 co: fonte di matrimoniu

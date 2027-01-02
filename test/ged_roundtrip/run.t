@@ -1,7 +1,7 @@
 Events that gwb2ged exports as EVEN with a TYPE are imported back by ged2gwb as
 the same events, with or without detail. events.gw holds one personal event of
-each such type, and some without date nor place; nothing is printed when they
-all come back.
+each such type, some without date nor place, and the census, divorce filing and
+marriage settlement of a couple; nothing is printed when they all come back.
 
   $ gwc -bd . -o a events.gw > /dev/null 2>&1
   $ gwb2ged -bd . a -o a.ged > /dev/null 2>&1

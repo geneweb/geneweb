@@ -211,7 +211,7 @@ let relation_of_fevent_name = function
   | Efam_PACS -> Some Pacs
   | Efam_Residence -> Some Residence
   | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageDispensation
-  | Efam_Name _ ->
+  | Efam_Census | Efam_DivorceFiling | Efam_MarriageSettlement | Efam_Name _ ->
       None
 
 let fevent_name_of_relation = function

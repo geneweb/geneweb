@@ -863,6 +863,9 @@ let print_fevent ?(summary = false) opts base gen in_comment e =
   | Efam_Residence -> Printf.ksprintf (oc opts) "#resi"
   | Efam_CivilMarriage -> Printf.ksprintf (oc opts) "#cmar"
   | Efam_MarriageDispensation -> Printf.ksprintf (oc opts) "#disp"
+  | Efam_Census -> Printf.ksprintf (oc opts) "#cens"
+  | Efam_DivorceFiling -> Printf.ksprintf (oc opts) "#divf"
+  | Efam_MarriageSettlement -> Printf.ksprintf (oc opts) "#mars"
   | Efam_Name n -> Printf.ksprintf (oc opts) "#%s" (correct_string base n));
   (if not summary then
      let efam_date = Date.od_of_cdate e.efam_date in

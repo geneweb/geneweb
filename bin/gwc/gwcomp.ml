@@ -702,6 +702,9 @@ let get_fevent_name str l =
   | "#resi" :: l' -> (Efam_Residence, l')
   | "#cmar" :: l' -> (Efam_CivilMarriage, l')
   | "#disp" :: l' -> (Efam_MarriageDispensation, l')
+  | "#cens" :: l' -> (Efam_Census, l')
+  | "#divf" :: l' -> (Efam_DivorceFiling, l')
+  | "#mars" :: l' -> (Efam_MarriageSettlement, l')
   | s :: l' ->
       if s.[0] = '#' then (Efam_Name (String.sub s 1 (String.length s - 1)), l')
       else failwith str

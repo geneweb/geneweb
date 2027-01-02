@@ -79,6 +79,9 @@ let fevent_key (name : _ gen_fam_event_name) =
   | Efam_Residence -> Key "residence"
   | Efam_CivilMarriage -> Key "civil marriage"
   | Efam_MarriageDispensation -> Key "marriage dispensation"
+  | Efam_Census -> Key "recensement"
+  | Efam_DivorceFiling -> Key "divorce filing"
+  | Efam_MarriageSettlement -> Key "marriage settlement"
   | Efam_Name n -> Custom n
 
 let form_key form key =

@@ -400,6 +400,11 @@ let string_of_efam_name conf efam_name =
       Adef.safe @@ Utf8.capitalize_fst (transl conf "civil marriage")
   | Efam_MarriageDispensation ->
       Adef.safe @@ Utf8.capitalize_fst (transl conf "marriage dispensation")
+  | Efam_Census -> Adef.safe @@ Utf8.capitalize_fst (transl conf "recensement")
+  | Efam_DivorceFiling ->
+      Adef.safe @@ Utf8.capitalize_fst (transl conf "divorce filing")
+  | Efam_MarriageSettlement ->
+      Adef.safe @@ Utf8.capitalize_fst (transl conf "marriage settlement")
   | Efam_Name n ->
       Adef.safe
       @@ Utf8.capitalize_fst (escape_html n : Adef.safe_string :> string)

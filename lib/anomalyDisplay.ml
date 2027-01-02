@@ -149,7 +149,8 @@ let fevent conf base (e : fevent) =
   | ( Efam_Marriage | Efam_NoMarriage | Efam_NoMention | Efam_Engage
     | Efam_Divorce | Efam_Separated | Efam_Annulation | Efam_MarriageBann
     | Efam_MarriageContract | Efam_MarriageLicense | Efam_PACS | Efam_Residence
-    | Efam_CivilMarriage | Efam_MarriageDispensation ) as e ->
+    | Efam_CivilMarriage | Efam_MarriageDispensation | Efam_Census
+    | Efam_DivorceFiling | Efam_MarriageSettlement ) as e ->
       (Util.string_of_fevent_name conf base e :> string)
 
 (* ---- messages ------------------------------------------------------------ *)

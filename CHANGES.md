@@ -148,6 +148,12 @@
   to relatives by blood (consanguinity) or by marriage (affinity). Its kind and
   its degree go in its note, since one dispensation may lift several impediments.
   Unlike a marriage licence, it does not make a couple of two persons.
+- New family events, the last ones of GEDCOM that GeneWeb did not have: the
+  census of a couple, entered once for both, with the other members of the
+  household as witnesses; the divorce filing, which has its own date, whether
+  the divorce is granted or not; the marriage settlement, by which property is
+  put in trust for the couple, mostly in England. A contract drawn up by a
+  notary stays a marriage contract.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - A date known as an interval ("between 1805 and 1825", "1805 or 1825", a year
@@ -215,9 +221,10 @@
 - `gwu` keeps the civil marriages: the one of 7.1.0~beta3 left out those without
   note nor witness when the couple had no other marriage, and `gwc` made
   marriages of them. Export these bases again.
-- The marriage dispensation is written `#disp` in the `.gw` files. An older `gwc`
-  and Geneanet read it as a custom event. A base that has one is not to be opened
-  by gwd 7.1.0~beta3, which does not know it.
+- The new family events are written `#disp` (marriage dispensation), `#cens`
+  (census), `#divf` (divorce filing) and `#mars` (marriage settlement) in the
+  `.gw` files. An older `gwc` and Geneanet read them as custom events. A base
+  that has one is not to be opened by gwd 7.1.0~beta3, which does not know them.
 - `gwu` without `-o` writes to the standard output again, as its help says and as
   `gwb2ged` does: `gwu base > backup.gw` gave an empty file, the export being
   written to `base.gw` in the bases folder, over the file that was there. With
@@ -240,6 +247,9 @@
   both.
 - The marriage dispensation, which has no tag in GEDCOM, is an `EVEN` with the
   `TYPE` `Marriage dispensation`, read back by `ged2gwb`.
+- The census, the divorce filing and the marriage settlement of a family
+  (`CENS`, `DIVF`, `MARS`) are read and written. `ged2gwb` dropped them, or put
+  them in the notes with `-uin`.
 
 ## Docker
 

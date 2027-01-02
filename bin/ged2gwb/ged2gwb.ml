@@ -2453,6 +2453,9 @@ let find_fevent_name_from_tag gen tag tagv =
   | "MARB" -> Efam_MarriageBann
   | "MARC" -> Efam_MarriageContract
   | "MARL" -> Efam_MarriageLicense
+  | "MARS" -> Efam_MarriageSettlement
+  | "CENS" -> Efam_Census
+  | "DIVF" -> Efam_DivorceFiling
   | "pacs" -> Efam_PACS
   | "RESI" | "residence" -> Efam_Residence
   | "civil marriage" -> Efam_CivilMarriage
@@ -2460,7 +2463,20 @@ let find_fevent_name_from_tag gen tag tagv =
   | _ -> Efam_Name (add_string gen (strip_spaces tagv))
 
 let primary_fevents =
-  [ "ANUL"; "DIV"; "ENGA"; "MARR"; "MARB"; "MARC"; "MARL"; "RESI"; "SEP" ]
+  [
+    "ANUL";
+    "CENS";
+    "DIV";
+    "DIVF";
+    "ENGA";
+    "MARR";
+    "MARB";
+    "MARC";
+    "MARL";
+    "MARS";
+    "RESI";
+    "SEP";
+  ]
 
 let treat_fam_fevent gen ifath r =
   let check_place_unmarried efam_name place r =

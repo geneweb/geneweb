@@ -681,12 +681,16 @@ let ged_tag_fevent base evt =
   | Efam_PACS -> "pacs"
   | Efam_Residence -> "residence"
   | Efam_MarriageDispensation -> "Marriage dispensation"
+  | Efam_Census -> "CENS"
+  | Efam_DivorceFiling -> "DIVF"
+  | Efam_MarriageSettlement -> "MARS"
   | Efam_Name n -> Driver.sou base n
 
 let is_primary_fevents = function
   | Efam_Marriage | Efam_Engage | Efam_Divorce | Efam_Separated
   | Efam_Annulation | Efam_MarriageBann | Efam_MarriageContract
-  | Efam_MarriageLicense | Efam_CivilMarriage ->
+  | Efam_MarriageLicense | Efam_CivilMarriage | Efam_Census | Efam_DivorceFiling
+  | Efam_MarriageSettlement ->
       true
   | _ -> false
 

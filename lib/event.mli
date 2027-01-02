@@ -79,7 +79,8 @@ val relation_of_fevent_name :
   'a Def.gen_fam_event_name -> Def.relation_kind option
 (** [relation_of_fevent_name name] is the relation given by a union event, as in
     {!UpdateFamOk.reconstitute_from_fevents}; [None] for a divorce, a
-    separation, an annulment, a marriage dispensation or a custom event. *)
+    separation, an annulment, a marriage dispensation, a census, a divorce
+    filing, a marriage settlement or a custom event. *)
 
 val fevent_name_of_relation : Def.relation_kind -> 'a Def.gen_fam_event_name
 (** [fevent_name_of_relation r] is the union event giving the relation [r]. *)
