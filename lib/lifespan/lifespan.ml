@@ -171,29 +171,23 @@ let rec above t p =
 
 let proven_dead t p = above t p < max_int
 
-type tally = {
-  mutable alive : int;
-  mutable of_course : int;
-  mutable unknown : int;
-}
+type tally = { mutable alive : int; mutable unknown : int }
 
-let tally () = { alive = 0; of_course = 0; unknown = 0 }
+let tally () = { alive = 0; unknown = 0 }
 
 let count tally death =
   match death with
   | NotDead -> tally.alive <- tally.alive + 1
-  | OfCourseDead -> tally.of_course <- tally.of_course + 1
   | DontKnowIfDead -> tally.unknown <- tally.unknown + 1
-  | Death _ | DeadYoung | DeadDontKnowWhen -> ()
+  | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> ()
 
-let total tally = tally.alive + tally.of_course + tally.unknown
+let total tally = tally.alive + tally.unknown
 
-let summary tally =
+let summary ~death tally =
   if total tally = 0 then "unchanged"
   else
-    Printf.sprintf
-      "%s set dead (%s alive, %s of course dead, %s unknown until now)"
+    Printf.sprintf "%s set %s (%s alive, %s unknown until now)"
       (Console.plural (total tally) "person" "persons")
+      (if death = OfCourseDead then "of course dead" else "dead")
       (Console.count tally.alive)
-      (Console.count tally.of_course)
       (Console.count tally.unknown)

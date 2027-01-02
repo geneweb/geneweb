@@ -19,6 +19,7 @@ let compatible_deaths d1 d2 =
     | Death (_, _), _ -> true
     | _, DontKnowIfDead -> true
     | DontKnowIfDead, _ -> true
+    | DeadDontKnowWhen, OfCourseDead | OfCourseDead, DeadDontKnowWhen -> true
     | _ -> false
 
 let compatible_burials b1 b2 =

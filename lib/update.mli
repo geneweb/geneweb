@@ -66,9 +66,9 @@ val presumed_alive : config -> birth:Adef.cdate -> baptism:Adef.cdate -> bool
 
 val infer_death : config -> birth:Adef.cdate -> baptism:Adef.cdate -> death
 (** [infer_death conf ~birth ~baptism] is the status of a new person whose death
-    is not recorded, from these dates: [DeadDontKnowWhen] when they prove it
-    dead (see {!Lifespan.dead_by_dates}), [NotDead] when it is
-    {!presumed_alive}, [DontKnowIfDead] otherwise. *)
+    is not recorded, from these dates: [OfCourseDead] when they prove it dead
+    (see {!Lifespan.dead_by_dates}), [NotDead] when it is {!presumed_alive},
+    [DontKnowIfDead] otherwise. *)
 
 val print_same_name :
   config -> Geneweb_db.Driver.base -> Geneweb_db.Driver.person -> unit

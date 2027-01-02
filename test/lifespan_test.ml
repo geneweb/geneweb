@@ -188,9 +188,9 @@ let test_new_person () =
   in
   chk "born in 1990" (date 1990) NotDead;
   chk "born in 1930" (date 1930) DontKnowIfDead;
-  chk "born in 1850" (date 1850) DeadDontKnowWhen;
+  chk "born in 1850" (date 1850) OfCourseDead;
   chk "born after 1850" (date ~prec:After 1850) DontKnowIfDead;
-  chk "baptised in 1850" none ~baptism:(date 1850) DeadDontKnowWhen;
+  chk "baptised in 1850" none ~baptism:(date 1850) OfCourseDead;
   chk "no date" none DontKnowIfDead;
   chk "max_living_age=30" (date 1990)
     ~base_env:[ ("max_living_age", "30") ]
@@ -201,8 +201,8 @@ let test_new_person () =
 
 (* Children of a man dead in 1700 and of an unknown wife: unknown, alive without
    date, born after 1690 and alive, unknown with an empty death event, of course
-   dead, unknown with a dated death event. *)
-let test_infer_deaths () =
+   dead, unknown with a dated death event. The last two are left as they are. *)
+let test_infer_deaths death text () =
   let persons =
     [
       (none, died 1700);
@@ -233,21 +233,19 @@ let test_infer_deaths () =
     { (gen 7) with pevents = [ { death_event with epers_date = date 1720 } ] };
   Driver.commit_patches base;
   let tally = Lifespan.tally () in
-  Geneweb.Fixbase.infer_deaths ~today tally (fun _ _ -> ()) base;
+  Geneweb.Fixbase.infer_deaths ~today ~death tally (fun _ _ -> ()) base;
   Driver.commit_patches base;
-  let set =
-    List.filter
-      (fun i -> (gen i).death = DeadDontKnowWhen)
-      (List.init (List.length persons) Fun.id)
-  in
-  (check (list int)) "dead" [ 1; 2; 3; 4; 5; 6 ] set;
+  let set = [ 1; 2; 3; 4; 5 ] in
+  (check bool) "status" true (List.for_all (fun i -> (gen i).death = death) set);
+  (check bool) "others" true
+    ((gen 6).death = OfCourseDead && (gen 7).death = DontKnowIfDead);
   (check string) "summary"
-    "6 persons set dead (2 alive, 1 of course dead, 3 unknown until now)"
-    (Lifespan.summary tally);
+    ("5 persons set " ^ text ^ " (2 alive, 3 unknown until now)")
+    (Lifespan.summary ~death tally);
   (check bool) "death event" true
     (List.for_all (fun i -> (gen i).pevents = [ death_event ]) set);
   let again = Lifespan.tally () in
-  Geneweb.Fixbase.infer_deaths ~today again (fun _ _ -> ()) base;
+  Geneweb.Fixbase.infer_deaths ~today ~death again (fun _ _ -> ()) base;
   (check int) "nothing left" 0 (Lifespan.total again)
 
 let v =
@@ -259,6 +257,9 @@ let v =
         test_case "dead from its family" `Quick test_family;
         test_case "contradictory dates" `Quick test_contradictions;
         test_case "new person" `Quick test_new_person;
-        test_case "Fixbase.infer_deaths" `Quick test_infer_deaths;
+        test_case "Fixbase.infer_deaths" `Quick
+          (test_infer_deaths DeadDontKnowWhen "dead");
+        test_case "Fixbase.infer_deaths, of course dead" `Quick
+          (test_infer_deaths OfCourseDead "of course dead");
       ] );
   ]

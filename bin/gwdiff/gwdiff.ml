@@ -251,7 +251,8 @@ let compatible_death p1 p2 =
     | Death (_, cdate1), Death (_, cdate2) -> compatible_cdates cdate1 cdate2
     | NotDead, _
     | DeadYoung, Death (_, _)
-    | DeadDontKnowWhen, (Death (_, _) | DeadYoung | DeadDontKnowWhen)
+    | ( (DeadDontKnowWhen | OfCourseDead),
+        (Death (_, _) | DeadYoung | DeadDontKnowWhen | OfCourseDead) )
     | DontKnowIfDead, _ ->
         true
     | _ -> (* S: avoid non-exhaustive pattern matching *) false

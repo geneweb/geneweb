@@ -221,15 +221,19 @@ val set_dead :
 
 val infer_deaths :
   today:Adef.dmy ->
+  death:Def.death ->
   Lifespan.tally ->
   (int -> int -> unit) ->
   Geneweb_db.Driver.base ->
   unit
-(** [infer_deaths ~today tally progress base] sets dead at an unknown date, with
-    an empty death event as gwc does when it has none, every person alive, "of
-    course dead" or unknown that {!Lifespan.proven_dead} proves dead from its
-    dates or its family. Left as they are: a person whose death event has a
-    date, which the status would hide, and the unknown persons "? ?". No person
+(** [infer_deaths ~today ~death tally progress base] gives the status [death],
+    [DeadDontKnowWhen] or [OfCourseDead], with an empty death event as gwc does
+    when it has none, to every person alive or of unknown status that
+    {!Lifespan.proven_dead} proves dead from its dates or its family. Left as
+    they are: the persons already dead, a person whose death event has a date,
+    which the status would hide, and the unknown persons "? ?". A person whose
+    death has a place, a note, a source, a reason or a witness gets
+    [DeadDontKnowWhen] whatever [death], as it is not only inferred. No person
     is ever set alive. The persons, possibly millions, are not reported but
     counted in [tally]. *)
 

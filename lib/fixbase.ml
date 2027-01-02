@@ -1049,13 +1049,26 @@ let set_dead death p =
   in
   { p with death; pevents }
 
-let infer_deaths ~today tally progress base =
+(* Something is told of the death: it is not only inferred. *)
+let known_death p =
+  let empty = Driver.Istr.is_empty in
+  let told place note src = not (empty place && empty note && empty src) in
+  told p.death_place p.death_note p.death_src
+  ||
+  match find_pevent [ Epers_Death ] p.pevents with
+  | Some e ->
+      told e.epers_place e.epers_note e.epers_src
+      || (not (empty e.epers_reason))
+      || e.epers_witnesses <> [||]
+  | None -> false
+
+let infer_deaths ~today ~death tally progress base =
   let nb_ind = Driver.nb_of_persons base in
   let lives = Lifespan.make ~today base in
   let to_infer p =
     (match Driver.get_death p with
-      | NotDead | DontKnowIfDead | OfCourseDead -> true
-      | Death _ | DeadYoung | DeadDontKnowWhen -> false)
+      | NotDead | DontKnowIfDead -> true
+      | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> false)
     && not
          (Driver.Istr.is_quest (Driver.get_first_name p)
          && Driver.Istr.is_quest (Driver.get_surname p))
@@ -1069,7 +1082,8 @@ let infer_deaths ~today tally progress base =
         | Some e when e.epers_date <> Date.cdate_None -> ()
         | Some _ | None ->
             Lifespan.count tally gp.death;
-            Driver.patch_person base gp.key_index (set_dead DeadDontKnowWhen gp))
+            let death = if known_death gp then DeadDontKnowWhen else death in
+            Driver.patch_person base gp.key_index (set_dead death gp))
     (Driver.persons base)
 
 let note_sections =

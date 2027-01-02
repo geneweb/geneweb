@@ -1638,15 +1638,31 @@ let complete_person_and_pevents p =
           pevents;
     }
 
+(** Whether something is told of the death of a person, by its line or an event:
+    a place, a note, a source, a reason or a witness. *)
+let known_death p =
+  let empty = 0 in
+  p.death_place <> empty || p.death_note <> empty || p.death_src <> empty
+  || List.exists
+       (fun e ->
+         e.epers_name = Epers_Death
+         && (e.epers_place <> empty || e.epers_note <> empty
+           || e.epers_src <> empty || e.epers_reason <> empty
+           || e.epers_witnesses <> [||]))
+       p.pevents
+
 (** A person whose death is not recorded, neither on its line nor by an event,
-    is dead at an unknown date when its birth or baptism date proves it, "of
-    course dead" included. *)
+    is dead at an unknown date when its birth or baptism date proves it. "Of
+    course dead" is kept as it is, unless something is told of the death: it is
+    then not only inferred, and the person is dead at an unknown date, as in the
+    form. *)
 let infer_death gen ~today p =
   match p.death with
-  | (NotDead | DontKnowIfDead | OfCourseDead)
+  | (NotDead | DontKnowIfDead)
     when Lifespan.dead_by_dates ~today ~birth:p.birth ~baptism:p.baptism ->
       Lifespan.count gen.g_deaths p.death;
       { p with death = DeadDontKnowWhen }
+  | OfCourseDead when known_death p -> { p with death = DeadDontKnowWhen }
   | NotDead | DontKnowIfDead | Death _ | DeadYoung | DeadDontKnowWhen
   | OfCourseDead ->
       p
@@ -1933,7 +1949,8 @@ let link ?(no_warn = false) next_family_fun bpath =
     make_base bpath gen per_index_ic per_ic @@ fun base ->
     Console.finish "base and indexes";
     if Lifespan.total gen.g_deaths > 0 then
-      Console.line Console.Info "Deaths" (Lifespan.summary gen.g_deaths);
+      Console.line Console.Info "Deaths"
+        (Lifespan.summary ~death:DeadDontKnowWhen gen.g_deaths);
     Hashtbl.clear gen.g_patch_p;
     Gc.full_major ();
     close_in per_index_ic;

@@ -275,9 +275,7 @@ let reconstitute conf base p1 p2 =
       baptism_src =
         merge_field ~sep:", " "baptism_source" Driver.get_baptism_src
         |> Driver.sou base;
-      death =
-        field "death" Driver.get_death (fun x ->
-            match x with DontKnowIfDead | OfCourseDead -> true | _ -> false);
+      death = field "death" Driver.get_death (( = ) DontKnowIfDead);
       death_place =
         field "death_place"
           (fun p -> Driver.sou base (Driver.get_death_place p))

@@ -222,8 +222,9 @@ let print_differences conf base branches p1 p2 =
           | Some d -> s ^<^ " " ^<^ DateDisplay.string_of_ondate conf d
           | None -> s |> Adef.safe)
       | DeadYoung -> transl_nth conf "died young" is |> Adef.safe
-      | DeadDontKnowWhen -> transl_nth conf "died" is |> Adef.safe
-      | DontKnowIfDead | OfCourseDead -> Adef.safe "");
+      | DeadDontKnowWhen | OfCourseDead ->
+          transl_nth conf "died" is |> Adef.safe
+      | DontKnowIfDead -> Adef.safe "");
   place_field "death" (Adef.encoded "death_place") Driver.get_death_place;
   note_field "death" (Adef.encoded "death_note") Driver.get_death_note;
   source_field "death" (Adef.encoded "death_source") Driver.get_death_src;

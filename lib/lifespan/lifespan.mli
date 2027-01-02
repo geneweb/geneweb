@@ -70,16 +70,17 @@ val proven_dead : t -> Geneweb_db.Driver.person -> bool
     logged. *)
 
 type tally
-(** Number of persons set dead, by former status. *)
+(** Number of persons set dead or "of course dead", by former status. *)
 
 val tally : unit -> tally
 
 val count : tally -> Def.death -> unit
-(** [count tally death] counts a person whose status was [death]: [NotDead],
-    [OfCourseDead] or [DontKnowIfDead]. *)
+(** [count tally death] counts a person whose status was [death]: [NotDead] or
+    [DontKnowIfDead]. *)
 
 val total : tally -> int
 
-val summary : tally -> string
-(** ["4 persons set dead (2 alive, 1 of course dead, 1 unknown until now)"],
-    ["unchanged"] without any. *)
+val summary : death:Def.death -> tally -> string
+(** ["4 persons set dead (3 alive, 1 unknown until now)"], or
+    ["4 persons set of course dead (…)"], according to the status [death] given
+    to them; ["unchanged"] without any. *)

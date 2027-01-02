@@ -3856,14 +3856,10 @@ and eval_bool_person_field conf base env (p, p_auth) = function
       | Buried _ | UnknownBurial -> false)
   | "is_dead" -> (
       match Driver.get_death p with
-      | Death _ | DeadYoung | DeadDontKnowWhen -> p_auth
-      | NotDead | DontKnowIfDead | OfCourseDead -> false)
-  | "is_certainly_dead" -> (
-      match Driver.get_death p with
-      | OfCourseDead -> p_auth
-      (* TODOWHY : why not: | Death _ | DeadYoung -> true *)
-      | Death _ | DeadYoung | DeadDontKnowWhen | NotDead | DontKnowIfDead ->
-          false)
+      | Death _ | DeadYoung | DeadDontKnowWhen | OfCourseDead -> p_auth
+      | NotDead | DontKnowIfDead -> false)
+  | "is_of_course_dead" | "is_certainly_dead" ->
+      p_auth && Driver.get_death p = OfCourseDead
   | "is_descendant" -> (
       match get_env "desc_mark" env with
       | Vdmark tab -> Hashtbl.mem tab (Driver.get_iper p)
@@ -4585,8 +4581,8 @@ and string_of_died conf p p_auth =
         | Executed -> transl_nth conf "executed (legally killed)" is
         | Disappeared -> transl_nth conf "disappeared" is)
     | DeadYoung -> transl_nth conf "died young" is
-    | DeadDontKnowWhen -> transl_nth conf "died" is
-    | NotDead | DontKnowIfDead | OfCourseDead -> ""
+    | DeadDontKnowWhen | OfCourseDead -> transl_nth conf "died" is
+    | NotDead | DontKnowIfDead -> ""
   else ""
 
 and string_of_image_url conf base (p, p_auth) html saved : Adef.escaped_string =
