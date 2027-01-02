@@ -16,8 +16,8 @@
               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %end;
     %if;(e.m="STATS" or e.m="GWD_STATS")
-      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
-              integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0"
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.5/dist/chart.umd.min.js"
+              integrity="sha384-pBvBzjuqb6nkkAZkjJxkYdke6VqneQK4vK3Vw67T+sQDSqbNjVoCteQoXOSHr2Kp"
               crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     %end;
     %if;(e.m="MEDIA")
@@ -31,7 +31,7 @@
       <script src="%etc_prefix;js/tom-select.complete.min.js?version=2.7.0"></script>
     %end;
     %if;(e.m="STATS" or e.m="GWD_STATS")
-      <script src="%etc_prefix;js/chart.umd.min.js?version=4.6.2"></script>
+      <script src="%etc_prefix;js/chart.umd.min.js?version=4.6.5"></script>
     %end;
     %if;(e.m="MEDIA")
       <script src="%etc_prefix;js/dropzone-min.js?version=6.3.5"></script>
@@ -333,11 +333,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!box) return;
   const script = document.createElement('script');
   %if;(bvar.use_cdn="yes")
-    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js';
-    script.integrity = 'sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0';
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.5/dist/chart.umd.min.js';
+    script.integrity = 'sha384-pBvBzjuqb6nkkAZkjJxkYdke6VqneQK4vK3Vw67T+sQDSqbNjVoCteQoXOSHr2Kp';
     script.crossOrigin = 'anonymous';
   %else;
-    script.src = '%etc_prefix;js/chart.umd.min.js?version=4.6.2';
+    script.src = '%etc_prefix;js/chart.umd.min.js?version=4.6.5';
   %end;
   script.onload = () => implexCharts(box);
   document.head.appendChild(script);
