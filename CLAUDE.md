@@ -18,7 +18,7 @@ opam install . --deps-only    # install dependencies
 dune build                    # incremental build
 dune runtest                  # run tests
 dune promote                  # accept the new output of the cram tests
-dune fmt                      # auto-format (ocamlformat 0.29)
+dune fmt                      # auto-format (ocamlformat)
 make distrib                  # build release distribution
 ```
 
@@ -207,9 +207,12 @@ For template `templx` on base `mybase`:
 
 ### Frontend Stack
 
-Bootstrap 5.3.8 (no jQuery), Tom Select, DataTables, Chart.js 4.5.1
-(UMD, not ESM), Font Awesome. CSS/JS assets in `hd/etc/css/` and
-`hd/etc/js/` use template wrappers (`css.txt`, `js.txt`) for
+Bootstrap 5.3 (no jQuery), Tom Select, DataTables, Chart.js 4
+(UMD, not ESM), Font Awesome. A library is loaded from its npm package
+on jsDelivr with `use_cdn=yes`, with its SHA-384, or else from the same
+file in `hd/etc`, named in lower case, with `?version=`: `etc/deps.sh`
+reads the versions there, and bumps them all with `-bump`.
+CSS/JS assets in `hd/etc/css/` and `hd/etc/js/` use template wrappers (`css.txt`, `js.txt`) for
 conditional includes; page JS belongs there, not inline in
 `perso.txt`. GeneWeb's own scripts are served as sources, never
 minified: gwd sends their precompressed `.br`/`.gz` variants. Only
