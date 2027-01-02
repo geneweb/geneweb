@@ -1775,7 +1775,7 @@ let treat_indi_pevent gen ip r =
               || witnesses <> [||] || r.rval = "Y"
             then
               if name = Epers_Occupation then
-                if r.rsons <> [] then evt :: events else events
+                if r.rsons <> [] || r.rval = "Y" then evt :: events else events
               else evt :: events
             else events)
           events
@@ -2097,7 +2097,8 @@ let add_indi gen r =
   let occupation =
     let l =
       List.fold_right
-        (fun r l -> if r.rsons = [] then strip_spaces r.rval :: l else l)
+        (fun r l ->
+          if r.rsons = [] && r.rval <> "Y" then strip_spaces r.rval :: l else l)
         (find_all_fields "OCCU" r.rsons)
         []
     in

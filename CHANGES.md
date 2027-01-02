@@ -247,7 +247,8 @@
   `CAL 1700` was not known to be dead.
 - `ged2gwb` keeps the events of its `EVEN` tags that have no detail. It dropped
   those it knows, a private baptism or a funeral without date for instance, when
-  only the custom events were kept.
+  only the custom events were kept. An occupation event without detail was lost
+  too, and gave the person the occupation "Y".
 - `ged2gwb` gives a couple the same relation as `gwc` and the form do, from its
   events. A couple with only a PACS, banns or a licence had no relation, one with
   only a contract was married about the date of the contract, one with only a
