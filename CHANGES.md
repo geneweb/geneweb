@@ -248,6 +248,11 @@
 - `ged2gwb` keeps the events of its `EVEN` tags that have no detail. It dropped
   those it knows, a private baptism or a funeral without date for instance, when
   only the custom events were kept.
+- `ged2gwb` gives a couple the same relation as `gwc` and the form do, from its
+  events. A couple with only a PACS, banns or a licence had no relation, one with
+  only a contract was married about the date of the contract, one with only a
+  residence was married; the last of two marriages stood for the couple, not the
+  first one; an annulled marriage was still its marriage.
 - A civil marriage is a `MARR` of `TYPE` `Civil`, as in the standard, and no longer
   an `EVEN`, which the other programs did not take for a marriage. `ged2gwb` reads
   both.
