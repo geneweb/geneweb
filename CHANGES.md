@@ -121,6 +121,11 @@
 - A button separates the accents and the case again, for the books of large bases
   (`split=on` in the URL): É, E, é and e have their own pages, and the beginning
   typed in the search field is the one of the entries as they are written.
+- The steps without a choice are skipped, in every book, from the last term and
+  with the accents apart too: when all the entries of an index go on with the
+  same letters, its page is the one where they part. `Registre P` in the sources
+  opens `Registre Paroissial De` at once, no longer after a page for each
+  letter. The path above the index only has the beginnings with a choice.
 - The data checks and the list of the persons of a surname or a fief with a
   particle ("de Foy"), or of a place with a subplace, open its entry again in the
   book, instead of an empty page. The correction of a surname no longer fails

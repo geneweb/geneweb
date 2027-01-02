@@ -116,13 +116,15 @@
                 title="[*back to index and books]" aria-label="[*back to index and books]">%nn;
                 <i class="fa fa-arrow-down-a-z"></i><span class="d-none d-md-inline ms-1">[*alphabetical index]</span></a>
             </li>
-            %foreach;substring.s.6;
-              <li class="breadcrumb-item">
-                <a class="sub-char btn btn-sm btn-outline-primary fs-6 font-monospace text-nowrap"
-                  href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.substr;%rv;">%visual_spaces.escape.substr;</a>
-              </li>
+            %foreach;step;
+              %if;(cnt<6)
+                <li class="breadcrumb-item">
+                  <a class="sub-char btn btn-sm btn-outline-primary fs-6 font-monospace text-nowrap"
+                    href="%prefix;m=MOD_DATA&data=%escape.e.data;&s=%encode.step;%rv;"
+                    title="%escape.step;" aria-label="%escape.step;">%visual_spaces.escape.step_display;</a>
+                </li>
+              %elseif;(cnt=6)<li class="breadcrumb-item">…</li>%end;
             %end;
-            %if;(current_s_letters>7)<li class="breadcrumb-item">…</li>%end;
           %end;
           %if;(range_from!="")
             <li class="breadcrumb-item">
